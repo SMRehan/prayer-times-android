@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Today</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=Noto+Nastaliq+Urdu:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div dir="{{ dir }}" lang="{{ lang }}" style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: {{ t.bg }}; color: {{ t.ink }}; font-family: 'IBM Plex Sans', sans-serif; overflow: hidden">
+
+  <section aria-label="{{ s.current }}" style="flex-shrink: 0; display: flex; flex-direction: column; gap: 12px; padding: 8px 20px 20px; background: {{ t.brand }}; color: {{ t.onBrand }}; border-radius: 0 0 28px 28px">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <a href="Locations.dc.html" style="flex: 1; min-width: 0; min-height: 48px; display: flex; align-items: center; gap: 6px; color: inherit; text-decoration: none; font-family: {{ uiFont }}; font-size: {{ fs.city }}; line-height: {{ uiLh }}; font-weight: 500">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+        <span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ d.city }}</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex-shrink: 0"><path d="M6 9l6 6 6-6"/></svg>
+      </a>
+      <div style="flex-shrink: 0; display: flex; align-items: center">
+        <button aria-label="{{ s.prevDay }}" style="display: flex; align-items: center; justify-content: center; width: 40px; height: 48px; border: none; background: none; color: {{ t.onBrand2 }}; cursor: pointer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="transform: {{ flipX }}"><path d="M15 6l-6 6 6 6"/></svg>
+        </button>
+        <a href="TodayDatePicker.dc.html" aria-label="{{ s.pickDate }}" style="display: flex; flex-direction: column; align-items: center; min-height: 48px; justify-content: center; text-align: center; color: {{ t.onBrand }}; text-decoration: none; font-family: {{ uiFont }}; font-size: {{ fs.date }}; line-height: {{ uiLhTight }}">
+          <span style="font-weight: 600">{{ d.day }}</span>
+          <span style="color: {{ t.onBrand2 }}">{{ d.hijri }}</span>
+        </a>
+        <button aria-label="{{ s.nextDay }}" style="display: flex; align-items: center; justify-content: center; width: 40px; height: 48px; border: none; background: none; color: {{ t.onBrand2 }}; cursor: pointer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="transform: {{ flipX }}"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <sc-if value="{{ isFuture }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <span style="font-family: {{ uiFont }}; font-size: {{ fs.futureTitle }}; line-height: {{ uiLhTight }}; font-weight: 600; letter-spacing: -0.01em">{{ d.longDay }}</span>
+        <span style="font-family: {{ uiFont }}; font-size: {{ fs.sub }}; line-height: {{ uiLh }}; color: {{ t.onBrand2 }}">{{ d.futureNote }}</span>
+      </div>
+      <a href="Main.dc.html" style="display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 8px 16px; border-radius: 16px; background: {{ t.btnBg }}; color: {{ t.btnInk }}; font-family: {{ uiFont }}; font-size: {{ fs.btn }}; line-height: {{ uiLh }}; font-weight: 600; text-decoration: none">{{ s.backToday }}</a>
+    </sc-if>
+    <sc-if value="{{ isToday }}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 12px">
+      <div style="min-width: 0; display: flex; flex-direction: column">
+        <span style="display: flex; align-items: flex-end; min-height: {{ fs.heroBox }}">
+          <sc-if value="{{ urduTitles }}" hint-placeholder-val="{{ true }}">
+            <span lang="ur" dir="rtl" style="font-family: 'Noto Nastaliq Urdu', serif; font-size: {{ fs.hero }}; line-height: 2; font-weight: 600">{{ d.curUr }}</span>
+          </sc-if>
+          <sc-if value="{{ englishTitles }}" hint-placeholder-val="{{ false }}">
+            <span style="font-size: {{ fs.hero }}; line-height: 1.25; font-weight: 600; letter-spacing: -0.02em">{{ d.curEn }}</span>
+          </sc-if>
+        </span>
+        <span style="font-family: {{ uiFont }}; font-size: {{ fs.sub }}; line-height: {{ uiLh }}; color: {{ t.onBrand2 }}">{{ s.started }} <bdi dir="ltr">{{ d.start }}</bdi>{{ s.comma }} {{ s.ends }} <bdi dir="ltr">{{ d.end }}</bdi></span>
+      </div>
+      <div style="flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end">
+        <span style="font-family: {{ uiFont }}; font-size: {{ fs.label }}; line-height: {{ uiLh }}; color: {{ t.onBrand2 }}">{{ s.jamaat }}</span>
+        <bdi dir="ltr" style="font-size: {{ fs.jam }}; line-height: 1.1; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums">{{ d.jam }}</bdi>
+      </div>
+    </div>
+
+    <div role="img" aria-label="{{ s.progress }}" style="height: 4px; border-radius: 2px; background: {{ t.track }}; overflow: hidden">
+      <div style="width: {{ d.pctCss }}; height: 4px; border-radius: 2px; background: {{ t.onBrand }}"></div>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px">
+      <span style="display: inline-flex; align-items: center; padding: 4px 12px; border-radius: 999px; background: {{ t.signal }}; color: {{ t.onSignal }}; font-family: {{ uiFont }}; font-size: {{ fs.pill }}; line-height: {{ uiLh }}; font-weight: 600">{{ s.jamIn }}</span>
+      <a href="AutoSilent.dc.html" style="display: inline-flex; align-items: center; gap: 6px; min-height: 48px; color: {{ t.onBrand2 }}; text-decoration: none; font-family: {{ uiFont }}; font-size: {{ fs.pill }}; line-height: {{ uiLh }}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M6 8a6 6 0 0 1 9.3-5M18 8c0 7 3 9 3 9H9M13.7 21a2 2 0 0 1-3.4 0"/><path d="M3 3l18 18"/></svg>
+        <span>{{ s.silent }} <bdi dir="ltr">{{ d.silentFrom }}</bdi> {{ s.to }} <bdi dir="ltr">{{ d.silentTo }}</bdi></span>
+      </a>
+    </div>
+
+    <button style="min-height: 48px; padding: 8px 16px; border: none; border-radius: 16px; background: {{ t.btnBg }}; color: {{ t.btnInk }}; font-family: {{ uiFont }}; font-size: {{ fs.btn }}; line-height: {{ uiLh }}; font-weight: 600; cursor: pointer">{{ s.mark }}</button>
+    </sc-if>
+  </section>
+
+  <section aria-label="{{ s.listLabel }}" style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; padding: 12px 16px 0">
+    <div aria-hidden="true" style="display: flex; align-items: center; gap: 12px; padding-inline: 12px; padding-bottom: 4px; font-family: {{ uiFont }}; font-size: {{ fs.colHead }}; line-height: {{ uiLh }}; font-weight: 500; color: {{ t.ink2 }}">
+      <span style="width: 22px; flex-shrink: 0"></span>
+      <span style="flex: 1">{{ s.colPrayer }}</span>
+      <span style="width: {{ fs.timeCol }}; text-align: end">{{ s.colStart }}</span>
+      <span style="width: {{ fs.timeCol }}; text-align: end">{{ s.colJam }}</span>
+    </div>
+
+    <sc-for list="{{ rows }}" as="item" hint-placeholder-count="12">
+      <sc-if value="{{ item.divider }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; align-items: center; gap: 12px; min-height: 32px; padding-inline: 12px; font-family: {{ uiFont }}; font-size: {{ fs.colHead }}; line-height: {{ uiLh }}; font-weight: 600; color: {{ t.ink2 }}">
+          <span>{{ s.tomorrow }}</span>
+          <span style="flex: 1; height: 1px; background: {{ t.line }}"></span>
+        </div>
+      </sc-if>
+      <sc-if value="{{ item.row }}" hint-placeholder-val="{{ true }}">
+        <div style="flex-shrink: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; min-height: {{ item.minH }}; padding-inline: 12px; border-radius: 12px; background: {{ item.bg }}">
+          <span style="display: flex; justify-content: center; width: 22px; flex-shrink: 0">
+            <sc-if value="{{ item.g.jamaat }}" hint-placeholder-val="{{ false }}">
+              <svg width="22" height="22" viewBox="0 0 24 24" role="img" aria-label="{{ g.jamaat }}"><circle cx="12" cy="12" r="11" fill="{{ t.jamaat }}"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="{{ t.onJamaat }}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </sc-if>
+            <sc-if value="{{ item.g.ontime }}" hint-placeholder-val="{{ false }}">
+              <svg width="22" height="22" viewBox="0 0 24 24" role="img" aria-label="{{ g.ontime }}"><circle cx="12" cy="12" r="10" fill="none" stroke="{{ t.jamaat }}" stroke-width="2"/><path d="M7.5 12.5l3 3L16.5 9" fill="none" stroke="{{ t.jamaat }}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </sc-if>
+            <sc-if value="{{ item.g.late }}" hint-placeholder-val="{{ false }}">
+              <svg width="22" height="22" viewBox="0 0 24 24" role="img" aria-label="{{ g.late }}"><circle cx="12" cy="12" r="10" fill="{{ t.lateFill }}" stroke="{{ t.late }}" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="{{ t.late }}" stroke-width="2" stroke-linecap="round"/></svg>
+            </sc-if>
+            <sc-if value="{{ item.g.missed }}" hint-placeholder-val="{{ false }}">
+              <svg width="22" height="22" viewBox="0 0 24 24" role="img" aria-label="{{ g.missed }}"><circle cx="12" cy="12" r="10" fill="none" stroke="{{ t.missed }}" stroke-width="2" stroke-dasharray="3 3"/><path d="M9 9l6 6M15 9l-6 6" stroke="{{ t.missed }}" stroke-width="2" stroke-linecap="round"/></svg>
+            </sc-if>
+            <sc-if value="{{ item.g.madeup }}" hint-placeholder-val="{{ false }}">
+              <svg width="22" height="22" viewBox="0 0 24 24" role="img" aria-label="{{ g.madeup }}"><circle cx="12" cy="12" r="10" fill="none" stroke="{{ t.madeup }}" stroke-width="2"/><path d="M10 8l-3 3 3 3M7 11h6a3 3 0 0 1 0 6h-2" fill="none" stroke="{{ t.madeup }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </sc-if>
+            <sc-if value="{{ item.g.now }}" hint-placeholder-val="{{ false }}">
+              <svg width="22" height="22" viewBox="0 0 24 24" role="img" aria-label="{{ g.now }}"><circle cx="12" cy="12" r="10" fill="none" stroke="{{ t.now }}" stroke-width="2"/><circle cx="12" cy="12" r="4.5" fill="{{ t.now }}"/></svg>
+            </sc-if>
+            <sc-if value="{{ item.g.later }}" hint-placeholder-val="{{ true }}">
+              <svg width="22" height="22" viewBox="0 0 24 24" role="img" aria-label="{{ g.later }}"><circle cx="12" cy="12" r="10" fill="none" stroke="{{ t.later }}" stroke-width="2"/></svg>
+            </sc-if>
+            <sc-if value="{{ item.g.extra }}" hint-placeholder-val="{{ false }}">
+              <svg width="8" height="8" viewBox="0 0 8 8" role="img" aria-label="{{ g.extra }}"><circle cx="4" cy="4" r="3" fill="{{ t.later }}"/></svg>
+            </sc-if>
+          </span>
+          <span style="flex: 1 1 auto; min-width: 5em; display: flex; align-items: baseline; gap: 8px; font-size: {{ fs.enSub }}">
+            <sc-if value="{{ urduTitles }}" hint-placeholder-val="{{ true }}">
+              <span lang="ur" dir="rtl" style="font-family: 'Noto Nastaliq Urdu', serif; font-size: {{ item.urSize }}; line-height: 2; color: {{ item.nameInk }}">{{ item.ur }}</span>
+              <sc-if value="{{ showEnSub }}" hint-placeholder-val="{{ true }}">
+                <span style="font-size: {{ fs.enSub }}; color: {{ t.ink2 }}">{{ item.en }}</span>
+              </sc-if>
+            </sc-if>
+            <sc-if value="{{ englishTitles }}" hint-placeholder-val="{{ false }}">
+              <span style="font-size: {{ item.enSize }}; line-height: 1.4; padding-block: 8px; font-weight: {{ item.enWeight }}; color: {{ item.nameInk }}">{{ item.en }}</span>
+            </sc-if>
+          </span>
+          <bdi dir="ltr" style="flex-shrink: 0; margin-inline-start: auto; display: flex; flex-direction: {{ timesDir }}">
+            <span style="width: {{ fs.timeCol }}; text-align: end; font-size: {{ item.timeSize }}; line-height: 1.4; font-variant-numeric: tabular-nums; color: {{ item.startInk }}">{{ item.start }}</span>
+            <span style="width: {{ fs.timeCol }}; text-align: end; font-size: {{ fs.time }}; line-height: 1.4; font-weight: 600; font-variant-numeric: tabular-nums; color: {{ item.nameInk }}">{{ item.jam }}</span>
+          </bdi>
+        </div>
+      </sc-if>
+    </sc-for>
+    <sc-if value="{{ isToday }}" hint-placeholder-val="{{ true }}">
+      <a href="Agenda.dc.html" style="flex-shrink: 0; display: flex; align-items: center; gap: 12px; min-height: 48px; margin-top: 8px; padding-inline: 12px; border-top: 1px solid {{ t.line }}; color: {{ t.ink2 }}; text-decoration: none; font-family: {{ uiFont }}; font-size: {{ fs.colHead }}; line-height: {{ uiLh }}">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3L2 6M19 3l3 3"/></svg>
+        <span style="flex: 1; min-width: 0">{{ s.reminder }}</span>
+        <span style="flex-shrink: 0; font-weight: 600; color: {{ t.ink }}">{{ s.allReminders }}</span>
+      </a>
+    </sc-if>
+    <div aria-hidden="true" style="position: sticky; bottom: 0; flex-shrink: 0; height: 24px; margin-top: 8px; background: linear-gradient({{ t.bgClear }}, {{ t.bg }}); pointer-events: none"></div>
+  </section>
+
+  <dc-import name="Nav" active="today" theme="{{ themeName }}" ui="{{ uiName }}" hint-size="390px,72px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["classic","white","dynamic","night","black"],"default":"classic"},"titles":{"editor":"enum","options":["urdu","english"],"default":"urdu"},"ui":{"editor":"enum","options":["english","urdu"],"default":"english"},"data":{"editor":"enum","options":["demo","worst"],"default":"demo"},"text":{"editor":"enum","options":["100%","130%","200%"],"default":"100%"},"day":{"editor":"enum","options":["today","future"],"default":"today"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  palette(name) {
+    const T = {
+      classic: {bg:'oklch(97.5% 0.006 170)',surface:'oklch(99.3% 0.003 170)',sunken:'oklch(93% 0.012 170)',ink:'oklch(24% 0.02 175)',ink2:'oklch(43% 0.02 175)',line:'oklch(90% 0.01 170)',brand:'oklch(33% 0.035 175)',onBrand:'oklch(97% 0.008 170)',onBrand2:'oklch(86% 0.02 170)',track:'oklch(46% 0.03 175)',btnBg:'oklch(97% 0.008 170)',btnInk:'oklch(28% 0.035 175)',rowNow:'oklch(92.5% 0.022 175)',signal:'oklch(82% 0.12 80)',onSignal:'oklch(24% 0.03 70)',now:'oklch(55% 0.12 70)',jamaat:'oklch(38% 0.06 165)',onJamaat:'oklch(98% 0.005 170)',late:'oklch(52% 0.12 65)',lateFill:'oklch(93% 0.05 80)',missed:'oklch(52% 0.15 30)',madeup:'oklch(43% 0.02 175)',later:'oklch(60% 0.015 175)'},
+      white: {bg:'oklch(99.2% 0.002 170)',surface:'oklch(99.2% 0.002 170)',sunken:'oklch(94.5% 0.008 170)',ink:'oklch(24% 0.02 175)',ink2:'oklch(43% 0.02 175)',line:'oklch(91% 0.008 170)',brand:'oklch(99.2% 0.002 170)',onBrand:'oklch(24% 0.02 175)',onBrand2:'oklch(43% 0.02 175)',track:'oklch(91% 0.01 170)',btnBg:'oklch(33% 0.035 175)',btnInk:'oklch(97% 0.008 170)',rowNow:'oklch(94.5% 0.015 175)',signal:'oklch(82% 0.12 80)',onSignal:'oklch(24% 0.03 70)',now:'oklch(55% 0.12 70)',jamaat:'oklch(38% 0.06 165)',onJamaat:'oklch(98% 0.005 170)',late:'oklch(52% 0.12 65)',lateFill:'oklch(93% 0.05 80)',missed:'oklch(52% 0.15 30)',madeup:'oklch(43% 0.02 175)',later:'oklch(60% 0.015 175)'},
+      dynamic: {bg:'oklch(97.5% 0.008 125)',surface:'oklch(99.3% 0.004 125)',sunken:'oklch(93% 0.014 125)',ink:'oklch(24% 0.02 125)',ink2:'oklch(43% 0.025 125)',line:'oklch(90% 0.012 125)',brand:'oklch(35% 0.05 125)',onBrand:'oklch(97% 0.01 125)',onBrand2:'oklch(87% 0.03 125)',track:'oklch(48% 0.045 125)',btnBg:'oklch(97% 0.01 125)',btnInk:'oklch(30% 0.05 125)',rowNow:'oklch(92.5% 0.03 125)',signal:'oklch(82% 0.12 80)',onSignal:'oklch(24% 0.03 70)',now:'oklch(55% 0.12 70)',jamaat:'oklch(38% 0.06 140)',onJamaat:'oklch(98% 0.005 125)',late:'oklch(52% 0.12 65)',lateFill:'oklch(93% 0.05 80)',missed:'oklch(52% 0.15 30)',madeup:'oklch(43% 0.025 125)',later:'oklch(60% 0.02 125)'},
+      night: {bg:'oklch(19% 0.012 175)',surface:'oklch(23% 0.014 175)',sunken:'oklch(26% 0.014 175)',ink:'oklch(93% 0.008 170)',ink2:'oklch(76% 0.015 170)',line:'oklch(31% 0.012 175)',brand:'oklch(27% 0.03 175)',onBrand:'oklch(95% 0.008 170)',onBrand2:'oklch(82% 0.02 170)',track:'oklch(40% 0.03 175)',btnBg:'oklch(90% 0.02 170)',btnInk:'oklch(22% 0.03 175)',rowNow:'oklch(27% 0.025 175)',signal:'oklch(82% 0.12 80)',onSignal:'oklch(24% 0.03 70)',now:'oklch(80% 0.13 80)',jamaat:'oklch(74% 0.09 165)',onJamaat:'oklch(20% 0.02 175)',late:'oklch(80% 0.13 80)',lateFill:'oklch(34% 0.06 75)',missed:'oklch(72% 0.14 30)',madeup:'oklch(76% 0.015 170)',later:'oklch(57% 0.015 175)'},
+      black: {bg:'oklch(14% 0.006 175)',surface:'oklch(18% 0.008 175)',sunken:'oklch(21% 0.01 175)',ink:'oklch(93% 0.008 170)',ink2:'oklch(76% 0.015 170)',line:'oklch(26% 0.008 175)',brand:'oklch(14% 0.006 175)',onBrand:'oklch(95% 0.008 170)',onBrand2:'oklch(80% 0.015 170)',track:'oklch(30% 0.01 175)',btnBg:'oklch(90% 0.02 170)',btnInk:'oklch(22% 0.03 175)',rowNow:'oklch(22% 0.015 175)',signal:'oklch(82% 0.12 80)',onSignal:'oklch(24% 0.03 70)',now:'oklch(80% 0.13 80)',jamaat:'oklch(74% 0.09 165)',onJamaat:'oklch(20% 0.02 175)',late:'oklch(80% 0.13 80)',lateFill:'oklch(32% 0.06 75)',missed:'oklch(72% 0.14 30)',madeup:'oklch(76% 0.015 170)',later:'oklch(55% 0.012 175)'}
+    };
+    const t = T[name] || T.classic;
+    return { ...t, bgClear: t.bg.replace(')', ' / 0)') };
+  }
+
+  renderVals() {
+    const themeName = this.props.theme ?? 'classic';
+    const t = this.palette(themeName);
+    const uiName = this.props.ui ?? 'english';
+    const ur = uiName === 'urdu';
+    const urduTitles = ur || (this.props.titles ?? 'urdu') === 'urdu';
+    const k = { '100%': 1, '130%': 1.3, '200%': 2 }[this.props.text ?? '100%'] || 1;
+    // Android 14 non-linear font scaling: large text grows less than small text.
+    const sp = (n) => n * (1 + (k - 1) * Math.min(1, Math.max(0.35, (30 - n) / 18)));
+    const px = (n) => `${Math.round(sp(n) * 10) / 10}px`;
+
+    const names = {
+      imsak: ['Imsak', 'امساک'], fajr: ['Fajr', 'فجر'], sunrise: ['Sunrise', 'طلوع'], duha: ['Duha', 'چاشت'],
+      dhuhr: ['Dhuhr', 'ظہر'], jumuah: ["Jumu'ah", 'جمعہ'], asr: ['Asr', 'عصر'], maghrib: ['Maghrib', 'مغرب'],
+      isha: ['Isha', 'عشاء'], midnight: ['Midnight', 'نصف شب'], qiyam: ['Qiyam', 'تہجد']
+    };
+    const DATA = {
+      demo: {
+        city: ['Karachi', 'کراچی'], day: ['Fri 9 Oct', 'جمعہ 9 اکتوبر'], hijri: ['28 Rabi al-Thani 1448', '28 ربیع الثانی 1448'],
+        cur: 'asr', start: '3:41 PM', end: '6:11 PM', jam: '3:55 PM', mins: 7, silent: ['3:53', '4:10'], pct: 5,
+        rows: [
+          ['imsak', '5:01 AM'], ['fajr', '5:11 AM', '5:25 AM', 'ontime'], ['sunrise', '6:27 AM'], ['duha', '6:51 AM'],
+          ['jumuah', '12:19 PM', '1:30 PM', 'jamaat'], ['asr', '3:41 PM', '3:55 PM', 'now'], ['maghrib', '6:11 PM', '6:16 PM', 'later'],
+          ['isha', '7:27 PM', '7:40 PM', 'later'], ['midnight', '11:41 PM'], ['qiyam', '1:32 AM'], 'divider', ['fajr', '5:12 AM', '5:25 AM', 'later']
+        ]
+      },
+      worst: {
+        city: ['Dera Ismail Khan Cantonment', 'ڈیرہ اسماعیل خان کینٹ'], day: ['Tue 8 Dec', 'منگل 8 دسمبر'], hijri: ['29 Jumada al-Akhirah 1448', '29 جمادی الثانی 1448'],
+        cur: 'maghrib', start: '5:08 PM', end: '6:30 PM', jam: '5:09 PM', mins: 1, silent: ['5:08', '5:24'], pct: 1,
+        rows: [
+          ['imsak', '5:41 AM'], ['fajr', '5:51 AM', '6:05 AM', 'madeup'], ['sunrise', '7:12 AM'], ['duha', '7:36 AM'],
+          ['dhuhr', '12:10 PM', '12:30 PM', 'late'], ['asr', '3:38 PM', '3:50 PM', 'missed'], ['maghrib', '5:08 PM', '5:09 PM', 'now'],
+          ['isha', '6:30 PM', '6:45 PM', 'later'], ['midnight', '11:29 PM'], ['qiyam', '2:22 AM'], 'divider', ['fajr', '5:52 AM', '6:05 AM', 'later']
+        ]
+      }
+    };
+    DATA.future = {
+      city: ['Karachi', 'کراچی'], day: ['Fri 16 Oct', 'جمعہ 16 اکتوبر'], hijri: ['5 Jumada al-Ula 1448', '5 جمادی الاول 1448'],
+      longDay: ['Friday 16 October', 'جمعہ، 16 اکتوبر'], futureNote: ['5 Jumada al-Ula 1448, in 7 days', '5 جمادی الاول 1448، 7 دن بعد'],
+      cur: 'asr', start: '', end: '', jam: '', mins: 0, silent: ['', ''], pct: 0,
+      rows: [
+        ['imsak', '5:04 AM'], ['fajr', '5:14 AM', '5:25 AM', 'later'], ['sunrise', '6:30 AM'], ['duha', '6:54 AM'],
+        ['jumuah', '12:18 PM', '1:30 PM', 'later'], ['asr', '3:37 PM', '3:50 PM', 'later'], ['maghrib', '6:04 PM', '6:09 PM', 'later'],
+        ['isha', '7:20 PM', '7:35 PM', 'later'], ['midnight', '11:39 PM'], ['qiyam', '1:30 AM'], 'divider', ['fajr', '5:15 AM', '5:25 AM', 'later']
+      ]
+    };
+    const isFuture = (this.props.day ?? 'today') === 'future';
+    const src = isFuture ? DATA.future : (DATA[this.props.data ?? 'demo'] || DATA.demo);
+    const L = ur ? 1 : 0;
+    const [curEn, curUr] = names[src.cur];
+    const curName = ur ? curUr : curEn;
+
+    const s = ur ? {
+      current: 'موجودہ نماز', listLabel: 'آج کے اوقات', colPrayer: 'نماز', colStart: 'آغاز', colJam: 'جماعت', tomorrow: 'کل',
+      started: 'شروع', ends: 'ختم', comma: '،', jamaat: 'جماعت', jamIn: `جماعت ${src.mins} منٹ میں`, silent: 'خاموش', to: 'تا',
+      reminder: 'اگلی یاد دہانی: سحری، پیر 4:33', allReminders: 'سب',
+      prevDay: 'پچھلا دن', nextDay: 'اگلا دن', pickDate: 'تاریخ چنیں', backToday: 'آج پر واپس',
+      mark: `${curUr} ادا کر لی`, progress: `${curUr} کا ${src.pct} فیصد وقت گزر گیا`
+    } : {
+      current: 'Current prayer', listLabel: "Today's times", colPrayer: 'Prayer', colStart: 'Start', colJam: 'Jamaat', tomorrow: 'Tomorrow',
+      started: 'Started', ends: 'ends', comma: ',', jamaat: 'Jamaat', jamIn: `Jamaat in ${src.mins} min`, silent: 'Silent', to: 'to',
+      reminder: 'Next reminder: Suhoor, Mon 4:33 AM', allReminders: 'All reminders',
+      prevDay: 'Previous day', nextDay: 'Next day', pickDate: 'Choose a date', backToday: 'Back to today',
+      mark: `Mark ${curEn} prayed`, progress: `${src.pct} percent of ${curEn} time has passed`
+    };
+    const g = ur
+      ? { jamaat: 'باجماعت', ontime: 'وقت پر', late: 'تاخیر سے', missed: 'چھوٹ گئی', madeup: 'قضا ادا کی', now: 'اب', later: 'ابھی باقی', extra: 'وقت، نماز نہیں' }
+      : { jamaat: 'With jamaat', ontime: 'On time', late: 'Late', missed: 'Missed', madeup: 'Made up', now: 'Now', later: 'Later today', extra: 'Time, not a prayer' };
+
+    const rows = src.rows.map((r) => {
+      if (r === 'divider') return { divider: true, row: false, g: {} };
+      const [key, start, jam = '', status = 'extra'] = r;
+      const extra = status === 'extra';
+      const isNow = status === 'now';
+      return {
+        divider: false, row: true,
+        en: names[key][0], ur: names[key][1], start, jam,
+        g: { jamaat: status === 'jamaat', ontime: status === 'ontime', late: status === 'late', missed: status === 'missed', madeup: status === 'madeup', now: isNow, later: status === 'later', extra },
+        minH: extra ? '40px' : '48px',
+        urSize: px(extra ? 16 : 20),
+        enSize: px(extra ? 14 : 16),
+        enWeight: extra ? 400 : 500,
+        timeSize: px(extra ? 13 : 15),
+        bg: isNow ? t.rowNow : 'transparent',
+        nameInk: extra ? t.ink2 : t.ink,
+        startInk: extra ? t.ink2 : t.ink2
+      };
+    });
+
+    const heroSize = sp(34);
+    return {
+      t, s, g, rows, themeName, uiName, isFuture, isToday: !isFuture, flipX: ur ? 'scaleX(-1)' : 'none',
+      dir: ur ? 'rtl' : 'ltr', lang: ur ? 'ur' : 'en',
+      urduTitles, englishTitles: !urduTitles, showEnSub: !ur,
+      uiFont: ur ? "'Noto Nastaliq Urdu', serif" : "'IBM Plex Sans', sans-serif",
+      uiLh: ur ? '2' : '1.4', uiLhTight: ur ? '1.9' : '1.35',
+      timesDir: ur ? 'row-reverse' : 'row',
+      d: {
+        city: src.city[L], day: src.day[L], hijri: src.hijri[L], curEn, curUr,
+        longDay: src.longDay ? src.longDay[L] : '', futureNote: src.futureNote ? src.futureNote[L] : '',
+        start: src.start, end: src.end, jam: src.jam, silentFrom: src.silent[0], silentTo: src.silent[1], pctCss: `${src.pct}%`
+      },
+      fs: {
+        city: px(15), date: px(13), futureTitle: px(26), hero: px(34), heroBox: `${Math.round(heroSize * (urduTitles ? 2 : 1.25))}px`, sub: px(13), label: px(12),
+        jam: px(28), pill: px(13), btn: px(16), colHead: px(12), enSub: px(12), time: px(15),
+        timeCol: `${Math.round(sp(15) * 4.9)}px`
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

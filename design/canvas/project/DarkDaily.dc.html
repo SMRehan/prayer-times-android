@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dark: daily screens</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=Noto+Nastaliq+Urdu:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 2190px; height: 1004px; box-sizing: border-box; display: flex; align-items: flex-start; gap: 40px; padding: 40px; background: oklch(26% 0.012 175); color: oklch(93% 0.008 170); font-family: 'IBM Plex Sans', sans-serif">
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <span style="min-height: 28px; font-size: 18px; font-weight: 600">Today, Night</span>
+    <dc-import name="Main" theme="night" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <span style="min-height: 28px; font-size: 18px; font-weight: 600">Calendar, month</span>
+    <dc-import name="Calendar" theme="night" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <span style="min-height: 28px; font-size: 18px; font-weight: 600">Calendar, year</span>
+    <dc-import name="TrackerYear" theme="dark" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <span style="min-height: 28px; font-size: 18px; font-weight: 600">Calendar, week</span>
+    <dc-import name="CalendarWeek" theme="night" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <span style="min-height: 28px; font-size: 18px; font-weight: 600">Qibla</span>
+    <dc-import name="Qibla" theme="dark" hint-size="390px,844px"></dc-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2190,"height":1004}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

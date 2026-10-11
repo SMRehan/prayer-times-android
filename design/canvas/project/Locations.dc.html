@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Locations</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:var(--link)}
+</style>
+</helmet>
+<div style="--link: {{ linkColor }}; width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: {{ c.k0 }}; color: {{ c.k1 }}; font-family: 'IBM Plex Sans', sans-serif; overflow: hidden">
+  <header style="display: flex; align-items: center; gap: 4px; height: 60px; padding: 0 8px">
+    <a href="Main.dc.html" aria-label="Back" style="display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; color: {{ c.k1 }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+    <h1 style="flex: 1; margin: 0; font-size: 20px; font-weight: 600">Locations</h1>
+    <a href="LocationSearch.dc.html" aria-label="Add a location" style="display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; color: {{ c.k1 }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></a>
+  </header>
+
+  <section aria-label="Current location" style="display: flex; flex-direction: column; gap: 12px; margin: 0 16px; padding: 16px; border-radius: 20px; background: {{ c.k2 }}; color: {{ c.k3 }}">
+    <div style="display: flex; align-items: flex-start; gap: 10px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-top: 3px"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+      <div style="flex: 1; display: flex; flex-direction: column">
+        <span style="font-size: 17px; font-weight: 600">Karachi</span>
+        <span style="font-size: 12px; color: {{ c.k4 }}">Current location</span>
+        <span style="font-size: 12px; color: {{ c.k4 }}">24.86° N, 67.00° E, GMT+5</span>
+        <span style="font-size: 12px; color: {{ c.k4 }}">Karachi method, earlier Asr</span>
+      </div>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 10px 6px; border-radius: 14px; background: {{ c.k5 }}; text-align: center; font-variant-numeric: tabular-nums">
+      <sc-for list="{{ now }}" as="p" hint-placeholder-count="5">
+        <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: {{ c.k4 }}">{{ p.n }}</span><span style="font-size: 14px; font-weight: 600">{{ p.t }}</span></span>
+      </sc-for>
+    </div>
+  </section>
+
+  <div style="display: flex; align-items: center; gap: 12px; min-height: 68px; padding: 0 20px; border-bottom: 1px solid {{ c.k6 }}">
+    <div style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 500">Update automatically</span><span style="font-size: 13px; color: {{ c.k7 }}">Checks your location 30 min before each prayer</span></div>
+    <button role="switch" aria-checked="true" aria-label="Update automatically" style="position: relative; width: 52px; height: 32px; border: none; border-radius: 16px; background: {{ c.k2 }}; cursor: pointer; padding: 0"><span style="position: absolute; top: 4px; left: 24px; width: 24px; height: 24px; border-radius: 12px; background: {{ c.k3 }}"></span></button>
+  </div>
+
+  <section aria-label="Saved" style="display: flex; flex-direction: column; padding: 14px 16px 0; gap: 8px">
+    <h2 style="margin: 0 4px; font-size: 13px; font-weight: 600; color: {{ c.k8 }}">Saved</h2>
+    <sc-for list="{{ saved }}" as="s" hint-placeholder-count="3">
+      <a href="#use" style="display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 18px; background: {{ c.k9 }}; border: 1px solid {{ c.k6 }}; text-decoration: none; color: inherit">
+        <span style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 15px; font-weight: 600">{{ s.name }}</span><span style="font-size: 12px; color: {{ c.k7 }}">{{ s.note }}</span></span>
+        <span style="display: flex; justify-content: space-between; font-size: 13px; font-variant-numeric: tabular-nums; color: {{ c.k10 }}">{{ s.times }}</span>
+      </a>
+    </sc-for>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  _rv() {
+    return {
+      now: [
+        { n: 'Fajr', t: '5:11' }, { n: 'Dhuhr', t: '12:19' }, { n: 'Asr', t: '3:41' }, { n: 'Maghrib', t: '6:11' }, { n: 'Isha', t: '7:27' }
+      ],
+      saved: [
+        { name: 'Lahore', note: 'GMT+5 · 1,030 km', times: '[saved city times]' },
+        { name: 'Makkah', note: 'GMT+3 · Umm al-Qura', times: '[saved city times]' },
+        { name: '[YOUR MASJID]', note: 'Jamaat timetable (CSV)', times: '[imported times]' }
+      ]
+    };
+  }
+
+  $dk(lit) {
+    // Light literal -> dark token (DESIGN.md §3). L ending in .9 or under 20% is kept as is.
+    const m = /oklch\(([\d.]+)% ([\d.]+) ([\d.]+)( \/ [\d.]+)?\)/.exec(lit);
+    if (!m) return lit;
+    const L = parseFloat(m[1]); const C = parseFloat(m[2]); const H = parseFloat(m[3]); const a = m[4] || '';
+    if (/\.9$/.test(m[1]) || L < 20) return lit;
+    const o = (l, c, h) => `oklch(${l}% ${c} ${h}${a})`;
+    if (C >= 0.05) {
+      if (H >= 60 && H <= 90) return L >= 80 && C >= 0.1 ? lit : L >= 85 ? o(34, 0.06, 75) : o(80, 0.13, 80);
+      if (H >= 20 && H <= 40) return o(72, 0.14, 30);
+      if (H >= 130 && H <= 180) return L <= 50 ? o(74, 0.09, 165) : L < 80 ? o(52, 0.06, 165) : o(30, 0.05, 165);
+    }
+    if (L >= 30 && L <= 36 && C >= 0.03) return o(74, 0.09, 165);
+    if (L >= 99) return o(23, 0.014, 175);
+    if (L >= 97) return o(19, 0.012, 175);
+    if (L >= 93) return o(27, 0.014, 175);
+    if (L >= 88) return o(31, 0.012, 175);
+    if (L >= 80) return o(35, 0.02, 175);
+    if (L >= 58) return o(57, 0.015, 175);
+    if (L >= 50) return o(62, 0.015, 175);
+    if (L > 36) return o(76, 0.015, 170);
+    if (L > 30) return o(88, 0.01, 170);
+    return o(93, 0.008, 170);
+  }
+  $dkAll(v) {
+    if (typeof v === 'string') return v.replace(/oklch\([^)]*\)/g, (x) => this.$dk(x));
+    if (Array.isArray(v)) return v.map((x) => this.$dkAll(x));
+    if (v && typeof v === 'object') { const r = {}; for (const k of Object.keys(v)) r[k] = this.$dkAll(v[k]); return r; }
+    return v;
+  }
+  renderVals() {
+    const dark = (this.props.theme ?? 'light') === 'dark';
+    const v = this._rv();
+    const C = ["oklch(97.5% 0.006 170)", "oklch(24% 0.02 175)", "oklch(33% 0.035 175)", "oklch(97% 0.008 170)", "oklch(86% 0.02 170)", "oklch(38% 0.035 175)", "oklch(91% 0.01 170)", "oklch(42% 0.02 175)", "oklch(40% 0.02 175)", "oklch(99.3% 0.003 170)", "oklch(35% 0.02 175)"];
+    const c = {};
+    C.forEach((lit, i) => { c['k' + i] = dark ? this.$dk(lit) : lit; });
+    const out = dark ? this.$dkAll(v) : v;
+    return { ...out, c, navTheme: dark ? 'night' : 'classic', linkColor: dark ? 'oklch(80% 0.07 165)' : 'oklch(33% 0.035 175)' };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Watch app</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=Noto+Nastaliq+Urdu:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 360px; height: 360px; display: flex; align-items: center; justify-content: center; background: oklch(93% 0.01 170); font-family: 'IBM Plex Sans', sans-serif">
+  <section aria-label="Watch app, current prayer" style="width: 360px; height: 360px; border-radius: 50%; box-sizing: border-box; background: oklch(15% 0.01 175); color: oklch(95% 0.006 170); display: flex; flex-direction: column; align-items: center; padding-top: 24px; overflow: hidden">
+    <span style="font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums">{{ d.clock }}</span>
+    <sc-if value="{{ urdu }}" hint-placeholder-val="{{ true }}">
+      <span lang="ur" dir="rtl" style="font-family: 'Noto Nastaliq Urdu', serif; font-size: 30px; line-height: 2; font-weight: 600">{{ d.curUr }}</span>
+    </sc-if>
+    <sc-if value="{{ english }}" hint-placeholder-val="{{ false }}">
+      <span style="font-size: 28px; line-height: 1.5; font-weight: 600; letter-spacing: -0.01em; padding-block: 6px">{{ d.curEn }}</span>
+    </sc-if>
+    <span style="font-size: 17px; font-weight: 600; color: oklch(84% 0.12 80); font-variant-numeric: tabular-nums">Jamaat {{ d.jam }} · {{ d.mins }} min</span>
+    <span style="font-size: 13px; color: oklch(78% 0.015 170); font-variant-numeric: tabular-nums">Silent from {{ d.silentFrom }}</span>
+    <div role="list" aria-label="Next prayers" style="display: flex; flex-direction: column; margin-top: 8px; width: 210px">
+      <sc-for list="{{ next }}" as="n" hint-placeholder-count="2">
+        <div role="listitem" style="display: flex; align-items: center; justify-content: space-between; min-height: 32px">
+          <sc-if value="{{ urdu }}" hint-placeholder-val="{{ true }}">
+            <span lang="ur" dir="rtl" style="font-family: 'Noto Nastaliq Urdu', serif; font-size: 15px; line-height: 2; color: oklch(86% 0.012 170)">{{ n.ur }}</span>
+          </sc-if>
+          <sc-if value="{{ english }}" hint-placeholder-val="{{ false }}">
+            <span style="font-size: 14px; color: oklch(86% 0.012 170)">{{ n.en }}</span>
+          </sc-if>
+          <span style="display: flex; align-items: baseline; gap: 6px; font-variant-numeric: tabular-nums">
+            <span style="font-size: 12px; color: oklch(72% 0.015 170)">adhan {{ n.start }}</span>
+            <span style="font-size: 15px; font-weight: 600">{{ n.jam }}</span>
+          </span>
+        </div>
+      </sc-for>
+    </div>
+    <button style="display: flex; align-items: center; gap: 8px; margin-top: 8px; min-height: 48px; padding: 0 24px; border: none; border-radius: 24px; background: oklch(74% 0.09 165); color: oklch(18% 0.02 175); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+      Prayed
+    </button>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"titles":{"editor":"enum","options":["urdu","english"],"default":"urdu"},"data":{"editor":"enum","options":["demo","worst"],"default":"demo"},"$preview":{"width":360,"height":360}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const worst = (this.props.data ?? 'demo') === 'worst';
+    const urdu = (this.props.titles ?? 'urdu') === 'urdu';
+    const d = worst
+      ? { clock: '5:08', curUr: 'مغرب', curEn: 'Maghrib', jam: '5:09', mins: 1, silentFrom: '5:08' }
+      : { clock: '3:48', curUr: 'عصر', curEn: 'Asr', jam: '3:55', mins: 7, silentFrom: '3:53' };
+    const next = worst
+      ? [{ ur: 'عشاء', en: 'Isha', start: '6:30', jam: '6:45' }, { ur: 'فجر', en: 'Fajr', start: '5:52', jam: '6:05' }]
+      : [{ ur: 'مغرب', en: 'Maghrib', start: '6:11', jam: '6:16' }, { ur: 'عشاء', en: 'Isha', start: '7:27', jam: '7:40' }];
+    return { d, next, urdu, english: !urdu };
+  }
+}
+</script>
+</body>
+</html>

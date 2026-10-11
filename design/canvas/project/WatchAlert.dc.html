@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Watch alerts</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=Noto+Nastaliq+Urdu:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 800px; height: 440px; box-sizing: border-box; display: flex; align-items: flex-start; justify-content: center; gap: 40px; padding: 24px 40px 0; background: oklch(93% 0.01 170); color: oklch(24% 0.02 175); font-family: 'IBM Plex Sans', sans-serif">
+  <div style="display: flex; flex-direction: column; align-items: center; gap: 12px">
+    <span style="font-size: 14px; font-weight: 600">Adhan alert, full screen</span>
+    <section aria-label="Watch, adhan alert" style="position: relative; width: 360px; height: 360px; box-sizing: border-box; border-radius: 50%; background: oklch(15% 0.01 175); color: oklch(95% 0.006 170); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; overflow: hidden">
+      <span style="font-size: 13px; color: oklch(78% 0.015 170)">Adhan, 3:41 PM</span>
+      <span lang="ur" dir="rtl" style="font-family: 'Noto Nastaliq Urdu', serif; font-size: 44px; line-height: 2; font-weight: 600">عصر</span>
+      <span style="font-size: 16px; font-weight: 600; color: oklch(84% 0.12 80); font-variant-numeric: tabular-nums">Jamaat 3:55, in 14 min</span>
+      <div style="display: flex; gap: 8px; margin-top: 16px"><button style="display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; border: none; border-radius: 24px; background: oklch(74% 0.09 165); color: oklch(18% 0.02 175); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Stop</button><button style="display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; border: none; border-radius: 24px; background: oklch(24% 0.012 175); color: oklch(95% 0.006 170); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Snooze</button></div>
+      <span style="margin-top: 10px; font-size: 12px; color: oklch(78% 0.015 170)">Cover the screen to stop</span>
+    </section>
+  </div>
+  <div style="display: flex; flex-direction: column; align-items: center; gap: 12px">
+    <span style="font-size: 14px; font-weight: 600">Jamaat heads-up</span>
+    <section aria-label="Watch, jamaat heads-up notification" style="position: relative; width: 360px; height: 360px; box-sizing: border-box; border-radius: 50%; background: oklch(15% 0.01 175); color: oklch(95% 0.006 170); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; overflow: hidden">
+      <span style="display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 20px; background: oklch(24% 0.012 175); color: oklch(84% 0.12 80)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M5 21V11a7 7 0 0 1 14 0v10M3 21h18M12 4V2"/></svg></span>
+      <span style="display: flex; align-items: baseline; gap: 8px; margin-top: 6px"><span lang="ur" dir="rtl" style="font-family: 'Noto Nastaliq Urdu', serif; font-size: 20px; line-height: 2; font-weight: 600">عصر</span><span style="font-size: 17px; font-weight: 600">Jamaat in 10 min</span></span>
+      <span style="font-size: 13px; color: oklch(78% 0.015 170); font-variant-numeric: tabular-nums">Silent 3:53 to 4:10</span>
+      <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 14px"><button style="display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; width: 200px; padding: 0 20px; border: none; border-radius: 24px; background: oklch(24% 0.012 175); color: oklch(95% 0.006 170); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Snooze 5 min</button><button style="display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; width: 200px; padding: 0 20px; border: none; border-radius: 24px; background: oklch(24% 0.012 175); color: oklch(95% 0.006 170); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Skip silence</button></div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":800,"height":440}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

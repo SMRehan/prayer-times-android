@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Today in each theme</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=Noto+Nastaliq+Urdu:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 2190px; height: 1004px; box-sizing: border-box; display: flex; align-items: flex-start; gap: 40px; padding: 40px; background: oklch(93% 0.01 170); color: oklch(24% 0.02 175); font-family: 'IBM Plex Sans', sans-serif">
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 40px"><span style="font-size: 18px; font-weight: 600">Classic</span><span style="font-size: 13px; color: oklch(43% 0.02 175)">Green-teal header, the default</span></div>
+    <dc-import name="Main" theme="classic" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 40px"><span style="font-size: 18px; font-weight: 600">White</span><span style="font-size: 13px; color: oklch(43% 0.02 175)">Light, no coloured header</span></div>
+    <dc-import name="Main" theme="white" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 40px"><span style="font-size: 18px; font-weight: 600">Dynamic</span><span style="font-size: 13px; color: oklch(43% 0.02 175)">From your wallpaper; sample is moss</span></div>
+    <dc-import name="Main" theme="dynamic" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 40px"><span style="font-size: 18px; font-weight: 600">Night</span><span style="font-size: 13px; color: oklch(43% 0.02 175)">Dark slate, for evenings</span></div>
+    <dc-import name="Main" theme="night" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 40px"><span style="font-size: 18px; font-weight: 600">Black</span><span style="font-size: 13px; color: oklch(43% 0.02 175)">For OLED screens, never pure black</span></div>
+    <dc-import name="Main" theme="black" hint-size="390px,844px"></dc-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2190,"height":1004}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Calendar, year</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=Noto+Nastaliq+Urdu:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="--link: {{ linkColor }}; width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: {{ c.k0 }}; color: {{ c.k1 }}; font-family: 'IBM Plex Sans', sans-serif; overflow: hidden">
+
+  <header style="flex-shrink: 0; display: flex; flex-direction: column; gap: 12px; padding: 16px 16px 8px">
+    <h1 style="margin: 0; padding-inline: 4px; font-size: 22px; line-height: 1.25; font-weight: 600; letter-spacing: -0.01em">Calendar</h1>
+    <a href="MakeUp.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: 12px; background: {{ c.k4 }}; border: 1px solid {{ c.k9 }}; color: {{ c.k1 }}; text-decoration: none">
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink: 0"><circle cx="12" cy="12" r="10" fill="none" stroke="{{ c.k8 }}" stroke-width="2" stroke-dasharray="3 3"/><path d="M9 9l6 6M15 9l-6 6" stroke="{{ c.k8 }}" stroke-width="2" stroke-linecap="round"/></svg>
+      <span style="flex: 1; font-size: 14px; font-weight: 600">2 prayers to make up</span>
+      <span style="font-size: 13px; color: {{ c.k3 }}">Fajr, Isha</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex-shrink: 0; color: {{ c.k3 }}"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+    <div role="tablist" aria-label="View" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 16px; background: {{ c.k2 }}">
+      <a href="CalendarWeek.dc.html" role="tab" aria-selected="false" style="display: flex; align-items: center; justify-content: center; min-height: 40px; border-radius: 12px; color: {{ c.k3 }}; font-size: 14px; font-weight: 500; text-decoration: none">Week</a>
+      <a href="Calendar.dc.html" role="tab" aria-selected="false" style="display: flex; align-items: center; justify-content: center; min-height: 40px; border-radius: 12px; color: {{ c.k3 }}; font-size: 14px; font-weight: 500; text-decoration: none">Month</a>
+      <a href="TrackerYear.dc.html" role="tab" aria-selected="true" style="display: flex; align-items: center; justify-content: center; min-height: 40px; border-radius: 12px; background: {{ c.k4 }}; color: {{ c.k1 }}; font-size: 14px; font-weight: 600; text-decoration: none">Year</a>
+    </div>
+  </header>
+
+  <div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; padding: 8px 16px 16px">
+    <div style="display: flex; align-items: baseline; justify-content: space-between; padding-inline: 4px">
+      <span style="font-size: 17px; font-weight: 600">2026 so far</span>
+      <span style="font-size: 13px; color: {{ c.k3 }}">{{ onTimeShare }} on time or with jamaat</span>
+    </div>
+
+    <div role="radiogroup" aria-label="Show the year as" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+      <sc-for list="{{ views }}" as="v" hint-placeholder-count="3">
+        <button role="radio" aria-checked="{{ v.checked }}" onClick="{{ v.pick }}" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 64px; padding: 8px 4px; border-radius: 12px; border: {{ v.border }}; background: {{ c.k4 }}; color: inherit; font: inherit; cursor: pointer">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ v.d }}"/></svg>
+          <span style="font-size: 13px; font-weight: {{ v.weight }}">{{ v.label }}</span>
+        </button>
+      </sc-for>
+    </div>
+
+    <sc-if value="{{ isMonths }}" hint-placeholder-val="{{ true }}">
+      <section aria-label="Month by month" style="display: flex; flex-direction: column; gap: 4px">
+        <sc-for list="{{ months }}" as="m" hint-placeholder-count="10">
+          <div role="img" aria-label="{{ m.aria }}" style="display: grid; grid-template-columns: 40px minmax(0, 1fr) 44px; align-items: center; gap: 12px; min-height: 32px">
+            <span style="font-size: 13px; color: {{ c.k3 }}">{{ m.name }}</span>
+            <span style="display: flex; height: 12px; border-radius: 6px; overflow: hidden; gap: 2px">
+              <span style="width: {{ m.j }}; background: {{ c.k5 }}"></span>
+              <span style="width: {{ m.o }}; background: {{ c.k6 }}"></span>
+              <span style="width: {{ m.l }}; background: {{ c.k7 }}"></span>
+              <span style="width: {{ m.x }}; background: {{ c.k8 }}"></span>
+            </span>
+            <span style="text-align: end; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums">{{ m.share }}</span>
+          </div>
+        </sc-for>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{ isCalendar }}" hint-placeholder-val="{{ false }}">
+      <section aria-label="Every day" style="display: flex; flex-direction: column; gap: 3px">
+        <sc-for list="{{ heat }}" as="r" hint-placeholder-count="10">
+          <div role="img" aria-label="{{ r.aria }}" style="display: grid; grid-template-columns: 36px repeat(31, minmax(0, 1fr)); align-items: center; gap: 1px">
+            <span style="font-size: 12px; color: {{ c.k3 }}">{{ r.name }}</span>
+            <sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="31">
+              <span style="height: 18px; border-radius: 2px; background: {{ c }}"></span>
+            </sc-for>
+          </div>
+        </sc-for>
+        <div style="display: flex; align-items: center; gap: 4px; margin-top: 8px; font-size: 12px; color: {{ c.k3 }}">
+          <span style="margin-inline-end: 4px">Prayers on time a day</span>
+          <sc-for list="{{ ramp }}" as="c" hint-placeholder-count="6">
+            <span style="display: flex; flex-direction: column; align-items: center; gap: 2px"><span style="width: 18px; height: 14px; border-radius: 2px; background: {{ c.bg }}"></span><span>{{ c.n }}</span></span>
+          </sc-for>
+        </div>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{ isPrayers }}" hint-placeholder-val="{{ false }}">
+      <section aria-label="Prayer by prayer" style="display: flex; flex-direction: column; gap: 8px">
+        <sc-for list="{{ prayers }}" as="p" hint-placeholder-count="5">
+          <div role="img" aria-label="{{ p.aria }}" style="display: flex; flex-direction: column; gap: 4px; padding: 8px 0; border-bottom: 1px solid {{ c.k9 }}">
+            <div style="display: flex; align-items: baseline; justify-content: space-between">
+              <span style="display: flex; align-items: baseline; gap: 8px"><span lang="ur" dir="rtl" style="font-family: 'Noto Nastaliq Urdu', serif; font-size: 19px; line-height: 2">{{ p.ur }}</span><span style="font-size: 12px; color: {{ c.k3 }}">{{ p.en }}</span></span>
+              <span style="font-size: 13px; color: {{ c.k3 }}; font-variant-numeric: tabular-nums">{{ p.jamShare }} with jamaat</span>
+            </div>
+            <span style="display: flex; height: 12px; border-radius: 6px; overflow: hidden; gap: 2px">
+              <span style="width: {{ p.j }}; background: {{ c.k5 }}"></span>
+              <span style="width: {{ p.o }}; background: {{ c.k6 }}"></span>
+              <span style="width: {{ p.l }}; background: {{ c.k7 }}"></span>
+              <span style="width: {{ p.x }}; background: {{ c.k8 }}"></span>
+            </span>
+          </div>
+        </sc-for>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{ showBarLegend }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-wrap: wrap; gap: 8px 16px; padding-inline: 4px; font-size: 12px; color: {{ c.k3 }}">
+        <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 14px; height: 10px; border-radius: 3px; background: {{ c.k5 }}"></span>Jamaat</span>
+        <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 14px; height: 10px; border-radius: 3px; background: {{ c.k6 }}"></span>On time</span>
+        <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 14px; height: 10px; border-radius: 3px; background: {{ c.k7 }}"></span>Late</span>
+        <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 14px; height: 10px; border-radius: 3px; background: {{ c.k8 }}"></span>Missed</span>
+      </div>
+    </sc-if>
+    <p style="margin: 0; padding-inline: 4px; font-size: 12px; color: {{ c.k3 }}">The view you pick is remembered. Missed prayers you make up move to "made up" in Week and Month.</p>
+  </div>
+
+  <dc-import name="Nav" theme="{{ navTheme }}" active="calendar" hint-size="390px,72px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"view":{"editor":"enum","options":["months","calendar","prayers"],"default":"months"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  _rv() {
+    const view = (this.state && this.state.view) || this.props.view || 'months';
+    const pct = (n, t) => `${Math.round((n / t) * 1000) / 10}%`;
+    const share = (a, t) => `${Math.round((a / t) * 100)}%`;
+    const M = [
+      ['Jan', 71, 58, 15, 11], ['Feb', 76, 49, 9, 6], ['Mar', 98, 44, 8, 5], ['Apr', 80, 51, 12, 7], ['May', 77, 56, 13, 9],
+      ['Jun', 69, 60, 14, 7], ['Jul', 74, 57, 16, 8], ['Aug', 83, 52, 13, 7], ['Sep', 88, 46, 11, 5], ['Oct', 27, 12, 2, 1]
+    ];
+    const months = M.map(([name, j, o, l, x]) => {
+      const t = j + o + l + x;
+      return {
+        name, j: pct(j, t), o: pct(o, t), l: pct(l, t), x: pct(x, t), share: share(j + o, t),
+        aria: `${name}: ${j} with jamaat, ${o} on time, ${l} late, ${x} missed`
+      };
+    });
+    const tot = M.reduce((a, r) => [a[0] + r[1] + r[2], a[1] + r[1] + r[2] + r[3] + r[4]], [0, 0]);
+    const rampCols = ['oklch(93% 0.012 170)', 'oklch(88% 0.03 165)', 'oklch(78% 0.05 165)', 'oklch(66% 0.06 165)', 'oklch(52% 0.06 165)', 'oklch(38% 0.06 165)'];
+    const days = [31, 28, 31, 30, 31, 30, 31, 31, 30, 9];
+    let seed = 7;
+    const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+    const heat = M.map(([name], i) => {
+      const cells = [];
+      let sum = 0;
+      for (let d = 0; d < 31; d++) {
+        if (d >= days[i]) { cells.push('transparent'); continue; }
+        const r = rnd();
+        const n = r < 0.04 ? 2 : r < 0.12 ? 3 : r < 0.35 ? 4 : 5;
+        sum += n;
+        cells.push(rampCols[n]);
+      }
+      return { name, cells, aria: `${name}: on average ${Math.round((sum / days[i]) * 10) / 10} of 5 prayers on time a day` };
+    });
+    const P = [['فجر', 'Fajr', 120, 98, 38, 26], ['ظہر', "Dhuhr and Jumu'ah", 160, 90, 20, 12], ['عصر', 'Asr', 150, 95, 25, 12], ['مغرب', 'Maghrib', 190, 75, 8, 9], ['عشاء', 'Isha', 123, 127, 22, 10]];
+    const prayers = P.map(([ur, en, j, o, l, x]) => {
+      const t = j + o + l + x;
+      return { ur, en, j: pct(j, t), o: pct(o, t), l: pct(l, t), x: pct(x, t), jamShare: share(j, t), aria: `${en}: ${j} with jamaat, ${o} on time, ${l} late, ${x} missed` };
+    });
+    const views = [
+      ['months', 'Months', 'M4 20V10M10 20V4M16 20v-7M22 20H2'],
+      ['calendar', 'Every day', 'M4 4h4v4H4zM10 4h4v4h-4zM16 4h4v4h-4zM4 10h4v4H4zM10 10h4v4h-4zM16 10h4v4h-4zM4 16h4v4H4zM10 16h4v4h-4z'],
+      ['prayers', 'By prayer', 'M4 6h16M4 12h10M4 18h13']
+    ].map(([id, label, d]) => ({
+      label, d,
+      checked: view === id ? 'true' : 'false',
+      border: view === id ? '2px solid oklch(33% 0.035 175)' : '1px solid oklch(90% 0.01 170)',
+      weight: view === id ? 600 : 500,
+      pick: () => this.setState({ view: id })
+    }));
+    return {
+      views, months, heat, prayers,
+      ramp: rampCols.map((bg, n) => ({ bg, n: String(n) })),
+      isMonths: view === 'months', isCalendar: view === 'calendar', isPrayers: view === 'prayers',
+      showBarLegend: view !== 'calendar',
+      onTimeShare: share(tot[0], tot[1])
+    };
+  }
+
+  $dk(lit) {
+    // Light literal -> dark token (DESIGN.md §3). L ending in .9 or under 20% is kept as is.
+    const m = /oklch\(([\d.]+)% ([\d.]+) ([\d.]+)( \/ [\d.]+)?\)/.exec(lit);
+    if (!m) return lit;
+    const L = parseFloat(m[1]); const C = parseFloat(m[2]); const H = parseFloat(m[3]); const a = m[4] || '';
+    if (/\.9$/.test(m[1]) || L < 20) return lit;
+    const o = (l, c, h) => `oklch(${l}% ${c} ${h}${a})`;
+    if (C >= 0.05) {
+      if (H >= 60 && H <= 90) return L >= 80 && C >= 0.1 ? lit : L >= 85 ? o(34, 0.06, 75) : o(80, 0.13, 80);
+      if (H >= 20 && H <= 40) return o(72, 0.14, 30);
+      if (H >= 130 && H <= 180) return L <= 50 ? o(74, 0.09, 165) : L < 80 ? o(52, 0.06, 165) : o(30, 0.05, 165);
+    }
+    if (L >= 30 && L <= 36 && C >= 0.03) return o(74, 0.09, 165);
+    if (L >= 99) return o(23, 0.014, 175);
+    if (L >= 97) return o(19, 0.012, 175);
+    if (L >= 93) return o(27, 0.014, 175);
+    if (L >= 88) return o(31, 0.012, 175);
+    if (L >= 80) return o(35, 0.02, 175);
+    if (L >= 58) return o(57, 0.015, 175);
+    if (L >= 50) return o(62, 0.015, 175);
+    if (L > 36) return o(76, 0.015, 170);
+    if (L > 30) return o(88, 0.01, 170);
+    return o(93, 0.008, 170);
+  }
+  $dkAll(v) {
+    if (typeof v === 'string') return v.replace(/oklch\([^)]*\)/g, (x) => this.$dk(x));
+    if (Array.isArray(v)) return v.map((x) => this.$dkAll(x));
+    if (v && typeof v === 'object') { const r = {}; for (const k of Object.keys(v)) r[k] = this.$dkAll(v[k]); return r; }
+    return v;
+  }
+  renderVals() {
+    const dark = (this.props.theme ?? 'light') === 'dark';
+    const v = this._rv();
+    const C = ["oklch(97.5% 0.006 170)", "oklch(24% 0.02 175)", "oklch(93% 0.012 170)", "oklch(43% 0.02 175)", "oklch(99.3% 0.003 170)", "oklch(38% 0.06 165)", "oklch(70% 0.06 165)", "oklch(78% 0.12 75)", "oklch(58% 0.15 30)", "oklch(90% 0.01 170)"];
+    const c = {};
+    C.forEach((lit, i) => { c['k' + i] = dark ? this.$dk(lit) : lit; });
+    const out = dark ? this.$dkAll(v) : v;
+    return { ...out, c, navTheme: dark ? 'night' : 'classic', linkColor: dark ? 'oklch(80% 0.07 165)' : 'oklch(33% 0.035 175)' };
+  }
+}
+</script>
+</body>
+</html>

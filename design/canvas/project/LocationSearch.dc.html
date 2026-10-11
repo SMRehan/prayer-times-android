@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Search a city</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:var(--link)}
+</style>
+</helmet>
+<div style="--link: {{ linkColor }}; width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: {{ c.k0 }}; color: {{ c.k1 }}; font-family: 'IBM Plex Sans', sans-serif; overflow: hidden">
+  <div style="display: flex; align-items: center; gap: 4px; padding: 12px 12px 8px 8px">
+    <a href="Locations.dc.html" aria-label="Back" style="display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; color: {{ c.k1 }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+    <label for="q" style="position: absolute; left: -9999px">Search a city</label>
+    <input id="q" type="search" value="Lah" style="flex: 1; height: 48px; padding: 0 16px; border-radius: 24px; border: 1.5px solid {{ c.k2 }}; background: {{ c.k3 }}; color: inherit; font: inherit; font-size: 16px">
+  </div>
+
+  <div style="display: flex; flex-direction: column">
+    <a href="#gps" style="display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 0 20px; text-decoration: none; color: inherit; font-size: 15px; font-weight: 500">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{ c.k2 }}" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+      Use my current location
+    </a>
+    <a href="#map" style="display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 0 20px; text-decoration: none; color: inherit; font-size: 15px; font-weight: 500">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{ c.k2 }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>
+      Pick on the map
+    </a>
+    <a href="#coords" style="display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 0 20px; border-bottom: 1px solid {{ c.k4 }}; text-decoration: none; color: inherit; font-size: 15px; font-weight: 500">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{ c.k2 }}" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9h16M4 15h16M10 3L8 21M16 3l-2 18"/></svg>
+      Enter coordinates
+    </a>
+  </div>
+
+  <section aria-label="Results" style="display: flex; flex-direction: column; padding-top: 6px">
+    <h2 style="margin: 0; padding: 8px 20px; font-size: 13px; font-weight: 600; color: {{ c.k5 }}">Cities</h2>
+    <sc-for list="{{ results }}" as="r" hint-placeholder-count="5">
+      <a href="#pick" style="display: flex; flex-direction: column; justify-content: center; min-height: 58px; padding: 0 20px; text-decoration: none; color: inherit">
+        <span style="font-size: 16px; font-weight: 500">{{ r.city }}</span>
+        <span style="font-size: 13px; color: {{ c.k6 }}">{{ r.region }}</span>
+      </a>
+    </sc-for>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  _rv() {
+    return {
+      results: [
+        { city: 'Lahore', region: 'Punjab, Pakistan' },
+        { city: 'Lahore Cantonment', region: 'Punjab, Pakistan' },
+        { city: 'Lahij', region: 'Lahij, Yemen' },
+        { city: 'Lahad Datu', region: 'Sabah, Malaysia' },
+        { city: 'Lahti', region: 'Päijät-Häme, Finland' }
+      ]
+    };
+  }
+
+  $dk(lit) {
+    // Light literal -> dark token (DESIGN.md §3). L ending in .9 or under 20% is kept as is.
+    const m = /oklch\(([\d.]+)% ([\d.]+) ([\d.]+)( \/ [\d.]+)?\)/.exec(lit);
+    if (!m) return lit;
+    const L = parseFloat(m[1]); const C = parseFloat(m[2]); const H = parseFloat(m[3]); const a = m[4] || '';
+    if (/\.9$/.test(m[1]) || L < 20) return lit;
+    const o = (l, c, h) => `oklch(${l}% ${c} ${h}${a})`;
+    if (C >= 0.05) {
+      if (H >= 60 && H <= 90) return L >= 80 && C >= 0.1 ? lit : L >= 85 ? o(34, 0.06, 75) : o(80, 0.13, 80);
+      if (H >= 20 && H <= 40) return o(72, 0.14, 30);
+      if (H >= 130 && H <= 180) return L <= 50 ? o(74, 0.09, 165) : L < 80 ? o(52, 0.06, 165) : o(30, 0.05, 165);
+    }
+    if (L >= 30 && L <= 36 && C >= 0.03) return o(74, 0.09, 165);
+    if (L >= 99) return o(23, 0.014, 175);
+    if (L >= 97) return o(19, 0.012, 175);
+    if (L >= 93) return o(27, 0.014, 175);
+    if (L >= 88) return o(31, 0.012, 175);
+    if (L >= 80) return o(35, 0.02, 175);
+    if (L >= 58) return o(57, 0.015, 175);
+    if (L >= 50) return o(62, 0.015, 175);
+    if (L > 36) return o(76, 0.015, 170);
+    if (L > 30) return o(88, 0.01, 170);
+    return o(93, 0.008, 170);
+  }
+  $dkAll(v) {
+    if (typeof v === 'string') return v.replace(/oklch\([^)]*\)/g, (x) => this.$dk(x));
+    if (Array.isArray(v)) return v.map((x) => this.$dkAll(x));
+    if (v && typeof v === 'object') { const r = {}; for (const k of Object.keys(v)) r[k] = this.$dkAll(v[k]); return r; }
+    return v;
+  }
+  renderVals() {
+    const dark = (this.props.theme ?? 'light') === 'dark';
+    const v = this._rv();
+    const C = ["oklch(97.5% 0.006 170)", "oklch(24% 0.02 175)", "oklch(33% 0.035 175)", "oklch(99.3% 0.003 170)", "oklch(91% 0.01 170)", "oklch(40% 0.02 175)", "oklch(42% 0.02 175)"];
+    const c = {};
+    C.forEach((lit, i) => { c['k' + i] = dark ? this.$dk(lit) : lit; });
+    const out = dark ? this.$dkAll(v) : v;
+    return { ...out, c, navTheme: dark ? 'night' : 'classic', linkColor: dark ? 'oklch(80% 0.07 165)' : 'oklch(33% 0.035 175)' };
+  }
+}
+</script>
+</body>
+</html>

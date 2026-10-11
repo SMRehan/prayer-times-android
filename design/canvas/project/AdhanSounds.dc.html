@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Adhan sounds</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=Noto+Nastaliq+Urdu:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:var(--link)}
+</style>
+</helmet>
+<div style="--link: {{ linkColor }}; width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: {{ c.k0 }}; color: {{ c.k1 }}; font-family: 'IBM Plex Sans', sans-serif; overflow: hidden">
+  <header style="display: flex; align-items: center; gap: 4px; height: 60px; padding: 0 8px">
+    <a href="Notifications.dc.html" aria-label="Back" style="display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; color: {{ c.k1 }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+    <div style="display: flex; align-items: baseline; gap: 8px"><h1 style="margin: 0; font-size: 20px; font-weight: 600">Sound for</h1><span lang="ur" dir="rtl" style="font-family: 'Noto Nastaliq Urdu', serif; font-size: 20px; line-height: 1.5">عصر</span></div>
+  </header>
+
+  <div role="radiogroup" aria-label="Alert type" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin: 0 16px 14px; padding: 4px; border-radius: 14px; background: {{ c.k2 }}">
+    <button role="radio" aria-checked="true" style="height: 36px; border: none; border-radius: 10px; background: {{ c.k3 }}; color: {{ c.k1 }}; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Adhan</button>
+    <button role="radio" aria-checked="false" style="height: 36px; border: none; border-radius: 10px; background: none; color: {{ c.k4 }}; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer">Beep</button>
+    <button role="radio" aria-checked="false" style="height: 36px; border: none; border-radius: 10px; background: none; color: {{ c.k4 }}; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer">Vibrate</button>
+    <button role="radio" aria-checked="false" style="height: 36px; border: none; border-radius: 10px; background: none; color: {{ c.k4 }}; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer">Silent</button>
+  </div>
+
+  <section aria-label="Adhans" style="display: flex; flex-direction: column; gap: 8px; padding: 0 16px">
+    <sc-for list="{{ sounds }}" as="s" hint-placeholder-count="6">
+      <div style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 18px; background: {{ c.k3 }}; border: {{ s.border }}">
+        <button aria-label="Play {{ s.name }}" style="flex: none; width: 48px; height: 48px; border-radius: 22px; border: none; background: {{ c.k5 }}; color: {{ c.k6 }}; cursor: pointer; display: flex; align-items: center; justify-content: center">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+        <div style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 600">{{ s.name }}</span><span style="font-size: 12px; color: {{ c.k7 }}">{{ s.meta }}</span></div>
+        <sc-if value="{{ s.picked }}" hint-placeholder-val="{{ false }}">
+          <svg width="22" height="22" viewBox="0 0 24 24" role="img" aria-label="Selected"><circle cx="12" cy="12" r="11" fill="{{ c.k8 }}"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="{{ c.k9 }}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </sc-if>
+        <sc-if value="{{ s.download }}" hint-placeholder-val="{{ false }}">
+          <button aria-label="Download {{ s.name }}" style="width: 48px; height: 48px; border: none; background: none; color: {{ c.k10 }}; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
+        </sc-if>
+      </div>
+    </sc-for>
+  </section>
+
+  <div style="display: flex; align-items: center; gap: 12px; min-height: 64px; margin-top: 10px; padding: 0 20px">
+    <div style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 500">Separate Fajr adhan</span><span style="font-size: 12px; color: {{ c.k7 }}">With "prayer is better than sleep"</span></div>
+    <button role="switch" aria-checked="true" aria-label="Separate Fajr adhan" style="position: relative; width: 52px; height: 32px; border: none; border-radius: 16px; background: {{ c.k8 }}; cursor: pointer; padding: 0"><span style="position: absolute; top: 4px; left: 24px; width: 24px; height: 24px; border-radius: 12px; background: {{ c.k11 }}"></span></button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  _rv() {
+    const sounds = [
+      { name: 'Makkah', meta: 'On this phone · 3:40', picked: true },
+      { name: 'Madinah', meta: 'On this phone · 4:05', picked: false },
+      { name: 'Takbeer only', meta: 'On this phone · 0:20', picked: false },
+      { name: '[Adhan recording]', meta: 'Download · 2.1 MB', download: true },
+      { name: '[Adhan recording]', meta: 'Download · 2.6 MB', download: true },
+      { name: 'Phone ringtone', meta: 'Your default notification sound', picked: false }
+    ].map((s) => ({
+      download: false, ...s,
+      border: s.picked ? '1.5px solid oklch(33% 0.035 175)' : '1px solid oklch(91% 0.01 170)'
+    }));
+    return { sounds };
+  }
+
+  $dk(lit) {
+    // Light literal -> dark token (DESIGN.md §3). L ending in .9 or under 20% is kept as is.
+    const m = /oklch\(([\d.]+)% ([\d.]+) ([\d.]+)( \/ [\d.]+)?\)/.exec(lit);
+    if (!m) return lit;
+    const L = parseFloat(m[1]); const C = parseFloat(m[2]); const H = parseFloat(m[3]); const a = m[4] || '';
+    if (/\.9$/.test(m[1]) || L < 20) return lit;
+    const o = (l, c, h) => `oklch(${l}% ${c} ${h}${a})`;
+    if (C >= 0.05) {
+      if (H >= 60 && H <= 90) return L >= 80 && C >= 0.1 ? lit : L >= 85 ? o(34, 0.06, 75) : o(80, 0.13, 80);
+      if (H >= 20 && H <= 40) return o(72, 0.14, 30);
+      if (H >= 130 && H <= 180) return L <= 50 ? o(74, 0.09, 165) : L < 80 ? o(52, 0.06, 165) : o(30, 0.05, 165);
+    }
+    if (L >= 30 && L <= 36 && C >= 0.03) return o(74, 0.09, 165);
+    if (L >= 99) return o(23, 0.014, 175);
+    if (L >= 97) return o(19, 0.012, 175);
+    if (L >= 93) return o(27, 0.014, 175);
+    if (L >= 88) return o(31, 0.012, 175);
+    if (L >= 80) return o(35, 0.02, 175);
+    if (L >= 58) return o(57, 0.015, 175);
+    if (L >= 50) return o(62, 0.015, 175);
+    if (L > 36) return o(76, 0.015, 170);
+    if (L > 30) return o(88, 0.01, 170);
+    return o(93, 0.008, 170);
+  }
+  $dkAll(v) {
+    if (typeof v === 'string') return v.replace(/oklch\([^)]*\)/g, (x) => this.$dk(x));
+    if (Array.isArray(v)) return v.map((x) => this.$dkAll(x));
+    if (v && typeof v === 'object') { const r = {}; for (const k of Object.keys(v)) r[k] = this.$dkAll(v[k]); return r; }
+    return v;
+  }
+  renderVals() {
+    const dark = (this.props.theme ?? 'light') === 'dark';
+    const v = this._rv();
+    const C = ["oklch(97.5% 0.006 170)", "oklch(24% 0.02 175)", "oklch(93% 0.012 170)", "oklch(99.3% 0.003 170)", "oklch(40% 0.02 175)", "oklch(93% 0.015 175)", "oklch(28% 0.035 175)", "oklch(42% 0.02 175)", "oklch(33% 0.035 175)", "oklch(98% 0.005 170)", "oklch(35% 0.03 175)", "oklch(97% 0.008 170)"];
+    const c = {};
+    C.forEach((lit, i) => { c['k' + i] = dark ? this.$dk(lit) : lit; });
+    const out = dark ? this.$dkAll(v) : v;
+    return { ...out, c, navTheme: dark ? 'night' : 'classic', linkColor: dark ? 'oklch(80% 0.07 165)' : 'oklch(33% 0.035 175)' };
+  }
+}
+</script>
+</body>
+</html>

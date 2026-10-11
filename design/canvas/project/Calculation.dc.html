@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Calculation</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:var(--link)}
+</style>
+</helmet>
+<div style="--link: {{ linkColor }}; width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: {{ c.k0 }}; color: {{ c.k1 }}; font-family: 'IBM Plex Sans', sans-serif; overflow: hidden">
+  <header style="display: flex; align-items: center; gap: 4px; height: 60px; padding: 0 8px">
+    <a href="Settings.dc.html" aria-label="Back" style="display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; color: {{ c.k1 }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+    <h1 style="margin: 0; font-size: 20px; font-weight: 600">Calculation</h1>
+  </header>
+
+  <div role="radiogroup" aria-label="Source" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin: 0 16px 6px; padding: 4px; border-radius: 14px; background: {{ c.k2 }}">
+    <button role="radio" aria-checked="true" style="height: 36px; border: none; border-radius: 10px; background: {{ c.k3 }}; color: {{ c.k1 }}; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Calculated</button>
+    <button role="radio" aria-checked="false" style="height: 36px; border: none; border-radius: 10px; background: none; color: {{ c.k4 }}; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer">Masjid timetable (CSV)</button>
+  </div>
+
+  <sc-for list="{{ rows }}" as="r" hint-placeholder-count="10">
+    <sc-if value="{{ r.link }}" hint-placeholder-val="{{ true }}">
+      <a href="#pick" style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 20px; border-bottom: 1px solid {{ c.k5 }}; text-decoration: none; color: inherit">
+        <div style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 500">{{ r.label }}</span><span style="font-size: 13px; color: {{ c.k6 }}">{{ r.value }}</span></div>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{ c.k7 }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </a>
+    </sc-if>
+    <sc-if value="{{ r.toggle }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 0 20px; border-bottom: 1px solid {{ c.k5 }}">
+        <div style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 500">{{ r.label }}</span><span style="font-size: 13px; color: {{ c.k6 }}">{{ r.value }}</span></div>
+        <button role="switch" aria-checked="true" aria-label="{{ r.label }}" style="position: relative; width: 52px; height: 32px; border: none; border-radius: 16px; background: {{ c.k8 }}; cursor: pointer; padding: 0"><span style="position: absolute; top: 4px; left: 24px; width: 24px; height: 24px; border-radius: 12px; background: {{ c.k9 }}"></span></button>
+      </div>
+    </sc-if>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  _rv() {
+    const rows = [
+      { label: 'Method', value: 'University of Islamic Sciences, Karachi (18°, 18°)' },
+      { label: 'Asr', value: "Hanafi (later) · Shafi'i, Maliki, Hanbali (earlier)" },
+      { label: 'Dhuhr ends at the earlier Asr', value: 'Even when Asr starts at the Hanafi time', toggle: true },
+      { label: 'Isha ends at', value: 'Islamic midnight' },
+      { label: 'High latitudes', value: 'Angle-based (default)' },
+      { label: 'Minute adjustments', value: 'None, every prayer at 0 min' },
+      { label: 'Imsak', value: '10 min before Fajr' },
+      { label: 'Duha', value: '24 min after sunrise' },
+      { label: 'Hijri date', value: 'Pakistan, Ruet-e-Hilal Committee' }
+    ].map((r) => ({ toggle: false, ...r, link: !r.toggle }));
+    return { rows };
+  }
+
+  $dk(lit) {
+    // Light literal -> dark token (DESIGN.md §3). L ending in .9 or under 20% is kept as is.
+    const m = /oklch\(([\d.]+)% ([\d.]+) ([\d.]+)( \/ [\d.]+)?\)/.exec(lit);
+    if (!m) return lit;
+    const L = parseFloat(m[1]); const C = parseFloat(m[2]); const H = parseFloat(m[3]); const a = m[4] || '';
+    if (/\.9$/.test(m[1]) || L < 20) return lit;
+    const o = (l, c, h) => `oklch(${l}% ${c} ${h}${a})`;
+    if (C >= 0.05) {
+      if (H >= 60 && H <= 90) return L >= 80 && C >= 0.1 ? lit : L >= 85 ? o(34, 0.06, 75) : o(80, 0.13, 80);
+      if (H >= 20 && H <= 40) return o(72, 0.14, 30);
+      if (H >= 130 && H <= 180) return L <= 50 ? o(74, 0.09, 165) : L < 80 ? o(52, 0.06, 165) : o(30, 0.05, 165);
+    }
+    if (L >= 30 && L <= 36 && C >= 0.03) return o(74, 0.09, 165);
+    if (L >= 99) return o(23, 0.014, 175);
+    if (L >= 97) return o(19, 0.012, 175);
+    if (L >= 93) return o(27, 0.014, 175);
+    if (L >= 88) return o(31, 0.012, 175);
+    if (L >= 80) return o(35, 0.02, 175);
+    if (L >= 58) return o(57, 0.015, 175);
+    if (L >= 50) return o(62, 0.015, 175);
+    if (L > 36) return o(76, 0.015, 170);
+    if (L > 30) return o(88, 0.01, 170);
+    return o(93, 0.008, 170);
+  }
+  $dkAll(v) {
+    if (typeof v === 'string') return v.replace(/oklch\([^)]*\)/g, (x) => this.$dk(x));
+    if (Array.isArray(v)) return v.map((x) => this.$dkAll(x));
+    if (v && typeof v === 'object') { const r = {}; for (const k of Object.keys(v)) r[k] = this.$dkAll(v[k]); return r; }
+    return v;
+  }
+  renderVals() {
+    const dark = (this.props.theme ?? 'light') === 'dark';
+    const v = this._rv();
+    const C = ["oklch(97.5% 0.006 170)", "oklch(24% 0.02 175)", "oklch(93% 0.012 170)", "oklch(99.3% 0.003 170)", "oklch(40% 0.02 175)", "oklch(91% 0.01 170)", "oklch(42% 0.02 175)", "oklch(55% 0.02 175)", "oklch(33% 0.035 175)", "oklch(97% 0.008 170)"];
+    const c = {};
+    C.forEach((lit, i) => { c['k' + i] = dark ? this.$dk(lit) : lit; });
+    const out = dark ? this.$dkAll(v) : v;
+    return { ...out, c, navTheme: dark ? 'night' : 'classic', linkColor: dark ? 'oklch(80% 0.07 165)' : 'oklch(33% 0.035 175)' };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Google Tasks</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:var(--link)}
+</style>
+</helmet>
+<div style="--link: {{ linkColor }}; width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: {{ c.k0 }}; color: {{ c.k1 }}; font-family: 'IBM Plex Sans', sans-serif; overflow: hidden">
+
+  <header style="display: flex; align-items: center; gap: 4px; height: 60px; padding: 0 8px">
+    <a href="Main.dc.html" aria-label="Back" style="display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; color: {{ c.k1 }}">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+    </a>
+    <h1 style="margin: 0; font-size: 20px; font-weight: 600">Google Tasks</h1>
+  </header>
+
+  <div style="display: flex; align-items: center; gap: 12px; margin: 0 16px; padding: 14px 16px; border-radius: 18px; background: {{ c.k2 }}; border: 1px solid {{ c.k3 }}">
+    <span style="display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 20px; background: {{ c.k4 }}">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{ c.k5 }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+    </span>
+    <div style="flex: 1; display: flex; flex-direction: column">
+      <span style="font-size: 15px; font-weight: 600">[your Google account]</span>
+      <span style="font-size: 13px; color: {{ c.k6 }}">Connected · Tasks only</span>
+    </div>
+    <button style="min-height: 48px; padding: 0 10px; border: none; background: none; color: {{ c.k5 }}; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Switch</button>
+  </div>
+
+  <a href="#list" style="display: flex; align-items: center; gap: 12px; min-height: 60px; margin-top: 8px; padding: 0 20px; border-bottom: 1px solid {{ c.k3 }}; text-decoration: none; color: inherit">
+    <div style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 500">List</span><span style="font-size: 13px; color: {{ c.k6 }}">Prayer</span></div>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{ c.k7 }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+  </a>
+
+  <section aria-label="What gets added" style="display: flex; flex-direction: column; gap: 4px; padding: 16px 20px 0">
+    <h2 style="margin: 0 0 4px; font-size: 13px; font-weight: 600; color: {{ c.k8 }}">What gets added</h2>
+    <p style="margin: 0; font-size: 14px; line-height: 1.45; color: {{ c.k9 }}">One task per prayer, two weeks ahead, due on its day. Marking a prayer here ticks its task; ticking it in Google Tasks marks it here.</p>
+  </section>
+  <div style="display: flex; align-items: center; gap: 12px; min-height: 60px; margin-top: 8px; padding: 0 20px; border-bottom: 1px solid {{ c.k3 }}">
+    <div style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 500">Add tasks for the extra times</span><span style="font-size: 13px; color: {{ c.k6 }}">Duha and Qiyam</span></div>
+    <button role="switch" aria-checked="false" aria-label="Add tasks for the extra times" style="position: relative; flex-shrink: 0; width: 52px; height: 32px; border: 2px solid {{ c.k10 }}; border-radius: 16px; background: none; cursor: pointer; padding: 0"><span style="position: absolute; top: 6px; inset-inline-start: 6px; width: 16px; height: 16px; border-radius: 8px; background: {{ c.k10 }}"></span></button>
+  </div>
+
+  <section aria-label="Status" style="display: flex; flex-direction: column; gap: 10px; margin: 18px 16px 0; padding: 14px 16px; border-radius: 18px; background: {{ c.k2 }}; border: 1px solid {{ c.k3 }}">
+    <div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: {{ c.k11 }}">Today</span><span style="font-weight: 600">5 of 5 prayers found</span></div>
+    <div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: {{ c.k11 }}">Last sync</span><span style="font-weight: 600; font-variant-numeric: tabular-nums">3:46 PM</span></div>
+    <div style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: {{ c.k11 }}">
+      <span>Each prayer is matched by the last line of its task notes</span>
+      <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: {{ c.k12 }}; overflow-wrap: anywhere">prayer-times://2026-10-09/asr</code>
+    </div>
+    <button style="align-self: flex-start; min-height: 48px; padding: 0 14px; border: 1.5px solid {{ c.k13 }}; border-radius: 12px; background: none; color: {{ c.k14 }}; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Sync now</button>
+  </section>
+
+  <div style="display: flex; gap: 10px; margin: 14px 16px 0; padding: 12px 14px; border-radius: 14px; background: {{ c.k15 }}; font-size: 13px; color: {{ c.k16 }}">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+    <span>Google Tasks keeps the date only. Alerts at the exact time come from this app.</span>
+  </div>
+
+  <div style="flex: 1"></div>
+  <button style="margin: 0 16px 24px; min-height: 48px; border: none; border-radius: 14px; background: none; color: {{ c.k17 }}; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Disconnect Google</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  _rv() {
+    return {};
+  }
+
+  $dk(lit) {
+    // Light literal -> dark token (DESIGN.md §3). L ending in .9 or under 20% is kept as is.
+    const m = /oklch\(([\d.]+)% ([\d.]+) ([\d.]+)( \/ [\d.]+)?\)/.exec(lit);
+    if (!m) return lit;
+    const L = parseFloat(m[1]); const C = parseFloat(m[2]); const H = parseFloat(m[3]); const a = m[4] || '';
+    if (/\.9$/.test(m[1]) || L < 20) return lit;
+    const o = (l, c, h) => `oklch(${l}% ${c} ${h}${a})`;
+    if (C >= 0.05) {
+      if (H >= 60 && H <= 90) return L >= 80 && C >= 0.1 ? lit : L >= 85 ? o(34, 0.06, 75) : o(80, 0.13, 80);
+      if (H >= 20 && H <= 40) return o(72, 0.14, 30);
+      if (H >= 130 && H <= 180) return L <= 50 ? o(74, 0.09, 165) : L < 80 ? o(52, 0.06, 165) : o(30, 0.05, 165);
+    }
+    if (L >= 30 && L <= 36 && C >= 0.03) return o(74, 0.09, 165);
+    if (L >= 99) return o(23, 0.014, 175);
+    if (L >= 97) return o(19, 0.012, 175);
+    if (L >= 93) return o(27, 0.014, 175);
+    if (L >= 88) return o(31, 0.012, 175);
+    if (L >= 80) return o(35, 0.02, 175);
+    if (L >= 58) return o(57, 0.015, 175);
+    if (L >= 50) return o(62, 0.015, 175);
+    if (L > 36) return o(76, 0.015, 170);
+    if (L > 30) return o(88, 0.01, 170);
+    return o(93, 0.008, 170);
+  }
+  $dkAll(v) {
+    if (typeof v === 'string') return v.replace(/oklch\([^)]*\)/g, (x) => this.$dk(x));
+    if (Array.isArray(v)) return v.map((x) => this.$dkAll(x));
+    if (v && typeof v === 'object') { const r = {}; for (const k of Object.keys(v)) r[k] = this.$dkAll(v[k]); return r; }
+    return v;
+  }
+  renderVals() {
+    const dark = (this.props.theme ?? 'light') === 'dark';
+    const v = this._rv();
+    const C = ["oklch(97.5% 0.006 170)", "oklch(24% 0.02 175)", "oklch(99.3% 0.003 170)", "oklch(91% 0.01 170)", "oklch(91% 0.025 175)", "oklch(30% 0.035 175)", "oklch(42% 0.02 175)", "oklch(45% 0.02 175)", "oklch(43% 0.02 175)", "oklch(30% 0.02 175)", "oklch(60% 0.015 175)", "oklch(40% 0.02 175)", "oklch(28% 0.03 175)", "oklch(33% 0.035 175)", "oklch(28% 0.035 175)", "oklch(93% 0.012 170)", "oklch(32% 0.02 175)", "oklch(48% 0.15 30)"];
+    const c = {};
+    C.forEach((lit, i) => { c['k' + i] = dark ? this.$dk(lit) : lit; });
+    const out = dark ? this.$dkAll(v) : v;
+    return { ...out, c, navTheme: dark ? 'night' : 'classic', linkColor: dark ? 'oklch(80% 0.07 165)' : 'oklch(33% 0.035 175)' };
+  }
+}
+</script>
+</body>
+</html>

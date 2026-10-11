@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Alerts not arriving?</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:var(--link)}
+</style>
+</helmet>
+<div style="--link: {{ linkColor }}; width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: {{ c.k0 }}; color: {{ c.k1 }}; font-family: 'IBM Plex Sans', sans-serif; overflow: hidden">
+  <header style="display: flex; align-items: center; gap: 4px; height: 60px; padding: 0 8px">
+    <a href="Settings.dc.html" aria-label="Back" style="display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; color: {{ c.k1 }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+    <h1 style="margin: 0; font-size: 20px; font-weight: 600">Alerts not arriving?</h1>
+  </header>
+  <p style="margin: 0; padding: 0 20px 14px; font-size: 14px; color: {{ c.k2 }}">Android can stop apps in the background to save battery. These settings keep every alert on time.</p>
+
+  <section aria-label="Checks" style="margin: 0 16px; border-radius: 18px; background: {{ c.k3 }}; border: 1px solid {{ c.k4 }}; overflow: hidden">
+    <sc-for list="{{ checks }}" as="c" hint-placeholder-count="6">
+      <div style="display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 0 14px; border-top: {{ c.sep }}">
+        <sc-if value="{{ c.ok }}" hint-placeholder-val="{{ true }}">
+          <svg width="22" height="22" viewBox="0 0 24 24" role="img" aria-label="OK"><circle cx="12" cy="12" r="11" fill="{{ c.k5 }}"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="{{ c.k6 }}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </sc-if>
+        <sc-if value="{{ c.bad }}" hint-placeholder-val="{{ false }}">
+          <svg width="22" height="22" viewBox="0 0 24 24" role="img" aria-label="Needs fixing"><circle cx="12" cy="12" r="10" fill="{{ c.k7 }}" stroke="{{ c.k8 }}" stroke-width="2"/><path d="M12 7v6M12 16.5v.5" stroke="{{ c.k9 }}" stroke-width="2.4" stroke-linecap="round"/></svg>
+        </sc-if>
+        <div style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 500">{{ c.label }}</span><span style="font-size: 12px; color: {{ c.k10 }}">{{ c.note }}</span></div>
+      </div>
+    </sc-for>
+  </section>
+
+  <div style="display: flex; flex-direction: column; gap: 6px; margin: 16px 16px 0; padding: 12px 14px; border-radius: 14px; background: {{ c.k11 }}; font-size: 13px; color: {{ c.k12 }}">
+    <span style="font-weight: 600">Last 7 days</span>
+    <span style="font-variant-numeric: tabular-nums">34 of 35 alerts arrived on time. One Fajr alert was 4 min late on Tue 6 Oct.</span>
+  </div>
+
+  <div style="flex: 1"></div>
+  <a href="#test" style="margin: 0 20px 10px; display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 16px; border: 1.5px solid {{ c.k13 }}; color: {{ c.k14 }}; font-size: 15px; font-weight: 600; text-decoration: none">Send a test alert in 1 min</a>
+  <button style="margin: 0 20px 28px; height: 52px; border: none; border-radius: 16px; background: {{ c.k13 }}; color: {{ c.k15 }}; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer">Fix battery setting</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  _rv() {
+    const checks = [
+      { label: 'Notifications', note: 'Allowed', ok: true },
+      { label: 'Exact alarms', note: 'Allowed · alerts fire to the minute', ok: true },
+      { label: 'Battery', note: 'Optimised · switch to Unrestricted', ok: false },
+      { label: 'Full-screen alerts', note: 'Allowed over the lock screen', ok: true },
+      { label: 'Do Not Disturb access', note: 'Allowed · needed for auto-silent', ok: true },
+      { label: 'Location in the background', note: 'Allowed · for auto location and masjid silence', ok: true }
+    ].map((c, n) => ({ ...c, bad: !c.ok, sep: n === 0 ? 'none' : '1px solid oklch(93% 0.008 170)' }));
+    return { checks };
+  }
+
+  $dk(lit) {
+    // Light literal -> dark token (DESIGN.md §3). L ending in .9 or under 20% is kept as is.
+    const m = /oklch\(([\d.]+)% ([\d.]+) ([\d.]+)( \/ [\d.]+)?\)/.exec(lit);
+    if (!m) return lit;
+    const L = parseFloat(m[1]); const C = parseFloat(m[2]); const H = parseFloat(m[3]); const a = m[4] || '';
+    if (/\.9$/.test(m[1]) || L < 20) return lit;
+    const o = (l, c, h) => `oklch(${l}% ${c} ${h}${a})`;
+    if (C >= 0.05) {
+      if (H >= 60 && H <= 90) return L >= 80 && C >= 0.1 ? lit : L >= 85 ? o(34, 0.06, 75) : o(80, 0.13, 80);
+      if (H >= 20 && H <= 40) return o(72, 0.14, 30);
+      if (H >= 130 && H <= 180) return L <= 50 ? o(74, 0.09, 165) : L < 80 ? o(52, 0.06, 165) : o(30, 0.05, 165);
+    }
+    if (L >= 30 && L <= 36 && C >= 0.03) return o(74, 0.09, 165);
+    if (L >= 99) return o(23, 0.014, 175);
+    if (L >= 97) return o(19, 0.012, 175);
+    if (L >= 93) return o(27, 0.014, 175);
+    if (L >= 88) return o(31, 0.012, 175);
+    if (L >= 80) return o(35, 0.02, 175);
+    if (L >= 58) return o(57, 0.015, 175);
+    if (L >= 50) return o(62, 0.015, 175);
+    if (L > 36) return o(76, 0.015, 170);
+    if (L > 30) return o(88, 0.01, 170);
+    return o(93, 0.008, 170);
+  }
+  $dkAll(v) {
+    if (typeof v === 'string') return v.replace(/oklch\([^)]*\)/g, (x) => this.$dk(x));
+    if (Array.isArray(v)) return v.map((x) => this.$dkAll(x));
+    if (v && typeof v === 'object') { const r = {}; for (const k of Object.keys(v)) r[k] = this.$dkAll(v[k]); return r; }
+    return v;
+  }
+  renderVals() {
+    const dark = (this.props.theme ?? 'light') === 'dark';
+    const v = this._rv();
+    const C = ["oklch(97.5% 0.006 170)", "oklch(24% 0.02 175)", "oklch(38% 0.02 175)", "oklch(99.3% 0.003 170)", "oklch(91% 0.01 170)", "oklch(38% 0.06 165)", "oklch(98% 0.005 170)", "oklch(93% 0.05 80)", "oklch(55% 0.12 70)", "oklch(42% 0.11 65)", "oklch(42% 0.02 175)", "oklch(93% 0.012 170)", "oklch(32% 0.02 175)", "oklch(33% 0.035 175)", "oklch(28% 0.035 175)", "oklch(97% 0.008 170)"];
+    const c = {};
+    C.forEach((lit, i) => { c['k' + i] = dark ? this.$dk(lit) : lit; });
+    const out = dark ? this.$dkAll(v) : v;
+    return { ...out, c, navTheme: dark ? 'night' : 'classic', linkColor: dark ? 'oklch(80% 0.07 165)' : 'oklch(33% 0.035 175)' };
+  }
+}
+</script>
+</body>
+</html>

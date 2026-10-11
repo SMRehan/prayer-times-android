@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bottom navigation</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=Noto+Nastaliq+Urdu:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<nav aria-label="{{ navLabel }}" dir="{{ dir }}" style="width: 390px; height: 72px; box-sizing: border-box; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid {{ t.line }}; background: {{ t.navBg }}; font-family: 'IBM Plex Sans', sans-serif">
+  <sc-for list="{{ tabs }}" as="tab" hint-placeholder-count="4">
+    <a href="{{ tab.href }}" aria-current="{{ tab.current }}" aria-label="{{ tab.aria }}" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 48px; text-decoration: none; color: {{ tab.ink }}">
+      <span style="position: relative; display: flex; align-items: center; justify-content: center; width: 56px; height: 30px; border-radius: 15px; background: {{ tab.pill }}">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ tab.d }}"/></svg>
+        <sc-if value="{{ tab.hasBadge }}" hint-placeholder-val="{{ false }}">
+          <span aria-hidden="true" style="position: absolute; top: -4px; inset-inline-start: 32px; min-width: 18px; height: 18px; box-sizing: border-box; padding: 0 5px; border-radius: 9px; border: 2px solid {{ t.navBg }}; background: {{ t.badge }}; color: {{ t.onBadge }}; font-size: 12px; line-height: 14px; font-weight: 600; text-align: center; font-family: 'IBM Plex Sans', sans-serif">{{ owed }}</span>
+        </sc-if>
+      </span>
+      <span lang="{{ lang }}" style="font-family: {{ labelFont }}; font-size: {{ labelSize }}; line-height: {{ labelLh }}; font-weight: {{ tab.weight }}">{{ tab.label }}</span>
+    </a>
+  </sc-for>
+</nav>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["today","qibla","calendar","more"],"default":"today"},"theme":{"editor":"enum","options":["classic","white","dynamic","night","black"],"default":"classic"},"ui":{"editor":"enum","options":["english","urdu"],"default":"english"},"owed":{"editor":"int","default":2},"$preview":{"width":390,"height":72}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const T = {
+      classic: { line: 'oklch(90% 0.01 170)', navBg: 'oklch(99% 0.003 170)', navInk: 'oklch(43% 0.02 175)', navActiveBg: 'oklch(91% 0.025 175)', navActiveInk: 'oklch(28% 0.035 175)', badge: 'oklch(52% 0.15 30)', onBadge: 'oklch(98% 0.005 170)' },
+      white: { line: 'oklch(91% 0.008 170)', navBg: 'oklch(99.2% 0.002 170)', navInk: 'oklch(43% 0.02 175)', navActiveBg: 'oklch(93% 0.02 175)', navActiveInk: 'oklch(28% 0.035 175)', badge: 'oklch(52% 0.15 30)', onBadge: 'oklch(98% 0.005 170)' },
+      dynamic: { line: 'oklch(90% 0.012 125)', navBg: 'oklch(99% 0.004 125)', navInk: 'oklch(43% 0.025 125)', navActiveBg: 'oklch(91% 0.035 125)', navActiveInk: 'oklch(30% 0.05 125)', badge: 'oklch(52% 0.15 30)', onBadge: 'oklch(98% 0.005 125)' },
+      night: { line: 'oklch(31% 0.012 175)', navBg: 'oklch(21% 0.012 175)', navInk: 'oklch(76% 0.015 170)', navActiveBg: 'oklch(33% 0.03 175)', navActiveInk: 'oklch(95% 0.008 170)', badge: 'oklch(72% 0.14 30)', onBadge: 'oklch(20% 0.02 175)' },
+      black: { line: 'oklch(26% 0.008 175)', navBg: 'oklch(14% 0.006 175)', navInk: 'oklch(76% 0.015 170)', navActiveBg: 'oklch(27% 0.02 175)', navActiveInk: 'oklch(95% 0.008 170)', badge: 'oklch(72% 0.14 30)', onBadge: 'oklch(20% 0.02 175)' }
+    };
+    const t = T[this.props.theme ?? 'classic'] || T.classic;
+    const active = (this.props.active ?? 'today') === 'tracker' ? 'calendar' : (this.props.active ?? 'today');
+    const urdu = (this.props.ui ?? 'english') === 'urdu';
+    const owed = this.props.owed ?? 2;
+    const tabs = [
+      { id: 'today', en: 'Today', ur: 'آج', href: 'Main.dc.html', d: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7v5l3 2' },
+      { id: 'qibla', en: 'Qibla', ur: 'قبلہ', href: 'Qibla.dc.html', d: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M15.5 8.5l-2 5-5 2 2-5z' },
+      { id: 'calendar', en: 'Calendar', ur: 'کیلنڈر', href: 'Calendar.dc.html', d: 'M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM4 10h16M9 3v4M15 3v4' },
+      { id: 'more', en: 'More', ur: 'مزید', href: 'Settings.dc.html', d: 'M5 10.5a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3M12 10.5a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3M19 10.5a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3' }
+    ].map((tab) => {
+      const on = tab.id === active;
+      return {
+        ...tab,
+        label: urdu ? tab.ur : tab.en,
+        hasBadge: tab.id === 'calendar' && owed > 0,
+        aria: tab.id === 'calendar' && owed > 0 ? (urdu ? `${tab.ur}، ${owed} قضا` : `${tab.en}, ${owed} ${owed === 1 ? 'prayer' : 'prayers'} to make up`) : (urdu ? tab.ur : tab.en),
+        current: on ? 'page' : 'false',
+        weight: on ? 600 : 500,
+        ink: on ? t.navActiveInk : t.navInk,
+        pill: on ? t.navActiveBg : 'transparent'
+      };
+    });
+    return {
+      t, tabs, owed: String(owed),
+      dir: urdu ? 'rtl' : 'ltr',
+      lang: urdu ? 'ur' : 'en',
+      navLabel: urdu ? 'مرکزی' : 'Main',
+      labelFont: urdu ? "'Noto Nastaliq Urdu', serif" : "'IBM Plex Sans', sans-serif",
+      labelSize: urdu ? '13px' : '12px',
+      labelLh: urdu ? '2' : '1.3'
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Language and numbers</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;500&amp;family=Noto+Nastaliq+Urdu:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:var(--link)}
+</style>
+</helmet>
+<div style="--link: {{ linkColor }}; width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: {{ c.k0 }}; color: {{ c.k1 }}; font-family: 'IBM Plex Sans', sans-serif; overflow: hidden">
+
+  <header style="flex-shrink: 0; display: flex; align-items: center; gap: 4px; min-height: 64px; padding: 0 8px">
+    <a href="Settings.dc.html" aria-label="Back" style="display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; color: inherit">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <h1 style="margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.01em">Language and numbers</h1>
+  </header>
+
+  <section aria-label="Preview" style="flex-shrink: 0; margin: 0 16px; padding: 4px 16px; border-radius: 16px; background: {{ c.k2 }}; border: 1px solid {{ c.k3 }}">
+    <sc-for list="{{ preview }}" as="p" hint-placeholder-count="3">
+      <div dir="{{ dir }}" style="display: flex; align-items: center; gap: 12px; min-height: 48px; border-top: {{ p.sep }}">
+        <span lang="{{ p.lang }}" style="flex: 1; font-family: {{ p.font }}; font-size: {{ p.size }}; line-height: {{ p.lh }}">{{ p.name }}</span>
+        <bdi dir="ltr" style="display: flex; flex-direction: {{ timesDir }}; gap: 16px; font-size: 15px; font-variant-numeric: tabular-nums">
+          <span style="color: {{ c.k4 }}">{{ p.start }}</span>
+          <span style="font-weight: 600">{{ p.jam }}</span>
+        </bdi>
+      </div>
+    </sc-for>
+  </section>
+  <p style="flex-shrink: 0; margin: 8px 20px 0; font-size: 12px; color: {{ c.k4 }}">Today, widgets and the watch use these choices.</p>
+
+  <div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; padding: 16px 16px 24px">
+    <div role="radiogroup" aria-label="Interface language" style="display: flex; flex-direction: column; gap: 8px">
+      <span style="padding-inline: 4px; font-size: 13px; font-weight: 600; color: {{ c.k4 }}">Interface language</span>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+        <sc-for list="{{ uiOpts }}" as="o" hint-placeholder-count="4">
+          <button role="radio" aria-checked="{{ o.checked }}" onClick="{{ o.pick }}" style="min-height: 48px; padding: 4px 12px; border-radius: 12px; border: {{ o.border }}; background: {{ c.k2 }}; color: inherit; font-family: {{ o.font }}; font-size: {{ o.size }}; line-height: {{ o.lh }}; font-weight: {{ o.weight }}; cursor: pointer">{{ o.label }}</button>
+        </sc-for>
+      </div>
+    </div>
+
+    <div role="radiogroup" aria-label="Prayer names" style="display: flex; flex-direction: column; gap: 8px">
+      <span style="padding-inline: 4px; font-size: 13px; font-weight: 600; color: {{ c.k4 }}">Prayer names</span>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+        <sc-for list="{{ nameOpts }}" as="o" hint-placeholder-count="3">
+          <button role="radio" aria-checked="{{ o.checked }}" onClick="{{ o.pick }}" style="min-height: 56px; padding: 4px 8px; border-radius: 12px; border: {{ o.border }}; background: {{ c.k2 }}; color: inherit; font-family: {{ o.font }}; font-size: {{ o.size }}; line-height: {{ o.lh }}; font-weight: {{ o.weight }}; cursor: pointer">{{ o.label }}</button>
+        </sc-for>
+      </div>
+    </div>
+
+    <div role="radiogroup" aria-label="Digits" style="display: flex; flex-direction: column; gap: 8px">
+      <span style="padding-inline: 4px; font-size: 13px; font-weight: 600; color: {{ c.k4 }}">Digits</span>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+        <sc-for list="{{ digitOpts }}" as="o" hint-placeholder-count="2">
+          <button role="radio" aria-checked="{{ o.checked }}" onClick="{{ o.pick }}" style="display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 64px; padding: 8px; border-radius: 12px; border: {{ o.border }}; background: {{ c.k2 }}; color: inherit; font: inherit; cursor: pointer">
+            <span style="font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums">{{ o.sample }}</span>
+            <span style="font-size: 13px; color: {{ c.k4 }}">{{ o.label }}</span>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+
+    <div role="radiogroup" aria-label="Clock" style="display: flex; flex-direction: column; gap: 8px">
+      <span style="padding-inline: 4px; font-size: 13px; font-weight: 600; color: {{ c.k4 }}">Clock</span>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+        <sc-for list="{{ clockOpts }}" as="o" hint-placeholder-count="3">
+          <button role="radio" aria-checked="{{ o.checked }}" onClick="{{ o.pick }}" style="display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 64px; padding: 8px 4px; border-radius: 12px; border: {{ o.border }}; background: {{ c.k2 }}; color: inherit; font: inherit; cursor: pointer">
+            <span style="font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums">{{ o.sample }}</span>
+            <span style="font-size: 12px; color: {{ c.k4 }}">{{ o.label }}</span>
+          </button>
+        </sc-for>
+      </div>
+      <span style="padding-inline: 4px; font-size: 12px; color: {{ c.k4 }}">In Urdu, the 12-hour clock names the part of the day: صبح، دوپہر، سہ پہر، شام، رات.</span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { ui: 'urdu', names: 'urdu', digits: 'western', clock: '12' };
+  }
+
+  _rv() {
+    const st = this.state || { ui: 'urdu', names: 'urdu', digits: 'western', clock: '12' };
+    const on = '2px solid oklch(33% 0.035 175)';
+    const off = '1px solid oklch(90% 0.01 170)';
+    const plex = "'IBM Plex Sans', sans-serif";
+    const nast = "'Noto Nastaliq Urdu', serif";
+    const arab = "'IBM Plex Sans Arabic', sans-serif";
+    const set = (k, v) => () => this.setState({ [k]: v });
+    const opt = (k, v, extra) => ({ ...extra, checked: st[k] === v ? 'true' : 'false', border: st[k] === v ? on : off, weight: st[k] === v ? 600 : 500, pick: set(k, v) });
+    const urduUi = st.ui === 'urdu';
+    const toUrdu = (s) => s.replace(/[0-9]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
+    const part = (h) => (h >= 4 && h < 12 ? 'صبح' : h < 15 && h >= 12 ? 'دوپہر' : h >= 15 && h < 18 ? 'سہ پہر' : h >= 18 && h < 20 ? 'شام' : 'رات');
+    const fmt = (h, m) => {
+      const mm = String(m).padStart(2, '0');
+      let s;
+      if (st.clock === '24') s = `${h}:${mm}`;
+      else {
+        const h12 = h % 12 === 0 ? 12 : h % 12;
+        s = urduUi ? `${h12}:${mm} ${part(h)}` : `${h12}:${mm} ${h < 12 ? 'AM' : 'PM'}`;
+      }
+      return st.digits === 'urdu' ? toUrdu(s) : s;
+    };
+    const names = { urdu: ['عصر', 'مغرب', 'عشاء'], english: ['Asr', 'Maghrib', 'Isha'], arabic: ['العصر', 'المغرب', 'العشاء'] };
+    const rows = [[15, 41, 15, 55], [18, 11, 18, 16], [19, 27, 19, 40]];
+    const nf = { urdu: [nast, '20px', '2', 'ur'], english: [plex, '16px', '1.4', 'en'], arabic: [arab, '18px', '1.6', 'ar'] }[st.names];
+    const preview = rows.map((r, i) => ({
+      name: names[st.names][i], font: nf[0], size: nf[1], lh: nf[2], lang: nf[3],
+      start: fmt(r[0], r[1]), jam: fmt(r[2], r[3]),
+      sep: i === 0 ? 'none' : '1px solid oklch(90% 0.01 170)'
+    }));
+    return {
+      preview,
+      dir: urduUi || st.ui === 'arabic' ? 'rtl' : 'ltr',
+      timesDir: urduUi || st.ui === 'arabic' ? 'row-reverse' : 'row',
+      uiOpts: [
+        opt('ui', 'english', { label: 'English', font: plex, size: '15px', lh: '1.4' }),
+        opt('ui', 'urdu', { label: 'اردو', font: nast, size: '16px', lh: '2' }),
+        opt('ui', 'arabic', { label: 'العربية', font: arab, size: '16px', lh: '1.6' }),
+        opt('ui', 'phone', { label: 'Same as phone', font: plex, size: '15px', lh: '1.4' })
+      ],
+      nameOpts: [
+        opt('names', 'urdu', { label: 'عصر', font: nast, size: '20px', lh: '2' }),
+        opt('names', 'english', { label: 'Asr', font: plex, size: '16px', lh: '1.4' }),
+        opt('names', 'arabic', { label: 'العصر', font: arab, size: '18px', lh: '1.6' })
+      ],
+      digitOpts: [
+        opt('digits', 'western', { label: 'Western', sample: '3:41' }),
+        opt('digits', 'urdu', { label: 'Urdu', sample: '۳:۴۱' })
+      ],
+      clockOpts: [
+        opt('clock', '12', { label: '12-hour', sample: urduUi ? '3:41 سہ پہر' : '3:41 PM' }),
+        opt('clock', '24', { label: '24-hour', sample: '15:41' }),
+        opt('clock', 'phone', { label: 'As phone', sample: urduUi ? '3:41 سہ پہر' : '3:41 PM' })
+      ]
+    };
+  }
+
+  $dk(lit) {
+    // Light literal -> dark token (DESIGN.md §3). L ending in .9 or under 20% is kept as is.
+    const m = /oklch\(([\d.]+)% ([\d.]+) ([\d.]+)( \/ [\d.]+)?\)/.exec(lit);
+    if (!m) return lit;
+    const L = parseFloat(m[1]); const C = parseFloat(m[2]); const H = parseFloat(m[3]); const a = m[4] || '';
+    if (/\.9$/.test(m[1]) || L < 20) return lit;
+    const o = (l, c, h) => `oklch(${l}% ${c} ${h}${a})`;
+    if (C >= 0.05) {
+      if (H >= 60 && H <= 90) return L >= 80 && C >= 0.1 ? lit : L >= 85 ? o(34, 0.06, 75) : o(80, 0.13, 80);
+      if (H >= 20 && H <= 40) return o(72, 0.14, 30);
+      if (H >= 130 && H <= 180) return L <= 50 ? o(74, 0.09, 165) : L < 80 ? o(52, 0.06, 165) : o(30, 0.05, 165);
+    }
+    if (L >= 30 && L <= 36 && C >= 0.03) return o(74, 0.09, 165);
+    if (L >= 99) return o(23, 0.014, 175);
+    if (L >= 97) return o(19, 0.012, 175);
+    if (L >= 93) return o(27, 0.014, 175);
+    if (L >= 88) return o(31, 0.012, 175);
+    if (L >= 80) return o(35, 0.02, 175);
+    if (L >= 58) return o(57, 0.015, 175);
+    if (L >= 50) return o(62, 0.015, 175);
+    if (L > 36) return o(76, 0.015, 170);
+    if (L > 30) return o(88, 0.01, 170);
+    return o(93, 0.008, 170);
+  }
+  $dkAll(v) {
+    if (typeof v === 'string') return v.replace(/oklch\([^)]*\)/g, (x) => this.$dk(x));
+    if (Array.isArray(v)) return v.map((x) => this.$dkAll(x));
+    if (v && typeof v === 'object') { const r = {}; for (const k of Object.keys(v)) r[k] = this.$dkAll(v[k]); return r; }
+    return v;
+  }
+  renderVals() {
+    const dark = (this.props.theme ?? 'light') === 'dark';
+    const v = this._rv();
+    const C = ["oklch(97.5% 0.006 170)", "oklch(24% 0.02 175)", "oklch(99.3% 0.003 170)", "oklch(90% 0.01 170)", "oklch(43% 0.02 175)"];
+    const c = {};
+    C.forEach((lit, i) => { c['k' + i] = dark ? this.$dk(lit) : lit; });
+    const out = dark ? this.$dkAll(v) : v;
+    return { ...out, c, navTheme: dark ? 'night' : 'classic', linkColor: dark ? 'oklch(80% 0.07 165)' : 'oklch(33% 0.035 175)' };
+  }
+}
+</script>
+</body>
+</html>

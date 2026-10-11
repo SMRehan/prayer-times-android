@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Watch Qibla and Hijri calendar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:oklch(33% 0.035 175)}a:hover{color:oklch(26% 0.03 175)}
+</style>
+</helmet>
+<div style="width: 800px; height: 400px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 40px; background: oklch(93% 0.01 170); font-family: 'IBM Plex Sans', sans-serif">
+
+  <section aria-label="Watch Qibla" style="position: relative; width: 360px; height: 360px; border-radius: 50%; background: oklch(15% 0.01 175); color: oklch(96% 0.006 170); overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center">
+    <svg width="360" height="360" viewBox="0 0 360 360" role="img" aria-label="Qibla is 12 degrees to the left" style="position: absolute; top: 0; left: 0">
+      <circle cx="180" cy="180" r="150" fill="none" stroke="oklch(30% 0.012 175)" stroke-width="1.5" stroke-dasharray="2 10"/>
+      <g transform="rotate(-12 180 180)">
+        <text x="180" y="52" text-anchor="middle" font-family="IBM Plex Sans" font-size="18" font-weight="600" fill="oklch(96% 0.006 170)">N</text>
+        <g transform="rotate(268 180 180)">
+          <line x1="180" y1="180" x2="180" y2="60" stroke="oklch(84% 0.12 80)" stroke-width="5" stroke-linecap="round"/>
+          <rect x="166" y="40" width="28" height="28" rx="5" fill="oklch(84% 0.12 80)"/>
+        </g>
+      </g>
+      <path d="M180 8l9 15h-18z" fill="oklch(96% 0.006 170)"/>
+    </svg>
+    <span style="position: relative; margin-top: 150px; font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums">268°</span>
+    <span style="position: relative; font-size: 13px; color: oklch(80% 0.015 170)">Turn 12° left</span>
+  </section>
+
+  <section aria-label="Watch Hijri calendar" style="width: 360px; height: 360px; border-radius: 50%; background: oklch(15% 0.01 175); color: oklch(96% 0.006 170); overflow: hidden; display: flex; flex-direction: column; align-items: center; padding-top: 46px; box-sizing: border-box">
+    <span style="font-size: 16px; font-weight: 600; color: oklch(84% 0.12 80)">Rabi al-Thani 1448</span>
+    <span style="font-size: 12px; color: oklch(78% 0.015 170)">Sep to Oct 2026</span>
+    <div style="display: grid; grid-template-columns: repeat(7, 32px); gap: 2px; margin-top: 10px; text-align: center; font-size: 11px; color: oklch(70% 0.015 170)">
+      <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(7, 32px); gap: 2px; margin-top: 4px; text-align: center">
+      <sc-for list="{{ cells }}" as="c" hint-placeholder-count="28">
+        <span style="display: flex; align-items: center; justify-content: center; height: 30px; border-radius: 15px; font-size: 14px; font-variant-numeric: tabular-nums; background: {{ c.bg }}; color: {{ c.ink }}">{{ c.h }}</span>
+      </sc-for>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":800,"height":400}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const cells = [];
+    for (let d = 9; d <= 30; d++) {
+      const today = d === 28;
+      const white = d >= 13 && d <= 15;
+      cells.push({
+        h: String(d),
+        bg: today ? 'oklch(84% 0.12 80)' : 'transparent',
+        ink: today ? 'oklch(18% 0.03 70)' : white ? 'oklch(84% 0.12 80)' : 'oklch(92% 0.008 170)'
+      });
+    }
+    return { cells };
+  }
+}
+</script>
+</body>
+</html>

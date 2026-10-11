@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dark: settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=Noto+Nastaliq+Urdu:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 2190px; height: 1004px; box-sizing: border-box; display: flex; align-items: flex-start; gap: 40px; padding: 40px; background: oklch(26% 0.012 175); color: oklch(93% 0.008 170); font-family: 'IBM Plex Sans', sans-serif">
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <span style="min-height: 28px; font-size: 18px; font-weight: 600">Settings</span>
+    <dc-import name="Settings" theme="dark" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <span style="min-height: 28px; font-size: 18px; font-weight: 600">Jamaat times</span>
+    <dc-import name="Jamaat" theme="dark" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <span style="min-height: 28px; font-size: 18px; font-weight: 600">Isha rule</span>
+    <dc-import name="JamaatEdit" theme="dark" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <span style="min-height: 28px; font-size: 18px; font-weight: 600">Auto-silent</span>
+    <dc-import name="AutoSilent" theme="dark" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <span style="min-height: 28px; font-size: 18px; font-weight: 600">Hijri date</span>
+    <dc-import name="HijriSettings" theme="dark" hint-size="390px,844px"></dc-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2190,"height":1004}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

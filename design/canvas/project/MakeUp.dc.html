@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>To make up</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=Noto+Nastaliq+Urdu:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: {{ t.bg }}; color: {{ t.ink }}; font-family: 'IBM Plex Sans', sans-serif; overflow: hidden">
+  <header style="flex-shrink: 0; display: flex; align-items: center; gap: 4px; min-height: 64px; padding: 0 8px">
+    <a href="CalendarWeek.dc.html" aria-label="Back" style="display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; color: inherit">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <h1 style="margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.01em">To make up</h1>
+  </header>
+
+  <div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 24px; padding: 0 16px 24px">
+    <section aria-label="Owed" style="display: flex; flex-direction: column">
+      <h2 style="margin: 0 4px 4px; font-size: 13px; font-weight: 600; color: {{ t.ink2 }}">2 prayers, oldest first</h2>
+      <sc-for list="{{ owed }}" as="o" hint-placeholder-count="2">
+        <div style="display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 4px; border-top: 1px solid {{ t.line }}">
+          <svg width="22" height="22" viewBox="0 0 24 24" role="img" aria-label="Missed" style="flex-shrink: 0"><circle cx="12" cy="12" r="10" fill="none" stroke="{{ t.missed }}" stroke-width="2" stroke-dasharray="3 3"/><path d="M9 9l6 6M15 9l-6 6" stroke="{{ t.missed }}" stroke-width="2" stroke-linecap="round"/></svg>
+          <span lang="ur" dir="rtl" style="flex-shrink: 0; width: 44px; text-align: start; font-family: 'Noto Nastaliq Urdu', serif; font-size: 18px; line-height: 2">{{ o.ur }}</span>
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 15px; font-weight: 500">{{ o.label }}</span>
+            <span style="font-size: 12px; color: {{ t.ink2 }}">{{ o.hijri }}</span>
+          </span>
+          <button style="flex-shrink: 0; min-height: 48px; padding: 0 16px; border: 1.5px solid {{ t.ink }}; border-radius: 12px; background: none; color: {{ t.ink }}; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Made up</button>
+        </div>
+      </sc-for>
+    </section>
+
+    <div style="display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 0 4px; border-top: 1px solid {{ t.line }}; border-bottom: 1px solid {{ t.line }}">
+      <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 500">Remind me after Fajr</span><span style="font-size: 13px; color: {{ t.ink2 }}">Only on days something is owed</span></span>
+      <button role="switch" aria-checked="true" aria-label="Remind me after Fajr" style="position: relative; flex-shrink: 0; width: 52px; height: 32px; border: none; border-radius: 16px; background: {{ t.jamaat }}; cursor: pointer; padding: 0"><span style="position: absolute; top: 4px; inset-inline-start: 24px; width: 24px; height: 24px; border-radius: 12px; background: {{ t.onJamaat }}"></span></button>
+    </div>
+
+    <section aria-label="Made up recently" style="display: flex; flex-direction: column">
+      <h2 style="margin: 0 4px 4px; font-size: 13px; font-weight: 600; color: {{ t.ink2 }}">Made up recently</h2>
+      <sc-for list="{{ done }}" as="o" hint-placeholder-count="2">
+        <div style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 4px; border-top: 1px solid {{ t.line }}">
+          <svg width="22" height="22" viewBox="0 0 24 24" role="img" aria-label="Made up" style="flex-shrink: 0"><circle cx="12" cy="12" r="10" fill="none" stroke="{{ t.madeup }}" stroke-width="2"/><path d="M10 8l-3 3 3 3M7 11h6a3 3 0 0 1 0 6h-2" fill="none" stroke="{{ t.madeup }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span lang="ur" dir="rtl" style="flex-shrink: 0; width: 44px; text-align: start; font-family: 'Noto Nastaliq Urdu', serif; font-size: 18px; line-height: 2">{{ o.ur }}</span>
+          <span style="flex: 1; min-width: 0; font-size: 14px; color: {{ t.ink2 }}">{{ o.label }}</span>
+        </div>
+      </sc-for>
+    </section>
+
+    <p style="margin: 0 4px; font-size: 13px; line-height: 1.45; color: {{ t.ink2 }}">A made-up prayer stays in your record as made up, and its Google Tasks task is ticked.</p>
+  </div>
+
+  <dc-import name="Nav" active="calendar" theme="{{ themeName }}" hint-size="390px,72px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["classic","white","dynamic","night","black"],"default":"classic"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const T = {
+      classic: {bg:'oklch(97.5% 0.006 170)',surface:'oklch(99.3% 0.003 170)',sunken:'oklch(93% 0.012 170)',ink:'oklch(24% 0.02 175)',ink2:'oklch(43% 0.02 175)',line:'oklch(90% 0.01 170)',rowNow:'oklch(92.5% 0.022 175)',now:'oklch(55% 0.12 70)',jamaat:'oklch(38% 0.06 165)',onJamaat:'oklch(98% 0.005 170)',late:'oklch(52% 0.12 65)',lateFill:'oklch(93% 0.05 80)',missed:'oklch(52% 0.15 30)',madeup:'oklch(43% 0.02 175)',later:'oklch(60% 0.015 175)'},
+      white: {bg:'oklch(99.2% 0.002 170)',surface:'oklch(99.2% 0.002 170)',sunken:'oklch(94.5% 0.008 170)',ink:'oklch(24% 0.02 175)',ink2:'oklch(43% 0.02 175)',line:'oklch(91% 0.008 170)',rowNow:'oklch(94.5% 0.015 175)',now:'oklch(55% 0.12 70)',jamaat:'oklch(38% 0.06 165)',onJamaat:'oklch(98% 0.005 170)',late:'oklch(52% 0.12 65)',lateFill:'oklch(93% 0.05 80)',missed:'oklch(52% 0.15 30)',madeup:'oklch(43% 0.02 175)',later:'oklch(60% 0.015 175)'},
+      dynamic: {bg:'oklch(97.5% 0.008 125)',surface:'oklch(99.3% 0.004 125)',sunken:'oklch(93% 0.014 125)',ink:'oklch(24% 0.02 125)',ink2:'oklch(43% 0.025 125)',line:'oklch(90% 0.012 125)',rowNow:'oklch(92.5% 0.03 125)',now:'oklch(55% 0.12 70)',jamaat:'oklch(38% 0.06 140)',onJamaat:'oklch(98% 0.005 125)',late:'oklch(52% 0.12 65)',lateFill:'oklch(93% 0.05 80)',missed:'oklch(52% 0.15 30)',madeup:'oklch(43% 0.025 125)',later:'oklch(60% 0.02 125)'},
+      night: {bg:'oklch(19% 0.012 175)',surface:'oklch(23% 0.014 175)',sunken:'oklch(26% 0.014 175)',ink:'oklch(93% 0.008 170)',ink2:'oklch(76% 0.015 170)',line:'oklch(31% 0.012 175)',rowNow:'oklch(27% 0.025 175)',now:'oklch(80% 0.13 80)',jamaat:'oklch(74% 0.09 165)',onJamaat:'oklch(20% 0.02 175)',late:'oklch(80% 0.13 80)',lateFill:'oklch(34% 0.06 75)',missed:'oklch(72% 0.14 30)',madeup:'oklch(76% 0.015 170)',later:'oklch(57% 0.015 175)'},
+      black: {bg:'oklch(14% 0.006 175)',surface:'oklch(18% 0.008 175)',sunken:'oklch(21% 0.01 175)',ink:'oklch(93% 0.008 170)',ink2:'oklch(76% 0.015 170)',line:'oklch(26% 0.008 175)',rowNow:'oklch(22% 0.015 175)',now:'oklch(80% 0.13 80)',jamaat:'oklch(74% 0.09 165)',onJamaat:'oklch(20% 0.02 175)',late:'oklch(80% 0.13 80)',lateFill:'oklch(32% 0.06 75)',missed:'oklch(72% 0.14 30)',madeup:'oklch(76% 0.015 170)',later:'oklch(55% 0.012 175)'}
+    };
+    const themeName = this.props.theme ?? 'classic';
+    const t = T[themeName] || T.classic;
+    return {
+      t, themeName,
+      owed: [
+        { ur: 'عشاء', label: 'Isha, Mon 21 Sep', hijri: '10 Rabi al-Thani, 18 days ago' },
+        { ur: 'فجر', label: 'Fajr, Thu 8 Oct', hijri: '27 Rabi al-Thani, yesterday' }
+      ],
+      done: [
+        { ur: 'عشاء', label: 'Isha, Tue 6 Oct, made up Wed 7 Oct' },
+        { ur: 'عصر', label: 'Asr, Sat 26 Sep, made up the same night' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

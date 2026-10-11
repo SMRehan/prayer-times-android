@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Where do you pray?</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:var(--link)}
+</style>
+</helmet>
+<div style="--link: {{ linkColor }}; width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: {{ c.k0 }}; color: {{ c.k1 }}; font-family: 'IBM Plex Sans', sans-serif; overflow: hidden">
+  <header style="display: flex; flex-direction: column; gap: 8px; padding: 64px 24px 20px">
+    <h1 style="margin: 0; font-size: 28px; font-weight: 600; line-height: 1.2">Where do you pray?</h1>
+    <p style="margin: 0; font-size: 15px; color: {{ c.k2 }}">Times are worked out for this place. You can add more later.</p>
+  </header>
+
+  <div style="display: flex; flex-direction: column; gap: 10px; padding: 0 16px">
+    <sc-for list="{{ options }}" as="o" hint-placeholder-count="4">
+      <a href="{{ o.href }}" style="display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 18px; background: {{ o.bg }}; color: {{ o.ink }}; border: {{ o.border }}; text-decoration: none">
+        <span style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 14px; background: {{ o.iconBg }}">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ o.d }}"/></svg>
+        </span>
+        <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600">{{ o.title }}</span><span style="font-size: 13px; color: {{ o.sub }}">{{ o.note }}</span></span>
+      </a>
+    </sc-for>
+  </div>
+
+  <div style="flex: 1"></div>
+  <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 20px 28px">
+    <a href="OnbWelcome.dc.html" style="display: flex; align-items: center; min-height: 48px; padding: 0 8px; font-size: 15px; font-weight: 600; text-decoration: none">Back</a>
+    <span aria-label="Step 2 of 5" style="display: flex; gap: 6px"><span style="width: 6px; height: 6px; border-radius: 3px; background: {{ c.k3 }}"></span><span style="width: 20px; height: 6px; border-radius: 3px; background: {{ c.k4 }}"></span><span style="width: 6px; height: 6px; border-radius: 3px; background: {{ c.k3 }}"></span><span style="width: 6px; height: 6px; border-radius: 3px; background: {{ c.k3 }}"></span><span style="width: 6px; height: 6px; border-radius: 3px; background: {{ c.k3 }}"></span></span>
+    <span style="width: 64px"></span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  _rv() {
+    const primary = { bg: 'oklch(33% 0.035 175)', ink: 'oklch(97% 0.008 170)', sub: 'oklch(86% 0.02 170)', border: 'none', iconBg: 'oklch(40% 0.035 175)' };
+    const plain = { bg: 'oklch(99.3% 0.003 170)', ink: 'oklch(24% 0.02 175)', sub: 'oklch(42% 0.02 175)', border: '1px solid oklch(91% 0.01 170)', iconBg: 'oklch(93% 0.015 175)' };
+    const options = [
+      { title: 'Use my location', note: 'Keeps up when you travel', href: 'OnbMethod.dc.html', d: 'M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8M12 2v3M12 19v3M2 12h3M19 12h3', ...primary },
+      { title: 'Search a city', note: 'Karachi, Lahore, London…', href: 'LocationSearch.dc.html', d: 'M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14M20 20l-4-4', ...plain },
+      { title: 'Pick on the map', note: 'For exact coordinates', href: '#map', d: 'M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14', ...plain },
+      { title: "Use my masjid's timetable", note: 'Import a CSV of start and jamaat times', href: '#csv', d: 'M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM14 3v5h5M9 13h6M9 17h6', ...plain }
+    ];
+    return { options };
+  }
+
+  $dk(lit) {
+    // Light literal -> dark token (DESIGN.md §3). L ending in .9 or under 20% is kept as is.
+    const m = /oklch\(([\d.]+)% ([\d.]+) ([\d.]+)( \/ [\d.]+)?\)/.exec(lit);
+    if (!m) return lit;
+    const L = parseFloat(m[1]); const C = parseFloat(m[2]); const H = parseFloat(m[3]); const a = m[4] || '';
+    if (/\.9$/.test(m[1]) || L < 20) return lit;
+    const o = (l, c, h) => `oklch(${l}% ${c} ${h}${a})`;
+    if (C >= 0.05) {
+      if (H >= 60 && H <= 90) return L >= 80 && C >= 0.1 ? lit : L >= 85 ? o(34, 0.06, 75) : o(80, 0.13, 80);
+      if (H >= 20 && H <= 40) return o(72, 0.14, 30);
+      if (H >= 130 && H <= 180) return L <= 50 ? o(74, 0.09, 165) : L < 80 ? o(52, 0.06, 165) : o(30, 0.05, 165);
+    }
+    if (L >= 30 && L <= 36 && C >= 0.03) return o(74, 0.09, 165);
+    if (L >= 99) return o(23, 0.014, 175);
+    if (L >= 97) return o(19, 0.012, 175);
+    if (L >= 93) return o(27, 0.014, 175);
+    if (L >= 88) return o(31, 0.012, 175);
+    if (L >= 80) return o(35, 0.02, 175);
+    if (L >= 58) return o(57, 0.015, 175);
+    if (L >= 50) return o(62, 0.015, 175);
+    if (L > 36) return o(76, 0.015, 170);
+    if (L > 30) return o(88, 0.01, 170);
+    return o(93, 0.008, 170);
+  }
+  $dkAll(v) {
+    if (typeof v === 'string') return v.replace(/oklch\([^)]*\)/g, (x) => this.$dk(x));
+    if (Array.isArray(v)) return v.map((x) => this.$dkAll(x));
+    if (v && typeof v === 'object') { const r = {}; for (const k of Object.keys(v)) r[k] = this.$dkAll(v[k]); return r; }
+    return v;
+  }
+  renderVals() {
+    const dark = (this.props.theme ?? 'light') === 'dark';
+    const v = this._rv();
+    const C = ["oklch(97.5% 0.006 170)", "oklch(24% 0.02 175)", "oklch(40% 0.02 175)", "oklch(60% 0.015 175)", "oklch(33% 0.035 175)"];
+    const c = {};
+    C.forEach((lit, i) => { c['k' + i] = dark ? this.$dk(lit) : lit; });
+    const out = dark ? this.$dkAll(v) : v;
+    return { ...out, c, navTheme: dark ? 'night' : 'classic', linkColor: dark ? 'oklch(80% 0.07 165)' : 'oklch(33% 0.035 175)' };
+  }
+}
+</script>
+</body>
+</html>

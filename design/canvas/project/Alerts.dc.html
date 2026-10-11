@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Alerts on the lock screen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&amp;family=Noto+Nastaliq+Urdu:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 820px; height: 844px; display: flex; gap: 40px; background: oklch(93% 0.01 170); font-family: 'IBM Plex Sans', sans-serif">
+
+  <section aria-label="Lock screen at 3:45 PM, before jamaat" style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; padding: 72px 16px 24px; background: oklch(23% 0.025 175); color: oklch(96% 0.006 170)">
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding-bottom: 32px">
+      <span style="font-size: 72px; font-weight: 300; line-height: 1; font-variant-numeric: tabular-nums">3:45</span>
+      <span style="font-size: 15px; color: oklch(85% 0.015 170)">Friday 9 October</span>
+    </div>
+
+    <article aria-label="Asr jamaat heads-up" style="display: flex; flex-direction: column; gap: 8px; padding: 16px 16px 8px; border-radius: 24px; background: oklch(96% 0.006 170); color: oklch(24% 0.02 175)">
+      <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: oklch(43% 0.02 175)">
+        <span style="display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 11px; background: oklch(33% 0.035 175)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="oklch(97% 0.008 170)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V11a7 7 0 0 1 14 0v10M3 21h18M12 4V2"/></svg>
+        </span>
+        <span>Prayer times, now</span>
+      </div>
+      <div style="display: flex; align-items: baseline; gap: 12px">
+        <span lang="ur" dir="rtl" style="font-family: 'Noto Nastaliq Urdu', serif; font-size: 22px; line-height: 2; font-weight: 600">عصر</span>
+        <span style="font-size: 17px; font-weight: 600">Jamaat in 10 min</span>
+      </div>
+      <p style="margin: 0; font-size: 14px; line-height: 1.45; color: oklch(40% 0.02 175)">Jamaat 3:55 PM. Phone goes silent 3:53 to 4:10; starred contacts still ring.</p>
+      <div style="display: flex; gap: 4px">
+        <button style="min-height: 48px; padding: 0 12px; border: none; border-radius: 12px; background: none; color: oklch(30% 0.035 175); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Snooze 5 min</button>
+        <button style="min-height: 48px; padding: 0 12px; border: none; border-radius: 12px; background: none; color: oklch(30% 0.035 175); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Skip silence today</button>
+      </div>
+    </article>
+
+    <article aria-label="Earlier" style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 20px; background: oklch(32% 0.025 175); font-size: 14px; color: oklch(90% 0.01 170)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M20 6L9 17l-5-5"/></svg>
+      <span style="flex: 1; min-width: 0">Jumu'ah marked with jamaat</span>
+      <span style="font-size: 12px; color: oklch(80% 0.015 170); font-variant-numeric: tabular-nums">1:52 PM</span>
+    </article>
+  </section>
+
+  <section aria-label="Lock screen at 4:10 PM, after the silent window" style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; padding: 72px 16px 24px; background: oklch(23% 0.025 175); color: oklch(96% 0.006 170)">
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding-bottom: 32px">
+      <span style="font-size: 72px; font-weight: 300; line-height: 1; font-variant-numeric: tabular-nums">4:10</span>
+      <span style="font-size: 15px; color: oklch(85% 0.015 170)">Friday 9 October</span>
+    </div>
+
+    <article aria-label="Did you pray Asr" style="display: flex; flex-direction: column; gap: 8px; padding: 16px 16px 8px; border-radius: 24px; background: oklch(96% 0.006 170); color: oklch(24% 0.02 175)">
+      <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: oklch(43% 0.02 175)">
+        <span style="display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 11px; background: oklch(33% 0.035 175)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="oklch(97% 0.008 170)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V11a7 7 0 0 1 14 0v10M3 21h18M12 4V2"/></svg>
+        </span>
+        <span>Prayer times, now</span>
+      </div>
+      <div style="display: flex; align-items: baseline; gap: 12px">
+        <span lang="ur" dir="rtl" style="font-family: 'Noto Nastaliq Urdu', serif; font-size: 22px; line-height: 2; font-weight: 600">عصر</span>
+        <span style="font-size: 17px; font-weight: 600">Did you pray Asr?</span>
+      </div>
+      <p style="margin: 0; font-size: 14px; line-height: 1.45; color: oklch(40% 0.02 175)">Sound is back on. Asr ends at 6:11 PM.</p>
+      <div style="display: flex; gap: 4px">
+        <button style="min-height: 48px; padding: 0 12px; border: none; border-radius: 12px; background: oklch(33% 0.035 175); color: oklch(97% 0.008 170); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">With jamaat</button>
+        <button style="min-height: 48px; padding: 0 12px; border: none; border-radius: 12px; background: none; color: oklch(30% 0.035 175); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">On time</button>
+        <button style="min-height: 48px; padding: 0 12px; border: none; border-radius: 12px; background: none; color: oklch(30% 0.035 175); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Not yet</button>
+      </div>
+    </article>
+
+    <article aria-label="Earlier" style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 20px; background: oklch(32% 0.025 175); font-size: 14px; color: oklch(90% 0.01 170)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M6 8a6 6 0 0 1 9.3-5M18 8c0 7 3 9 3 9H9M13.7 21a2 2 0 0 1-3.4 0"/><path d="M3 3l18 18"/></svg>
+      <span style="flex: 1; min-width: 0">Silent for Asr jamaat, 3:53 to 4:10</span>
+    </article>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":820,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

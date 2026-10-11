@@ -1,0 +1,666 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-10-10T09:10:00Z"
+  },
+  "title": "Prayer App Design",
+  "launch": {
+    "view": "canvas",
+    "page": "today"
+  },
+  "pages": [
+    {
+      "id": "today",
+      "name": "Today and alerts"
+    },
+    {
+      "id": "explore",
+      "name": "Qibla and calendar"
+    },
+    {
+      "id": "places",
+      "name": "Places"
+    },
+    {
+      "id": "settings",
+      "name": "Settings"
+    },
+    {
+      "id": "onboarding",
+      "name": "Onboarding"
+    },
+    {
+      "id": "watch",
+      "name": "Widgets and watch"
+    },
+    {
+      "id": "themes",
+      "name": "Themes"
+    },
+    {
+      "id": "dark",
+      "name": "Dark theme"
+    },
+    {
+      "id": "stress",
+      "name": "Stress tests"
+    },
+    {
+      "id": "components",
+      "name": "Components"
+    }
+  ],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Today",
+      "page": "today"
+    },
+    "FullAlert.dc.html": {
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Full-screen adhan alert",
+      "page": "today"
+    },
+    "Alerts.dc.html": {
+      "x": 1880,
+      "y": 0,
+      "w": 820,
+      "h": 844,
+      "title": "Alerts: before jamaat and after",
+      "page": "today"
+    },
+    "Qibla.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Qibla compass",
+      "page": "explore"
+    },
+    "QiblaMap.dc.html": {
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Qibla map",
+      "page": "explore"
+    },
+    "Calendar.dc.html": {
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Calendar, month",
+      "page": "explore",
+      "is_interactive": true
+    },
+    "Monthly.dc.html": {
+      "x": 2820,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Monthly timetable",
+      "page": "explore"
+    },
+    "Agenda.dc.html": {
+      "x": 0,
+      "y": 3792,
+      "w": 390,
+      "h": 844,
+      "title": "Reminders",
+      "page": "settings"
+    },
+    "AgendaAdd.dc.html": {
+      "x": 470,
+      "y": 3792,
+      "w": 390,
+      "h": 844,
+      "title": "New reminder",
+      "page": "settings"
+    },
+    "Locations.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Locations",
+      "page": "places"
+    },
+    "LocationSearch.dc.html": {
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Search a city",
+      "page": "places"
+    },
+    "Masjid.dc.html": {
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Masjids nearby",
+      "page": "places"
+    },
+    "Settings.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Settings",
+      "page": "settings"
+    },
+    "Calculation.dc.html": {
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Calculation",
+      "page": "settings"
+    },
+    "TimesShown.dc.html": {
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Times shown",
+      "page": "settings"
+    },
+    "Notifications.dc.html": {
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Notifications",
+      "page": "settings"
+    },
+    "AdhanSounds.dc.html": {
+      "x": 1880,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Adhan sounds",
+      "page": "settings"
+    },
+    "AutoSilent.dc.html": {
+      "x": 0,
+      "y": 1264,
+      "w": 390,
+      "h": 844,
+      "title": "Auto-silent (jamaat-based)",
+      "page": "settings"
+    },
+    "Jamaat.dc.html": {
+      "x": 470,
+      "y": 1264,
+      "w": 390,
+      "h": 844,
+      "title": "Jamaat times",
+      "page": "settings"
+    },
+    "Sync.dc.html": {
+      "x": 940,
+      "y": 1264,
+      "w": 390,
+      "h": 844,
+      "title": "Google Tasks",
+      "page": "settings"
+    },
+    "Appearance.dc.html": {
+      "x": 1410,
+      "y": 1264,
+      "w": 390,
+      "h": 844,
+      "title": "Appearance",
+      "page": "settings"
+    },
+    "Reliability.dc.html": {
+      "x": 1880,
+      "y": 1264,
+      "w": 390,
+      "h": 844,
+      "title": "Alerts not arriving?",
+      "page": "settings"
+    },
+    "OnbWelcome.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "1 · Welcome",
+      "page": "onboarding"
+    },
+    "OnbLocation.dc.html": {
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "2 · Location",
+      "page": "onboarding"
+    },
+    "OnbMethod.dc.html": {
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "3 · Method",
+      "page": "onboarding"
+    },
+    "OnbJamaat.dc.html": {
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "4 · Jamaat",
+      "page": "onboarding"
+    },
+    "OnbPermissions.dc.html": {
+      "x": 1880,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "5 · Permissions",
+      "page": "onboarding"
+    },
+    "Widgets.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Home-screen widgets",
+      "page": "watch"
+    },
+    "WatchApp.dc.html": {
+      "x": 470,
+      "y": 0,
+      "w": 360,
+      "h": 360,
+      "title": "Watch app",
+      "page": "watch"
+    },
+    "WatchTile.dc.html": {
+      "x": 910,
+      "y": 0,
+      "w": 1240,
+      "h": 440,
+      "title": "Watch Tile and complications",
+      "page": "watch"
+    },
+    "WatchMore.dc.html": {
+      "x": 470,
+      "y": 600,
+      "w": 800,
+      "h": 400,
+      "title": "Watch Qibla and Hijri calendar",
+      "page": "watch"
+    },
+    "Themes.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 2190,
+      "h": 1004,
+      "title": "Today in each theme",
+      "page": "themes"
+    },
+    "Nav.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 72,
+      "title": "Bottom navigation",
+      "page": "components"
+    },
+    "StressToday.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1760,
+      "h": 1004,
+      "title": "Stress test: Today",
+      "page": "stress"
+    },
+    "StressMore.dc.html": {
+      "x": 0,
+      "y": 1124,
+      "w": 1730,
+      "h": 1004,
+      "title": "Stress test: tracker, widgets, watch",
+      "page": "stress"
+    },
+    "TrackerYear.dc.html": {
+      "x": 1880,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Calendar, year",
+      "page": "explore",
+      "is_interactive": true
+    },
+    "LanguageNumbers.dc.html": {
+      "x": 0,
+      "y": 2528,
+      "w": 390,
+      "h": 844,
+      "title": "Language and numbers",
+      "page": "settings",
+      "is_interactive": true
+    },
+    "WidgetSettings.dc.html": {
+      "x": 470,
+      "y": 2528,
+      "w": 390,
+      "h": 844,
+      "title": "Widget setup",
+      "page": "settings",
+      "is_interactive": true
+    },
+    "WatchSettings.dc.html": {
+      "x": 940,
+      "y": 2528,
+      "w": 390,
+      "h": 844,
+      "title": "Watch settings (phone)",
+      "page": "settings"
+    },
+    "WatchDay.dc.html": {
+      "x": 1350,
+      "y": 600,
+      "w": 800,
+      "h": 440,
+      "title": "Watch: today and this week",
+      "page": "watch"
+    },
+    "WatchMark.dc.html": {
+      "x": 470,
+      "y": 1160,
+      "w": 800,
+      "h": 440,
+      "title": "Watch: marking and making up",
+      "page": "watch"
+    },
+    "WatchAlert.dc.html": {
+      "x": 1350,
+      "y": 1160,
+      "w": 800,
+      "h": 440,
+      "title": "Watch: adhan and jamaat alerts",
+      "page": "watch"
+    },
+    "WatchPrefs.dc.html": {
+      "x": 470,
+      "y": 1720,
+      "w": 800,
+      "h": 440,
+      "title": "Watch: settings and complication picker",
+      "page": "watch"
+    },
+    "Complications.dc.html": {
+      "x": 0,
+      "y": 2480,
+      "w": 1480,
+      "h": 960,
+      "title": "Watch complications",
+      "page": "watch"
+    },
+    "TodayFuture.dc.html": {
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Today, another day (arrows or date)",
+      "page": "today"
+    },
+    "TodayDatePicker.dc.html": {
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Choose a date",
+      "page": "today",
+      "is_interactive": true
+    },
+    "HijriSettings.dc.html": {
+      "x": 1410,
+      "y": 2528,
+      "w": 390,
+      "h": 844,
+      "title": "Hijri date",
+      "page": "settings",
+      "is_interactive": true
+    },
+    "JamaatEdit.dc.html": {
+      "x": 1880,
+      "y": 2528,
+      "w": 390,
+      "h": 844,
+      "title": "Jamaat rule for one prayer",
+      "page": "settings",
+      "is_interactive": true
+    },
+    "DarkDaily.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 2190,
+      "h": 1004,
+      "title": "Daily screens",
+      "page": "dark"
+    },
+    "DarkSettings.dc.html": {
+      "x": 0,
+      "y": 1124,
+      "w": 2190,
+      "h": 1004,
+      "title": "Settings",
+      "page": "dark"
+    },
+    "DarkMore.dc.html": {
+      "x": 0,
+      "y": 2248,
+      "w": 2190,
+      "h": 1004,
+      "title": "More settings",
+      "page": "dark"
+    },
+    "DarkPlaces.dc.html": {
+      "x": 0,
+      "y": 3372,
+      "w": 2190,
+      "h": 1004,
+      "title": "Places and first run",
+      "page": "dark"
+    },
+    "CalendarWeek.dc.html": {
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Calendar, week (opens here)",
+      "page": "explore"
+    },
+    "MakeUp.dc.html": {
+      "x": 2350,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "To make up",
+      "page": "explore"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "TodayFuture.dc.html",
+    "TodayDatePicker.dc.html",
+    "FullAlert.dc.html",
+    "Alerts.dc.html",
+    "Qibla.dc.html",
+    "QiblaMap.dc.html",
+    "CalendarWeek.dc.html",
+    "Calendar.dc.html",
+    "TrackerYear.dc.html",
+    "MakeUp.dc.html",
+    "Monthly.dc.html",
+    "Locations.dc.html",
+    "LocationSearch.dc.html",
+    "Masjid.dc.html",
+    "Settings.dc.html",
+    "Calculation.dc.html",
+    "TimesShown.dc.html",
+    "Notifications.dc.html",
+    "AdhanSounds.dc.html",
+    "AutoSilent.dc.html",
+    "Jamaat.dc.html",
+    "Sync.dc.html",
+    "Appearance.dc.html",
+    "Reliability.dc.html",
+    "LanguageNumbers.dc.html",
+    "WidgetSettings.dc.html",
+    "WatchSettings.dc.html",
+    "HijriSettings.dc.html",
+    "JamaatEdit.dc.html",
+    "Agenda.dc.html",
+    "AgendaAdd.dc.html",
+    "OnbWelcome.dc.html",
+    "OnbLocation.dc.html",
+    "OnbMethod.dc.html",
+    "OnbJamaat.dc.html",
+    "OnbPermissions.dc.html",
+    "Widgets.dc.html",
+    "WatchApp.dc.html",
+    "WatchTile.dc.html",
+    "WatchMore.dc.html",
+    "WatchDay.dc.html",
+    "WatchMark.dc.html",
+    "WatchAlert.dc.html",
+    "WatchPrefs.dc.html",
+    "Complications.dc.html",
+    "Themes.dc.html",
+    "DarkDaily.dc.html",
+    "DarkSettings.dc.html",
+    "DarkMore.dc.html",
+    "DarkPlaces.dc.html",
+    "StressToday.dc.html",
+    "StressMore.dc.html",
+    "Nav.dc.html"
+  ],
+  "notes": {
+    "tToday": {
+      "x": 0,
+      "y": -300,
+      "text": "Today and alerts",
+      "kind": "title1",
+      "maxW": 2700,
+      "page": "today"
+    },
+    "tExplore": {
+      "x": 0,
+      "y": -300,
+      "text": "Qibla and calendar",
+      "kind": "title1",
+      "maxW": 3210,
+      "page": "explore"
+    },
+    "tPlaces": {
+      "x": 0,
+      "y": -300,
+      "text": "Locations and masjids",
+      "kind": "title1",
+      "maxW": 1330,
+      "page": "places"
+    },
+    "tSettings": {
+      "x": 0,
+      "y": -300,
+      "text": "Settings",
+      "kind": "title1",
+      "maxW": 2270,
+      "page": "settings"
+    },
+    "tOurs": {
+      "x": 0,
+      "y": 964,
+      "text": "Our additions: jamaat, silence, sync, themes",
+      "kind": "title1",
+      "maxW": 2270,
+      "page": "settings"
+    },
+    "tOnb": {
+      "x": 0,
+      "y": -300,
+      "text": "First run",
+      "kind": "title1",
+      "maxW": 2270,
+      "page": "onboarding"
+    },
+    "tWatch": {
+      "x": 0,
+      "y": -300,
+      "text": "Widgets and watch",
+      "kind": "title1",
+      "maxW": 2150,
+      "page": "watch"
+    },
+    "tThemes": {
+      "x": 0,
+      "y": -300,
+      "text": "Themes",
+      "kind": "title1",
+      "maxW": 2190,
+      "page": "themes"
+    },
+    "tStress": {
+      "x": 0,
+      "y": -300,
+      "text": "Worst-case data",
+      "kind": "title1",
+      "maxW": 1760,
+      "page": "stress"
+    },
+    "tLook": {
+      "x": 0,
+      "y": 2228,
+      "text": "Language, Hijri date, widgets, watch, jamaat rule",
+      "kind": "title1",
+      "maxW": 2270,
+      "page": "settings"
+    },
+    "tWatchComp": {
+      "x": 0,
+      "y": 2200,
+      "text": "Complications",
+      "kind": "title1",
+      "maxW": 1480,
+      "page": "watch"
+    },
+    "tComp": {
+      "x": 0,
+      "y": -300,
+      "text": "Shared parts",
+      "kind": "title1",
+      "maxW": 800,
+      "page": "components"
+    },
+    "tDark": {
+      "x": 0,
+      "y": -300,
+      "text": "Dark theme",
+      "kind": "title1",
+      "maxW": 2190,
+      "page": "dark"
+    },
+    "tReminders": {
+      "x": 0,
+      "y": 3492,
+      "text": "Reminders",
+      "kind": "title1",
+      "maxW": 860,
+      "page": "settings"
+    }
+  },
+  "designSystems": []
+}

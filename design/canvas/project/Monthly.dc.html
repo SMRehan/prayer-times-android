@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Monthly timetable</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=Noto+Nastaliq+Urdu:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:var(--link)}
+</style>
+</helmet>
+<div style="--link: {{ linkColor }}; width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: {{ c.k0 }}; color: {{ c.k1 }}; font-family: 'IBM Plex Sans', sans-serif; overflow: hidden">
+  <header style="display: flex; align-items: center; gap: 4px; height: 60px; padding: 0 8px">
+    <a href="Calendar.dc.html" aria-label="Back" style="display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; color: {{ c.k1 }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+    <h1 style="flex: 1; margin: 0; font-size: 20px; font-weight: 600">October 2026</h1>
+    <button aria-label="Share as PDF" style="width: 48px; height: 48px; border: none; background: none; color: inherit; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button>
+  </header>
+
+  <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 20px 10px">
+    <span style="font-size: 13px; color: {{ c.k2 }}">Karachi, Rabi al-Thani to Jumada al-Ula 1448</span>
+  </div>
+  <div role="radiogroup" aria-label="Show" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin: 0 16px 10px; padding: 4px; border-radius: 14px; background: {{ c.k3 }}">
+    <button role="radio" aria-checked="true" style="height: 34px; border: none; border-radius: 10px; background: {{ c.k4 }}; color: {{ c.k1 }}; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Start times</button>
+    <button role="radio" aria-checked="false" style="height: 34px; border: none; border-radius: 10px; background: none; color: {{ c.k5 }}; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer">Jamaat times</button>
+  </div>
+
+  <div style="margin: 0 12px; border-radius: 18px; background: {{ c.k4 }}; border: 1px solid {{ c.k6 }}; overflow: hidden">
+    <div style="display: grid; grid-template-columns: 54px repeat(5, minmax(0, 1fr)); align-items: center; height: 40px; background: {{ c.k7 }}">
+      <span></span>
+      <sc-for list="{{ heads }}" as="h" hint-placeholder-count="5">
+        <span lang="ur" dir="rtl" style="text-align: center; font-family: 'Noto Nastaliq Urdu', serif; font-size: 15px; line-height: 1.6">{{ h }}</span>
+      </sc-for>
+    </div>
+    <sc-for list="{{ days }}" as="d" hint-placeholder-count="13">
+      <div style="display: grid; grid-template-columns: 54px repeat(5, minmax(0, 1fr)); align-items: center; height: 40px; border-top: 1px solid {{ c.k8 }}; background: {{ d.bg }}; font-size: 13px; font-variant-numeric: tabular-nums">
+        <span style="display: flex; flex-direction: column; padding-left: 10px; line-height: 1.15"><span style="font-weight: 600">{{ d.n }}</span><span style="font-size: 12px; color: {{ c.k9 }}">{{ d.dow }}</span></span>
+        <sc-for list="{{ d.t }}" as="v" hint-placeholder-count="5">
+          <span style="text-align: center">{{ v }}</span>
+        </sc-for>
+      </div>
+    </sc-for>
+  </div>
+  <p style="margin: 10px 20px 0; font-size: 12px; color: {{ c.k9 }}">Fridays show Jumu'ah in the Dhuhr column. Scroll for the rest of the month.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  _rv() {
+    const rows = [
+      ['1', 'Thu', '5:08', '12:22', '3:46', '6:19', '7:35'],
+      ['2', 'Fri', '5:09', '12:21', '3:45', '6:18', '7:34'],
+      ['3', 'Sat', '5:09', '12:21', '3:45', '6:17', '7:33'],
+      ['4', 'Sun', '5:09', '12:21', '3:44', '6:16', '7:32'],
+      ['5', 'Mon', '5:10', '12:20', '3:43', '6:15', '7:31'],
+      ['6', 'Tue', '5:10', '12:20', '3:43', '6:14', '7:30'],
+      ['7', 'Wed', '5:11', '12:20', '3:42', '6:13', '7:29'],
+      ['8', 'Thu', '5:11', '12:20', '3:41', '6:12', '7:28'],
+      ['9', 'Fri', '5:11', '12:19', '3:41', '6:11', '7:27'],
+      ['10', 'Sat', '5:12', '12:19', '3:40', '6:10', '7:26'],
+      ['11', 'Sun', '5:12', '12:19', '3:40', '6:09', '7:25'],
+      ['12', 'Mon', '5:13', '12:19', '3:39', '6:08', '7:24'],
+      ['13', 'Tue', '5:13', '12:18', '3:38', '6:07', '7:23']
+    ];
+    const days = rows.map(([n, dow, ...t]) => ({
+      n, dow, t,
+      bg: n === '9' ? 'oklch(92.5% 0.022 175)' : dow === 'Fri' ? 'oklch(97% 0.008 170)' : 'transparent'
+    }));
+    return { heads: ['فجر', 'ظہر', 'عصر', 'مغرب', 'عشاء'], days };
+  }
+
+  $dk(lit) {
+    // Light literal -> dark token (DESIGN.md §3). L ending in .9 or under 20% is kept as is.
+    const m = /oklch\(([\d.]+)% ([\d.]+) ([\d.]+)( \/ [\d.]+)?\)/.exec(lit);
+    if (!m) return lit;
+    const L = parseFloat(m[1]); const C = parseFloat(m[2]); const H = parseFloat(m[3]); const a = m[4] || '';
+    if (/\.9$/.test(m[1]) || L < 20) return lit;
+    const o = (l, c, h) => `oklch(${l}% ${c} ${h}${a})`;
+    if (C >= 0.05) {
+      if (H >= 60 && H <= 90) return L >= 80 && C >= 0.1 ? lit : L >= 85 ? o(34, 0.06, 75) : o(80, 0.13, 80);
+      if (H >= 20 && H <= 40) return o(72, 0.14, 30);
+      if (H >= 130 && H <= 180) return L <= 50 ? o(74, 0.09, 165) : L < 80 ? o(52, 0.06, 165) : o(30, 0.05, 165);
+    }
+    if (L >= 30 && L <= 36 && C >= 0.03) return o(74, 0.09, 165);
+    if (L >= 99) return o(23, 0.014, 175);
+    if (L >= 97) return o(19, 0.012, 175);
+    if (L >= 93) return o(27, 0.014, 175);
+    if (L >= 88) return o(31, 0.012, 175);
+    if (L >= 80) return o(35, 0.02, 175);
+    if (L >= 58) return o(57, 0.015, 175);
+    if (L >= 50) return o(62, 0.015, 175);
+    if (L > 36) return o(76, 0.015, 170);
+    if (L > 30) return o(88, 0.01, 170);
+    return o(93, 0.008, 170);
+  }
+  $dkAll(v) {
+    if (typeof v === 'string') return v.replace(/oklch\([^)]*\)/g, (x) => this.$dk(x));
+    if (Array.isArray(v)) return v.map((x) => this.$dkAll(x));
+    if (v && typeof v === 'object') { const r = {}; for (const k of Object.keys(v)) r[k] = this.$dkAll(v[k]); return r; }
+    return v;
+  }
+  renderVals() {
+    const dark = (this.props.theme ?? 'light') === 'dark';
+    const v = this._rv();
+    const C = ["oklch(97.5% 0.006 170)", "oklch(24% 0.02 175)", "oklch(42% 0.02 175)", "oklch(93% 0.012 170)", "oklch(99.3% 0.003 170)", "oklch(40% 0.02 175)", "oklch(91% 0.01 170)", "oklch(95% 0.01 170)", "oklch(94% 0.008 170)", "oklch(45% 0.02 175)"];
+    const c = {};
+    C.forEach((lit, i) => { c['k' + i] = dark ? this.$dk(lit) : lit; });
+    const out = dark ? this.$dkAll(v) : v;
+    return { ...out, c, navTheme: dark ? 'night' : 'classic', linkColor: dark ? 'oklch(80% 0.07 165)' : 'oklch(33% 0.035 175)' };
+  }
+}
+</script>
+</body>
+</html>

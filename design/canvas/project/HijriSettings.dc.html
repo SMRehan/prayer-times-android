@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hijri date</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=Noto+Nastaliq+Urdu:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: {{ t.bg }}; color: {{ t.ink }}; font-family: 'IBM Plex Sans', sans-serif; overflow: hidden">
+
+  <header style="flex-shrink: 0; display: flex; align-items: center; gap: 4px; min-height: 64px; padding: 0 8px">
+    <a href="Settings.dc.html" aria-label="Back" style="display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; color: inherit">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <h1 style="margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.01em">Hijri date</h1>
+  </header>
+
+  <section aria-label="Today's Hijri date" style="flex-shrink: 0; display: flex; flex-direction: column; gap: 4px; margin: 0 16px; padding: 16px; border-radius: 16px; background: {{ t.surface }}; border: 1px solid {{ t.line }}">
+    <span style="font-size: 13px; color: {{ t.ink2 }}">Today, Fri 9 Oct 2026</span>
+    <span style="font-size: 24px; font-weight: 600; letter-spacing: -0.01em">{{ pv.date }}</span>
+    <span lang="ur" dir="rtl" style="align-self: flex-start; font-family: 'Noto Nastaliq Urdu', serif; font-size: 16px; line-height: 2; color: {{ t.ink2 }}">{{ pv.ur }}</span>
+    <span style="font-size: 13px; color: {{ t.ink2 }}">{{ pv.note }}</span>
+  </section>
+
+  <div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; padding: 20px 16px 24px">
+    <div role="radiogroup" aria-label="Follow" style="display: flex; flex-direction: column; gap: 8px">
+      <span style="padding-inline: 4px; font-size: 13px; font-weight: 600; color: {{ t.ink2 }}">Follow</span>
+      <sc-for list="{{ sources }}" as="o" hint-placeholder-count="4">
+        <button role="radio" aria-checked="{{ o.checked }}" onClick="{{ o.pick }}" style="display: flex; align-items: flex-start; gap: 12px; min-height: 56px; padding: 12px; text-align: start; border-radius: 12px; border: {{ o.border }}; background: {{ t.surface }}; color: inherit; font: inherit; cursor: pointer">
+          <span aria-hidden="true" style="flex-shrink: 0; width: 20px; height: 20px; margin-top: 1px; box-sizing: border-box; border-radius: 10px; border: {{ o.ring }}"></span>
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+            <span style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px">
+              <span style="font-size: 15px; font-weight: 600">{{ o.title }}</span>
+              <span style="flex-shrink: 0; font-size: 13px; color: {{ t.ink2 }}; font-variant-numeric: tabular-nums">{{ o.today }}</span>
+            </span>
+            <span style="font-size: 13px; line-height: 1.4; color: {{ t.ink2 }}">{{ o.note }}</span>
+          </span>
+        </button>
+      </sc-for>
+    </div>
+
+    <div style="display: flex; flex-direction: column">
+      <div style="display: flex; align-items: center; gap: 8px; min-height: 64px; padding: 0 4px; border-bottom: 1px solid {{ t.line }}">
+        <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 500">Adjust by hand</span><span style="font-size: 13px; color: {{ t.ink2 }}">If your masjid or local committee differs</span></span>
+        <button aria-label="One day earlier" onClick="{{ minus }}" style="width: 48px; height: 48px; border-radius: 24px; border: 1px solid {{ t.line }}; background: none; color: inherit; font: inherit; font-size: 18px; cursor: pointer">−</button>
+        <span style="width: 56px; text-align: center; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums">{{ adjLabel }}</span>
+        <button aria-label="One day later" onClick="{{ plus }}" style="width: 48px; height: 48px; border-radius: 24px; border: 1px solid {{ t.line }}; background: none; color: inherit; font: inherit; font-size: 18px; cursor: pointer">+</button>
+      </div>
+      <div style="display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 0 4px; border-bottom: 1px solid {{ t.line }}">
+        <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 500">New date at Maghrib</span><span style="font-size: 13px; color: {{ t.ink2 }}">The Hijri day begins at sunset</span></span>
+        <button role="switch" aria-checked="true" aria-label="New date at Maghrib" style="position: relative; flex-shrink: 0; width: 52px; height: 32px; border: none; border-radius: 16px; background: {{ t.switchOn }}; cursor: pointer; padding: 0"><span style="position: absolute; top: 4px; inset-inline-start: 24px; width: 24px; height: 24px; border-radius: 12px; background: {{ t.switchKnob }}"></span></button>
+      </div>
+    </div>
+
+    <p style="margin: 0 4px; font-size: 13px; line-height: 1.45; color: {{ t.ink2 }}">Pakistan's dates come from the Central Ruet-e-Hilal Committee's announcements, published by the Ministry of Religious Affairs. The app checks for them every evening on the 29th and keeps working offline with its own calculation until they arrive.</p>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { src: 'pk', adj: 0 };
+  }
+
+  renderVals() {
+    const T = {
+      light: { bg: 'oklch(97.5% 0.006 170)', surface: 'oklch(99.3% 0.003 170)', ink: 'oklch(24% 0.02 175)', ink2: 'oklch(43% 0.02 175)', line: 'oklch(90% 0.01 170)', brand: 'oklch(33% 0.035 175)', later: 'oklch(60% 0.015 175)', switchOn: 'oklch(33% 0.035 175)', switchKnob: 'oklch(97% 0.008 170)' },
+      dark: { bg: 'oklch(19% 0.012 175)', surface: 'oklch(23% 0.014 175)', ink: 'oklch(93% 0.008 170)', ink2: 'oklch(76% 0.015 170)', line: 'oklch(31% 0.012 175)', brand: 'oklch(74% 0.09 165)', later: 'oklch(57% 0.015 175)', switchOn: 'oklch(74% 0.09 165)', switchKnob: 'oklch(20% 0.02 175)' }
+    };
+    const t = T[this.props.theme ?? 'light'] || T.light;
+    const st = this.state || { src: 'pk', adj: 0 };
+    const base = { pk: 28, uaq: 29, calc: 29, local: 28 };
+    const day = base[st.src] + st.adj;
+    const months = ['Rabi al-Thani', 'Jumada al-Ula'];
+    const ur = ['ربیع الثانی', 'جمادی الاول'];
+    const m = day > 30 ? 1 : 0;
+    const n = day > 30 ? day - 30 : day < 1 ? 30 + day : day;
+    const SRC = [
+      ['pk', 'Pakistan, Ruet-e-Hilal Committee', 'The date in Pakistani newspapers. Rabi al-Thani began Sat 12 Sep.'],
+      ['uaq', 'Umm al-Qura, Saudi Arabia', 'Calculated in advance. Often a day ahead of Pakistan.'],
+      ['calc', 'Calculated from the new moon', 'Astronomical, the same everywhere. Good for planning ahead.'],
+      ['local', 'My masjid', 'Uses the dates in your masjid’s imported timetable.']
+    ];
+    const sources = SRC.map(([id, title, note]) => ({
+      title, note,
+      today: `${base[id] + st.adj}`,
+      checked: st.src === id ? 'true' : 'false',
+      border: st.src === id ? `2px solid ${t.brand}` : `1px solid ${t.line}`,
+      ring: st.src === id ? `6px solid ${t.brand}` : `2px solid ${t.later}`,
+      pick: () => this.setState({ src: id })
+    }));
+    return {
+      t, sources,
+      pv: {
+        date: `${n} ${months[m]} 1448`,
+        ur: `${n} ${ur[m]} 1448`,
+        note: st.src === 'pk' ? 'Confirmed by the committee. Changes to 29 at Maghrib, 6:11 PM.' : 'Calculated. Changes at Maghrib, 6:11 PM.'
+      },
+      adjLabel: st.adj === 0 ? '0 days' : `${st.adj > 0 ? '+' : '−'}${Math.abs(st.adj)} ${Math.abs(st.adj) === 1 ? 'day' : 'days'}`,
+      minus: () => this.setState({ adj: Math.max(-2, st.adj - 1) }),
+      plus: () => this.setState({ adj: Math.min(2, st.adj + 1) })
+    };
+  }
+}
+</script>
+</body>
+</html>

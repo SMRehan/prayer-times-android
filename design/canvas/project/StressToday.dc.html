@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stress test: Today</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=Noto+Nastaliq+Urdu:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1760px; height: 1004px; box-sizing: border-box; display: flex; align-items: flex-start; gap: 40px; padding: 40px; background: oklch(93% 0.01 170); color: oklch(24% 0.02 175); font-family: 'IBM Plex Sans', sans-serif">
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 40px"><span style="font-size: 18px; font-weight: 600">Worst case, English titles</span><span style="font-size: 13px; color: oklch(43% 0.02 175)">Long city, jamaat 1 min after start, every status</span></div>
+    <dc-import name="Main" data="worst" titles="english" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 40px"><span style="font-size: 18px; font-weight: 600">Worst case, Urdu interface</span><span style="font-size: 13px; color: oklch(43% 0.02 175)">Right to left, times kept in reading order</span></div>
+    <dc-import name="Main" data="worst" ui="urdu" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 40px"><span style="font-size: 18px; font-weight: 600">Text at 130%</span><span style="font-size: 13px; color: oklch(43% 0.02 175)">List scrolls; nothing clips</span></div>
+    <dc-import name="Main" text="130%" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 40px"><span style="font-size: 18px; font-weight: 600">Text at 200%</span><span style="font-size: 13px; color: oklch(43% 0.02 175)">Times wrap under the name; header grows less (non-linear scaling)</span></div>
+    <dc-import name="Main" text="200%" hint-size="390px,844px"></dc-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1760,"height":1004}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>
