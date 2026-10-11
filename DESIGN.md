@@ -212,6 +212,9 @@ Preferences people disagree about are settings, each previewed live where it is 
   default). The Urdu 12-hour clock uses part-of-day words instead of AM/PM.
 - **Widget setup** (shown when a widget is added): look (as app, light, dark, see-through), Hijri date,
   prayers shown, tap action, and what gives way at large text (hide start times by default).
+- **Play the adhan and alerts as** (Settings › Notifications): Alarm (default; sounds on silent and
+  vibrate), Notification (follows the ringer) or Music (media volume, headphones, Bluetooth, car).
+  "Fajr always as an alarm" is on by default.
 - **Calendar Year view**: Months, Every day or By prayer; the last choice is remembered.
 - **Hijri date source** (Settings > Hijri date): Pakistan (Ruet-e-Hilal Committee, default in Pakistan),
   Umm al-Qura, calculated, or the masjid's timetable; adjust by hand ±2 days; new date at Maghrib.

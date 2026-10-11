@@ -21,7 +21,8 @@ a{color:var(--link)}
     <h1 style="margin: 0; font-size: 20px; font-weight: 600">Notifications</h1>
   </header>
 
-  <section aria-label="Each prayer" style="margin: 0 16px; border-radius: 18px; background: {{ c.k2 }}; border: 1px solid {{ c.k3 }}; overflow: hidden">
+  <div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; padding-bottom: 24px">
+  <section aria-label="Each prayer" style="flex-shrink: 0; margin: 0 16px; border-radius: 18px; background: {{ c.k2 }}; border: 1px solid {{ c.k3 }}; overflow: hidden">
     <sc-for list="{{ prayers }}" as="p" hint-placeholder-count="6">
       <a href="AdhanSounds.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 14px; border-top: {{ p.sep }}; text-decoration: none; color: inherit">
         <span lang="ur" dir="rtl" style="width: 44px; font-family: 'Noto Nastaliq Urdu', serif; font-size: 18px; line-height: 1.6">{{ p.ur }}</span>
@@ -31,23 +32,48 @@ a{color:var(--link)}
     </sc-for>
   </section>
 
-  <section aria-label="For every prayer" style="display: flex; flex-direction: column; margin-top: 10px">
+  <section aria-label="Play sounds as" style="display: flex; flex-direction: column; gap: 8px; padding: 20px 16px 4px">
+    <span style="padding-inline: 4px; font-size: 13px; font-weight: 600; color: {{ c.k4 }}">Play the adhan and alerts as</span>
+    <div role="radiogroup" aria-label="Play the adhan and alerts as" style="display: flex; flex-direction: column; gap: 8px">
+      <sc-for list="{{ streams }}" as="o" hint-placeholder-count="3">
+        <button role="radio" aria-checked="{{ o.checked }}" onClick="{{ o.pick }}" style="display: flex; align-items: flex-start; gap: 12px; min-height: 56px; padding: 12px; text-align: start; border-radius: 12px; border: {{ o.border }}; background: {{ c.k2 }}; color: inherit; font: inherit; cursor: pointer">
+          <span aria-hidden="true" style="flex-shrink: 0; width: 20px; height: 20px; margin-top: 1px; box-sizing: border-box; border-radius: 10px; border: {{ o.ring }}"></span>
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+            <span style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px"><span style="font-size: 15px; font-weight: 600">{{ o.title }}</span><span style="flex-shrink: 0; font-size: 12px; color: {{ c.k4 }}">{{ o.volume }}</span></span>
+            <span style="font-size: 13px; line-height: 1.4; color: {{ c.k4 }}">{{ o.note }}</span>
+          </span>
+        </button>
+      </sc-for>
+    </div>
+    <div style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 4px">
+      <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 500">Fajr always as an alarm</span><span style="font-size: 12px; color: {{ c.k4 }}">So it can wake you whatever you pick above</span></span>
+      <button role="switch" aria-checked="true" aria-label="Fajr always as an alarm" style="position: relative; flex-shrink: 0; width: 52px; height: 32px; border: none; border-radius: 16px; background: {{ c.k6 }}; cursor: pointer; padding: 0"><span style="position: absolute; top: 4px; inset-inline-start: 24px; width: 24px; height: 24px; border-radius: 12px; background: {{ c.k7 }}"></span></button>
+    </div>
+  </section>
+
+  <section aria-label="For every prayer" style="display: flex; flex-direction: column; margin-top: 8px">
     <sc-for list="{{ global }}" as="g" hint-placeholder-count="5">
       <div style="display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 0 20px; border-bottom: 1px solid {{ c.k3 }}">
         <div style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 500">{{ g.label }}</span><span style="font-size: 12px; color: {{ c.k4 }}">{{ g.note }}</span></div>
         <sc-if value="{{ g.on }}" hint-placeholder-val="{{ true }}">
-          <button role="switch" aria-checked="true" aria-label="{{ g.label }}" style="position: relative; width: 52px; height: 32px; border: none; border-radius: 16px; background: {{ c.k6 }}; cursor: pointer; padding: 0"><span style="position: absolute; top: 4px; left: 24px; width: 24px; height: 24px; border-radius: 12px; background: {{ c.k7 }}"></span></button>
+          <button role="switch" aria-checked="true" aria-label="{{ g.label }}" style="position: relative; width: 52px; height: 32px; border: none; border-radius: 16px; background: {{ c.k6 }}; cursor: pointer; padding: 0"><span style="position: absolute; top: 4px; inset-inline-start: 24px; width: 24px; height: 24px; border-radius: 12px; background: {{ c.k7 }}"></span></button>
         </sc-if>
         <sc-if value="{{ g.off }}" hint-placeholder-val="{{ false }}">
-          <button role="switch" aria-checked="false" aria-label="{{ g.label }}" style="position: relative; width: 52px; height: 32px; border: 2px solid {{ c.k5 }}; border-radius: 16px; background: none; cursor: pointer; padding: 0"><span style="position: absolute; top: 6px; left: 6px; width: 16px; height: 16px; border-radius: 8px; background: {{ c.k5 }}"></span></button>
+          <button role="switch" aria-checked="false" aria-label="{{ g.label }}" style="position: relative; width: 52px; height: 32px; border: 2px solid {{ c.k5 }}; border-radius: 16px; background: none; cursor: pointer; padding: 0"><span style="position: absolute; top: 6px; inset-inline-start: 6px; width: 16px; height: 16px; border-radius: 8px; background: {{ c.k5 }}"></span></button>
         </sc-if>
       </div>
     </sc-for>
   </section>
+  </div>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { stream: 'alarm' };
+  }
+
   _rv() {
     const prayers = [
       { ur: 'فجر', alert: 'Adhan · Fajr adhan', extra: 'Heads-up 15 min before jamaat' },
@@ -61,10 +87,21 @@ class Component extends DCLogic {
       { label: 'Full-screen at prayer time', note: 'Over the lock screen, like an alarm', on: true },
       { label: 'Ending reminder', note: '30 min before a prayer time ends, if not marked', on: true },
       { label: 'Turn over to stop the adhan', note: 'Place the phone face down', on: true },
-      { label: 'Use alarm volume', note: 'Plays even when the ringer is low', on: true },
       { label: 'Keep prayer notification', note: 'Next prayer stays in the status bar', on: false }
     ].map((g) => ({ ...g, off: !g.on }));
-    return { prayers, global };
+    const st = this.state || { stream: 'alarm' };
+    const streams = [
+      ['alarm', 'Alarm', 'Alarm volume', 'Sounds even when the phone is on silent or vibrate, like an alarm clock. Swipe or turn the phone over to stop.'],
+      ['notification', 'Notification', 'Notification volume', 'Follows your ringer: quiet when the phone is on silent or vibrate, like a message.'],
+      ['media', 'Music', 'Media volume', 'Plays like music: through headphones, Bluetooth or the car, and pauses what you are listening to.']
+    ].map(([id, title, volume, note]) => ({
+      title, volume, note,
+      checked: st.stream === id ? 'true' : 'false',
+      border: st.stream === id ? '2px solid oklch(33% 0.035 175)' : '1px solid oklch(91% 0.01 170)',
+      ring: st.stream === id ? '6px solid oklch(33% 0.035 175)' : '2px solid oklch(55% 0.02 175)',
+      pick: () => this.setState({ stream: id })
+    }));
+    return { prayers, global, streams };
   }
 
   $dk(lit) {

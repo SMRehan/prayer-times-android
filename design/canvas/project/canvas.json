@@ -179,7 +179,8 @@
       "w": 390,
       "h": 844,
       "title": "Notifications",
-      "page": "settings"
+      "page": "settings",
+      "is_interactive": true
     },
     "AdhanSounds.dc.html": {
       "x": 1880,
