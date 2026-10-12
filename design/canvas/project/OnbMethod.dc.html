@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>How times are worked out</title>
+<title>3 · School</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -12,96 +12,73 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=Noto+Nastaliq+Urdu:wght@400;600&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0}
-a{color:var(--link)}
 </style>
 </helmet>
-<div style="--link: {{ linkColor }}; width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: {{ c.k0 }}; color: {{ c.k1 }}; font-family: 'IBM Plex Sans', sans-serif; overflow: hidden">
-  <header style="display: flex; flex-direction: column; gap: 8px; padding: 64px 24px 18px">
-    <h1 style="margin: 0; font-size: 28px; font-weight: 600; line-height: 1.2">Karachi, Pakistan</h1>
-    <p style="margin: 0; font-size: 15px; color: {{ c.k2 }}">We picked the usual method for Pakistan. Change it if your masjid uses another.</p>
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: {{ t.bg }}; color: {{ t.ink }}; font-family: 'IBM Plex Sans', sans-serif; overflow: hidden">
+  <header style="flex-shrink: 0; display: flex; flex-direction: column; gap: 8px; padding: 48px 24px 16px">
+    <h1 style="margin: 0; font-size: 28px; font-weight: 600; line-height: 1.2; letter-spacing: -0.01em">Which school do you follow?</h1>
+    <p style="margin: 0; font-size: 15px; line-height: 1.45; color: {{ t.ink2 }}">It sets when Asr starts, how long Maghrib lasts and each prayer's best time. You can change single rules later.</p>
   </header>
 
-  <a href="#method" style="display: flex; align-items: center; gap: 12px; margin: 0 16px; padding: 14px 16px; border-radius: 18px; background: {{ c.k3 }}; border: 1px solid {{ c.k4 }}; text-decoration: none; color: inherit">
-    <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 13px; color: {{ c.k5 }}">Method</span><span style="font-size: 16px; font-weight: 600">University of Islamic Sciences, Karachi</span></span>
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{ c.k6 }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-  </a>
+  <div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; padding: 0 16px 16px">
+    <div role="radiogroup" aria-label="School" style="display: flex; flex-direction: column; gap: 8px">
+      <sc-for list="{{ schools }}" as="o" hint-placeholder-count="5">
+        <button role="radio" aria-checked="{{ o.checked }}" onClick="{{ o.pick }}" style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 12px; text-align: start; border-radius: 12px; border: {{ o.border }}; background: {{ t.surface }}; color: inherit; font: inherit; cursor: pointer">
+          <span aria-hidden="true" style="flex-shrink: 0; width: 20px; height: 20px; box-sizing: border-box; border-radius: 10px; border: {{ o.ring }}"></span>
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 1px">
+            <span style="font-size: 15px; font-weight: 600">{{ o.name }}</span>
+            <span style="font-size: 12px; color: {{ t.ink2 }}">{{ o.note }}</span>
+          </span>
+          <span style="flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end">
+            <span style="font-size: 12px; color: {{ t.ink2 }}">Asr</span>
+            <span style="font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums">{{ o.asr }}</span>
+          </span>
+        </button>
+      </sc-for>
+    </div>
+    <a href="#method" style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 4px; border-top: 1px solid {{ t.line }}; color: inherit; text-decoration: none">
+      <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 13px; color: {{ t.ink2 }}">Calculation method for Karachi</span><span style="font-size: 15px; font-weight: 500">{{ method }}</span></span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="color: {{ t.ink2 }}"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+    <p style="margin: 0 4px; font-size: 13px; color: {{ t.ink2 }}">Not sure? Most masjids in Pakistan follow Hanafi. Ask your imam, or match your masjid's Asr time.</p>
+  </div>
 
-  <fieldset style="border: none; margin: 0; padding: 18px 16px 0; display: flex; flex-direction: column; gap: 8px">
-    <legend style="padding: 0 4px 8px; font-size: 13px; font-weight: 600; color: {{ c.k2 }}">Asr time</legend>
-    <label style="display: flex; gap: 12px; padding: 14px 16px; border-radius: 16px; background: {{ c.k3 }}; border: 1.5px solid {{ c.k7 }}; cursor: pointer">
-      <input type="radio" name="asr" checked style="width: 20px; height: 20px; margin: 2px 0 0; accent-color: {{ c.k7 }}">
-      <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 600">Hanafi</span><span style="font-size: 13px; color: {{ c.k5 }}">Later · shadow twice the length</span></span>
-      <span style="font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums">4:32 PM</span>
-    </label>
-    <label style="display: flex; gap: 12px; padding: 14px 16px; border-radius: 16px; background: {{ c.k3 }}; border: 1px solid {{ c.k4 }}; cursor: pointer">
-      <input type="radio" name="asr" style="width: 20px; height: 20px; margin: 2px 0 0; accent-color: {{ c.k7 }}">
-      <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 600">Shafi'i, Maliki, Hanbali</span><span style="font-size: 13px; color: {{ c.k5 }}">Earlier · shadow equal to the length</span></span>
-      <span style="font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums">3:41 PM</span>
-    </label>
-  </fieldset>
-
-  <section aria-label="Today with these settings" style="margin: 18px 16px 0; padding: 12px 8px; border-radius: 18px; background: {{ c.k8 }}; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); text-align: center; font-variant-numeric: tabular-nums">
-    <sc-for list="{{ today }}" as="p" hint-placeholder-count="5">
-      <span style="display: flex; flex-direction: column; gap: 2px"><span lang="ur" dir="rtl" style="font-family: 'Noto Nastaliq Urdu', serif; font-size: 15px; line-height: 1.6">{{ p.ur }}</span><span style="font-size: 14px; font-weight: 600">{{ p.t }}</span></span>
-    </sc-for>
-  </section>
-
-  <div style="flex: 1"></div>
-  <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 20px 28px">
-    <a href="OnbLocation.dc.html" style="display: flex; align-items: center; min-height: 48px; padding: 0 8px; font-size: 15px; font-weight: 600; text-decoration: none">Back</a>
-    <span aria-label="Step 3 of 5" style="display: flex; gap: 6px"><span style="width: 6px; height: 6px; border-radius: 3px; background: {{ c.k9 }}"></span><span style="width: 6px; height: 6px; border-radius: 3px; background: {{ c.k9 }}"></span><span style="width: 20px; height: 6px; border-radius: 3px; background: {{ c.k7 }}"></span><span style="width: 6px; height: 6px; border-radius: 3px; background: {{ c.k9 }}"></span><span style="width: 6px; height: 6px; border-radius: 3px; background: {{ c.k9 }}"></span></span>
-    <a href="OnbJamaat.dc.html" style="display: flex; align-items: center; justify-content: center; min-width: 120px; height: 52px; border-radius: 16px; background: {{ c.k7 }}; color: {{ c.k10 }}; font-size: 16px; font-weight: 600; text-decoration: none">Next</a>
+  <div style="flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; padding: 8px 20px 28px">
+    <a href="OnbLocation.dc.html" style="display: flex; align-items: center; min-height: 48px; padding: 0 8px; color: {{ t.ink }}; font-size: 15px; font-weight: 600; text-decoration: none">Back</a>
+    <span aria-label="Step 3 of 5" style="display: flex; gap: 6px"><span style="width: 6px; height: 6px; border-radius: 3px; background: {{ t.later }}"></span><span style="width: 6px; height: 6px; border-radius: 3px; background: {{ t.later }}"></span><span style="width: 20px; height: 6px; border-radius: 3px; background: {{ t.brand }}"></span><span style="width: 6px; height: 6px; border-radius: 3px; background: {{ t.later }}"></span><span style="width: 6px; height: 6px; border-radius: 3px; background: {{ t.later }}"></span></span>
+    <a href="OnbJamaat.dc.html" style="display: flex; align-items: center; justify-content: center; min-width: 120px; height: 52px; border-radius: 16px; background: {{ t.btn }}; color: {{ t.onBtn }}; font-size: 16px; font-weight: 600; text-decoration: none">Next</a>
   </div>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
-  _rv() {
-    return {
-      today: [
-        { ur: 'فجر', t: '5:11' }, { ur: 'جمعہ', t: '12:19' }, { ur: 'عصر', t: '4:32' }, { ur: 'مغرب', t: '6:11' }, { ur: 'عشاء', t: '7:27' }
-      ]
-    };
+  constructor(props) {
+    super(props);
+    this.state = { school: 'hanafi' };
   }
 
-  $dk(lit) {
-    // Light literal -> dark token (DESIGN.md §3). L ending in .9 or under 20% is kept as is.
-    const m = /oklch\(([\d.]+)% ([\d.]+) ([\d.]+)( \/ [\d.]+)?\)/.exec(lit);
-    if (!m) return lit;
-    const L = parseFloat(m[1]); const C = parseFloat(m[2]); const H = parseFloat(m[3]); const a = m[4] || '';
-    if (/\.9$/.test(m[1]) || L < 20) return lit;
-    const o = (l, c, h) => `oklch(${l}% ${c} ${h}${a})`;
-    if (C >= 0.05) {
-      if (H >= 60 && H <= 90) return L >= 80 && C >= 0.1 ? lit : L >= 85 ? o(34, 0.06, 75) : o(80, 0.13, 80);
-      if (H >= 20 && H <= 40) return o(72, 0.14, 30);
-      if (H >= 130 && H <= 180) return L <= 50 ? o(74, 0.09, 165) : L < 80 ? o(52, 0.06, 165) : o(30, 0.05, 165);
-    }
-    if (L >= 30 && L <= 36 && C >= 0.03) return o(74, 0.09, 165);
-    if (L >= 99) return o(23, 0.014, 175);
-    if (L >= 97) return o(19, 0.012, 175);
-    if (L >= 93) return o(27, 0.014, 175);
-    if (L >= 88) return o(31, 0.012, 175);
-    if (L >= 80) return o(35, 0.02, 175);
-    if (L >= 58) return o(57, 0.015, 175);
-    if (L >= 50) return o(62, 0.015, 175);
-    if (L > 36) return o(76, 0.015, 170);
-    if (L > 30) return o(88, 0.01, 170);
-    return o(93, 0.008, 170);
-  }
-  $dkAll(v) {
-    if (typeof v === 'string') return v.replace(/oklch\([^)]*\)/g, (x) => this.$dk(x));
-    if (Array.isArray(v)) return v.map((x) => this.$dkAll(x));
-    if (v && typeof v === 'object') { const r = {}; for (const k of Object.keys(v)) r[k] = this.$dkAll(v[k]); return r; }
-    return v;
-  }
   renderVals() {
-    const dark = (this.props.theme ?? 'light') === 'dark';
-    const v = this._rv();
-    const C = ["oklch(97.5% 0.006 170)", "oklch(24% 0.02 175)", "oklch(40% 0.02 175)", "oklch(99.3% 0.003 170)", "oklch(91% 0.01 170)", "oklch(42% 0.02 175)", "oklch(55% 0.02 175)", "oklch(33% 0.035 175)", "oklch(93% 0.012 170)", "oklch(60% 0.015 175)", "oklch(97% 0.008 170)"];
-    const c = {};
-    C.forEach((lit, i) => { c['k' + i] = dark ? this.$dk(lit) : lit; });
-    const out = dark ? this.$dkAll(v) : v;
-    return { ...out, c, navTheme: dark ? 'night' : 'classic', linkColor: dark ? 'oklch(80% 0.07 165)' : 'oklch(33% 0.035 175)' };
+    const T = {
+      light: { bg: 'oklch(97.5% 0.006 170)', surface: 'oklch(99.3% 0.003 170)', ink: 'oklch(24% 0.02 175)', ink2: 'oklch(43% 0.02 175)', line: 'oklch(90% 0.01 170)', brand: 'oklch(33% 0.035 175)', later: 'oklch(60% 0.015 175)', btn: 'oklch(33% 0.035 175)', onBtn: 'oklch(97% 0.008 170)' },
+      dark: { bg: 'oklch(19% 0.012 175)', surface: 'oklch(23% 0.014 175)', ink: 'oklch(93% 0.008 170)', ink2: 'oklch(76% 0.015 170)', line: 'oklch(31% 0.012 175)', brand: 'oklch(74% 0.09 165)', later: 'oklch(57% 0.015 175)', btn: 'oklch(90% 0.02 170)', onBtn: 'oklch(22% 0.03 175)' }
+    };
+    const t = T[this.props.theme ?? 'light'] || T.light;
+    const sel = (this.state && this.state.school) || 'hanafi';
+    const S = [
+      ['hanafi', 'Hanafi', 'Asr at two shadows', '4:32 PM'],
+      ['shafii', "Shafi'i", 'Asr at one shadow', '3:41 PM'],
+      ['maliki', 'Maliki', 'Asr at one shadow, short Maghrib', '3:41 PM'],
+      ['hanbali', 'Hanbali', 'Asr at one shadow', '3:41 PM'],
+      ['jafari', "Ja'fari", 'Maghrib when the eastern redness goes', '3:41 PM']
+    ];
+    const schools = S.map(([id, name, note, asr]) => ({
+      name, note, asr,
+      checked: sel === id ? 'true' : 'false',
+      border: sel === id ? `2px solid ${t.brand}` : `1px solid ${t.line}`,
+      ring: sel === id ? `6px solid ${t.brand}` : `2px solid ${t.later}`,
+      pick: () => this.setState({ school: id })
+    }));
+    return { t, schools, method: sel === 'jafari' ? 'Shia Ithna Ashari, Leva Institute, Qom' : 'University of Islamic Sciences, Karachi' };
   }
 }
 </script>

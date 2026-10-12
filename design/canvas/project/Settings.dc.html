@@ -56,12 +56,13 @@ class Component extends DCLogic {
       chart: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
       moon: 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z',
       alarm: 'M12 5a8 8 0 1 0 0 16a8 8 0 1 0 0-16M12 9v4l2 2M5 3L2 6M19 3l3 3',
+      cal: 'M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM4 10h16M9 3v4M15 3v4M8 14h3',
       lang: 'M4 5h9M8.5 3v2M6 5c0 4 3 7 6 8M11 5c0 4-3 7-6 8M13 21l4-9 4 9M14.5 18h5',
       watch: 'M12 6a6 6 0 1 0 0 12a6 6 0 1 0 0-12M9 6l1-3h4l1 3M9 18l1 3h4l1-3M12 10v2l1 1'
     };
     const raw = [
       { title: 'Prayer times', items: [
-        { label: 'Calculation', value: 'Karachi', href: 'Calculation.dc.html', d: icon.calc },
+        { label: 'Prayer time rules', value: "Shafi'i", href: 'Calculation.dc.html', d: icon.calc },
         { label: 'Times shown', value: '11 times', href: 'TimesShown.dc.html', d: icon.eye },
         { label: 'Jamaat times', value: '[YOUR MASJID]', href: 'Jamaat.dc.html', d: icon.people },
         { label: 'Locations', value: 'Karachi', href: 'Locations.dc.html', d: icon.pin },
@@ -75,7 +76,8 @@ class Component extends DCLogic {
         { label: 'Alerts not arriving?', value: '1 to fix', href: 'Reliability.dc.html', d: icon.shield }
       ] },
       { title: 'Tracking', items: [
-        { label: 'Google Tasks', value: 'On', href: 'Sync.dc.html', d: icon.sync },
+        { label: 'Backup and sync', value: 'Google Drive', href: 'Sync.dc.html', d: icon.sync },
+        { label: 'Add to calendar', value: 'Google: Prayer', href: 'CalendarEvents.dc.html', d: icon.cal },
         { label: 'Calendar year view', value: 'Months', href: 'TrackerYear.dc.html', d: icon.chart }
       ] },
       { title: 'Look and language', items: [

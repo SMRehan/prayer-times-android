@@ -61,7 +61,7 @@
       "page": "today"
     },
     "FullAlert.dc.html": {
-      "x": 1410,
+      "x": 1880,
       "y": 0,
       "w": 390,
       "h": 844,
@@ -69,7 +69,7 @@
       "page": "today"
     },
     "Alerts.dc.html": {
-      "x": 1880,
+      "x": 2350,
       "y": 0,
       "w": 820,
       "h": 844,
@@ -162,8 +162,9 @@
       "y": 0,
       "w": 390,
       "h": 844,
-      "title": "Calculation",
-      "page": "settings"
+      "title": "Prayer time rules (school)",
+      "page": "settings",
+      "is_interactive": true
     },
     "TimesShown.dc.html": {
       "x": 940,
@@ -211,8 +212,9 @@
       "y": 1264,
       "w": 390,
       "h": 844,
-      "title": "Google Tasks",
-      "page": "settings"
+      "title": "Backup and sync",
+      "page": "settings",
+      "is_interactive": true
     },
     "Appearance.dc.html": {
       "x": 1410,
@@ -251,8 +253,9 @@
       "y": 0,
       "w": 390,
       "h": 844,
-      "title": "3 · Method",
-      "page": "onboarding"
+      "title": "3 · School",
+      "page": "onboarding",
+      "is_interactive": true
     },
     "OnbJamaat.dc.html": {
       "x": 1410,
@@ -491,12 +494,49 @@
       "h": 844,
       "title": "To make up",
       "page": "explore"
+    },
+    "BackupRestore.dc.html": {
+      "x": 940,
+      "y": 3792,
+      "w": 390,
+      "h": 844,
+      "title": "Restore a day",
+      "page": "settings",
+      "is_interactive": true
+    },
+    "CalendarEvents.dc.html": {
+      "x": 1410,
+      "y": 3792,
+      "w": 390,
+      "h": 844,
+      "title": "Add to calendar",
+      "page": "settings",
+      "is_interactive": true
+    },
+    "Sky.dc.html": {
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Sun and moon",
+      "page": "today",
+      "is_interactive": true
+    },
+    "PrayerRules.dc.html": {
+      "x": 2350,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Rules for each prayer",
+      "page": "settings",
+      "is_interactive": true
     }
   },
   "order": [
     "Main.dc.html",
     "TodayFuture.dc.html",
     "TodayDatePicker.dc.html",
+    "Sky.dc.html",
     "FullAlert.dc.html",
     "Alerts.dc.html",
     "Qibla.dc.html",
@@ -511,6 +551,7 @@
     "Masjid.dc.html",
     "Settings.dc.html",
     "Calculation.dc.html",
+    "PrayerRules.dc.html",
     "TimesShown.dc.html",
     "Notifications.dc.html",
     "AdhanSounds.dc.html",
@@ -526,6 +567,8 @@
     "JamaatEdit.dc.html",
     "Agenda.dc.html",
     "AgendaAdd.dc.html",
+    "BackupRestore.dc.html",
+    "CalendarEvents.dc.html",
     "OnbWelcome.dc.html",
     "OnbLocation.dc.html",
     "OnbMethod.dc.html",
@@ -555,7 +598,7 @@
       "y": -300,
       "text": "Today and alerts",
       "kind": "title1",
-      "maxW": 2700,
+      "maxW": 3170,
       "page": "today"
     },
     "tExplore": {
@@ -579,7 +622,7 @@
       "y": -300,
       "text": "Settings",
       "kind": "title1",
-      "maxW": 2270,
+      "maxW": 2740,
       "page": "settings"
     },
     "tOurs": {
@@ -657,9 +700,9 @@
     "tReminders": {
       "x": 0,
       "y": 3492,
-      "text": "Reminders",
+      "text": "Reminders, restore and calendar",
       "kind": "title1",
-      "maxW": 860,
+      "maxW": 1800,
       "page": "settings"
     }
   },

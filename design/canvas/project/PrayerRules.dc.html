@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rules for each prayer</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=Noto+Nastaliq+Urdu:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: {{ t.bg }}; color: {{ t.ink }}; font-family: 'IBM Plex Sans', sans-serif; overflow: hidden">
+
+  <header style="flex-shrink: 0; display: flex; align-items: center; gap: 4px; min-height: 64px; padding: 0 8px">
+    <a href="Calculation.dc.html" aria-label="Back" style="display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; color: inherit">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <span style="display: flex; flex-direction: column">
+      <h1 style="margin: 0; font-size: 22px; line-height: 1.2; font-weight: 600; letter-spacing: -0.01em">Rules for each prayer</h1>
+      <span style="font-size: 13px; color: {{ t.ink2 }}">School: Shafi'i. Change only what your masjid does differently.</span>
+    </span>
+  </header>
+
+  <div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; padding: 4px 16px 24px">
+    <sc-for list="{{ groups }}" as="g" hint-placeholder-count="4">
+      <section aria-label="{{ g.en }}" style="display: flex; flex-direction: column">
+        <h2 style="margin: 0 4px 2px; display: flex; align-items: baseline; gap: 8px; font-size: 15px; font-weight: 600"><span lang="ur" dir="rtl" style="font-family: 'Noto Nastaliq Urdu', serif; font-size: 18px; line-height: 2">{{ g.ur }}</span>{{ g.en }}</h2>
+        <sc-for list="{{ g.rules }}" as="r" hint-placeholder-count="2">
+          <div style="display: flex; flex-direction: column; border-top: 1px solid {{ t.line }}">
+            <button aria-expanded="{{ r.expanded }}" onClick="{{ r.toggle }}" style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 4px; text-align: start; border: none; background: none; color: inherit; font: inherit; cursor: pointer">
+              <span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+                <span style="font-size: 14px; font-weight: 500">{{ r.label }}</span>
+                <span style="font-size: 12px; color: {{ t.ink2 }}">{{ r.value }}</span>
+              </span>
+              <span style="flex-shrink: 0; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: {{ r.tagBg }}; color: {{ r.tagInk }}">{{ r.tag }}</span>
+              <span style="flex-shrink: 0; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums">{{ r.time }}</span>
+            </button>
+            <sc-if value="{{ r.open }}" hint-placeholder-val="{{ false }}">
+              <div role="radiogroup" aria-label="{{ r.label }}" style="display: flex; flex-direction: column; gap: 4px; padding: 0 0 12px">
+                <sc-for list="{{ r.options }}" as="o" hint-placeholder-count="4">
+                  <button role="radio" aria-checked="{{ o.checked }}" onClick="{{ o.pick }}" style="display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 4px 12px; text-align: start; border-radius: 12px; border: {{ o.border }}; background: {{ t.surface }}; color: inherit; font: inherit; cursor: pointer">
+                    <span aria-hidden="true" style="flex-shrink: 0; width: 18px; height: 18px; box-sizing: border-box; border-radius: 9px; border: {{ o.ring }}"></span>
+                    <span style="flex: 1; font-size: 14px">{{ o.label }}</span>
+                    <span style="flex-shrink: 0; font-size: 13px; color: {{ t.ink2 }}; font-variant-numeric: tabular-nums">{{ o.time }}</span>
+                  </button>
+                </sc-for>
+              </div>
+            </sc-if>
+          </div>
+        </sc-for>
+      </section>
+    </sc-for>
+    <p style="margin: 0 4px; font-size: 12px; line-height: 1.45; color: {{ t.ink2 }}">Best-time rules mark when a prayer moves from its preferred time into a disliked one. Today shows them as amber, and the last stretch before a prayer ends as red.</p>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { open: 'maghribEnd', pick: { maghribEnd: 'default' } };
+  }
+
+  renderVals() {
+    const T = {
+      light: { bg: 'oklch(97.5% 0.006 170)', surface: 'oklch(99.3% 0.003 170)', ink: 'oklch(24% 0.02 175)', ink2: 'oklch(43% 0.02 175)', line: 'oklch(90% 0.01 170)', brand: 'oklch(33% 0.035 175)', later: 'oklch(60% 0.015 175)', defBg: 'oklch(93% 0.012 170)', chBg: 'oklch(93% 0.05 80)', chInk: 'oklch(30% 0.05 70)' },
+      dark: { bg: 'oklch(19% 0.012 175)', surface: 'oklch(23% 0.014 175)', ink: 'oklch(93% 0.008 170)', ink2: 'oklch(76% 0.015 170)', line: 'oklch(31% 0.012 175)', brand: 'oklch(74% 0.09 165)', later: 'oklch(57% 0.015 175)', defBg: 'oklch(28% 0.014 175)', chBg: 'oklch(34% 0.06 75)', chInk: 'oklch(90% 0.06 85)' }
+    };
+    const t = T[this.props.theme ?? 'light'] || T.light;
+    const st = this.state || { open: 'maghribEnd', pick: {} };
+    const pick = st.pick || {};
+    // [id, label, default label, default time, options [label, time]]
+    const R = {
+      dhuhr: { en: 'Dhuhr', ur: 'ظہر', rules: [['dhuhrEnd', 'Ends', 'When Asr starts', '3:41 PM', [['When Asr starts', '3:41 PM'], ['At two shadows', '4:32 PM']]]] },
+      asr: { en: 'Asr', ur: 'عصر', rules: [
+        ['asrStart', 'Starts', 'One shadow', '3:41 PM', [['One shadow', '3:41 PM'], ['Two shadows', '4:32 PM']]],
+        ['asrBest', 'Best before', 'Two shadows', '4:32 PM', [['Two shadows', '4:32 PM'], ['The sun turns yellow, about 20 min before sunset', '5:51 PM']]],
+        ['asrEnd', 'Ends', 'Sunset', '6:11 PM', [['Sunset', '6:11 PM']]]] },
+      maghrib: { en: 'Maghrib', ur: 'مغرب', rules: [
+        ['maghribStart', 'Starts', 'Sunset', '6:11 PM', [['Sunset', '6:11 PM'], ['Eastern redness gone, about 18 min after', '6:29 PM']]],
+        ['maghribEnd', 'Ends', 'Red twilight goes (15°)', '7:14 PM', [['White twilight goes, when Isha starts', '7:27 PM'], ['Red twilight goes (15°)', '7:14 PM'], ['Red twilight goes (12°)', '7:00 PM'], ['Stars appear, about 35 min after sunset', '6:46 PM'], ['Short window, about 25 min', '6:36 PM'], ['Midnight', '11:41 PM']]]] },
+      isha: { en: 'Isha', ur: 'عشاء', rules: [
+        ['ishaEnd', 'Ends', 'Fajr', '5:12 AM', [['Midnight', '11:41 PM'], ['Fajr', '5:12 AM']]],
+        ['ishaBest', 'Best before', 'First third of the night', '9:51 PM', [['First third of the night', '9:51 PM'], ['Midnight', '11:41 PM']]]] }
+    };
+    const groups = ['dhuhr', 'asr', 'maghrib', 'isha'].map((k) => ({
+      en: R[k].en, ur: R[k].ur,
+      rules: R[k].rules.map(([id, label, defLabel, defTime, opts]) => {
+        const chosen = pick[id] ?? 'default';
+        const isDefault = chosen === 'default';
+        const cur = isDefault ? [defLabel, defTime] : opts[chosen];
+        const open = st.open === id;
+        const options = [['default', `School default: ${defLabel}`, defTime], ...opts.map((o, i) => [i, o[0], o[1]])].map(([key, l, time]) => ({
+          label: l, time,
+          checked: chosen === key ? 'true' : 'false',
+          border: chosen === key ? `2px solid ${t.brand}` : `1px solid ${t.line}`,
+          ring: chosen === key ? `5px solid ${t.brand}` : `2px solid ${t.later}`,
+          pick: () => this.setState({ pick: { ...pick, [id]: key } })
+        }));
+        return {
+          label, value: cur[0], time: cur[1],
+          tag: isDefault ? 'School' : 'Changed',
+          tagBg: isDefault ? t.defBg : t.chBg, tagInk: isDefault ? t.ink2 : t.chInk,
+          open, expanded: open ? 'true' : 'false',
+          toggle: () => this.setState({ open: open ? '' : id }),
+          options
+        };
+      })
+    }));
+    return { t, groups };
+  }
+}
+</script>
+</body>
+</html>

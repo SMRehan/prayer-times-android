@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Add to calendar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=Noto+Nastaliq+Urdu:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: {{ t.bg }}; color: {{ t.ink }}; font-family: 'IBM Plex Sans', sans-serif; overflow: hidden">
+
+  <header style="flex-shrink: 0; display: flex; align-items: center; gap: 4px; min-height: 64px; padding: 0 8px">
+    <a href="Settings.dc.html" aria-label="Back" style="display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; color: inherit">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <h1 style="margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.01em">Add to calendar</h1>
+  </header>
+
+  <div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; padding: 0 16px 24px">
+    <div style="display: flex; align-items: center; gap: 12px; padding: 16px; border-radius: 16px; background: {{ t.surface }}; border: 1px solid {{ t.line }}">
+      <span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 15px; font-weight: 600">Show prayers in my calendar</span>
+        <span style="font-size: 13px; color: {{ t.ink2 }}">14 days ahead, updated when times or rules change</span>
+      </span>
+      <button role="switch" aria-checked="true" aria-label="Show prayers in my calendar" style="position: relative; flex-shrink: 0; width: 52px; height: 32px; border: none; border-radius: 16px; background: {{ t.brand }}; cursor: pointer; padding: 0"><span style="position: absolute; top: 4px; inset-inline-start: 24px; width: 24px; height: 24px; border-radius: 12px; background: {{ t.knob }}"></span></button>
+    </div>
+
+    <section aria-label="Preview of Friday 9 October" style="display: flex; flex-direction: column; gap: 8px">
+      <span style="padding-inline: 4px; font-size: 13px; font-weight: 600; color: {{ t.ink2 }}">How Friday looks in your calendar</span>
+      <div style="position: relative; height: 216px; border-radius: 16px; background: {{ t.surface }}; border: 1px solid {{ t.line }}; overflow: hidden">
+        <sc-for list="{{ hours }}" as="h" hint-placeholder-count="9">
+          <div style="position: absolute; left: 0; right: 0; top: {{ h.top }}; display: flex; align-items: center; gap: 8px; padding-inline: 8px">
+            <span style="width: 40px; font-size: 12px; color: {{ t.ink2 }}; font-variant-numeric: tabular-nums">{{ h.label }}</span>
+            <span style="flex: 1; height: 1px; background: {{ t.line }}"></span>
+          </div>
+        </sc-for>
+        <sc-for list="{{ events }}" as="e" hint-placeholder-count="5">
+          <div style="position: absolute; left: {{ e.left }}; right: {{ e.right }}; top: {{ e.top }}; height: {{ e.height }}; box-sizing: border-box; display: flex; align-items: center; gap: 6px; padding: 0 8px; border-radius: 6px; background: {{ e.bg }}; color: {{ e.ink }}; border: {{ e.border }}; font-size: 12px; font-weight: 600; overflow: hidden; white-space: nowrap">
+            <span>{{ e.title }}</span><span style="font-weight: 400; font-variant-numeric: tabular-nums">{{ e.time }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <div role="radiogroup" aria-label="Which calendar" style="display: flex; flex-direction: column; gap: 8px">
+      <span style="padding-inline: 4px; font-size: 13px; font-weight: 600; color: {{ t.ink2 }}">Which calendar</span>
+      <sc-for list="{{ targets }}" as="o" hint-placeholder-count="2">
+        <button role="radio" aria-checked="{{ o.checked }}" onClick="{{ o.pick }}" style="display: flex; align-items: flex-start; gap: 12px; min-height: 56px; padding: 12px; text-align: start; border-radius: 12px; border: {{ o.border }}; background: {{ t.surface }}; color: inherit; font: inherit; cursor: pointer">
+          <span aria-hidden="true" style="flex-shrink: 0; width: 20px; height: 20px; margin-top: 1px; box-sizing: border-box; border-radius: 10px; border: {{ o.ring }}"></span>
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+            <span style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px"><span style="font-size: 15px; font-weight: 600">{{ o.title }}</span><span style="flex-shrink: 0; font-size: 12px; color: {{ t.ink2 }}">{{ o.pickLabel }}</span></span>
+            <span style="font-size: 13px; line-height: 1.4; color: {{ t.ink2 }}">{{ o.note }}</span>
+          </span>
+        </button>
+      </sc-for>
+    </div>
+
+    <div role="radiogroup" aria-label="Each event covers" style="display: flex; flex-direction: column; gap: 8px">
+      <span style="padding-inline: 4px; font-size: 13px; font-weight: 600; color: {{ t.ink2 }}">Each event covers</span>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 16px; background: {{ t.sunken }}">
+        <sc-for list="{{ spans }}" as="o" hint-placeholder-count="3">
+          <button role="radio" aria-checked="{{ o.checked }}" onClick="{{ o.pick }}" style="min-height: 44px; padding: 4px; border: none; border-radius: 12px; background: {{ o.bg }}; color: {{ o.ink }}; font: inherit; font-size: 13px; line-height: 1.25; font-weight: {{ o.weight }}; cursor: pointer">{{ o.label }}</button>
+        </sc-for>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column">
+      <div style="display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 4px; border-top: 1px solid {{ t.line }}">
+        <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 500">Show as busy</span><span style="font-size: 13px; color: {{ t.ink2 }}">So meetings aren't booked over jamaat</span></span>
+        <button role="switch" aria-checked="true" aria-label="Show as busy" style="position: relative; flex-shrink: 0; width: 52px; height: 32px; border: none; border-radius: 16px; background: {{ t.brand }}; cursor: pointer; padding: 0"><span style="position: absolute; top: 4px; inset-inline-start: 24px; width: 24px; height: 24px; border-radius: 12px; background: {{ t.knob }}"></span></button>
+      </div>
+      <div style="display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 4px; border-top: 1px solid {{ t.line }}">
+        <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 500">Calendar alerts</span><span style="font-size: 13px; color: {{ t.ink2 }}">Off: this app already alerts you</span></span>
+        <button role="switch" aria-checked="false" aria-label="Calendar alerts" style="position: relative; flex-shrink: 0; width: 52px; height: 32px; border: 2px solid {{ t.later }}; border-radius: 16px; background: none; cursor: pointer; padding: 0"><span style="position: absolute; top: 6px; inset-inline-start: 6px; width: 16px; height: 16px; border-radius: 8px; background: {{ t.later }}"></span></button>
+      </div>
+      <a href="#which" style="display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 4px; border-top: 1px solid {{ t.line }}; color: inherit; text-decoration: none">
+        <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 500">Which prayers</span><span style="font-size: 13px; color: {{ t.ink2 }}">All five and Jumu'ah</span></span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="color: {{ t.ink2 }}"><path d="M9 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+
+    <p style="margin: 0 4px; font-size: 13px; line-height: 1.45; color: {{ t.ink2 }}">Only this phone adds the events, so your tablet won't add them twice. Turning this off removes every event the app added and nothing else.</p>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { target: 'google', span: 'silent' };
+  }
+
+  renderVals() {
+    const T = {
+      light: { bg: 'oklch(97.5% 0.006 170)', surface: 'oklch(99.3% 0.003 170)', sunken: 'oklch(93% 0.012 170)', ink: 'oklch(24% 0.02 175)', ink2: 'oklch(43% 0.02 175)', line: 'oklch(90% 0.01 170)', brand: 'oklch(33% 0.035 175)', knob: 'oklch(97% 0.008 170)', later: 'oklch(60% 0.015 175)', evBg: 'oklch(33% 0.035 175)', evInk: 'oklch(97% 0.008 170)', otherBg: 'oklch(93% 0.012 170)', otherInk: 'oklch(30% 0.02 175)' },
+      dark: { bg: 'oklch(19% 0.012 175)', surface: 'oklch(23% 0.014 175)', sunken: 'oklch(28% 0.014 175)', ink: 'oklch(93% 0.008 170)', ink2: 'oklch(76% 0.015 170)', line: 'oklch(31% 0.012 175)', brand: 'oklch(74% 0.09 165)', knob: 'oklch(20% 0.02 175)', later: 'oklch(57% 0.015 175)', evBg: 'oklch(74% 0.09 165)', evInk: 'oklch(20% 0.02 175)', otherBg: 'oklch(31% 0.014 175)', otherInk: 'oklch(90% 0.01 170)' }
+    };
+    const t = T[this.props.theme ?? 'light'] || T.light;
+    const st = this.state || { target: 'google', span: 'silent' };
+    // Day view 12 PM to 8 PM; 24 px per hour, 12 px top inset.
+    const y = (min) => 12 + ((min - 720) / 60) * 24;
+    const hours = [12, 13, 14, 15, 16, 17, 18, 19, 20].map((h) => ({ top: `${y(h * 60) - 6}px`, label: h === 12 ? '12 PM' : `${h > 12 ? h - 12 : h} PM` }));
+    const P = [
+      ['Jumu’ah', 739, 810, 795, 855, 941],
+      ['Asr', 941, 955, 953, 970, 1091],
+      ['Maghrib', 1091, 1096, 1094, 1111, 1167],
+      ['Isha', 1167, 1180, 1178, 1195, 1200]
+    ];
+    const fmt = (m) => { const h = Math.floor(m / 60); const mm = String(Math.round(m % 60)).padStart(2, '0'); return `${h > 12 ? h - 12 : h}:${mm}`; };
+    const events = P.map(([title, start, jam, s0, s1, end]) => {
+      let a, b;
+      if (st.span === 'silent') { a = s0; b = s1; }
+      else if (st.span === 'short') { a = jam; b = jam + 15; }
+      else { a = start; b = Math.min(end, 1200); }
+      return {
+        title, time: `${fmt(a)} to ${fmt(b)}`,
+        top: `${y(a)}px`, height: `${Math.max(16, ((b - a) / 60) * 24)}px`,
+        left: '56px', right: '10px',
+        bg: t.evBg, ink: t.evInk, border: 'none'
+      };
+    });
+    events.push({ title: 'Team call', time: '4:30 to 5:00', top: `${y(990)}px`, height: '12px', left: '56px', right: '10px', bg: t.otherBg, ink: t.otherInk, border: `1px solid ${t.line}` });
+    const targets = [
+      ['google', 'A Google calendar', 'Choose “Prayer”', 'Shows on the web and your other devices, like your Mac. Tip: make a calendar called Prayer in Google Calendar first.'],
+      ['local', 'This phone only', 'Prayer times', 'A separate calendar the app creates on this phone. Nothing leaves the phone.']
+    ].map(([id, title, pickLabel, note]) => ({
+      title, note, pickLabel: st.target === id ? pickLabel : '',
+      checked: st.target === id ? 'true' : 'false',
+      border: st.target === id ? `2px solid ${t.brand}` : `1px solid ${t.line}`,
+      ring: st.target === id ? `6px solid ${t.brand}` : `2px solid ${t.later}`,
+      pick: () => this.setState({ target: id })
+    }));
+    const spans = [['silent', 'Silent window'], ['short', 'Jamaat, 15 min'], ['whole', 'Whole prayer time']].map(([id, label]) => ({
+      label,
+      checked: st.span === id ? 'true' : 'false',
+      bg: st.span === id ? t.surface : 'transparent',
+      ink: st.span === id ? t.ink : t.ink2,
+      weight: st.span === id ? 600 : 500,
+      pick: () => this.setState({ span: id })
+    }));
+    return { t, hours, events, targets, spans };
+  }
+}
+</script>
+</body>
+</html>

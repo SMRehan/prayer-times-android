@@ -51,7 +51,7 @@ class Component extends DCLogic {
       { title: 'Alarms and reminders', why: 'So alerts fire to the minute', done: true },
       { title: 'Unrestricted battery', why: 'Stops Android pausing the app', action: 'Allow' },
       { title: 'Do Not Disturb access', why: 'Only for auto-silent at jamaat', action: 'Allow' },
-      { title: 'Google Tasks', why: 'Optional · track prayers in your Tasks list', action: 'Connect' }
+      { title: 'Google Drive backup', why: 'Optional. Keeps your record safe and on your other devices', action: 'Turn on' }
     ].map((a) => ({ done: false, action: '', ...a, todo: !a.done }));
     return { asks };
   }

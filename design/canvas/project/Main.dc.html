@@ -46,16 +46,16 @@ body{margin:0}
     </sc-if>
     <sc-if value="{{ isToday }}" hint-placeholder-val="{{ true }}">
     <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 12px">
-      <div style="min-width: 0; display: flex; flex-direction: column">
+      <div style="min-width: 0; display: flex; flex-direction: column; gap: 8px">
         <span style="display: flex; align-items: flex-end; min-height: {{ fs.heroBox }}">
           <sc-if value="{{ urduTitles }}" hint-placeholder-val="{{ true }}">
-            <span lang="ur" dir="rtl" style="font-family: 'Noto Nastaliq Urdu', serif; font-size: {{ fs.hero }}; line-height: 2; font-weight: 600">{{ d.curUr }}</span>
+            <span lang="ur" dir="rtl" style="font-family: 'Noto Nastaliq Urdu', serif; font-size: {{ fs.hero }}; line-height: 2.2; padding-bottom: {{ fs.heroTail }}; font-weight: 600">{{ d.curUr }}</span>
           </sc-if>
           <sc-if value="{{ englishTitles }}" hint-placeholder-val="{{ false }}">
             <span style="font-size: {{ fs.hero }}; line-height: 1.25; font-weight: 600; letter-spacing: -0.02em">{{ d.curEn }}</span>
           </sc-if>
         </span>
-        <span style="font-family: {{ uiFont }}; font-size: {{ fs.sub }}; line-height: {{ uiLh }}; color: {{ t.onBrand2 }}">{{ s.started }} <bdi dir="ltr">{{ d.start }}</bdi>{{ s.comma }} {{ s.ends }} <bdi dir="ltr">{{ d.end }}</bdi></span>
+        <span style="font-family: {{ uiFont }}; font-size: {{ fs.sub }}; line-height: {{ uiLh }}; color: {{ t.onBrand2 }}">{{ s.started }} <bdi dir="ltr">{{ d.start }}</bdi></span>
       </div>
       <div style="flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end">
         <span style="font-family: {{ uiFont }}; font-size: {{ fs.label }}; line-height: {{ uiLh }}; color: {{ t.onBrand2 }}">{{ s.jamaat }}</span>
@@ -63,9 +63,28 @@ body{margin:0}
       </div>
     </div>
 
-    <div role="img" aria-label="{{ s.progress }}" style="height: 4px; border-radius: 2px; background: {{ t.track }}; overflow: hidden">
-      <div style="width: {{ d.pctCss }}; height: 4px; border-radius: 2px; background: {{ t.onBrand }}"></div>
+    <div role="img" aria-label="{{ ph.aria }}" style="display: flex; flex-direction: column; gap: 4px">
+      <span style="position: relative; display: flex; gap: 2px; height: 6px">
+        <span style="flex: {{ ph.a }}; border-radius: 3px; background: {{ t.onBrand2 }}"></span>
+        <span style="flex: {{ ph.b }}; border-radius: 3px; background: {{ t.signal }}"></span>
+        <span style="flex: {{ ph.c }}; border-radius: 3px; background: {{ t.phaseEnd }}"></span>
+        <span style="position: absolute; top: -4px; inset-inline-start: {{ ph.now }}; width: 4px; height: 14px; margin-inline-start: -2px; border-radius: 2px; background: {{ t.onBrand }}; box-shadow: 0 0 0 2px {{ t.brand }}"></span>
+      </span>
+      <span style="display: flex; justify-content: space-between; gap: 8px; font-family: {{ uiFont }}; font-size: {{ fs.label }}; line-height: {{ uiLh }}; color: {{ t.onBrand2 }}">
+        <span>{{ ph.left }}</span><span>{{ ph.right }}</span>
+      </span>
     </div>
+    <a href="Sky.dc.html" aria-label="{{ s.skyLabel }}" style="display: flex; flex-direction: column; gap: 2px; color: inherit; text-decoration: none">
+      <svg viewBox="0 0 350 40" width="100%" height="40" aria-hidden="true" style="display: block; overflow: visible">
+        <line x1="0" y1="34" x2="350" y2="34" stroke="{{ t.track }}" stroke-width="1" stroke-dasharray="2 4"/>
+        <path d="M 0 34 Q 175 -22 350 34" fill="none" stroke="{{ t.track }}" stroke-width="2"/>
+        <path d="{{ arc.done }}" fill="none" stroke="{{ t.onBrand2 }}" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="{{ arc.dhuhrX }}" cy="{{ arc.dhuhrY }}" r="3" fill="{{ t.onBrand2 }}"/>
+        <circle cx="{{ arc.asrX }}" cy="{{ arc.asrY }}" r="3" fill="{{ t.onBrand2 }}"/>
+        <circle cx="{{ arc.sunX }}" cy="{{ arc.sunY }}" r="7" fill="{{ t.signal }}" stroke="{{ t.brand }}" stroke-width="2"/>
+      </svg>
+      <span style="display: flex; justify-content: space-between; font-size: {{ fs.label }}; color: {{ t.onBrand2 }}; font-variant-numeric: tabular-nums"><bdi dir="ltr">{{ arc.rise }}</bdi><span>{{ arc.toSet }}</span><bdi dir="ltr">{{ arc.set }}</bdi></span>
+    </a>
 
     <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px">
       <span style="display: inline-flex; align-items: center; padding: 4px 12px; border-radius: 999px; background: {{ t.signal }}; color: {{ t.onSignal }}; font-family: {{ uiFont }}; font-size: {{ fs.pill }}; line-height: {{ uiLh }}; font-weight: 600">{{ s.jamIn }}</span>
@@ -157,11 +176,11 @@ body{margin:0}
 class Component extends DCLogic {
   palette(name) {
     const T = {
-      classic: {bg:'oklch(97.5% 0.006 170)',surface:'oklch(99.3% 0.003 170)',sunken:'oklch(93% 0.012 170)',ink:'oklch(24% 0.02 175)',ink2:'oklch(43% 0.02 175)',line:'oklch(90% 0.01 170)',brand:'oklch(33% 0.035 175)',onBrand:'oklch(97% 0.008 170)',onBrand2:'oklch(86% 0.02 170)',track:'oklch(46% 0.03 175)',btnBg:'oklch(97% 0.008 170)',btnInk:'oklch(28% 0.035 175)',rowNow:'oklch(92.5% 0.022 175)',signal:'oklch(82% 0.12 80)',onSignal:'oklch(24% 0.03 70)',now:'oklch(55% 0.12 70)',jamaat:'oklch(38% 0.06 165)',onJamaat:'oklch(98% 0.005 170)',late:'oklch(52% 0.12 65)',lateFill:'oklch(93% 0.05 80)',missed:'oklch(52% 0.15 30)',madeup:'oklch(43% 0.02 175)',later:'oklch(60% 0.015 175)'},
-      white: {bg:'oklch(99.2% 0.002 170)',surface:'oklch(99.2% 0.002 170)',sunken:'oklch(94.5% 0.008 170)',ink:'oklch(24% 0.02 175)',ink2:'oklch(43% 0.02 175)',line:'oklch(91% 0.008 170)',brand:'oklch(99.2% 0.002 170)',onBrand:'oklch(24% 0.02 175)',onBrand2:'oklch(43% 0.02 175)',track:'oklch(91% 0.01 170)',btnBg:'oklch(33% 0.035 175)',btnInk:'oklch(97% 0.008 170)',rowNow:'oklch(94.5% 0.015 175)',signal:'oklch(82% 0.12 80)',onSignal:'oklch(24% 0.03 70)',now:'oklch(55% 0.12 70)',jamaat:'oklch(38% 0.06 165)',onJamaat:'oklch(98% 0.005 170)',late:'oklch(52% 0.12 65)',lateFill:'oklch(93% 0.05 80)',missed:'oklch(52% 0.15 30)',madeup:'oklch(43% 0.02 175)',later:'oklch(60% 0.015 175)'},
-      dynamic: {bg:'oklch(97.5% 0.008 125)',surface:'oklch(99.3% 0.004 125)',sunken:'oklch(93% 0.014 125)',ink:'oklch(24% 0.02 125)',ink2:'oklch(43% 0.025 125)',line:'oklch(90% 0.012 125)',brand:'oklch(35% 0.05 125)',onBrand:'oklch(97% 0.01 125)',onBrand2:'oklch(87% 0.03 125)',track:'oklch(48% 0.045 125)',btnBg:'oklch(97% 0.01 125)',btnInk:'oklch(30% 0.05 125)',rowNow:'oklch(92.5% 0.03 125)',signal:'oklch(82% 0.12 80)',onSignal:'oklch(24% 0.03 70)',now:'oklch(55% 0.12 70)',jamaat:'oklch(38% 0.06 140)',onJamaat:'oklch(98% 0.005 125)',late:'oklch(52% 0.12 65)',lateFill:'oklch(93% 0.05 80)',missed:'oklch(52% 0.15 30)',madeup:'oklch(43% 0.025 125)',later:'oklch(60% 0.02 125)'},
-      night: {bg:'oklch(19% 0.012 175)',surface:'oklch(23% 0.014 175)',sunken:'oklch(26% 0.014 175)',ink:'oklch(93% 0.008 170)',ink2:'oklch(76% 0.015 170)',line:'oklch(31% 0.012 175)',brand:'oklch(27% 0.03 175)',onBrand:'oklch(95% 0.008 170)',onBrand2:'oklch(82% 0.02 170)',track:'oklch(40% 0.03 175)',btnBg:'oklch(90% 0.02 170)',btnInk:'oklch(22% 0.03 175)',rowNow:'oklch(27% 0.025 175)',signal:'oklch(82% 0.12 80)',onSignal:'oklch(24% 0.03 70)',now:'oklch(80% 0.13 80)',jamaat:'oklch(74% 0.09 165)',onJamaat:'oklch(20% 0.02 175)',late:'oklch(80% 0.13 80)',lateFill:'oklch(34% 0.06 75)',missed:'oklch(72% 0.14 30)',madeup:'oklch(76% 0.015 170)',later:'oklch(57% 0.015 175)'},
-      black: {bg:'oklch(14% 0.006 175)',surface:'oklch(18% 0.008 175)',sunken:'oklch(21% 0.01 175)',ink:'oklch(93% 0.008 170)',ink2:'oklch(76% 0.015 170)',line:'oklch(26% 0.008 175)',brand:'oklch(14% 0.006 175)',onBrand:'oklch(95% 0.008 170)',onBrand2:'oklch(80% 0.015 170)',track:'oklch(30% 0.01 175)',btnBg:'oklch(90% 0.02 170)',btnInk:'oklch(22% 0.03 175)',rowNow:'oklch(22% 0.015 175)',signal:'oklch(82% 0.12 80)',onSignal:'oklch(24% 0.03 70)',now:'oklch(80% 0.13 80)',jamaat:'oklch(74% 0.09 165)',onJamaat:'oklch(20% 0.02 175)',late:'oklch(80% 0.13 80)',lateFill:'oklch(32% 0.06 75)',missed:'oklch(72% 0.14 30)',madeup:'oklch(76% 0.015 170)',later:'oklch(55% 0.012 175)'}
+      classic: {bg:'oklch(97.5% 0.006 170)',surface:'oklch(99.3% 0.003 170)',sunken:'oklch(93% 0.012 170)',ink:'oklch(24% 0.02 175)',ink2:'oklch(43% 0.02 175)',line:'oklch(90% 0.01 170)',brand:'oklch(33% 0.035 175)',onBrand:'oklch(97% 0.008 170)',onBrand2:'oklch(86% 0.02 170)',track:'oklch(46% 0.03 175)',btnBg:'oklch(97% 0.008 170)',btnInk:'oklch(28% 0.035 175)',rowNow:'oklch(92.5% 0.022 175)',signal:'oklch(82% 0.12 80)',onSignal:'oklch(24% 0.03 70)',now:'oklch(55% 0.12 70)',jamaat:'oklch(38% 0.06 165)',onJamaat:'oklch(98% 0.005 170)',late:'oklch(52% 0.12 65)',lateFill:'oklch(93% 0.05 80)',missed:'oklch(52% 0.15 30)',madeup:'oklch(43% 0.02 175)',later:'oklch(60% 0.015 175)',phaseEnd:'oklch(72% 0.14 30)'},
+      white: {bg:'oklch(99.2% 0.002 170)',surface:'oklch(99.2% 0.002 170)',sunken:'oklch(94.5% 0.008 170)',ink:'oklch(24% 0.02 175)',ink2:'oklch(43% 0.02 175)',line:'oklch(91% 0.008 170)',brand:'oklch(99.2% 0.002 170)',onBrand:'oklch(24% 0.02 175)',onBrand2:'oklch(43% 0.02 175)',track:'oklch(91% 0.01 170)',btnBg:'oklch(33% 0.035 175)',btnInk:'oklch(97% 0.008 170)',rowNow:'oklch(94.5% 0.015 175)',signal:'oklch(82% 0.12 80)',onSignal:'oklch(24% 0.03 70)',now:'oklch(55% 0.12 70)',jamaat:'oklch(38% 0.06 165)',onJamaat:'oklch(98% 0.005 170)',late:'oklch(52% 0.12 65)',lateFill:'oklch(93% 0.05 80)',missed:'oklch(52% 0.15 30)',madeup:'oklch(43% 0.02 175)',later:'oklch(60% 0.015 175)',phaseEnd:'oklch(52% 0.15 30)'},
+      dynamic: {bg:'oklch(97.5% 0.008 125)',surface:'oklch(99.3% 0.004 125)',sunken:'oklch(93% 0.014 125)',ink:'oklch(24% 0.02 125)',ink2:'oklch(43% 0.025 125)',line:'oklch(90% 0.012 125)',brand:'oklch(35% 0.05 125)',onBrand:'oklch(97% 0.01 125)',onBrand2:'oklch(87% 0.03 125)',track:'oklch(48% 0.045 125)',btnBg:'oklch(97% 0.01 125)',btnInk:'oklch(30% 0.05 125)',rowNow:'oklch(92.5% 0.03 125)',signal:'oklch(82% 0.12 80)',onSignal:'oklch(24% 0.03 70)',now:'oklch(55% 0.12 70)',jamaat:'oklch(38% 0.06 140)',onJamaat:'oklch(98% 0.005 125)',late:'oklch(52% 0.12 65)',lateFill:'oklch(93% 0.05 80)',missed:'oklch(52% 0.15 30)',madeup:'oklch(43% 0.025 125)',later:'oklch(60% 0.02 125)',phaseEnd:'oklch(72% 0.14 30)'},
+      night: {bg:'oklch(19% 0.012 175)',surface:'oklch(23% 0.014 175)',sunken:'oklch(26% 0.014 175)',ink:'oklch(93% 0.008 170)',ink2:'oklch(76% 0.015 170)',line:'oklch(31% 0.012 175)',brand:'oklch(27% 0.03 175)',onBrand:'oklch(95% 0.008 170)',onBrand2:'oklch(82% 0.02 170)',track:'oklch(40% 0.03 175)',btnBg:'oklch(90% 0.02 170)',btnInk:'oklch(22% 0.03 175)',rowNow:'oklch(27% 0.025 175)',signal:'oklch(82% 0.12 80)',onSignal:'oklch(24% 0.03 70)',now:'oklch(80% 0.13 80)',jamaat:'oklch(74% 0.09 165)',onJamaat:'oklch(20% 0.02 175)',late:'oklch(80% 0.13 80)',lateFill:'oklch(34% 0.06 75)',missed:'oklch(72% 0.14 30)',madeup:'oklch(76% 0.015 170)',later:'oklch(57% 0.015 175)',phaseEnd:'oklch(72% 0.14 30)'},
+      black: {bg:'oklch(14% 0.006 175)',surface:'oklch(18% 0.008 175)',sunken:'oklch(21% 0.01 175)',ink:'oklch(93% 0.008 170)',ink2:'oklch(76% 0.015 170)',line:'oklch(26% 0.008 175)',brand:'oklch(14% 0.006 175)',onBrand:'oklch(95% 0.008 170)',onBrand2:'oklch(80% 0.015 170)',track:'oklch(30% 0.01 175)',btnBg:'oklch(90% 0.02 170)',btnInk:'oklch(22% 0.03 175)',rowNow:'oklch(22% 0.015 175)',signal:'oklch(82% 0.12 80)',onSignal:'oklch(24% 0.03 70)',now:'oklch(80% 0.13 80)',jamaat:'oklch(74% 0.09 165)',onJamaat:'oklch(20% 0.02 175)',late:'oklch(80% 0.13 80)',lateFill:'oklch(32% 0.06 75)',missed:'oklch(72% 0.14 30)',madeup:'oklch(76% 0.015 170)',later:'oklch(55% 0.012 175)',phaseEnd:'oklch(72% 0.14 30)'}
     };
     const t = T[name] || T.classic;
     return { ...t, bgClear: t.bg.replace(')', ' / 0)') };
@@ -186,7 +205,7 @@ class Component extends DCLogic {
     const DATA = {
       demo: {
         city: ['Karachi', 'کراچی'], day: ['Fri 9 Oct', 'جمعہ 9 اکتوبر'], hijri: ['28 Rabi al-Thani 1448', '28 ربیع الثانی 1448'],
-        cur: 'asr', start: '3:41 PM', end: '6:11 PM', jam: '3:55 PM', mins: 7, silent: ['3:53', '4:10'], pct: 5,
+        cur: 'asr', start: '3:41 PM', end: '6:11 PM', jam: '3:55 PM', mins: 7, silent: ['3:53', '4:10'], pct: 5, sky: [387, 1091, 948, 739, 941, '6:27 AM', '6:11 PM'], phase: [941, 992, 1071, 1091, 948, '4:32 PM', '5:51 PM', '6:11 PM'],
         rows: [
           ['imsak', '5:01 AM'], ['fajr', '5:11 AM', '5:25 AM', 'ontime'], ['sunrise', '6:27 AM'], ['duha', '6:51 AM'],
           ['jumuah', '12:19 PM', '1:30 PM', 'jamaat'], ['asr', '3:41 PM', '3:55 PM', 'now'], ['maghrib', '6:11 PM', '6:16 PM', 'later'],
@@ -195,7 +214,7 @@ class Component extends DCLogic {
       },
       worst: {
         city: ['Dera Ismail Khan Cantonment', 'ڈیرہ اسماعیل خان کینٹ'], day: ['Tue 8 Dec', 'منگل 8 دسمبر'], hijri: ['29 Jumada al-Akhirah 1448', '29 جمادی الثانی 1448'],
-        cur: 'maghrib', start: '5:08 PM', end: '6:30 PM', jam: '5:09 PM', mins: 1, silent: ['5:08', '5:24'], pct: 1,
+        cur: 'maghrib', start: '5:08 PM', end: '6:30 PM', jam: '5:09 PM', mins: 1, silent: ['5:08', '5:24'], pct: 1, sky: [432, 1028, 1028, 730, 938, '7:12 AM', '5:08 PM'], phase: [1028, 1066, 1066, 1086, 1028, '', '5:46 PM', '6:06 PM'],
         rows: [
           ['imsak', '5:41 AM'], ['fajr', '5:51 AM', '6:05 AM', 'madeup'], ['sunrise', '7:12 AM'], ['duha', '7:36 AM'],
           ['dhuhr', '12:10 PM', '12:30 PM', 'late'], ['asr', '3:38 PM', '3:50 PM', 'missed'], ['maghrib', '5:08 PM', '5:09 PM', 'now'],
@@ -206,7 +225,7 @@ class Component extends DCLogic {
     DATA.future = {
       city: ['Karachi', 'کراچی'], day: ['Fri 16 Oct', 'جمعہ 16 اکتوبر'], hijri: ['5 Jumada al-Ula 1448', '5 جمادی الاول 1448'],
       longDay: ['Friday 16 October', 'جمعہ، 16 اکتوبر'], futureNote: ['5 Jumada al-Ula 1448, in 7 days', '5 جمادی الاول 1448، 7 دن بعد'],
-      cur: 'asr', start: '', end: '', jam: '', mins: 0, silent: ['', ''], pct: 0,
+      cur: 'asr', start: '', end: '', jam: '', mins: 0, silent: ['', ''], pct: 0, sky: [390, 1084, 390, 738, 937, '6:30 AM', '6:04 PM'], phase: [937, 988, 1064, 1084, 937, '4:28 PM', '5:44 PM', '6:04 PM'],
       rows: [
         ['imsak', '5:04 AM'], ['fajr', '5:14 AM', '5:25 AM', 'later'], ['sunrise', '6:30 AM'], ['duha', '6:54 AM'],
         ['jumuah', '12:18 PM', '1:30 PM', 'later'], ['asr', '3:37 PM', '3:50 PM', 'later'], ['maghrib', '6:04 PM', '6:09 PM', 'later'],
@@ -222,13 +241,13 @@ class Component extends DCLogic {
     const s = ur ? {
       current: 'موجودہ نماز', listLabel: 'آج کے اوقات', colPrayer: 'نماز', colStart: 'آغاز', colJam: 'جماعت', tomorrow: 'کل',
       started: 'شروع', ends: 'ختم', comma: '،', jamaat: 'جماعت', jamIn: `جماعت ${src.mins} منٹ میں`, silent: 'خاموش', to: 'تا',
-      reminder: 'اگلی یاد دہانی: سحری، پیر 4:33', allReminders: 'سب',
+      reminder: 'اگلی یاد دہانی: سحری، پیر 4:33', allReminders: 'سب', skyLabel: 'سورج اور چاند', toSet: (m) => `غروب میں ${Math.floor(m / 60)} گھنٹے ${m % 60} منٹ`,
       prevDay: 'پچھلا دن', nextDay: 'اگلا دن', pickDate: 'تاریخ چنیں', backToday: 'آج پر واپس',
       mark: `${curUr} ادا کر لی`, progress: `${curUr} کا ${src.pct} فیصد وقت گزر گیا`
     } : {
       current: 'Current prayer', listLabel: "Today's times", colPrayer: 'Prayer', colStart: 'Start', colJam: 'Jamaat', tomorrow: 'Tomorrow',
       started: 'Started', ends: 'ends', comma: ',', jamaat: 'Jamaat', jamIn: `Jamaat in ${src.mins} min`, silent: 'Silent', to: 'to',
-      reminder: 'Next reminder: Suhoor, Mon 4:33 AM', allReminders: 'All reminders',
+      reminder: 'Next reminder: Suhoor, Mon 4:33 AM', allReminders: 'All reminders', skyLabel: 'Sun and moon', toSet: (m) => (m <= 0 ? 'Sunset now' : `${Math.floor(m / 60) ? Math.floor(m / 60) + ' h ' : ''}${m % 60} min to sunset`),
       prevDay: 'Previous day', nextDay: 'Next day', pickDate: 'Choose a date', backToday: 'Back to today',
       mark: `Mark ${curEn} prayed`, progress: `${src.pct} percent of ${curEn} time has passed`
     };
@@ -256,9 +275,31 @@ class Component extends DCLogic {
       };
     });
 
+    const [riseM, setM, nowM, dhuhrM, asrM, riseL, setL] = src.sky;
+    const tOf = (m) => Math.min(1, Math.max(0, (m - riseM) / (setM - riseM)));
+    const ptX = (f) => +(350 * f).toFixed(1);
+    const ptY = (f) => +(34 - 112 * f * (1 - f)).toFixed(1);
+    const fNow = tOf(nowM);
+    const q1x = +(175 * fNow).toFixed(1), q1y = +(34 + (-22 - 34) * fNow).toFixed(1);
+    const arc = {
+      done: `M 0 34 Q ${q1x} ${q1y} ${ptX(fNow)} ${ptY(fNow)}`,
+      sunX: ptX(fNow), sunY: ptY(fNow),
+      dhuhrX: ptX(tOf(dhuhrM)), dhuhrY: ptY(tOf(dhuhrM)), asrX: ptX(tOf(asrM)), asrY: ptY(tOf(asrM)),
+      rise: riseL, set: setL, toSet: s.toSet(setM - nowM)
+    };
+    s.skyLabel = `${s.skyLabel}. ${arc.toSet}`;
+    const [pS, pBest, pWarn, pEnd, pNow, bestL, warnL, endL] = src.phase;
+    const total = pEnd - pS;
+    const ph = {
+      a: String(Math.max(0, pBest - pS)), b: String(Math.max(0, pWarn - pBest)), c: String(Math.max(0, pEnd - pWarn)),
+      now: `${Math.round(Math.min(1, Math.max(0, (pNow - pS) / total)) * 1000) / 10}%`,
+      left: ur ? (bestL ? `بہتر وقت ${bestL} تک` : `${warnL} تک`) : (bestL ? `Best before ${bestL}` : `On time until ${warnL}`),
+      right: ur ? `ختم ${endL}` : `Ends ${endL}`,
+      aria: ur ? `بہتر وقت ${bestL || warnL} تک، ختم ${endL}` : `${curEn} is on time${bestL ? ' and at its best until ' + bestL + ', then past its best time' : ' until ' + warnL}, and ends at ${endL}; the last 20 minutes are shown in red.`
+    };
     const heroSize = sp(34);
     return {
-      t, s, g, rows, themeName, uiName, isFuture, isToday: !isFuture, flipX: ur ? 'scaleX(-1)' : 'none',
+      t, s, g, rows, arc, ph, themeName, uiName, isFuture, isToday: !isFuture, flipX: ur ? 'scaleX(-1)' : 'none',
       dir: ur ? 'rtl' : 'ltr', lang: ur ? 'ur' : 'en',
       urduTitles, englishTitles: !urduTitles, showEnSub: !ur,
       uiFont: ur ? "'Noto Nastaliq Urdu', serif" : "'IBM Plex Sans', sans-serif",
@@ -270,7 +311,7 @@ class Component extends DCLogic {
         start: src.start, end: src.end, jam: src.jam, silentFrom: src.silent[0], silentTo: src.silent[1], pctCss: `${src.pct}%`
       },
       fs: {
-        city: px(15), date: px(13), futureTitle: px(26), hero: px(34), heroBox: `${Math.round(heroSize * (urduTitles ? 2 : 1.25))}px`, sub: px(13), label: px(12),
+        city: px(15), date: px(13), futureTitle: px(26), hero: px(34), heroBox: `${Math.round(heroSize * (urduTitles ? 2.2 : 1.25) + (urduTitles ? heroSize * 0.3 : 0))}px`, heroTail: `${Math.round(heroSize * 0.3)}px`, sub: px(13), label: px(12),
         jam: px(28), pill: px(13), btn: px(16), colHead: px(12), enSub: px(12), time: px(15),
         timeCol: `${Math.round(sp(15) * 4.9)}px`
       }

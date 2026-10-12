@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Restore a day</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: {{ t.bg }}; color: {{ t.ink }}; font-family: 'IBM Plex Sans', sans-serif; overflow: hidden">
+
+  <header style="flex-shrink: 0; display: flex; align-items: center; gap: 4px; min-height: 64px; padding: 0 8px">
+    <a href="Sync.dc.html" aria-label="Back" style="display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; color: inherit">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <h1 style="margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.01em">Restore a day</h1>
+  </header>
+  <p style="flex-shrink: 0; margin: 0; padding: 0 20px 12px; font-size: 14px; line-height: 1.45; color: {{ t.ink2 }}">Brings back your settings, jamaat rules and reminders as they were at the end of that day. Prayers you marked after it stay as they are.</p>
+
+  <div role="radiogroup" aria-label="Day to restore" style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; padding: 0 16px 16px">
+    <sc-for list="{{ days }}" as="d" hint-placeholder-count="8">
+      <button role="radio" aria-checked="{{ d.checked }}" onClick="{{ d.pick }}" style="display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 12px; text-align: start; border: none; border-top: 1px solid {{ t.line }}; border-radius: {{ d.radius }}; background: {{ d.bg }}; color: inherit; font: inherit; cursor: pointer">
+        <span aria-hidden="true" style="flex-shrink: 0; width: 20px; height: 20px; box-sizing: border-box; border-radius: 10px; border: {{ d.ring }}"></span>
+        <span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 15px; font-weight: 500">{{ d.label }}</span>
+          <span style="font-size: 12px; color: {{ t.ink2 }}">{{ d.note }}</span>
+        </span>
+      </button>
+    </sc-for>
+  </div>
+
+  <div style="flex-shrink: 0; display: flex; flex-direction: column; gap: 8px; padding: 12px 16px 24px; border-top: 1px solid {{ t.line }}">
+    <span style="font-size: 13px; color: {{ t.ink2 }}">{{ summary }}</span>
+    <button style="width: 100%; min-height: 52px; border: none; border-radius: 16px; background: {{ t.btn }}; color: {{ t.onBtn }}; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer">{{ action }}</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { sel: 1 };
+  }
+
+  renderVals() {
+    const T = {
+      light: { bg: 'oklch(97.5% 0.006 170)', ink: 'oklch(24% 0.02 175)', ink2: 'oklch(43% 0.02 175)', line: 'oklch(90% 0.01 170)', brand: 'oklch(33% 0.035 175)', selBg: 'oklch(93% 0.012 170)', later: 'oklch(60% 0.015 175)', btn: 'oklch(33% 0.035 175)', onBtn: 'oklch(97% 0.008 170)' },
+      dark: { bg: 'oklch(19% 0.012 175)', ink: 'oklch(93% 0.008 170)', ink2: 'oklch(76% 0.015 170)', line: 'oklch(31% 0.012 175)', brand: 'oklch(74% 0.09 165)', selBg: 'oklch(27% 0.014 175)', later: 'oklch(57% 0.015 175)', btn: 'oklch(90% 0.02 170)', onBtn: 'oklch(22% 0.03 175)' }
+    };
+    const t = T[this.props.theme ?? 'light'] || T.light;
+    const sel = this.state ? this.state.sel : 1;
+    const raw = [
+      ['Today, Fri 9 Oct', 'So far: 2 prayers marked, Isha rule edited'],
+      ['Thu 8 Oct', '4 prayers marked, Fajr missed'],
+      ['Wed 7 Oct', '5 prayers marked, Isha of Tue made up'],
+      ['Tue 6 Oct', '4 prayers marked, Winter Dhuhr exception added'],
+      ['Mon 5 Oct', '5 prayers marked'],
+      ['Sun 4 Oct', '5 prayers marked'],
+      ['Sat 3 Oct', '5 prayers marked, theme changed to Night'],
+      ['Fri 2 Oct', '5 prayers marked'],
+      ['Thu 1 Oct', '5 prayers marked']
+    ];
+    const days = raw.map(([label, note], i) => ({
+      label, note,
+      checked: i === sel ? 'true' : 'false',
+      bg: i === sel ? t.selBg : 'transparent',
+      radius: i === sel ? '12px' : '0',
+      ring: i === sel ? `6px solid ${t.brand}` : `2px solid ${t.later}`,
+      pick: () => this.setState({ sel: i })
+    }));
+    const name = raw[sel][0].replace('Today, ', '');
+    return {
+      t, days,
+      summary: `Your phone, tablet and connected apps all switch to ${name}'s settings at their next sync.`,
+      action: `Restore ${name}`
+    };
+  }
+}
+</script>
+</body>
+</html>

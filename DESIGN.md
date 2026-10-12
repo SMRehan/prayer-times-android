@@ -87,8 +87,8 @@ Components never use primitives directly. Source of truth: `design/tokens/themes
 Rules:
 
 - **No pure black.** Black theme's floor is `oklch(14% …)`; the watch uses `oklch(15% 0.01 175)`.
-- **Amber is "now" only**: the current prayer, the next jamaat pill, the countdown. Never decoration,
-  never a switch.
+- **Amber means "now" and "best time over"**: the current prayer, the next jamaat pill, the countdown,
+  and the disliked part of a prayer's time on the phase strip. Never decoration, never a switch.
 - **Widgets** follow the app theme. **The watch** always uses its own dark set (Black values).
 - **Dynamic** derives `brand`, neutrals and `jamaat` hue from Material You; `signal`, `late` and `missed`
   stay fixed so meaning never shifts.
@@ -277,4 +277,55 @@ Every phone screen takes the theme. Screens built on the full palette (Today, Ca
 five themes; the rest take light or dark, where dark maps each light token to its Night token
 (`bg`, `surface`, `sunken`, `line`, `ink`, `ink2`; brand fills become the Night `jamaat` green with dark
 text). Checked: body text 15:1, secondary 7:1, text on green fills 8:1, the later ring 4.2:1.
+
+## 17. Data, backup and sync
+
+Full design and research: `docs/design/data-and-backup.md`. The phone's database is the record. With
+"Keep my record in Google Drive" on, each device writes only its own file in `My Drive / Prayer Times /
+devices/`, and every device merges all files by key (latest hybrid-clock change wins). Drive access is
+`drive.file` only. Settings › Backup and sync shows the devices sharing the record, "Sync now",
+"Restore a day" (30 daily copies) and "Export as a spreadsheet"; "Connect another app" sits under
+Advanced. Onboarding offers "Restore from Google Drive". The app does not sync Google Tasks
+itself; other apps connect through the automation hooks.
+
+**Add to calendar** (Settings): writes jamaat events 14 days ahead into a calendar the user picks,
+using Android's calendar permission only (no Google sign-in). A Google calendar syncs the events to the
+web and the Mac; "This phone only" uses a local calendar the app creates. Each event covers the silent
+window by default (or jamaat + 15 min, or the whole prayer time), shows as busy, and has no calendar
+alert because the app already alerts. Only the device where it's turned on writes events, so a tablet
+sharing the record never duplicates them; turning it off removes only the app's own events.
+
+## 18. Sun and moon
+
+Today's header shows a thin sun arc from sunrise to sunset with the sun at the current time (amber, the
+"now" colour), Dhuhr and Asr ticks, and "2 h 23 min to sunset"; tapping it opens Sun and moon. That
+screen draws the sun's real path for the place (altitude from latitude, declination and hour angle,
+facing south), the prayer points on it, the moon's position and phase, a person's shadow length (which
+is how Asr is defined: 1× plus the noon shadow for Shafi'i, 2× plus for Hanafi), the Hijri month's moon
+phases with the white days and the 29th's sighting note, and daylight across the month. The Calendar
+month view links to it with a moon button. The sky drawing does not mirror in the Urdu interface,
+because east is on the left when facing south.
+
+## 19. School, prayer phases and late warning
+
+Agreed with the Raycast extension. Settings › Prayer time rules leads with **School**
+(Hanafi, Shafi'i, Maliki, Hanbali, Ja'fari), which sets every timing rule, and previews today's times
+for it. **Rules for each prayer** sits one level down: each rule shows "School" or "Changed" and opens
+to its choices with "School default" first.
+
+| Rule | Choices |
+| --- | --- |
+| Calculation method | adds Ja'fari (Leva Institute, Qom) next to Tehran |
+| Asr starts | one shadow, two shadows |
+| Asr best before | two shadows, the sun turns yellow (~20 min before sunset); valid until sunset |
+| Maghrib starts | sunset, eastern redness gone (~18 min after) |
+| Maghrib ends | white twilight (Isha), red twilight 15° or 12°, stars appear (~35 min), short window (~25 min), midnight |
+| Isha ends | midnight, Fajr; best before the first third of the night |
+
+Every prayer has a valid end and an earlier best-time end. Today shows them as a three-part strip under
+the prayer name: on time, best time over (amber), last 20 minutes (red), with a white tick at "now".
+**Late warning** fires before the best time ends or before the prayer ends, the user's choice.
+Onboarding step 3 asks for the school, with Asr's time for each. Combine Prayers is out of scope, and
+Ja'fari best-time fractions are left out until verified. Final setting names will follow the
+extension's build.
 

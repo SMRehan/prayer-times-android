@@ -17,7 +17,10 @@ body{margin:0}
   <sc-for list="{{ tabs }}" as="tab" hint-placeholder-count="4">
     <a href="{{ tab.href }}" aria-current="{{ tab.current }}" aria-label="{{ tab.aria }}" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 48px; text-decoration: none; color: {{ tab.ink }}">
       <span style="position: relative; display: flex; align-items: center; justify-content: center; width: 56px; height: 30px; border-radius: 15px; background: {{ tab.pill }}">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ tab.d }}"/></svg>
+        <sc-if value="{{ tab.is_today }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7v5l3 2"/></svg></sc-if>
+        <sc-if value="{{ tab.is_qibla }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M15.5 8.5l-2 5-5 2 2-5z"/></svg></sc-if>
+        <sc-if value="{{ tab.is_calendar }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM4 10h16M9 3v4M15 3v4"/></svg></sc-if>
+        <sc-if value="{{ tab.is_more }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10.5a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3M12 10.5a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3M19 10.5a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3"/></svg></sc-if>
         <sc-if value="{{ tab.hasBadge }}" hint-placeholder-val="{{ false }}">
           <span aria-hidden="true" style="position: absolute; top: -4px; inset-inline-start: 32px; min-width: 18px; height: 18px; box-sizing: border-box; padding: 0 5px; border-radius: 9px; border: 2px solid {{ t.navBg }}; background: {{ t.badge }}; color: {{ t.onBadge }}; font-size: 12px; line-height: 14px; font-weight: 600; text-align: center; font-family: 'IBM Plex Sans', sans-serif">{{ owed }}</span>
         </sc-if>
@@ -51,6 +54,7 @@ class Component extends DCLogic {
       return {
         ...tab,
         label: urdu ? tab.ur : tab.en,
+        is_today: tab.id === 'today', is_qibla: tab.id === 'qibla', is_calendar: tab.id === 'calendar', is_more: tab.id === 'more',
         hasBadge: tab.id === 'calendar' && owed > 0,
         aria: tab.id === 'calendar' && owed > 0 ? (urdu ? `${tab.ur}، ${owed} قضا` : `${tab.en}, ${owed} ${owed === 1 ? 'prayer' : 'prayers'} to make up`) : (urdu ? tab.ur : tab.en),
         current: on ? 'page' : 'false',

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Google Tasks</title>
+<title>Backup and sync</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -12,106 +12,110 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0}
-a{color:var(--link)}
 </style>
 </helmet>
-<div style="--link: {{ linkColor }}; width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: {{ c.k0 }}; color: {{ c.k1 }}; font-family: 'IBM Plex Sans', sans-serif; overflow: hidden">
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: {{ t.bg }}; color: {{ t.ink }}; font-family: 'IBM Plex Sans', sans-serif; overflow: hidden">
 
-  <header style="display: flex; align-items: center; gap: 4px; height: 60px; padding: 0 8px">
-    <a href="Main.dc.html" aria-label="Back" style="display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; color: {{ c.k1 }}">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+  <header style="flex-shrink: 0; display: flex; align-items: center; gap: 4px; min-height: 64px; padding: 0 8px">
+    <a href="Settings.dc.html" aria-label="Back" style="display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; color: inherit">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
     </a>
-    <h1 style="margin: 0; font-size: 20px; font-weight: 600">Google Tasks</h1>
+    <h1 style="margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.01em">Backup and sync</h1>
   </header>
 
-  <div style="display: flex; align-items: center; gap: 12px; margin: 0 16px; padding: 14px 16px; border-radius: 18px; background: {{ c.k2 }}; border: 1px solid {{ c.k3 }}">
-    <span style="display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 20px; background: {{ c.k4 }}">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{ c.k5 }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
-    </span>
-    <div style="flex: 1; display: flex; flex-direction: column">
-      <span style="font-size: 15px; font-weight: 600">[your Google account]</span>
-      <span style="font-size: 13px; color: {{ c.k6 }}">Connected · Tasks only</span>
-    </div>
-    <button style="min-height: 48px; padding: 0 10px; border: none; background: none; color: {{ c.k5 }}; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Switch</button>
+  <div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; padding: 0 16px 24px">
+    <section aria-label="Google Drive" style="display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 16px; background: {{ t.surface }}; border: 1px solid {{ t.line }}">
+      <div style="display: flex; align-items: center; gap: 12px">
+        <span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 15px; font-weight: 600">Keep my record in Google Drive</span>
+          <span style="font-size: 13px; color: {{ t.ink2 }}">[your Google account]</span>
+        </span>
+        <button role="switch" aria-checked="{{ onChecked }}" aria-label="Keep my record in Google Drive" onClick="{{ toggle }}" style="position: relative; flex-shrink: 0; width: 52px; height: 32px; border: {{ sw.border }}; border-radius: 16px; background: {{ sw.track }}; cursor: pointer; padding: 0"><span style="position: absolute; top: {{ sw.top }}; inset-inline-start: {{ sw.left }}; width: {{ sw.size }}; height: {{ sw.size }}; border-radius: 12px; background: {{ sw.knob }}"></span></button>
+      </div>
+      <sc-if value="{{ on }}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: {{ t.ink2 }}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{ t.ok }}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+          <span>Synced at 3:46 PM. Your record stays in your own Drive; we never see it.</span>
+        </div>
+        <button style="align-self: flex-start; min-height: 48px; padding: 0 20px; border: none; border-radius: 16px; background: {{ t.btn }}; color: {{ t.onBtn }}; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Sync now</button>
+      </sc-if>
+      <sc-if value="{{ off }}" hint-placeholder-val="{{ false }}">
+        <span style="font-size: 13px; line-height: 1.45; color: {{ t.ink2 }}">Off: your record is only on this phone, plus Android's own backup. Turn on to restore it on a new phone and share it with your tablet.</span>
+      </sc-if>
+    </section>
+
+    <sc-if value="{{ on }}" hint-placeholder-val="{{ true }}">
+      <section aria-label="Devices sharing this record" style="display: flex; flex-direction: column">
+        <h2 style="margin: 0 4px 4px; font-size: 13px; font-weight: 600; color: {{ t.ink2 }}">Sharing this record</h2>
+        <sc-for list="{{ devices }}" as="d" hint-placeholder-count="3">
+          <div style="display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 4px; border-top: 1px solid {{ t.line }}">
+            <span style="flex-shrink: 0; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 20px; background: {{ t.sunken }}; color: {{ t.ink2 }}">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ d.icon }}"/></svg>
+            </span>
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 15px; font-weight: 500">{{ d.name }}</span>
+              <span style="font-size: 12px; color: {{ t.ink2 }}">{{ d.note }}</span>
+            </span>
+          </div>
+        </sc-for>
+      </section>
+
+      <section aria-label="Your record" style="display: flex; flex-direction: column">
+        <a href="BackupRestore.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 4px; border-top: 1px solid {{ t.line }}; color: inherit; text-decoration: none">
+          <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 500">Restore a day</span><span style="font-size: 12px; color: {{ t.ink2 }}">A copy of each of the last 30 days</span></span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="color: {{ t.ink2 }}"><path d="M9 6l6 6-6 6"/></svg>
+        </a>
+        <a href="#export" style="display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 4px; border-top: 1px solid {{ t.line }}; color: inherit; text-decoration: none">
+          <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 500">Export as a spreadsheet</span><span style="font-size: 12px; color: {{ t.ink2 }}">Every prayer and how you prayed it, as CSV</span></span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="color: {{ t.ink2 }}"><path d="M9 6l6 6-6 6"/></svg>
+        </a>
+      </section>
+
+      <section aria-label="Advanced" style="display: flex; flex-direction: column">
+        <h2 style="margin: 0 4px 4px; font-size: 13px; font-weight: 600; color: {{ t.ink2 }}">Advanced</h2>
+        <a href="#connect" style="display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 4px; border-top: 1px solid {{ t.line }}; color: inherit; text-decoration: none">
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500">Connect another app</span><span style="font-size: 12px; color: {{ t.ink2 }}">Lets an app you trust add marks, like a Mac or Google Tasks bridge</span></span>
+          <span style="flex-shrink: 0; font-size: 13px; color: {{ t.ink2 }}">1 connected</span>
+        </a>
+        <span style="padding: 4px 4px 0; font-size: 12px; color: {{ t.ink2 }}">Files: <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px">My Drive / Prayer Times</code></span>
+      </section>
+    </sc-if>
   </div>
-
-  <a href="#list" style="display: flex; align-items: center; gap: 12px; min-height: 60px; margin-top: 8px; padding: 0 20px; border-bottom: 1px solid {{ c.k3 }}; text-decoration: none; color: inherit">
-    <div style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 500">List</span><span style="font-size: 13px; color: {{ c.k6 }}">Prayer</span></div>
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{ c.k7 }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-  </a>
-
-  <section aria-label="What gets added" style="display: flex; flex-direction: column; gap: 4px; padding: 16px 20px 0">
-    <h2 style="margin: 0 0 4px; font-size: 13px; font-weight: 600; color: {{ c.k8 }}">What gets added</h2>
-    <p style="margin: 0; font-size: 14px; line-height: 1.45; color: {{ c.k9 }}">One task per prayer, two weeks ahead, due on its day. Marking a prayer here ticks its task; ticking it in Google Tasks marks it here.</p>
-  </section>
-  <div style="display: flex; align-items: center; gap: 12px; min-height: 60px; margin-top: 8px; padding: 0 20px; border-bottom: 1px solid {{ c.k3 }}">
-    <div style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 500">Add tasks for the extra times</span><span style="font-size: 13px; color: {{ c.k6 }}">Duha and Qiyam</span></div>
-    <button role="switch" aria-checked="false" aria-label="Add tasks for the extra times" style="position: relative; flex-shrink: 0; width: 52px; height: 32px; border: 2px solid {{ c.k10 }}; border-radius: 16px; background: none; cursor: pointer; padding: 0"><span style="position: absolute; top: 6px; inset-inline-start: 6px; width: 16px; height: 16px; border-radius: 8px; background: {{ c.k10 }}"></span></button>
-  </div>
-
-  <section aria-label="Status" style="display: flex; flex-direction: column; gap: 10px; margin: 18px 16px 0; padding: 14px 16px; border-radius: 18px; background: {{ c.k2 }}; border: 1px solid {{ c.k3 }}">
-    <div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: {{ c.k11 }}">Today</span><span style="font-weight: 600">5 of 5 prayers found</span></div>
-    <div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: {{ c.k11 }}">Last sync</span><span style="font-weight: 600; font-variant-numeric: tabular-nums">3:46 PM</span></div>
-    <div style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: {{ c.k11 }}">
-      <span>Each prayer is matched by the last line of its task notes</span>
-      <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: {{ c.k12 }}; overflow-wrap: anywhere">prayer-times://2026-10-09/asr</code>
-    </div>
-    <button style="align-self: flex-start; min-height: 48px; padding: 0 14px; border: 1.5px solid {{ c.k13 }}; border-radius: 12px; background: none; color: {{ c.k14 }}; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Sync now</button>
-  </section>
-
-  <div style="display: flex; gap: 10px; margin: 14px 16px 0; padding: 12px 14px; border-radius: 14px; background: {{ c.k15 }}; font-size: 13px; color: {{ c.k16 }}">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
-    <span>Google Tasks keeps the date only. Alerts at the exact time come from this app.</span>
-  </div>
-
-  <div style="flex: 1"></div>
-  <button style="margin: 0 16px 24px; min-height: 48px; border: none; border-radius: 14px; background: none; color: {{ c.k17 }}; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Disconnect Google</button>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
-  _rv() {
-    return {};
+  constructor(props) {
+    super(props);
+    this.state = { on: true };
   }
 
-  $dk(lit) {
-    // Light literal -> dark token (DESIGN.md §3). L ending in .9 or under 20% is kept as is.
-    const m = /oklch\(([\d.]+)% ([\d.]+) ([\d.]+)( \/ [\d.]+)?\)/.exec(lit);
-    if (!m) return lit;
-    const L = parseFloat(m[1]); const C = parseFloat(m[2]); const H = parseFloat(m[3]); const a = m[4] || '';
-    if (/\.9$/.test(m[1]) || L < 20) return lit;
-    const o = (l, c, h) => `oklch(${l}% ${c} ${h}${a})`;
-    if (C >= 0.05) {
-      if (H >= 60 && H <= 90) return L >= 80 && C >= 0.1 ? lit : L >= 85 ? o(34, 0.06, 75) : o(80, 0.13, 80);
-      if (H >= 20 && H <= 40) return o(72, 0.14, 30);
-      if (H >= 130 && H <= 180) return L <= 50 ? o(74, 0.09, 165) : L < 80 ? o(52, 0.06, 165) : o(30, 0.05, 165);
-    }
-    if (L >= 30 && L <= 36 && C >= 0.03) return o(74, 0.09, 165);
-    if (L >= 99) return o(23, 0.014, 175);
-    if (L >= 97) return o(19, 0.012, 175);
-    if (L >= 93) return o(27, 0.014, 175);
-    if (L >= 88) return o(31, 0.012, 175);
-    if (L >= 80) return o(35, 0.02, 175);
-    if (L >= 58) return o(57, 0.015, 175);
-    if (L >= 50) return o(62, 0.015, 175);
-    if (L > 36) return o(76, 0.015, 170);
-    if (L > 30) return o(88, 0.01, 170);
-    return o(93, 0.008, 170);
-  }
-  $dkAll(v) {
-    if (typeof v === 'string') return v.replace(/oklch\([^)]*\)/g, (x) => this.$dk(x));
-    if (Array.isArray(v)) return v.map((x) => this.$dkAll(x));
-    if (v && typeof v === 'object') { const r = {}; for (const k of Object.keys(v)) r[k] = this.$dkAll(v[k]); return r; }
-    return v;
-  }
   renderVals() {
-    const dark = (this.props.theme ?? 'light') === 'dark';
-    const v = this._rv();
-    const C = ["oklch(97.5% 0.006 170)", "oklch(24% 0.02 175)", "oklch(99.3% 0.003 170)", "oklch(91% 0.01 170)", "oklch(91% 0.025 175)", "oklch(30% 0.035 175)", "oklch(42% 0.02 175)", "oklch(45% 0.02 175)", "oklch(43% 0.02 175)", "oklch(30% 0.02 175)", "oklch(60% 0.015 175)", "oklch(40% 0.02 175)", "oklch(28% 0.03 175)", "oklch(33% 0.035 175)", "oklch(28% 0.035 175)", "oklch(93% 0.012 170)", "oklch(32% 0.02 175)", "oklch(48% 0.15 30)"];
-    const c = {};
-    C.forEach((lit, i) => { c['k' + i] = dark ? this.$dk(lit) : lit; });
-    const out = dark ? this.$dkAll(v) : v;
-    return { ...out, c, navTheme: dark ? 'night' : 'classic', linkColor: dark ? 'oklch(80% 0.07 165)' : 'oklch(33% 0.035 175)' };
+    const T = {
+      light: { bg: 'oklch(97.5% 0.006 170)', surface: 'oklch(99.3% 0.003 170)', sunken: 'oklch(93% 0.012 170)', ink: 'oklch(24% 0.02 175)', ink2: 'oklch(43% 0.02 175)', line: 'oklch(90% 0.01 170)', brand: 'oklch(33% 0.035 175)', knob: 'oklch(97% 0.008 170)', later: 'oklch(60% 0.015 175)', ok: 'oklch(38% 0.06 165)', btn: 'oklch(33% 0.035 175)', onBtn: 'oklch(97% 0.008 170)' },
+      dark: { bg: 'oklch(19% 0.012 175)', surface: 'oklch(23% 0.014 175)', sunken: 'oklch(28% 0.014 175)', ink: 'oklch(93% 0.008 170)', ink2: 'oklch(76% 0.015 170)', line: 'oklch(31% 0.012 175)', brand: 'oklch(74% 0.09 165)', knob: 'oklch(20% 0.02 175)', later: 'oklch(57% 0.015 175)', ok: 'oklch(74% 0.09 165)', btn: 'oklch(90% 0.02 170)', onBtn: 'oklch(22% 0.03 175)' }
+    };
+    const t = T[this.props.theme ?? 'light'] || T.light;
+    const on = this.state ? this.state.on : true;
+    const icon = {
+      phone: 'M8 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM11 18h2',
+      tablet: 'M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM11 18h2',
+      app: 'M4 6h16v10H4zM2 20h20M9 16v4M15 16v4',
+      watch: 'M12 6a6 6 0 1 0 0 12a6 6 0 1 0 0-12M9 6l1-3h4l1 3M9 18l1 3h4l1-3'
+    };
+    return {
+      t, on, off: !on,
+      onChecked: on ? 'true' : 'false',
+      toggle: () => this.setState({ on: !on }),
+      sw: on
+        ? { track: t.brand, border: 'none', knob: t.knob, top: '4px', left: '24px', size: '24px' }
+        : { track: 'none', border: `2px solid ${t.later}`, knob: t.later, top: '6px', left: '6px', size: '16px' },
+      devices: [
+        { name: 'This phone, with its watch', note: 'Pixel 9, synced 3:46 PM', icon: icon.phone },
+        { name: 'Tablet', note: 'Galaxy Tab, synced 11:20 AM', icon: icon.tablet },
+        { name: 'Desktop app', note: 'Connected app, last change 3:52 PM', icon: icon.app }
+      ]
+    };
   }
 }
 </script>

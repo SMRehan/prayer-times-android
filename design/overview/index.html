@@ -1,0 +1,713 @@
+<title>Prayer App Blueprint</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap">
+<style>
+/* Layout: a long-read field guide. Each chapter = short text column + one drawing that carries the mechanism. */
+:root {
+  --bg: oklch(97.5% 0.006 170);
+  --surface: oklch(99.3% 0.003 170);
+  --sunken: oklch(93% 0.012 170);
+  --ink: oklch(24% 0.02 175);
+  --ink2: oklch(43% 0.02 175);
+  --line: oklch(88% 0.01 170);
+  --brand: oklch(33% 0.035 175);
+  --on-brand: oklch(97% 0.008 170);
+  --on-brand2: oklch(86% 0.02 170);
+  --signal: oklch(82% 0.12 80);
+  --on-signal: oklch(24% 0.03 70);
+  --now: oklch(55% 0.12 70);
+  --jamaat: oklch(38% 0.06 165);
+  --on-jamaat: oklch(98% 0.005 170);
+  --late: oklch(52% 0.12 65);
+  --late-fill: oklch(93% 0.05 80);
+  --missed: oklch(52% 0.15 30);
+  --later: oklch(60% 0.015 175);
+  --silent: oklch(33% 0.035 175 / 0.16);
+  --f-ui: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+  --f-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', monospace;
+  --f-ur: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: oklch(19% 0.012 175); --surface: oklch(23% 0.014 175); --sunken: oklch(27% 0.014 175);
+    --ink: oklch(93% 0.008 170); --ink2: oklch(76% 0.015 170); --line: oklch(33% 0.012 175);
+    --brand: oklch(27% 0.03 175); --on-brand: oklch(95% 0.008 170); --on-brand2: oklch(82% 0.02 170);
+    --signal: oklch(82% 0.12 80); --on-signal: oklch(24% 0.03 70); --now: oklch(80% 0.13 80);
+    --jamaat: oklch(74% 0.09 165); --on-jamaat: oklch(20% 0.02 175); --late: oklch(80% 0.13 80);
+    --late-fill: oklch(34% 0.06 75); --missed: oklch(72% 0.14 30); --later: oklch(57% 0.015 175);
+    --silent: oklch(74% 0.09 165 / 0.18); color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: oklch(19% 0.012 175); --surface: oklch(23% 0.014 175); --sunken: oklch(27% 0.014 175);
+  --ink: oklch(93% 0.008 170); --ink2: oklch(76% 0.015 170); --line: oklch(33% 0.012 175);
+  --brand: oklch(27% 0.03 175); --on-brand: oklch(95% 0.008 170); --on-brand2: oklch(82% 0.02 170);
+  --signal: oklch(82% 0.12 80); --on-signal: oklch(24% 0.03 70); --now: oklch(80% 0.13 80);
+  --jamaat: oklch(74% 0.09 165); --on-jamaat: oklch(20% 0.02 175); --late: oklch(80% 0.13 80);
+  --late-fill: oklch(34% 0.06 75); --missed: oklch(72% 0.14 30); --later: oklch(57% 0.015 175);
+  --silent: oklch(74% 0.09 165 / 0.18); color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.55 var(--f-ui); }
+.wrap { max-width: 1080px; margin: 0 auto; padding-inline: 20px; padding-block: 32px 72px; display: flex; flex-direction: column; gap: 72px; }
+h1, h2, h3 { text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.1; letter-spacing: -0.02em; font-weight: 600; }
+h2 { font-size: 26px; line-height: 1.2; letter-spacing: -0.01em; font-weight: 600; }
+h3 { font-size: 17px; font-weight: 600; }
+p { margin: 0; max-width: 64ch; }
+.muted { color: var(--ink2); }
+.ur { font-family: var(--f-ur); line-height: 2; }
+a { color: var(--brand); text-underline-offset: 3px; }
+:root[data-theme="dark"] a { color: var(--jamaat); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) a { color: var(--jamaat); } }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+code { font-family: var(--f-mono); font-size: 0.88em; background: var(--sunken); padding: 1px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+
+/* hero */
+.hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 40px; align-items: center; }
+.hero .lede { font-size: 19px; line-height: 1.5; color: var(--ink2); margin-top: 16px; }
+.hero .facts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--sunken); font-size: 14px; }
+.chip b { font-weight: 600; }
+.cta { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 28px; align-items: center; }
+.btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border-radius: 16px; background: var(--brand); color: var(--on-brand) !important; font-weight: 600; text-decoration: none; }
+:root[data-theme="dark"] .btn { background: var(--jamaat); color: var(--on-jamaat) !important; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn { background: var(--jamaat); color: var(--on-jamaat) !important; } }
+
+/* chapter */
+.chapter { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 40px; align-items: start; }
+.chapter.wide { grid-template-columns: minmax(0, 1fr); }
+.chapter .text { display: flex; flex-direction: column; gap: 14px; }
+.kicker { font-size: 13px; font-weight: 600; color: var(--ink2); letter-spacing: 0.02em; }
+figure { margin: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.drawing { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 16px; overflow-x: auto; }
+.drawing svg { display: block; width: 100%; height: auto; min-width: 520px; }
+.drawing.narrow svg { min-width: 0; }
+figcaption { font-size: 14px; color: var(--ink2); max-width: 70ch; }
+ul.plain { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; max-width: 64ch; }
+
+/* svg paint classes */
+.s-ink { stroke: var(--ink); } .s-ink2 { stroke: var(--ink2); } .s-line { stroke: var(--line); } .s-later { stroke: var(--later); }
+.s-brand { stroke: var(--brand); } .s-jamaat { stroke: var(--jamaat); } .s-now { stroke: var(--now); } .s-missed { stroke: var(--missed); } .s-late { stroke: var(--late); }
+.f-ink { fill: var(--ink); } .f-ink2 { fill: var(--ink2); } .f-surface { fill: var(--surface); } .f-sunken { fill: var(--sunken); } .f-bg { fill: var(--bg); }
+.f-brand { fill: var(--brand); } .f-on-brand { fill: var(--on-brand); } .f-on-brand2 { fill: var(--on-brand2); } .f-signal { fill: var(--signal); } .f-on-signal { fill: var(--on-signal); }
+.f-jamaat { fill: var(--jamaat); } .f-on-jamaat { fill: var(--on-jamaat); } .f-now { fill: var(--now); } .f-missed { fill: var(--missed); } .f-late { fill: var(--late); } .f-late-fill { fill: var(--late-fill); }
+.f-later { fill: var(--later); } .f-silent { fill: var(--silent); } .f-none { fill: none; }
+.t { font-family: var(--f-ui); font-size: 13px; fill: var(--ink); }
+.t2 { font-family: var(--f-ui); font-size: 12px; fill: var(--ink2); }
+.tb { font-family: var(--f-ui); font-size: 14px; font-weight: 600; fill: var(--ink); }
+.tm { font-family: var(--f-mono); font-size: 12px; fill: var(--ink2); }
+.tu { font-family: var(--f-ur); font-size: 17px; fill: var(--ink); }
+.tn { font-variant-numeric: tabular-nums; }
+
+/* glyph legend */
+.glyphs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 12px; }
+.glyph { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); font-size: 15px; }
+.glyph svg { flex-shrink: 0; }
+
+/* sound matrix */
+.matrix { overflow-x: auto; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); }
+.matrix table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 15px; }
+.matrix th, .matrix td { padding: 14px 16px; text-align: start; border-bottom: 1px solid var(--line); vertical-align: top; }
+.matrix tr:last-child td { border-bottom: none; }
+.matrix th { font-size: 13px; color: var(--ink2); font-weight: 600; }
+.matrix td:first-child { font-weight: 600; }
+.yes, .no { display: inline-flex; align-items: center; gap: 6px; }
+.yes::before, .no::before { content: ""; width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.yes::before { background: var(--jamaat); }
+.no::before { border: 2px solid var(--later); width: 6px; height: 6px; }
+
+/* decisions */
+.decisions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 16px; }
+.decision { padding: 20px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+.decision .rec { font-size: 14px; color: var(--ink2); }
+.decision .rec b { color: var(--ink); }
+footer { font-size: 14px; color: var(--ink2); border-top: 1px solid var(--line); padding-top: 20px; display: flex; flex-wrap: wrap; gap: 8px 24px; }
+
+@media (max-width: 820px) {
+  .hero, .chapter { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .wrap { gap: 56px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pulse { animation: pulse 2.4s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+}
+</style>
+
+<div class="wrap">
+
+  <!-- HERO -->
+  <header class="hero">
+    <div>
+      <h1>Prayer times that follow your masjid</h1>
+      <p class="lede">An Android and Wear OS app for the five daily prayers. It knows when jamaat is, silences the phone around it, and keeps a private record of every prayer, backed up to your own Google Drive. Calm, exact, quick to read.</p>
+      <div class="facts">
+        <span class="chip"><b>11</b> times a day</span>
+        <span class="chip"><b>5</b> themes</span>
+        <span class="chip"><b>57</b> designed boards</span>
+        <span class="chip">No paywall</span>
+      </div>
+      <div class="cta">
+        <a class="btn" href="../canvas/project/Main.dc.html">Open the design canvas</a>
+        <span class="muted" style="font-size: 14px">Sample day: Karachi, Fri 9 Oct 2026, 3:48 PM</span>
+      </div>
+    </div>
+    <figure>
+      <div class="drawing narrow" style="background: var(--sunken); display: flex; justify-content: center;">
+        <svg viewBox="0 0 300 560" role="img" aria-label="Today screen: Asr is now, jamaat at 3:55 PM in 7 minutes, phone silent from 3:53 to 4:10, and the day's times listed below." style="max-width: 300px;">
+          <rect x="10" y="10" width="280" height="540" rx="34" class="f-bg s-line" stroke-width="2"/>
+          <path d="M10 44a34 34 0 0 1 34-34h212a34 34 0 0 1 34 34v176a24 24 0 0 1-24 24H34a24 24 0 0 1-24-24z" class="f-brand"/>
+          <text x="32" y="58" class="t" style="fill: var(--on-brand); font-weight: 500;">Karachi</text>
+          <text x="268" y="52" text-anchor="end" class="t2" style="fill: var(--on-brand); font-weight: 600;">Fri 9 Oct</text>
+          <text x="268" y="68" text-anchor="end" class="t2" style="fill: var(--on-brand2);">28 Rabi al-Thani</text>
+          <text x="62" y="124" class="tu" style="font-size: 34px; fill: var(--on-brand); font-weight: 600;" text-anchor="middle">عصر</text>
+          <text x="32" y="144" class="t2" style="fill: var(--on-brand2);">Started 3:41 PM, ends 6:11 PM</text>
+          <text x="268" y="104" text-anchor="end" class="t2" style="fill: var(--on-brand2);">Jamaat</text>
+          <text x="268" y="132" text-anchor="end" class="tb tn" style="font-size: 24px; fill: var(--on-brand);">3:55 PM</text>
+          <path d="M 32 164 Q 150 140 268 164" fill="none" style="stroke: var(--on-brand2); opacity: 0.6;" stroke-width="1.5"/>
+          <circle cx="220.1" cy="156.2" r="5" class="f-signal"/>
+          <rect x="32" y="170" width="112" height="24" rx="12" class="f-signal"/>
+          <text x="88" y="186" text-anchor="middle" class="t2" style="fill: var(--on-signal); font-weight: 600;">Jamaat in 7 min</text>
+          <text x="268" y="186" text-anchor="end" class="t2" style="fill: var(--on-brand2);">Silent 3:53 to 4:10</text>
+          <rect x="32" y="202" width="236" height="30" rx="12" class="f-on-brand"/>
+          <text x="150" y="222" text-anchor="middle" class="t" style="fill: var(--brand); font-weight: 600;">Mark Asr prayed</text>
+          <g class="tn">
+            <text x="56" y="268" class="t2">Prayer</text><text x="200" y="268" text-anchor="end" class="t2">Start</text><text x="262" y="268" text-anchor="end" class="t2">Jamaat</text>
+            <circle cx="36" cy="290" r="7" class="f-none s-jamaat" stroke-width="1.6"/><path d="M33 290.5l2.2 2.2 4.2-4.6" class="f-none s-jamaat" stroke-width="1.6" stroke-linecap="round"/>
+            <text x="56" y="294" class="t">Fajr</text><text x="200" y="294" text-anchor="end" class="t2">5:11 AM</text><text x="262" y="294" text-anchor="end" class="tb" style="font-size: 13px;">5:25 AM</text>
+            <circle cx="36" cy="322" r="3" class="f-later"/>
+            <text x="56" y="326" class="t2">Sunrise</text><text x="200" y="326" text-anchor="end" class="t2">6:27 AM</text>
+            <circle cx="36" cy="354" r="8" class="f-jamaat"/><path d="M32.5 354.5l2.4 2.4 4.6-5" class="f-none" stroke="var(--on-jamaat)" stroke-width="1.8" stroke-linecap="round"/>
+            <text x="56" y="358" class="t">Jumu'ah</text><text x="200" y="358" text-anchor="end" class="t2">12:19 PM</text><text x="262" y="358" text-anchor="end" class="tb" style="font-size: 13px;">1:30 PM</text>
+            <rect x="22" y="368" width="256" height="32" rx="10" class="f-sunken"/>
+            <circle cx="36" cy="384" r="7" class="f-none s-now" stroke-width="1.6"/><circle cx="36" cy="384" r="3" class="f-now pulse"/>
+            <text x="56" y="388" class="t">Asr</text><text x="200" y="388" text-anchor="end" class="t2">3:41 PM</text><text x="262" y="388" text-anchor="end" class="tb" style="font-size: 13px;">3:55 PM</text>
+            <circle cx="36" cy="416" r="7" class="f-none s-later" stroke-width="1.6"/>
+            <text x="56" y="420" class="t">Maghrib</text><text x="200" y="420" text-anchor="end" class="t2">6:11 PM</text><text x="262" y="420" text-anchor="end" class="tb" style="font-size: 13px;">6:16 PM</text>
+            <circle cx="36" cy="448" r="7" class="f-none s-later" stroke-width="1.6"/>
+            <text x="56" y="452" class="t">Isha</text><text x="200" y="452" text-anchor="end" class="t2">7:27 PM</text><text x="262" y="452" text-anchor="end" class="tb" style="font-size: 13px;">7:40 PM</text>
+          </g>
+          <line x1="10" y1="486" x2="290" y2="486" class="s-line" stroke-width="1"/>
+          <g class="t2" text-anchor="middle">
+            <rect x="34" y="498" width="44" height="20" rx="10" class="f-sunken"/>
+            <path transform="translate(47 499) scale(0.75)" d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7v5l3 2" class="f-none s-ink" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path transform="translate(114 499) scale(0.75)" d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M15.5 8.5l-2 5-5 2 2-5z" class="f-none s-ink" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path transform="translate(181 499) scale(0.75)" d="M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM4 10h16M9 3v4M15 3v4" class="f-none s-ink" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path transform="translate(241 499) scale(0.75)" d="M5 10.5a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3M12 10.5a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3M19 10.5a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3" class="f-none s-ink" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="56" y="536">Today</text><text x="123" y="536">Qibla</text><text x="190" y="536">Calendar</text><text x="250" y="536">More</text>
+          </g>
+          <circle cx="202" cy="502" r="7" class="f-missed"/><text x="202" y="506" text-anchor="middle" style="font: 600 9px var(--f-ui); fill: var(--on-jamaat);">2</text>
+        </svg>
+      </div>
+      <figcaption>The Today screen, drawn from the canvas. One coloured header, one button, jamaat bolder than the start time.</figcaption>
+    </figure>
+  </header>
+
+  <!-- 1 DAY -->
+  <section class="chapter wide" aria-labelledby="day">
+    <div class="text">
+      <span class="kicker">The day</span>
+      <h2 id="day">Eleven times, five prayers, five silent windows</h2>
+      <p>Every prayer has two times: when it starts (the adhan) and when the masjid prays it together (jamaat). The phone goes silent from 2 minutes before each jamaat to 15 minutes after, and on Friday from the khutbah to the end of Jumu'ah. Imsak, Sunrise, Duha, Midnight and Qiyam are shown as times, not prayers.</p>
+    </div>
+    <figure>
+      <div class="drawing">
+        <svg viewBox="0 0 1000 250" role="img" aria-label="Timeline of Friday 9 October from 4 AM to 2 AM. Five prayers with start and jamaat times, silent bands around each jamaat, and the current time at 3:48 PM just after Asr started.">
+          <!-- hour ticks -->
+          <g class="t2 tn" text-anchor="middle">
+            <line x1="40" y1="130" x2="960" y2="130" class="s-ink2" stroke-width="1.5"/>
+            <line x1="123.6" y1="125" x2="123.6" y2="135" class="s-ink2"/><text x="123.6" y="242">6 AM</text>
+            <line x1="374.6" y1="125" x2="374.6" y2="135" class="s-ink2"/><text x="374.6" y="242">12 PM</text>
+            <line x1="625.5" y1="125" x2="625.5" y2="135" class="s-ink2"/><text x="625.5" y="242">6 PM</text>
+            <line x1="876.4" y1="125" x2="876.4" y2="135" class="s-ink2"/><text x="876.4" y="242">12 AM</text>
+          </g>
+          <!-- silent bands -->
+          <g class="f-silent">
+            <rect x="97.9" y="96" width="11.8" height="68" rx="3"/>
+            <rect x="426.8" y="96" width="41.9" height="68" rx="3"/>
+            <rect x="537" y="96" width="11.8" height="68" rx="3"/>
+            <rect x="635.2" y="96" width="11.9" height="68" rx="3"/>
+            <rect x="693.8" y="96" width="11.8" height="68" rx="3"/>
+          </g>
+          <!-- prayers: start (open tick) and jamaat (solid dot) -->
+          <g>
+            <line x1="89.5" y1="112" x2="89.5" y2="130" class="s-ink" stroke-width="2"/><circle cx="99.2" cy="130" r="5" class="f-jamaat"/>
+            <line x1="387.8" y1="112" x2="387.8" y2="130" class="s-ink" stroke-width="2"/><circle cx="437.3" cy="130" r="5" class="f-jamaat"/>
+            <line x1="528.6" y1="112" x2="528.6" y2="130" class="s-ink" stroke-width="2"/><circle cx="538.4" cy="130" r="5" class="f-jamaat"/>
+            <line x1="633.1" y1="112" x2="633.1" y2="130" class="s-ink" stroke-width="2"/><circle cx="636.6" cy="130" r="5" class="f-jamaat"/>
+            <line x1="686.1" y1="112" x2="686.1" y2="130" class="s-ink" stroke-width="2"/><circle cx="695.2" cy="130" r="5" class="f-jamaat"/>
+          </g>
+          <g class="tu" text-anchor="middle" style="font-size: 18px;">
+            <text x="92" y="74" direction="rtl">فجر</text>
+            <text x="410" y="74" direction="rtl">جمعہ</text>
+            <text x="520" y="74" direction="rtl">عصر</text>
+            <text x="626" y="74" direction="rtl">مغرب</text>
+            <text x="700" y="74" direction="rtl">عشاء</text>
+          </g>
+          <g class="t2 tn" text-anchor="middle">
+            <text x="92" y="92">5:11 / 5:25</text>
+            <text x="410" y="92">12:19 / 1:30</text>
+            <text x="520" y="92">3:41 / 3:55</text>
+            <text x="626" y="92">6:11 / 6:16</text>
+            <text x="712" y="92">7:27 / 7:40</text>
+          </g>
+          <!-- extras below -->
+          <g>
+            <circle cx="82.5" cy="130" r="2.5" class="f-later"/><circle cx="142.5" cy="130" r="2.5" class="f-later"/><circle cx="159.2" cy="130" r="2.5" class="f-later"/>
+            <circle cx="863.2" cy="130" r="2.5" class="f-later"/><circle cx="940.5" cy="130" r="2.5" class="f-later"/>
+            <line x1="82.5" y1="134" x2="70" y2="168" class="s-later"/><line x1="142.5" y1="134" x2="140" y2="168" class="s-later"/><line x1="159.2" y1="134" x2="196" y2="194" class="s-later"/>
+            <line x1="863.2" y1="134" x2="863" y2="168" class="s-later"/><line x1="940.5" y1="134" x2="940" y2="168" class="s-later"/>
+          </g>
+          <g class="t2" text-anchor="middle">
+            <text x="62" y="182">Imsak</text><text x="140" y="182">Sunrise</text><text x="200" y="208">Duha</text><text x="863" y="182">Midnight</text><text x="940" y="182">Qiyam</text>
+          </g>
+          <!-- now -->
+          <line x1="533.5" y1="36" x2="533.5" y2="200" class="s-now" stroke-width="2" stroke-dasharray="4 4"/>
+          <rect x="499" y="18" width="70" height="22" rx="11" class="f-signal"/>
+          <text x="534" y="33" text-anchor="middle" class="t2" style="fill: var(--on-signal); font-weight: 600;">now 3:48</text>
+          <!-- legend inline -->
+          <g transform="translate(760 200)">
+            <line x1="0" y1="4" x2="0" y2="20" class="s-ink" stroke-width="2"/><text x="8" y="16" class="t2">start</text>
+            <circle cx="62" cy="12" r="5" class="f-jamaat"/><text x="72" y="16" class="t2">jamaat</text>
+            <rect x="126" y="4" width="14" height="16" rx="3" class="f-silent"/><text x="146" y="16" class="t2">silent</text>
+          </g>
+        </svg>
+      </div>
+      <figcaption>Friday 9 October in Karachi, to scale from 4 AM to 2 AM. Labels show start / jamaat. Fridays replace Dhuhr with Jumu'ah, so the silent band covers the khutbah (1:15) through 2:15.</figcaption>
+    </figure>
+  </section>
+
+  <!-- 1b SKY -->
+  <section class="chapter wide" aria-labelledby="sky">
+    <div class="text">
+      <span class="kicker">Sun and moon</span>
+      <h2 id="sky">Prayer times are the sun's position, so the app shows the sky</h2>
+      <p>Each prayer is a moment in the sun's path: Fajr when the sun is 18° below the eastern horizon, Dhuhr at its highest, Asr when a shadow grows by one length (Shafi'i) or two (Hanafi), Maghrib at sunset, Isha at 18° below the west. A thin arc in Today's header shows where the sun is now; tapping it opens Sun and moon, with the moon's phase through the Hijri month.</p>
+      <p>Your school (Hanafi, Shafi'i, Maliki, Hanbali or Ja'fari) decides which of these points count, and gives each prayer two ends: when its best time is over, and when it is over altogether. Today shows that as a three-part strip under the prayer name: on time, best time over in amber, the last 20 minutes in red. The late warning fires before whichever end you choose.</p>
+    </div>
+    <figure>
+      <div class="drawing">
+        <svg viewBox="0 0 660 320" role="img" aria-label="The sun's path over Karachi on 9 October, facing south, with each prayer time as a point on it and the sun at 3:48 PM, 30 degrees up in the west. Below: a person's shadow at noon, at Shafi'i Asr and at Hanafi Asr, and the moon's 30 phases for Rabi al-Thani, full on the white days and a thin waning crescent today, the 28th.">
+          <rect x="40" y="10" width="580" height="180" rx="10" style="fill: var(--sunken); opacity: 0.6;"/>
+          <polyline points="40.0,247.2 45.2,244.0 50.4,239.3 55.5,234.6 60.7,229.8 65.9,225.1 71.1,220.4 76.2,215.7 81.4,211.0 86.6,206.3 91.8,201.6 97.0,196.9 102.1,192.2" class="f-none s-later" stroke-width="1.5" stroke-dasharray="3 4"/>
+          <polyline points="557.9,192.2 563.0,196.9 568.2,201.6 573.4,206.3 578.6,211.0 583.8,215.7 588.9,220.4 594.1,225.1 599.3,229.8 604.5,234.6 609.6,239.3 614.8,244.0 620.0,247.2" class="f-none s-later" stroke-width="1.5" stroke-dasharray="3 4"/>
+          <polyline points="107.3,187.5 112.5,182.8 117.7,178.2 122.9,173.5 128.0,168.9 133.2,164.2 138.4,159.6 143.6,155.0 148.8,150.5 153.9,145.9 159.1,141.4 164.3,136.9 169.5,132.4 174.6,127.9 179.8,123.5 185.0,119.1 190.2,114.7 195.4,110.4 200.5,106.2 205.7,101.9 210.9,97.8 216.1,93.7 221.2,89.6 226.4,85.6 231.6,81.7 236.8,77.9 242.0,74.2 247.1,70.5 252.3,67.0 257.5,63.6 262.7,60.4 267.9,57.3 273.0,54.3 278.2,51.5 283.4,48.9 288.6,46.6 293.8,44.4 298.9,42.5 304.1,40.9 309.3,39.5 314.5,38.4 319.6,37.6 324.8,37.2 330.0,37.0 335.2,37.2 340.4,37.6 345.5,38.4 350.7,39.5 355.9,40.9 361.1,42.5 366.2,44.4 371.4,46.6 376.6,48.9 381.8,51.5 387.0,54.3 392.1,57.3 397.3,60.4 402.5,63.6 407.7,67.0 412.9,70.5 418.0,74.2 423.2,77.9 428.4,81.7 433.6,85.6 438.8,89.6 443.9,93.7 449.1,97.8 454.3,101.9 459.5,106.2 464.6,110.4 469.8,114.7 475.0,119.1 480.2,123.5 485.4,127.9 490.5,132.4 495.7,136.9 500.9,141.4 506.1,145.9 511.2,150.5 516.4,155.0 521.6,159.6 526.8,164.2 532.0,168.9 537.1,173.5 542.3,178.2 547.5,182.8 552.7,187.5" class="f-none s-brand" stroke-width="2.5"/>
+          <line x1="40" y1="190" x2="620" y2="190" class="s-ink2"/>
+          <text x="46" y="182" class="t2">East</text><text x="614" y="182" text-anchor="end" class="t2">West</text>
+          <circle cx="52.9" cy="236.9" r="3.5" class="f-ink2"/><text x="52.9" y="254.9" text-anchor="middle" class="t2">Fajr</text><circle cx="102.1" cy="192.2" r="3.5" class="f-ink2"/><text x="102.1" y="210.2" text-anchor="middle" class="t2">Sunrise</text><circle cx="330.0" cy="37.0" r="3.5" class="f-ink2"/><text x="330.0" y="27.0" text-anchor="middle" class="t2">Dhuhr</text><circle cx="460.8" cy="107.2" r="3.5" class="f-ink2"/><text x="454.8" y="97.2" text-anchor="end" class="t2">Asr</text><circle cx="493.8" cy="135.2" r="3.5" class="f-ink2"/><text x="501.8" y="139.2" text-anchor="start" class="t2">Hanafi Asr</text><circle cx="557.9" cy="192.2" r="3.5" class="f-ink2"/><text x="557.9" y="210.2" text-anchor="middle" class="t2">Maghrib</text><circle cx="607.1" cy="236.9" r="3.5" class="f-ink2"/><text x="607.1" y="254.9" text-anchor="middle" class="t2">Isha</text>
+          <circle cx="504.1" cy="137.8" r="7" style="fill: var(--sunken);" class="s-ink2"/><path d="M 504.1 130.8 A 7 7 0 0 0 504.1 144.8 A 6.16 7 0 0 1 504.1 130.8 Z" style="fill: var(--surface);"/>
+          <circle cx="465.3" cy="111.0" r="11" class="f-signal" style="stroke: var(--now);" stroke-width="2"/>
+          <text x="481.3" y="99.0" class="t" style="font-weight: 600;">now, 30° up</text>
+          <text x="516.1" y="141.8" class="t2">moon, 2% lit</text>
+          <g transform="translate(40 228)">
+            <text x="0" y="0" class="tb">A person's shadow</text>
+            <line x1="20" y1="54" x2="20" y2="24" class="s-ink" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="19" r="4" class="f-ink"/>
+            <line x1="20" y1="56" x2="38" y2="56" class="s-ink2" stroke-width="5" stroke-linecap="round"/><text x="0" y="76" class="t2">noon 0.6×</text>
+            <line x1="120" y1="54" x2="120" y2="24" class="s-ink" stroke-width="3" stroke-linecap="round"/><circle cx="120" cy="19" r="4" class="f-ink"/>
+            <line x1="120" y1="56" x2="168" y2="56" class="s-ink2" stroke-width="5" stroke-linecap="round"/><text x="100" y="76" class="t2">Asr 1.6×, 3:41</text>
+            <line x1="230" y1="54" x2="230" y2="24" class="s-ink" stroke-width="3" stroke-linecap="round"/><circle cx="230" cy="19" r="4" class="f-ink"/>
+            <line x1="230" y1="56" x2="308" y2="56" class="s-ink2" stroke-width="5" stroke-linecap="round"/><text x="210" y="76" class="t2">Hanafi 2.6×, 4:32</text>
+          </g>
+          <text x="410" y="228" class="tb">Moon, Rabi al-Thani 1448</text>
+          <circle cx="412.0" cy="262" r="3.4" style="fill: var(--sunken);" class="s-ink2" stroke-width="0.5"/><path d="M 412.0 258.6 A 3.4 3.4 0 0 1 412.0 265.4 A 3.34 3.4 0 0 0 412.0 258.6 Z" style="fill: var(--surface);"/><text x="412.0" y="288" text-anchor="middle" class="t2" style="font-size: 10px;">1</text><circle cx="420.1" cy="262" r="3.4" style="fill: var(--sunken);" class="s-ink2" stroke-width="0.5"/><path d="M 420.1 258.6 A 3.4 3.4 0 0 1 420.1 265.4 A 3.13 3.4 0 0 0 420.1 258.6 Z" style="fill: var(--surface);"/><circle cx="428.2" cy="262" r="3.4" style="fill: var(--sunken);" class="s-ink2" stroke-width="0.5"/><path d="M 428.2 258.6 A 3.4 3.4 0 0 1 428.2 265.4 A 2.77 3.4 0 0 0 428.2 258.6 Z" style="fill: var(--surface);"/><circle cx="436.3" cy="262" r="3.4" style="fill: var(--sunken);" class="s-ink2" stroke-width="0.5"/><path d="M 436.3 258.6 A 3.4 3.4 0 0 1 436.3 265.4 A 2.30 3.4 0 0 0 436.3 258.6 Z" style="fill: var(--surface);"/><circle cx="444.4" cy="262" r="3.4" style="fill: var(--sunken);" class="s-ink2" stroke-width="0.5"/><path d="M 444.4 258.6 A 3.4 3.4 0 0 1 444.4 265.4 A 1.71 3.4 0 0 0 444.4 258.6 Z" style="fill: var(--surface);"/><circle cx="452.5" cy="262" r="3.4" style="fill: var(--sunken);" class="s-ink2" stroke-width="0.5"/><path d="M 452.5 258.6 A 3.4 3.4 0 0 1 452.5 265.4 A 1.05 3.4 0 0 0 452.5 258.6 Z" style="fill: var(--surface);"/><circle cx="460.6" cy="262" r="3.4" style="fill: var(--sunken);" class="s-ink2" stroke-width="0.5"/><path d="M 460.6 258.6 A 3.4 3.4 0 0 1 460.6 265.4 A 0.35 3.4 0 0 0 460.6 258.6 Z" style="fill: var(--surface);"/><circle cx="468.7" cy="262" r="3.4" style="fill: var(--sunken);" class="s-ink2" stroke-width="0.5"/><path d="M 468.7 258.6 A 3.4 3.4 0 0 1 468.7 265.4 A 0.37 3.4 0 0 1 468.7 258.6 Z" style="fill: var(--surface);"/><circle cx="476.8" cy="262" r="3.4" style="fill: var(--sunken);" class="s-ink2" stroke-width="0.5"/><path d="M 476.8 258.6 A 3.4 3.4 0 0 1 476.8 265.4 A 1.08 3.4 0 0 1 476.8 258.6 Z" style="fill: var(--surface);"/><circle cx="484.9" cy="262" r="3.4" style="fill: var(--sunken);" class="s-ink2" stroke-width="0.5"/><path d="M 484.9 258.6 A 3.4 3.4 0 0 1 484.9 265.4 A 1.74 3.4 0 0 1 484.9 258.6 Z" style="fill: var(--surface);"/><circle cx="493.0" cy="262" r="3.4" style="fill: var(--sunken);" class="s-ink2" stroke-width="0.5"/><path d="M 493.0 258.6 A 3.4 3.4 0 0 1 493.0 265.4 A 2.31 3.4 0 0 1 493.0 258.6 Z" style="fill: var(--surface);"/><circle cx="501.1" cy="262" r="3.4" style="fill: var(--sunken);" class="s-ink2" stroke-width="0.5"/><path d="M 501.1 258.6 A 3.4 3.4 0 0 1 501.1 265.4 A 2.79 3.4 0 0 1 501.1 258.6 Z" style="fill: var(--surface);"/><rect x="505.2" y="256" width="8.1" height="22" rx="2" class="f-late-fill"/><circle cx="509.2" cy="262" r="3.4" style="fill: var(--sunken);" class="s-ink2" stroke-width="0.5"/><path d="M 509.2 258.6 A 3.4 3.4 0 0 1 509.2 265.4 A 3.14 3.4 0 0 1 509.2 258.6 Z" style="fill: var(--surface);"/><rect x="513.3" y="256" width="8.1" height="22" rx="2" class="f-late-fill"/><circle cx="517.3" cy="262" r="3.4" style="fill: var(--sunken);" class="s-ink2" stroke-width="0.5"/><path d="M 517.3 258.6 A 3.4 3.4 0 0 1 517.3 265.4 A 3.34 3.4 0 0 1 517.3 258.6 Z" style="fill: var(--surface);"/><rect x="521.4" y="256" width="8.1" height="22" rx="2" class="f-late-fill"/><circle cx="525.4" cy="262" r="3.4" style="fill: var(--sunken);" class="s-ink2" stroke-width="0.5"/><path d="M 525.4 258.6 A 3.4 3.4 0 0 0 525.4 265.4 A 3.40 3.4 0 0 0 525.4 258.6 Z" style="fill: var(--surface);"/><text x="525.4" y="288" text-anchor="middle" class="t2" style="font-size: 10px;">15</text><circle cx="533.5" cy="262" r="3.4" style="fill: var(--sunken);" class="s-ink2" stroke-width="0.5"/><path d="M 533.5 258.6 A 3.4 3.4 0 0 0 533.5 265.4 A 3.30 3.4 0 0 0 533.5 258.6 Z" style="fill: var(--surface);"/><circle cx="541.6" cy="262" r="3.4" style="fill: var(--sunken);" class="s-ink2" stroke-width="0.5"/><path d="M 541.6 258.6 A 3.4 3.4 0 0 0 541.6 265.4 A 3.06 3.4 0 0 0 541.6 258.6 Z" style="fill: var(--surface);"/><circle cx="549.7" cy="262" r="3.4" style="fill: var(--sunken);" class="s-ink2" stroke-width="0.5"/><path d="M 549.7 258.6 A 3.4 3.4 0 0 0 549.7 265.4 A 2.67 3.4 0 0 0 549.7 258.6 Z" style="fill: var(--surface);"/><circle cx="557.8" cy="262" r="3.4" style="fill: var(--sunken);" class="s-ink2" stroke-width="0.5"/><path d="M 557.8 258.6 A 3.4 3.4 0 0 0 557.8 265.4 A 2.17 3.4 0 0 0 557.8 258.6 Z" style="fill: var(--surface);"/><circle cx="565.9" cy="262" r="3.4" style="fill: var(--sunken);" class="s-ink2" stroke-width="0.5"/><path d="M 565.9 258.6 A 3.4 3.4 0 0 0 565.9 265.4 A 1.56 3.4 0 0 0 565.9 258.6 Z" style="fill: var(--surface);"/><circle cx="574.0" cy="262" r="3.4" style="fill: var(--sunken);" class="s-ink2" stroke-width="0.5"/><path d="M 574.0 258.6 A 3.4 3.4 0 0 0 574.0 265.4 A 0.89 3.4 0 0 0 574.0 258.6 Z" style="fill: var(--surface);"/><circle cx="582.1" cy="262" r="3.4" style="fill: var(--sunken);" class="s-ink2" stroke-width="0.5"/><path d="M 582.1 258.6 A 3.4 3.4 0 0 0 582.1 265.4 A 0.18 3.4 0 0 0 582.1 258.6 Z" style="fill: var(--surface);"/><circle cx="590.2" cy="262" r="3.4" style="fill: var(--sunken);" class="s-ink2" stroke-width="0.5"/><path d="M 590.2 258.6 A 3.4 3.4 0 0 0 590.2 265.4 A 0.54 3.4 0 0 1 590.2 258.6 Z" style="fill: var(--surface);"/><circle cx="598.3" cy="262" r="3.4" style="fill: var(--sunken);" class="s-ink2" stroke-width="0.5"/><path d="M 598.3 258.6 A 3.4 3.4 0 0 0 598.3 265.4 A 1.24 3.4 0 0 1 598.3 258.6 Z" style="fill: var(--surface);"/><circle cx="606.4" cy="262" r="3.4" style="fill: var(--sunken);" class="s-ink2" stroke-width="0.5"/><path d="M 606.4 258.6 A 3.4 3.4 0 0 0 606.4 265.4 A 1.88 3.4 0 0 1 606.4 258.6 Z" style="fill: var(--surface);"/><circle cx="614.5" cy="262" r="3.4" style="fill: var(--sunken);" class="s-ink2" stroke-width="0.5"/><path d="M 614.5 258.6 A 3.4 3.4 0 0 0 614.5 265.4 A 2.44 3.4 0 0 1 614.5 258.6 Z" style="fill: var(--surface);"/><circle cx="622.6" cy="262" r="3.4" style="fill: var(--sunken);" class="s-ink2" stroke-width="0.5"/><path d="M 622.6 258.6 A 3.4 3.4 0 0 0 622.6 265.4 A 2.88 3.4 0 0 1 622.6 258.6 Z" style="fill: var(--surface);"/><rect x="626.7" y="256" width="8.1" height="22" rx="2" class="f-none s-now" stroke-width="1.5"/><circle cx="630.7" cy="262" r="3.4" style="fill: var(--sunken);" class="s-ink2" stroke-width="0.5"/><path d="M 630.7 258.6 A 3.4 3.4 0 0 0 630.7 265.4 A 3.20 3.4 0 0 1 630.7 258.6 Z" style="fill: var(--surface);"/><text x="630.7" y="288" text-anchor="middle" class="t2" style="font-size: 10px;">28</text><circle cx="638.8" cy="262" r="3.4" style="fill: var(--sunken);" class="s-ink2" stroke-width="0.5"/><path d="M 638.8 258.6 A 3.4 3.4 0 0 0 638.8 265.4 A 3.37 3.4 0 0 1 638.8 258.6 Z" style="fill: var(--surface);"/><circle cx="646.9" cy="262" r="3.4" style="fill: var(--sunken);" class="s-ink2" stroke-width="0.5"/><path d="M 646.9 258.6 A 3.4 3.4 0 0 0 646.9 265.4 A 3.39 3.4 0 0 1 646.9 258.6 Z" style="fill: var(--surface);"/>
+        </svg>
+      </div>
+      <figcaption>Computed for Karachi on Fri 9 Oct from latitude, the sun's declination and the hour angle; the points land on the app's own times (Fajr 5:11, Asr 3:41, Hanafi Asr 4:32, Isha 7:27). Moon: white days 13 to 15 shaded, today outlined. The new moon comes after sunset on the 29th, so the month is expected to run to 30.</figcaption>
+    </figure>
+  </section>
+
+  <!-- 2 MAP -->
+  <section class="chapter" aria-labelledby="map">
+    <div class="text">
+      <span class="kicker">Where things live</span>
+      <h2 id="map">Four tabs, each for one kind of visit</h2>
+      <p><b>Today</b> is the glance: what's now, when's jamaat, mark it. <b>Qibla</b> points the way. <b>Calendar</b> is for looking back and ahead: the week grid opens first because "how was my week" is the usual question, and the month and year views sit beside it. <b>More</b> holds everything you set once.</p>
+      <p class="muted">The red badge on Calendar counts prayers you still owe, and the same number sits pinned above every Calendar view.</p>
+    </div>
+    <figure>
+      <div class="drawing">
+        <svg viewBox="0 0 640 380" role="img" aria-label="App map: four tabs. Today leads to another day and a date picker. Qibla has compass and map. Calendar has Week, Month, Year and the To make up list. More has settings groups and Reminders.">
+          <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+          <g style="color: var(--ink2);">
+            <!-- tab row -->
+            <g>
+              <rect x="20" y="20" width="130" height="44" rx="14" class="f-brand"/><text x="85" y="47" text-anchor="middle" class="tb" style="fill: var(--on-brand);">Today</text>
+              <rect x="176" y="20" width="130" height="44" rx="14" class="f-sunken"/><text x="241" y="47" text-anchor="middle" class="tb">Qibla</text>
+              <rect x="332" y="20" width="130" height="44" rx="14" class="f-sunken"/><text x="397" y="47" text-anchor="middle" class="tb">Calendar</text>
+              <circle cx="452" cy="22" r="11" class="f-missed"/><text x="452" y="26.5" text-anchor="middle" style="font: 600 12px var(--f-ui); fill: var(--on-jamaat);">2</text>
+              <rect x="488" y="20" width="130" height="44" rx="14" class="f-sunken"/><text x="553" y="47" text-anchor="middle" class="tb">More</text>
+            </g>
+            <!-- children -->
+            <g class="t">
+              <line x1="85" y1="64" x2="85" y2="96" class="s-ink2" marker-end="url(#arr)"/>
+              <rect x="20" y="100" width="130" height="36" rx="10" class="f-surface s-line"/><text x="85" y="123" text-anchor="middle">Another day ‹ ›</text>
+              <rect x="20" y="146" width="130" height="36" rx="10" class="f-surface s-line"/><text x="85" y="169" text-anchor="middle">Date picker</text>
+              <rect x="20" y="192" width="130" height="36" rx="10" class="f-surface s-line"/><text x="85" y="215" text-anchor="middle">Full-screen adhan</text>
+
+              <line x1="241" y1="64" x2="241" y2="96" class="s-ink2" marker-end="url(#arr)"/>
+              <rect x="176" y="100" width="130" height="36" rx="10" class="f-surface s-line"/><text x="241" y="123" text-anchor="middle">Compass</text>
+              <rect x="176" y="146" width="130" height="36" rx="10" class="f-surface s-line"/><text x="241" y="169" text-anchor="middle">Map</text>
+
+              <line x1="397" y1="64" x2="397" y2="96" class="s-ink2" marker-end="url(#arr)"/>
+              <rect x="332" y="100" width="130" height="36" rx="10" class="f-surface" style="stroke: var(--jamaat);" stroke-width="2"/><text x="397" y="123" text-anchor="middle" style="font-weight: 600;">Week (opens here)</text>
+              <rect x="332" y="146" width="130" height="36" rx="10" class="f-surface s-line"/><text x="397" y="169" text-anchor="middle">Month</text>
+              <rect x="332" y="192" width="130" height="36" rx="10" class="f-surface s-line"/><text x="397" y="215" text-anchor="middle">Year, 3 views</text>
+              <rect x="332" y="248" width="130" height="36" rx="10" class="f-surface" style="stroke: var(--missed);" stroke-width="1.5" stroke-dasharray="4 3"/><text x="397" y="271" text-anchor="middle">To make up</text>
+              <path d="M466 118 C 500 118, 500 266, 466 266" class="f-none s-ink2" stroke-dasharray="3 3" marker-end="url(#arr)"/>
+              <text x="506" y="196" class="t2">pinned</text>
+
+              <line x1="553" y1="64" x2="553" y2="96" class="s-ink2" marker-end="url(#arr)"/>
+              <rect x="488" y="100" width="130" height="36" rx="10" class="f-surface s-line"/><text x="553" y="123" text-anchor="middle">Prayer times</text>
+              <rect x="488" y="146" width="130" height="36" rx="10" class="f-surface s-line"/><text x="553" y="169" text-anchor="middle">Alerts, Reminders</text>
+              <rect x="488" y="192" width="130" height="36" rx="10" class="f-surface s-line"/><text x="553" y="215" text-anchor="middle">Jamaat rules</text>
+              <rect x="488" y="238" width="130" height="36" rx="10" class="f-surface s-line"/><text x="553" y="261" text-anchor="middle">Look, language</text>
+              <rect x="488" y="284" width="130" height="36" rx="10" class="f-surface s-line"/><text x="553" y="307" text-anchor="middle">Widgets, watch</text>
+            </g>
+            <text x="20" y="352" class="t2">Reminders (Suhoor, leave for the masjid) moved from Calendar to More, with the next one linked at the foot of Today.</text>
+          </g>
+        </svg>
+      </div>
+      <figcaption>The navigation map. Calendar and Tracker became one tab; the week view and the owed list keep the tracker one tap away.</figcaption>
+    </figure>
+  </section>
+
+  <!-- 3 GLYPHS -->
+  <section class="chapter wide" aria-labelledby="glyphs">
+    <div class="text">
+      <span class="kicker">Status</span>
+      <h2 id="glyphs">Seven marks, told apart by shape as well as colour</h2>
+      <p>The same marks appear on Today, the week grid, widgets, the watch and notifications. Each one differs in shape, so they still read in black and white or for colour-blind eyes.</p>
+    </div>
+    <div class="glyphs" role="list">
+      <div class="glyph" role="listitem"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" class="f-jamaat"/><path d="M7 12.5l3.2 3.2L17 9" class="f-none" stroke="var(--on-jamaat)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>With jamaat</div>
+      <div class="glyph" role="listitem"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" class="f-none s-jamaat" stroke-width="2"/><path d="M7.5 12.5l3 3L16.5 9" class="f-none s-jamaat" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>On time</div>
+      <div class="glyph" role="listitem"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" class="f-late-fill s-late" stroke-width="2"/><path d="M12 7v5l3 2" class="f-none s-late" stroke-width="2" stroke-linecap="round"/></svg>Late</div>
+      <div class="glyph" role="listitem"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" class="f-none s-missed" stroke-width="2" stroke-dasharray="3 3"/><path d="M9 9l6 6M15 9l-6 6" class="s-missed" stroke-width="2" stroke-linecap="round"/></svg>Missed</div>
+      <div class="glyph" role="listitem"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" class="f-none s-ink2" stroke-width="2"/><path d="M10 8l-3 3 3 3M7 11h6a3 3 0 0 1 0 6h-2" class="f-none s-ink2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Made up</div>
+      <div class="glyph" role="listitem"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" class="f-none s-now" stroke-width="2"/><circle cx="12" cy="12" r="4.5" class="f-now"/></svg>Now</div>
+      <div class="glyph" role="listitem"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" class="f-none s-later" stroke-width="2"/></svg>Later today</div>
+    </div>
+  </section>
+
+  <!-- 4 ALERTS + SILENCE -->
+  <section class="chapter" aria-labelledby="alerts">
+    <div class="text">
+      <span class="kicker">Alerts and silence</span>
+      <h2 id="alerts">One prayer, from adhan to "did you pray?"</h2>
+      <p>The adhan plays at the start. Ten minutes before jamaat a heads-up offers to snooze or skip the silence. The phone goes quiet through jamaat using its own Do Not Disturb rule, which ends on time even if the app is closed. When sound comes back, a notification asks how you prayed.</p>
+      <p class="muted">The lower strip shows the edge case: when jamaat is only 1 minute after the adhan (Maghrib at many masjids), silence starts at the adhan, never before it, so the adhan is never muted.</p>
+    </div>
+    <figure>
+      <div class="drawing">
+        <svg viewBox="0 0 640 330" role="img" aria-label="Asr sequence: adhan at 3:41, heads-up at 3:45, silence from 3:53 to 4:10 around jamaat at 3:55, and the did-you-pray prompt at 4:10. Below, Maghrib with jamaat one minute after the adhan: a naive window starting at 6:10 would cover the adhan, so the window starts at 6:11.">
+          <defs><marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+          <!-- Asr: 3:35 (x40) to 4:15 (x600): 14 px/min -->
+          <text x="40" y="24" class="tb">Asr</text>
+          <rect x="292" y="56" width="238" height="56" rx="6" class="f-silent"/>
+          <text x="411" y="50" text-anchor="middle" class="t2">silent 3:53 to 4:10</text>
+          <line x1="40" y1="112" x2="600" y2="112" class="s-ink2" stroke-width="1.5"/>
+          <g class="t2 tn" text-anchor="middle">
+            <text x="40" y="132">3:35</text><text x="180" y="132">3:45</text><text x="320" y="132">3:55</text><text x="460" y="132">4:05</text><text x="600" y="132">4:15</text>
+          </g>
+          <g>
+            <line x1="124" y1="70" x2="124" y2="112" class="s-ink" stroke-width="2"/>
+            <rect x="80" y="40" width="88" height="24" rx="8" class="f-surface s-ink"/><text x="124" y="56" text-anchor="middle" class="t">Adhan 3:41</text>
+            <line x1="180" y1="92" x2="180" y2="112" class="s-ink2" stroke-width="2"/>
+            <rect x="148" y="140" width="96" height="40" rx="8" class="f-surface s-line"/><text x="196" y="157" text-anchor="middle" class="t">Heads-up</text><text x="196" y="172" text-anchor="middle" class="t2">snooze, skip</text>
+            <line x1="180" y1="112" x2="190" y2="138" class="s-ink2"/>
+            <circle cx="320" cy="112" r="7" class="f-jamaat"/>
+            <text x="320" y="96" text-anchor="middle" class="t" style="font-weight: 600;">Jamaat 3:55</text>
+            <line x1="530" y1="112" x2="530" y2="138" class="s-ink2"/>
+            <rect x="460" y="140" width="140" height="40" rx="8" class="f-surface s-line"/><text x="530" y="157" text-anchor="middle" class="t">Did you pray Asr?</text><text x="530" y="172" text-anchor="middle" class="t2">jamaat, on time, not yet</text>
+          </g>
+          <!-- Edge case -->
+          <line x1="20" y1="204" x2="620" y2="204" class="s-line" stroke-dasharray="2 4"/>
+          <text x="40" y="232" class="tb">Maghrib, jamaat 1 min after adhan</text>
+          <!-- 6:08 (x40) to 6:16 (x600): 70 px/min -->
+          <g class="t2 tn" text-anchor="middle">
+            <text x="40" y="318">6:08</text><text x="180" y="318">6:10</text><text x="320" y="318">6:12</text><text x="460" y="318">6:14</text><text x="600" y="318">6:16</text>
+          </g>
+          <line x1="40" y1="300" x2="600" y2="300" class="s-ink2" stroke-width="1.5"/>
+          <rect x="180" y="246" width="420" height="18" rx="4" class="f-none s-missed" stroke-dasharray="4 3" stroke-width="1.5"/>
+          <text x="186" y="259" class="t2" style="fill: var(--missed);">naive: 2 min before jamaat, mutes the adhan</text>
+          <rect x="250" y="270" width="350" height="24" rx="4" class="f-silent"/>
+          <text x="258" y="286" class="t2">clamped: starts at the adhan</text>
+          <line x1="250" y1="240" x2="250" y2="300" class="s-ink" stroke-width="2"/>
+          <text x="244" y="250" text-anchor="end" class="t">adhan 6:11</text>
+          <circle cx="320" cy="300" r="6" class="f-jamaat"/>
+        </svg>
+      </div>
+      <figcaption>Top: the four moments around Asr, to scale. Bottom: the clamp rule, at 70 pixels per minute so the one-minute gap is visible.</figcaption>
+    </figure>
+  </section>
+
+  <!-- 5 JAMAAT RULES -->
+  <section class="chapter" aria-labelledby="rules">
+    <div class="text">
+      <span class="kicker">Jamaat rules</span>
+      <h2 id="rules">Built from how masjids actually set times</h2>
+      <p>Masjids mostly use a fixed clock time (Dhuhr at 1:30 is common), minutes after the adhan (Maghrib), a time before sunrise (many Hanafi masjids pray Fajr 30 to 40 minutes before it), or a weekly board that changes on one day. Ramadan, winter and one-off days get their own times.</p>
+      <ul class="plain">
+        <li><b>Rule</b>: fixed, after the adhan, before sunrise, weekly, or the masjid's timetable</li>
+        <li><b>Rounding</b>: none, 5, 10 or 15 minutes; down, nearest or up</li>
+        <li><b>Limits</b>: never before, never after, at least N minutes after the adhan</li>
+        <li><b>Exceptions</b>: one day, a date range, Ramadan, weekdays, the clock change</li>
+      </ul>
+    </div>
+    <figure>
+      <div class="drawing">
+        <svg viewBox="0 0 640 290" role="img" aria-label="Isha over 14 days, Sat 10 to Fri 23 October. The adhan time falls about a minute a day from 7:26 to 7:14. An after-adhan rule (15 minutes, rounded down to 5) steps from 7:40 to 7:35 to 7:30, held at 7:30 by the never-before limit. A weekly rule changes only on Saturdays: 7:35 then 7:30. Saturday 17 has a one-day exception at 8:15.">
+          <!-- grid: y(m) = 220 - (m-1150)*5.43 -->
+          <g class="t2 tn" text-anchor="end">
+            <line x1="56" y1="57.1" x2="624" y2="57.1" class="s-line"/><text x="50" y="61">7:40</text>
+            <line x1="56" y1="111.4" x2="624" y2="111.4" class="s-line"/><text x="50" y="115">7:30</text>
+            <line x1="56" y1="165.7" x2="624" y2="165.7" class="s-line"/><text x="50" y="170">7:20</text>
+            <line x1="56" y1="220" x2="624" y2="220" class="s-line"/><text x="50" y="224">7:10</text>
+          </g>
+          <!-- never before 7:30 -->
+          <text x="624" y="105" text-anchor="end" class="t2">never before 7:30</text>
+          <!-- adhan start line -->
+          <line x1="60" y1="133.1" x2="620" y2="200.1" class="s-ink2" stroke-width="2" stroke-dasharray="2 4"/>
+          <text x="560" y="210" class="t2">adhan</text>
+          <!-- weekly -->
+          <path d="M60 84.3 H340 V111.4 H620" class="f-none s-brand" stroke-width="7" stroke-linejoin="round" style="opacity: 0.35;"/>
+          <!-- after adhan -->
+          <path d="M60 57.1 H124.6 V84.3 H340 V111.4 H620" class="f-none s-jamaat" stroke-width="2.5" stroke-linejoin="round"/>
+          <!-- exception -->
+          <line x1="361.6" y1="40" x2="361.6" y2="230" class="s-now" stroke-dasharray="3 3"/>
+          <rect x="300" y="14" width="124" height="22" rx="11" class="f-signal"/><text x="362" y="29" text-anchor="middle" class="t2" style="fill: var(--on-signal); font-weight: 600;">Sat 17: 8:15 PM</text>
+          <!-- day labels -->
+          <g class="t2 tn" text-anchor="middle">
+            <text x="60" y="244">Sat 10</text><text x="189.2" y="244">Tue 13</text><text x="361.6" y="244">Sat 17</text><text x="490.8" y="244">Tue 20</text><text x="620" y="244">Fri 23</text>
+          </g>
+          <!-- legend -->
+          <g transform="translate(60 262)">
+            <line x1="0" y1="8" x2="26" y2="8" class="s-jamaat" stroke-width="2.5"/><text x="32" y="12" class="t2">after the adhan, +15, down to 5</text>
+            <line x1="240" y1="8" x2="266" y2="8" class="s-brand" stroke-width="7" style="opacity: 0.35;"/><text x="272" y="12" class="t2">weekly, set Saturday, +10</text>
+            <line x1="450" y1="8" x2="476" y2="8" class="s-ink2" stroke-width="2" stroke-dasharray="2 4"/><text x="482" y="12" class="t2">adhan</text>
+          </g>
+        </svg>
+      </div>
+      <figcaption>The 14-day preview the rule editor shows, drawn to scale. Same Isha, two rules: the after-adhan rule moves three times, the weekly rule once. The editor shades each day the time changes.</figcaption>
+    </figure>
+  </section>
+
+  <!-- 6 SYNC -->
+  <section class="chapter wide" aria-labelledby="sync">
+    <div class="text">
+      <span class="kicker">Backup and sync</span>
+      <h2 id="sync">Your record lives in your own Google Drive, one file per device</h2>
+      <p>The phone's database is the record, and the app works fully offline. Turn on "Keep my record in Google Drive" and each device writes only its own small file in <code>My Drive / Prayer Times</code>, then reads everyone else's. Because no two devices ever write the same file, a second phone or a tablet can't overwrite anything. The app only asks Google for access to files it created, which Google rates non-sensitive.</p>
+    </div>
+    <figure>
+      <div class="drawing">
+        <svg viewBox="0 0 1000 400" role="img" aria-label="A Google Drive folder holds two device files: phone and tablet. The phone and watch write the phone file, the tablet writes the tablet file. Every device reads all files. Daily copies sit in a history folder.">
+          <defs><marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+          <g style="color: var(--ink2);">
+            <!-- Drive folder -->
+            <rect x="330" y="40" width="340" height="300" rx="20" class="f-sunken"/>
+            <text x="350" y="70" class="tb">My Drive / Prayer Times</text>
+            <rect x="350" y="92" width="300" height="46" rx="12" class="f-surface s-ink" stroke-width="1.5"/><text x="366" y="120" class="tm">devices/phone-7f3a.sqlite</text>
+            <rect x="350" y="150" width="300" height="46" rx="12" class="f-surface s-line"/><text x="366" y="178" class="tm">devices/tablet-02bc.sqlite</text>
+            <rect x="350" y="276" width="300" height="46" rx="12" class="f-none s-ink2" stroke-dasharray="4 3"/><text x="366" y="298" class="tm">history/2026-10-09.sqlite</text><text x="366" y="314" class="t2">one a day, 30 days</text>
+
+            <!-- phone + watch -->
+            <rect x="20" y="70" width="70" height="44" rx="22" class="f-sunken"/><text x="55" y="97" text-anchor="middle" class="t">Watch</text>
+            <rect x="110" y="62" width="150" height="60" rx="14" class="f-surface s-ink" stroke-width="1.5"/><text x="185" y="88" text-anchor="middle" class="tb">Phone</text><text x="185" y="106" text-anchor="middle" class="t2">its own database</text>
+            <line x1="90" y1="92" x2="106" y2="92" class="s-ink2" marker-start="url(#a5)" marker-end="url(#a5)"/>
+            <line x1="262" y1="104" x2="346" y2="114" class="s-ink" stroke-width="2" marker-end="url(#a5)" style="color: var(--ink);"/><text x="300" y="98" text-anchor="middle" class="t2">writes</text>
+            <!-- tablet -->
+            <rect x="110" y="150" width="150" height="56" rx="14" class="f-surface s-line"/><text x="185" y="175" text-anchor="middle" class="tb">Tablet</text><text x="185" y="192" text-anchor="middle" class="t2">same app</text>
+            <line x1="262" y1="174" x2="346" y2="174" class="s-ink2" marker-end="url(#a5)"/><text x="300" y="166" text-anchor="middle" class="t2">writes</text>
+            <!-- reads all -->
+            <path d="M346 250 C 290 290, 210 290, 185 210" class="f-none s-ink2" stroke-dasharray="3 3" marker-end="url(#a5)"/>
+            <text x="200" y="300" text-anchor="middle" class="t2">every device reads all files:</text>
+            <text x="200" y="316" text-anchor="middle" class="t2">every 15 min, on open, before a nudge</text>
+
+          </g>
+        </svg>
+      </div>
+      <figcaption>Each file has exactly one writer.</figcaption>
+    </figure>
+    <figure>
+      <div class="drawing">
+        <svg viewBox="0 0 760 210" role="img" aria-label="Merge example for Asr on 9 October: the phone says on time at 3:58:04, the tablet says with jamaat at 3:58:40. The later clock wins, so every device shows with jamaat.">
+          <text x="20" y="28" class="tb">How a conflict settles: the latest change for a prayer wins</text>
+          <g class="t">
+            <text x="20" y="62" class="t2">file</text><text x="190" y="62" class="t2">key</text><text x="360" y="62" class="t2">value</text><text x="560" y="62" class="t2">clock</text>
+            <line x1="20" y1="72" x2="740" y2="72" class="s-line"/>
+            <text x="20" y="100">phone</text><text x="190" y="100" class="tm">2026-10-09/asr</text><text x="360" y="100">on time</text><text x="560" y="100" class="tm">15:58:04.120</text>
+            <rect x="12" y="114" width="736" height="34" rx="8" class="f-silent"/>
+            <text x="20" y="136" style="font-weight: 600;">tablet</text><text x="190" y="136" class="tm">2026-10-09/asr</text><text x="360" y="136" style="font-weight: 600;">with jamaat</text><text x="560" y="136" class="tm">15:58:40.002</text>
+            <text x="704" y="136" text-anchor="end" style="font-weight: 600; fill: var(--jamaat);">wins</text>
+            <text x="20" y="184" class="t2">Clocks are hybrid: if a device's clock is slow, it moves forward to the latest clock it has seen, so a slow phone can't lose a newer mark.</text>
+          </g>
+        </svg>
+      </div>
+      <figcaption>Every device applies the same rule, so they all end up showing the same thing without asking each other.</figcaption>
+    </figure>
+    <div class="matrix" role="region" aria-label="What each person sets up" tabindex="0">
+      <table>
+        <thead><tr><th>Who</th><th>What they turn on</th><th>What they get</th></tr></thead>
+        <tbody>
+          <tr><td>Anyone, no sign-in</td><td>Nothing</td><td>Full app offline; Android's own backup restores it on a new phone during setup</td></tr>
+          <tr><td>Anyone with Google</td><td>"Keep my record in Google Drive"</td><td>Restore on any new phone, the same record on a tablet, 30 daily restore points, spreadsheet export</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 7 HIJRI -->
+  <section class="chapter" aria-labelledby="hijri">
+    <div class="text">
+      <span class="kicker">Hijri date</span>
+      <h2 id="hijri">The newspaper date, not a calculated guess</h2>
+      <p>In Pakistan the Central Ruet-e-Hilal Committee decides when each month starts, after the moon sighting on the 29th. There is no official API, and the government's moonsighting website stopped updating in 2021. Calculated calendars are often a day ahead.</p>
+      <p>So the app calculates offline, then corrects each month from a small file of the committee's announcements. Until an announcement arrives, it says so instead of guessing.</p>
+    </div>
+    <figure>
+      <div class="drawing">
+        <svg viewBox="0 0 640 300" role="img" aria-label="Hijri date flow: the app calculates Umm al-Qura offline. On the 29th it shows the month may end tonight. If the committee announces a sighting, the next day is the 1st, confirmed. If not, the 30th is shown as expected until confirmed. A manual adjustment of plus or minus two days applies last.">
+          <defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+          <g style="color: var(--ink2);">
+            <rect x="20" y="30" width="160" height="64" rx="14" class="f-sunken"/><text x="100" y="58" text-anchor="middle" class="tb">Calculated</text><text x="100" y="76" text-anchor="middle" class="t2">Umm al-Qura, offline</text>
+            <line x1="180" y1="62" x2="236" y2="62" class="s-ink2" marker-end="url(#a4)"/>
+            <rect x="240" y="30" width="170" height="64" rx="14" class="f-surface s-ink" stroke-width="1.5"/><text x="325" y="58" text-anchor="middle" class="tb">29th, at Maghrib</text><text x="325" y="76" text-anchor="middle" class="t2">"may end tonight"</text>
+            <path d="M410 50 C 470 50, 470 40, 476 40" class="f-none s-ink2" marker-end="url(#a4)"/>
+            <path d="M410 78 C 470 78, 470 150, 476 150" class="f-none s-ink2" marker-end="url(#a4)"/>
+            <text x="440" y="30" text-anchor="middle" class="t2">sighted</text>
+            <text x="442" y="128" text-anchor="middle" class="t2">not sighted</text>
+            <rect x="480" y="16" width="140" height="56" rx="14" class="f-surface" style="stroke: var(--jamaat);" stroke-width="2"/><text x="550" y="40" text-anchor="middle" class="tb">1st, confirmed</text><text x="550" y="58" text-anchor="middle" class="t2">from the feed</text>
+            <rect x="480" y="122" width="140" height="56" rx="14" class="f-surface s-ink2" stroke-dasharray="4 3"/><text x="550" y="146" text-anchor="middle" class="tb">30th, expected</text><text x="550" y="164" text-anchor="middle" class="t2">until confirmed</text>
+            <!-- feed -->
+            <rect x="240" y="150" width="170" height="64" rx="14" class="f-sunken"/><text x="325" y="176" text-anchor="middle" class="tb">Announcement feed</text><text x="325" y="194" text-anchor="middle" class="tm">month starts, JSON</text>
+            <line x1="325" y1="150" x2="325" y2="98" class="s-ink2" marker-end="url(#a4)"/><text x="333" y="128" class="t2">checks every 30 min on the 29th</text>
+            <rect x="20" y="150" width="160" height="64" rx="14" class="f-none s-ink2" stroke-dasharray="4 3"/><text x="100" y="176" text-anchor="middle" class="t">MoRA press release</text><text x="100" y="194" text-anchor="middle" class="t2">committee decision</text>
+            <line x1="180" y1="182" x2="236" y2="182" class="s-ink2" marker-end="url(#a4)"/><text x="208" y="236" text-anchor="middle" class="t2">added by hand or a watched job</text>
+            <!-- adjust -->
+            <rect x="20" y="248" width="600" height="36" rx="12" class="f-sunken"/>
+            <text x="320" y="271" text-anchor="middle" class="t">Last step: your own adjustment, −2 to +2 days, and "new date at Maghrib"</text>
+          </g>
+        </svg>
+      </div>
+      <figcaption>Where the Pakistani date comes from. Other sources (Umm al-Qura, calculated, your masjid's timetable) are one setting away.</figcaption>
+    </figure>
+  </section>
+
+  <!-- 8 SOUND -->
+  <section class="chapter wide" aria-labelledby="sound">
+    <div class="text">
+      <span class="kicker">Sound</span>
+      <h2 id="sound">Play the adhan as an alarm, a notification or music</h2>
+      <p>Android has separate volumes for alarms, notifications and media. The choice decides what happens when your phone is on silent or you're wearing headphones. Fajr can stay an alarm whatever you pick, so it still wakes you.</p>
+    </div>
+    <div class="matrix" role="region" aria-label="What each sound choice does" tabindex="0">
+      <table>
+        <thead><tr><th>Play as</th><th>Ringer on</th><th>Phone on silent or vibrate</th><th>Headphones, Bluetooth, car</th><th>Volume used</th></tr></thead>
+        <tbody>
+          <tr><td>Alarm (default)</td><td><span class="yes">Plays</span></td><td><span class="yes">Plays</span></td><td><span class="no">Phone speaker</span></td><td>Alarm</td></tr>
+          <tr><td>Notification</td><td><span class="yes">Plays</span></td><td><span class="no">Quiet</span></td><td><span class="no">Phone speaker</span></td><td>Notification</td></tr>
+          <tr><td>Music</td><td><span class="yes">Plays</span></td><td><span class="yes">Plays</span></td><td><span class="yes">Through them, pauses your music</span></td><td>Media</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 9 THEMES + WATCH -->
+  <section class="chapter" aria-labelledby="look">
+    <div class="text">
+      <span class="kicker">Look</span>
+      <h2 id="look">Five themes, one watch</h2>
+      <p>Classic has the green-teal header; White drops it; Dynamic takes colour from your wallpaper; Night and Black are for evenings and OLED screens, and neither uses pure black. Amber means "now" and nothing else, in every theme.</p>
+      <p>The watch has the home screen, today's list, the week, a Tile with a Prayed button that asks how you prayed, alerts you can stop by covering the screen, and six complications for any watch face.</p>
+      <p class="muted">Type is IBM Plex Sans with Noto Nastaliq Urdu for prayer names. Every screen meets WCAG 2.1 AA in light and dark.</p>
+    </div>
+    <figure>
+      <div class="drawing">
+        <svg viewBox="0 0 640 330" role="img" aria-label="Five phone silhouettes in Classic, White, Dynamic, Night and Black, each with its header colour and an amber now row; beside them a round watch Tile showing Asr, 7 minutes to jamaat, with a Prayed button.">
+          <g>
+            <!-- phones: x = 20 + i*84, width 72, height 140 -->
+            <g>
+              <rect x="20" y="20" width="72" height="140" rx="12" style="fill: oklch(97.5% 0.006 170);" class="s-line"/>
+              <path d="M20 32a12 12 0 0 1 12-12h48a12 12 0 0 1 12 12v24a8 8 0 0 1-8 8H28a8 8 0 0 1-8-8z" style="fill: oklch(33% 0.035 175);"/>
+              <rect x="28" y="76" width="56" height="8" rx="3" style="fill: oklch(85% 0.012 170);"/><rect x="28" y="90" width="56" height="10" rx="3" style="fill: oklch(82% 0.12 80);"/><rect x="28" y="106" width="56" height="8" rx="3" style="fill: oklch(85% 0.012 170);"/><rect x="28" y="120" width="56" height="8" rx="3" style="fill: oklch(85% 0.012 170);"/>
+              <text x="56" y="180" text-anchor="middle" class="t">Classic</text>
+            </g>
+            <g>
+              <rect x="104" y="20" width="72" height="140" rx="12" style="fill: oklch(99.2% 0.002 170);" class="s-line"/>
+              <rect x="112" y="34" width="34" height="8" rx="3" style="fill: oklch(24% 0.02 175);"/><rect x="112" y="48" width="56" height="10" rx="5" style="fill: oklch(33% 0.035 175);"/>
+              <rect x="112" y="76" width="56" height="8" rx="3" style="fill: oklch(88% 0.01 170);"/><rect x="112" y="90" width="56" height="10" rx="3" style="fill: oklch(82% 0.12 80);"/><rect x="112" y="106" width="56" height="8" rx="3" style="fill: oklch(88% 0.01 170);"/><rect x="112" y="120" width="56" height="8" rx="3" style="fill: oklch(88% 0.01 170);"/>
+              <text x="140" y="180" text-anchor="middle" class="t">White</text>
+            </g>
+            <g>
+              <rect x="188" y="20" width="72" height="140" rx="12" style="fill: oklch(97.5% 0.008 125);" class="s-line"/>
+              <path d="M188 32a12 12 0 0 1 12-12h48a12 12 0 0 1 12 12v24a8 8 0 0 1-8 8h-56a8 8 0 0 1-8-8z" style="fill: oklch(35% 0.05 125);"/>
+              <rect x="196" y="76" width="56" height="8" rx="3" style="fill: oklch(85% 0.02 125);"/><rect x="196" y="90" width="56" height="10" rx="3" style="fill: oklch(82% 0.12 80);"/><rect x="196" y="106" width="56" height="8" rx="3" style="fill: oklch(85% 0.02 125);"/><rect x="196" y="120" width="56" height="8" rx="3" style="fill: oklch(85% 0.02 125);"/>
+              <text x="224" y="180" text-anchor="middle" class="t">Dynamic</text>
+            </g>
+            <g>
+              <rect x="272" y="20" width="72" height="140" rx="12" style="fill: oklch(19% 0.012 175);" class="s-line"/>
+              <path d="M272 32a12 12 0 0 1 12-12h48a12 12 0 0 1 12 12v24a8 8 0 0 1-8 8h-56a8 8 0 0 1-8-8z" style="fill: oklch(27% 0.03 175);"/>
+              <rect x="280" y="76" width="56" height="8" rx="3" style="fill: oklch(35% 0.015 175);"/><rect x="280" y="90" width="56" height="10" rx="3" style="fill: oklch(82% 0.12 80);"/><rect x="280" y="106" width="56" height="8" rx="3" style="fill: oklch(35% 0.015 175);"/><rect x="280" y="120" width="56" height="8" rx="3" style="fill: oklch(35% 0.015 175);"/>
+              <text x="308" y="180" text-anchor="middle" class="t">Night</text>
+            </g>
+            <g>
+              <rect x="356" y="20" width="72" height="140" rx="12" style="fill: oklch(14% 0.006 175);" class="s-line"/>
+              <rect x="364" y="34" width="34" height="8" rx="3" style="fill: oklch(93% 0.008 170);"/><rect x="364" y="48" width="56" height="10" rx="5" style="fill: oklch(90% 0.02 170);"/>
+              <rect x="364" y="76" width="56" height="8" rx="3" style="fill: oklch(30% 0.01 175);"/><rect x="364" y="90" width="56" height="10" rx="3" style="fill: oklch(82% 0.12 80);"/><rect x="364" y="106" width="56" height="8" rx="3" style="fill: oklch(30% 0.01 175);"/><rect x="364" y="120" width="56" height="8" rx="3" style="fill: oklch(30% 0.01 175);"/>
+              <text x="392" y="180" text-anchor="middle" class="t">Black</text>
+            </g>
+          </g>
+          <!-- watch tile -->
+          <g>
+            <circle cx="540" cy="100" r="86" style="fill: oklch(15% 0.01 175);"/>
+            <circle cx="540" cy="100" r="80" fill="none" style="stroke: oklch(30% 0.012 175);" stroke-width="5"/>
+            <path d="M540 20 A 80 80 0 0 1 615.7 125.5" fill="none" style="stroke: oklch(80% 0.13 80);" stroke-width="5" stroke-linecap="round"/>
+            <text x="540" y="70" text-anchor="middle" style="font: 600 18px var(--f-ur); fill: oklch(95% 0.006 170);">عصر</text>
+            <text x="540" y="102" text-anchor="middle" style="font: 600 24px var(--f-ui); fill: oklch(84% 0.12 80);">7 min</text>
+            <text x="540" y="118" text-anchor="middle" style="font: 400 10px var(--f-ui); fill: oklch(80% 0.015 170);">to jamaat</text>
+            <rect x="508" y="128" width="64" height="24" rx="12" style="fill: oklch(74% 0.09 165);"/>
+            <text x="540" y="144" text-anchor="middle" style="font: 600 11px var(--f-ui); fill: oklch(18% 0.02 175);">Prayed</text>
+            <text x="540" y="210" text-anchor="middle" class="t">Watch Tile</text>
+          </g>
+          <!-- token strip -->
+          <g transform="translate(20 230)">
+            <text x="0" y="0" class="t2">Shared meaning in every theme</text>
+            <rect x="0" y="14" width="24" height="24" rx="6" style="fill: oklch(82% 0.12 80);"/><text x="32" y="31" class="t">now</text>
+            <rect x="90" y="14" width="24" height="24" rx="6" class="f-jamaat"/><text x="122" y="31" class="t">jamaat, done</text>
+            <rect x="230" y="14" width="24" height="24" rx="6" class="f-late"/><text x="262" y="31" class="t">late</text>
+            <rect x="316" y="14" width="24" height="24" rx="6" class="f-missed"/><text x="348" y="31" class="t">missed, owed</text>
+            <rect x="460" y="14" width="24" height="24" rx="6" class="f-later"/><text x="492" y="31" class="t">later</text>
+            <text x="0" y="70" class="t2">The rows are simplified; the canvas has every screen in each theme.</text>
+          </g>
+        </svg>
+      </div>
+      <figcaption>The five themes as silhouettes, and the watch Tile before you tap Prayed.</figcaption>
+    </figure>
+  </section>
+
+  <!-- 10 DECISIONS -->
+  <section class="chapter wide" aria-labelledby="open">
+    <div class="text">
+      <span class="kicker">Still open</span>
+      <h2 id="open">Two decisions before building</h2>
+      <p class="muted">Before a public release Google still verifies the app, but only at the basic level: Drive access to its own files is non-sensitive.</p>
+    </div>
+    <div class="decisions">
+      <div class="decision">
+        <h3>Who keeps the Pakistan Hijri file current?</h3>
+        <p class="muted">Each month needs one line: the day the committee said the month starts.</p>
+        <p class="rec"><b>Recommended:</b> a scheduled job watches the ministry's press releases and opens a pull request you approve.</p>
+      </div>
+      <div class="decision">
+        <h3>The app's name</h3>
+        <p class="muted">Every screen still says [APP NAME]. It must not echo the reference app's name or icon.</p>
+        <p class="rec"><b>Needed from you:</b> a name, then an icon drawn from it.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Design canvas: 57 boards across Today, Calendar, Settings, Onboarding, Widgets and watch, Themes, Dark theme and Stress tests.</span>
+    <a href="../canvas/project/Main.dc.html">Open the canvas</a>
+    <span>Rules: DESIGN.md in the repo. Research: docs/research.</span>
+  </footer>
+</div>
+

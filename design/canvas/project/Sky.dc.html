@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sun and moon</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=Noto+Nastaliq+Urdu:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: {{ t.bg }}; color: {{ t.ink }}; font-family: 'IBM Plex Sans', sans-serif; overflow: hidden">
+
+  <header style="flex-shrink: 0; display: flex; align-items: center; gap: 4px; min-height: 64px; padding: 0 8px">
+    <a href="Main.dc.html" aria-label="Back" style="display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; color: inherit">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <span style="display: flex; flex-direction: column">
+      <h1 style="margin: 0; font-size: 22px; line-height: 1.2; font-weight: 600; letter-spacing: -0.01em">Sun and moon</h1>
+      <span style="font-size: 13px; color: {{ t.ink2 }}">Karachi, Fri 9 Oct</span>
+    </span>
+  </header>
+
+  <div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; padding: 0 16px 24px">
+
+    <section aria-label="The sky at {{ now.label }}" style="display: flex; flex-direction: column; gap: 12px; padding: 12px 12px 16px; border-radius: 16px; background: {{ t.sky }}; border: 1px solid {{ t.line }}">
+      <svg viewBox="0 0 334 196" width="100%" role="img" aria-label="{{ now.aria }}" style="display: block">
+        <rect x="0" y="0" width="334" height="140" rx="10" fill="{{ t.skyTop }}"/>
+        <rect x="0" y="140" width="334" height="56" fill="{{ t.ground }}"/>
+        <polyline points="{{ path.nightE }}" fill="none" stroke="{{ t.later }}" stroke-width="1.5" stroke-dasharray="3 4"/>
+        <polyline points="{{ path.nightW }}" fill="none" stroke="{{ t.later }}" stroke-width="1.5" stroke-dasharray="3 4"/>
+        <polyline points="{{ path.day }}" fill="none" stroke="{{ t.arc }}" stroke-width="2"/>
+        <line x1="0" y1="140" x2="334" y2="140" stroke="{{ t.ink2 }}" stroke-width="1"/>
+        <sc-for list="{{ marks }}" as="m" hint-placeholder-count="6">
+          <circle cx="{{ m.x }}" cy="{{ m.y }}" r="3" fill="{{ t.ink2 }}"/>
+          <text x="{{ m.x }}" y="{{ m.ty }}" text-anchor="middle" font-size="11" font-family="IBM Plex Sans, sans-serif" fill="{{ t.ink2 }}">{{ m.label }}</text>
+        </sc-for>
+        <circle cx="{{ moon.x }}" cy="{{ moon.y }}" r="8" fill="{{ t.moonDark }}" stroke="{{ t.ink2 }}" stroke-width="1"/>
+        <path d="{{ moon.lit }}" fill="{{ t.moonLit }}"/>
+        <circle cx="{{ sun.x }}" cy="{{ sun.y }}" r="11" fill="{{ t.sun }}" stroke="{{ t.sunRing }}" stroke-width="3"/>
+        <text x="6" y="134" font-size="11" font-family="IBM Plex Sans, sans-serif" fill="{{ t.ink2 }}">East</text>
+        <text x="328" y="134" text-anchor="end" font-size="11" font-family="IBM Plex Sans, sans-serif" fill="{{ t.ink2 }}">West</text>
+        <text x="167" y="190" text-anchor="middle" font-size="11" font-family="IBM Plex Sans, sans-serif" fill="{{ t.ink2 }}">facing south</text>
+      </svg>
+
+      <div role="radiogroup" aria-label="Show the sky at" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px">
+        <sc-for list="{{ moments }}" as="o" hint-placeholder-count="8">
+          <button role="radio" aria-checked="{{ o.checked }}" onClick="{{ o.pick }}" style="min-height: 44px; padding: 2px; border: none; border-radius: 12px; background: {{ o.bg }}; color: {{ o.ink }}; font: inherit; font-size: 12px; line-height: 1.2; font-weight: {{ o.weight }}; cursor: pointer"><span style="display: block">{{ o.name }}</span><span style="display: block; font-variant-numeric: tabular-nums; opacity: 0.85">{{ o.time }}</span></button>
+        </sc-for>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 12px; color: {{ t.ink2 }}">Sun</span>
+          <span style="font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums">{{ now.sunAlt }}</span>
+          <span style="font-size: 12px; color: {{ t.ink2 }}">{{ now.sunNote }}</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 12px; color: {{ t.ink2 }}">A person's shadow</span>
+          <span style="font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums">{{ now.shadow }}</span>
+          <span style="font-size: 12px; color: {{ t.ink2 }}">{{ now.shadowNote }}</span>
+        </div>
+      </div>
+    </section>
+
+    <section aria-label="Moon" style="display: flex; align-items: center; gap: 16px; padding: 16px; border-radius: 16px; background: {{ t.surface }}; border: 1px solid {{ t.line }}">
+      <svg width="56" height="56" viewBox="0 0 56 56" role="img" aria-label="Waning crescent, 2 percent lit" style="flex-shrink: 0">
+        <circle cx="28" cy="28" r="24" fill="{{ t.moonDark }}" stroke="{{ t.ink2 }}" stroke-width="1"/>
+        <path d="{{ bigMoon }}" fill="{{ t.moonLit }}"/>
+      </svg>
+      <span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 15px; font-weight: 600">Waning crescent, 2% lit</span>
+        <span style="font-size: 13px; color: {{ t.ink2 }}; font-variant-numeric: tabular-nums">Rose {{ moonTimes.rise }}, sets {{ moonTimes.set }}. Too close to the sun to see.</span>
+        <span style="font-size: 13px; color: {{ t.ink2 }}">New moon Sat 10 Oct, about 8:50 PM</span>
+      </span>
+    </section>
+
+    <section aria-label="Rabi al-Thani 1448" style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 16px; background: {{ t.surface }}; border: 1px solid {{ t.line }}">
+      <div style="display: flex; align-items: baseline; justify-content: space-between">
+        <span style="font-size: 15px; font-weight: 600">This month's moon</span>
+        <span style="font-size: 12px; color: {{ t.ink2 }}">Rabi al-Thani 1448</span>
+      </div>
+      <div role="list" style="display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px 2px">
+        <sc-for list="{{ month }}" as="d" hint-placeholder-count="30">
+          <div role="listitem" aria-label="{{ d.aria }}" style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 3px 0; border-radius: 10px; background: {{ d.bg }}; outline: {{ d.ring }}">
+            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="{{ t.moonDark }}" stroke="{{ t.ink2 }}" stroke-width="0.8"/><path d="{{ d.lit }}" fill="{{ t.moonLit }}"/></svg>
+            <span style="font-size: 12px; font-weight: {{ d.weight }}; font-variant-numeric: tabular-nums">{{ d.n }}</span>
+          </div>
+        </sc-for>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: {{ t.ink2 }}">
+        <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 14px; height: 14px; border-radius: 4px; background: {{ t.white }}"></span>White days, 13 to 15</span>
+        <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 4px; outline: 2px solid {{ t.now }}"></span>Today, the 28th</span>
+      </div>
+      <p style="margin: 0; font-size: 13px; line-height: 1.45; color: {{ t.ink2 }}">On the 29th (Sat 10 Oct) the moon is new after sunset, too young to sight, so the month is expected to run to 30 and Jumada al-Ula to begin Mon 12 Oct. The Ruet-e-Hilal Committee confirms.</p>
+    </section>
+
+    <section aria-label="Sunrise and sunset this month" style="display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 16px; background: {{ t.surface }}; border: 1px solid {{ t.line }}">
+      <div style="display: flex; align-items: baseline; justify-content: space-between">
+        <span style="font-size: 15px; font-weight: 600">Daylight</span>
+        <span style="font-size: 12px; color: {{ t.ink2 }}; font-variant-numeric: tabular-nums">{{ daylight.summary }}</span>
+      </div>
+      <svg viewBox="0 0 326 120" width="100%" role="img" aria-label="{{ daylight.aria }}" style="display: block">
+        <rect x="30" y="8" width="290" height="96" rx="6" fill="{{ t.sky }}"/>
+        <polygon points="{{ daylight.band }}" fill="{{ t.dayBand }}"/>
+        <polyline points="{{ daylight.rise }}" fill="none" stroke="{{ t.arc }}" stroke-width="2"/>
+        <polyline points="{{ daylight.set }}" fill="none" stroke="{{ t.arc }}" stroke-width="2"/>
+        <line x1="{{ daylight.todayX }}" y1="8" x2="{{ daylight.todayX }}" y2="104" stroke="{{ t.now }}" stroke-width="1.5" stroke-dasharray="3 3"/>
+        <text x="26" y="{{ daylight.riseLabelY }}" text-anchor="end" font-size="11" font-family="IBM Plex Sans, sans-serif" fill="{{ t.ink2 }}">rise</text>
+        <text x="26" y="{{ daylight.setLabelY }}" text-anchor="end" font-size="11" font-family="IBM Plex Sans, sans-serif" fill="{{ t.ink2 }}">set</text>
+        <text x="30" y="117" font-size="11" font-family="IBM Plex Sans, sans-serif" fill="{{ t.ink2 }}">1</text>
+        <text x="175" y="117" text-anchor="middle" font-size="11" font-family="IBM Plex Sans, sans-serif" fill="{{ t.ink2 }}">15</text>
+        <text x="320" y="117" text-anchor="end" font-size="11" font-family="IBM Plex Sans, sans-serif" fill="{{ t.ink2 }}">30</text>
+      </svg>
+      <span style="font-size: 12px; color: {{ t.ink2 }}">The band is the time between sunrise and sunset; it narrows as winter nears.</span>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { at: 948 };
+  }
+
+  renderVals() {
+    const T = {
+      light: { bg: 'oklch(97.5% 0.006 170)', surface: 'oklch(99.3% 0.003 170)', ink: 'oklch(24% 0.02 175)', ink2: 'oklch(43% 0.02 175)', line: 'oklch(90% 0.01 170)', later: 'oklch(60% 0.015 175)', sky: 'oklch(96% 0.012 200)', skyTop: 'oklch(93% 0.025 215)', ground: 'oklch(90% 0.02 120)', arc: 'oklch(33% 0.035 175)', sun: 'oklch(82% 0.12 80)', sunRing: 'oklch(90% 0.08 85)', moonDark: 'oklch(80% 0.01 250)', moonLit: 'oklch(99% 0.005 90)', now: 'oklch(55% 0.12 70)', white: 'oklch(93% 0.05 80)', dayBand: 'oklch(90% 0.06 85)', sel: 'oklch(33% 0.035 175)', onSel: 'oklch(97% 0.008 170)', unsel: 'oklch(93% 0.012 170)' },
+      dark: { bg: 'oklch(19% 0.012 175)', surface: 'oklch(23% 0.014 175)', ink: 'oklch(93% 0.008 170)', ink2: 'oklch(76% 0.015 170)', line: 'oklch(31% 0.012 175)', later: 'oklch(57% 0.015 175)', sky: 'oklch(22% 0.025 250)', skyTop: 'oklch(26% 0.04 255)', ground: 'oklch(20% 0.015 140)', arc: 'oklch(74% 0.09 165)', sun: 'oklch(82% 0.12 80)', sunRing: 'oklch(60% 0.1 80)', moonDark: 'oklch(32% 0.01 250)', moonLit: 'oklch(95% 0.01 90)', now: 'oklch(80% 0.13 80)', white: 'oklch(34% 0.06 75)', dayBand: 'oklch(34% 0.06 75)', sel: 'oklch(90% 0.02 170)', onSel: 'oklch(22% 0.03 175)', unsel: 'oklch(28% 0.014 175)' }
+    };
+    const t = T[this.props.theme ?? 'light'] || T.light;
+    const at = (this.state && this.state.at) || 948;
+    const rad = Math.PI / 180;
+    const LAT = 24.86;
+    const NOON = 739; // solar noon 12:19 PM
+    const altOf = (h, dec) => Math.asin(Math.sin(LAT * rad) * Math.sin(dec * rad) + Math.cos(LAT * rad) * Math.cos(dec * rad) * Math.cos(h * rad)) / rad;
+    const SUN_DEC = -6.3;
+    const hourAngle = (min) => (min - NOON) / 4; // degrees
+    // Diagram: x by hour angle (-112..112 deg), y by altitude.
+    const X = (h) => +(167 + h * (150 / 112)).toFixed(1);
+    const Y = (alt) => +(140 - alt * 1.6).toFixed(1);
+    const fmt = (m) => { m = ((m % 1440) + 1440) % 1440; const h = Math.floor(m / 60); const mm = String(Math.round(m % 60)).padStart(2, '0'); const h12 = h % 12 === 0 ? 12 : h % 12; return `${h12}:${mm} ${h < 12 ? 'AM' : 'PM'}`; };
+
+    const day = []; const nightE = []; const nightW = [];
+    for (let h = -112; h <= 112; h += 2) {
+      const a = altOf(h, SUN_DEC);
+      const pt = `${X(h)},${Y(Math.max(a, -22))}`;
+      if (a >= 0) day.push(pt);
+      else (h < 0 ? nightE : nightW).push(pt);
+      if (a >= 0 && h < 0 && nightE.length && day.length === 1) nightE.push(pt);
+      if (a < 0 && h > 0 && nightW.length === 1 && day.length) nightW.unshift(day[day.length - 1]);
+    }
+    const marks = [['Fajr', 311], ['Sunrise', 387], ['Dhuhr', 739], ['Asr', 941], ['Maghrib', 1091], ['Isha', 1167]].map(([label, m]) => {
+      const h = hourAngle(m); const a = altOf(h, SUN_DEC);
+      const x = X(h), y = Y(Math.max(a, -22));
+      return { label, x, y, ty: a > 2 ? y - 8 : y + 16 };
+    });
+    const sunH = hourAngle(at);
+    const sunAlt = altOf(sunH, SUN_DEC);
+    const sun = { x: X(sunH), y: Y(Math.max(sunAlt, -22)) };
+
+    // Moon: ~15 deg west of the sun (waning, a day before new), declination about -1 deg, 2% lit.
+    const MOON_OFF = 15, MOON_DEC = -1;
+    const moonH = sunH + MOON_OFF;
+    const moonAlt = altOf(moonH, MOON_DEC);
+    const litPath = (cx, cy, r, k, waxing) => {
+      const rx = Math.max(0.01, r * Math.abs(1 - 2 * k));
+      const s1 = waxing ? 1 : 0;
+      const s2 = waxing ? (k < 0.5 ? 0 : 1) : (k < 0.5 ? 1 : 0);
+      return `M ${cx} ${cy - r} A ${r} ${r} 0 0 ${s1} ${cx} ${cy + r} A ${rx.toFixed(2)} ${r} 0 0 ${s2} ${cx} ${cy - r} Z`;
+    };
+    const moon = { x: X(Math.min(moonH, 112)), y: Y(Math.max(moonAlt, -22)) };
+    moon.lit = litPath(moon.x, moon.y, 8, 0.06, false);
+    const setH = Math.acos(-Math.tan(LAT * rad) * Math.tan(MOON_DEC * rad)) / rad;
+    const moonTimes = { rise: fmt(NOON + (-setH - MOON_OFF) * 4), set: fmt(NOON + (setH - MOON_OFF) * 4) };
+
+    const shadowRatio = sunAlt > 0 ? 1 / Math.tan(sunAlt * rad) : null;
+    const noonShadow = 1 / Math.tan(altOf(0, SUN_DEC) * rad);
+    const dir = sunH < -5 ? 'in the east' : sunH > 5 ? 'in the west' : 'due south, highest today';
+    const nowInfo = {
+      label: fmt(at),
+      sunAlt: Math.abs(sunAlt) < 1.5 ? 'On the horizon' : sunAlt > 0 ? `${Math.round(sunAlt)}° up, ${dir}` : `${Math.round(-sunAlt)}° below the horizon`,
+      sunNote: sunAlt > 0 ? `Sets ${fmt(1091)}` : at < 739 ? `Rises ${fmt(387)}` : `Rose ${fmt(387)}`,
+      shadow: shadowRatio ? `${shadowRatio.toFixed(1)}× your height` : 'No shadow',
+      shadowNote: shadowRatio ? (shadowRatio >= noonShadow + 2 - 0.02 ? `Hanafi Asr began at 2× + noon's ${noonShadow.toFixed(1)}×` : shadowRatio >= noonShadow + 1 - 0.02 ? `Asr began at 1× + noon's ${noonShadow.toFixed(1)}×` : `Noon shadow is ${noonShadow.toFixed(1)}×`) : 'The sun is down',
+      aria: `At ${fmt(at)} the sun is ${sunAlt > 0 ? Math.round(sunAlt) + ' degrees up ' + dir : 'below the horizon'}; the moon is ${moonAlt > 0 ? 'up, close to the sun' : 'below the horizon'}.`
+    };
+    const momentsRaw = [['Fajr', 311], ['Sunrise', 387], ['Dhuhr', 739], ['Asr', 941], ['Now', 948], ['Hanafi Asr', 992], ['Maghrib', 1091], ['Isha', 1167]];
+    const moments = momentsRaw.map(([name, m]) => ({
+      name, time: fmt(m).replace(' AM', '').replace(' PM', ''),
+      checked: m === at ? 'true' : 'false',
+      bg: m === at ? t.sel : t.unsel, ink: m === at ? t.onSel : t.ink, weight: m === at ? 600 : 500,
+      pick: () => this.setState({ at: m })
+    }));
+
+    // Month of moon phases: 1 Rabi al-Thani = Sat 12 Sep; moon age about 0.9 days on the 1st.
+    const SYN = 29.53;
+    const month = [];
+    for (let d = 1; d <= 30; d++) {
+      const age = d - 1 + 0.9;
+      const k = (1 - Math.cos(2 * Math.PI * age / SYN)) / 2;
+      const waxing = age < SYN / 2;
+      const white = d >= 13 && d <= 15;
+      const today = d === 28;
+      const g = new Date(Date.UTC(2026, 8, 11 + d));
+      month.push({
+        n: String(d), lit: litPath(10, 10, 8, k, waxing),
+        bg: white ? t.white : 'transparent',
+        ring: today ? `2px solid ${t.now}` : 'none',
+        weight: today ? 600 : 400,
+        aria: `${d} Rabi al-Thani, ${g.getUTCDate()} ${['Sep', 'Oct'][g.getUTCMonth() - 8]}: ${Math.round(k * 100)} percent lit, ${waxing ? 'waxing' : 'waning'}${white ? ', white day' : ''}${today ? ', today' : ''}`
+      });
+    }
+
+    // Daylight across the month: declination from day of year, sunrise and sunset with refraction.
+    const doy0 = 255; // 12 Sep
+    const pts = [];
+    for (let d = 0; d < 30; d++) {
+      const N = doy0 + d;
+      const dec = -23.44 * Math.cos(2 * Math.PI * (N + 10) / 365);
+      const eot = 4 + d * 0.3; // minutes, sun running fast through September and October
+      const noon = 752 - eot;
+      const H = Math.acos((Math.sin(-0.833 * rad) - Math.sin(LAT * rad) * Math.sin(dec * rad)) / (Math.cos(LAT * rad) * Math.cos(dec * rad))) / rad;
+      pts.push({ rise: noon - H * 4, set: noon + H * 4 });
+    }
+    // y: 6:00 AM..6:40 AM for rise in the top half; 5:50 PM..6:40 PM for set in the bottom half
+    const xD = (d) => +(30 + d * (290 / 29)).toFixed(1);
+    const yR = (m) => +(12 + (m - 365) * (40 / 40)).toFixed(1);
+    const yS = (m) => +(100 - (m - 1070) * (40 / 50)).toFixed(1);
+    const rise = pts.map((p, d) => `${xD(d)},${yR(p.rise)}`).join(' ');
+    const set = pts.map((p, d) => `${xD(d)},${yS(p.set)}`).join(' ');
+    const band = rise + ' ' + pts.map((p, d) => `${xD(d)},${yS(p.set)}`).reverse().join(' ');
+    const first = pts[0], last = pts[29], td = pts[27];
+    const len = (p) => p.set - p.rise;
+    const daylight = {
+      rise, set, band,
+      todayX: xD(27),
+      riseLabelY: yR(first.rise) + 4, setLabelY: yS(first.set) + 4,
+      summary: `${Math.floor(len(td) / 60)} h ${Math.round(len(td) % 60)} min today`,
+      aria: `Daylight shrinks from ${Math.floor(len(first) / 60)} h ${Math.round(len(first) % 60)} min on the 1st to ${Math.floor(len(last) / 60)} h ${Math.round(len(last) % 60)} min on the 30th.`
+    };
+    return {
+      t, marks, sun, moon, moonTimes, now: nowInfo, moments, month, daylight,
+      path: { day: day.join(' '), nightE: nightE.join(' '), nightW: nightW.join(' ') },
+      bigMoon: litPath(28, 28, 24, 0.06, false)
+    };
+  }
+}
+</script>
+</body>
+</html>
