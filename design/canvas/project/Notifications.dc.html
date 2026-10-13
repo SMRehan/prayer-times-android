@@ -85,7 +85,7 @@ class Component extends DCLogic {
     ].map((p, n) => ({ ...p, sep: n === 0 ? 'none' : '1px solid oklch(93% 0.008 170)' }));
     const global = [
       { label: 'Full-screen at prayer time', note: 'Over the lock screen, like an alarm', on: true },
-      { label: 'Late warning', note: 'Before the best time ends, if not marked. Change in Prayer time rules', on: true },
+      { label: 'Ending soon', note: '30 min before a prayer counts as late, if not marked. 10 to 60 min', on: true },
       { label: 'Turn over to stop the adhan', note: 'Place the phone face down', on: true },
       { label: 'Keep prayer notification', note: 'Next prayer stays in the status bar', on: false }
     ].map((g) => ({ ...g, off: !g.on }));

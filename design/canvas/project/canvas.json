@@ -530,15 +530,33 @@
       "title": "Rules for each prayer",
       "page": "settings",
       "is_interactive": true
+    },
+    "TodayDisliked.dc.html": {
+      "x": 470,
+      "y": 1124,
+      "w": 390,
+      "h": 844,
+      "title": "Today at 5:20 PM, Asr disliked",
+      "page": "today"
+    },
+    "NotifBar.dc.html": {
+      "x": 940,
+      "y": 1124,
+      "w": 1250,
+      "h": 844,
+      "title": "Notification bar: collapsed, expanded, Live Update",
+      "page": "today"
     }
   },
   "order": [
     "Main.dc.html",
     "TodayFuture.dc.html",
+    "TodayDisliked.dc.html",
     "TodayDatePicker.dc.html",
     "Sky.dc.html",
     "FullAlert.dc.html",
     "Alerts.dc.html",
+    "NotifBar.dc.html",
     "Qibla.dc.html",
     "QiblaMap.dc.html",
     "CalendarWeek.dc.html",

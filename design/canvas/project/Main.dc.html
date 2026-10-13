@@ -73,6 +73,9 @@ body{margin:0}
       <span style="display: flex; justify-content: space-between; gap: 8px; font-family: {{ uiFont }}; font-size: {{ fs.label }}; line-height: {{ uiLh }}; color: {{ t.onBrand2 }}">
         <span>{{ ph.left }}</span><span>{{ ph.right }}</span>
       </span>
+      <sc-if value="{{ ph.disliked }}" hint-placeholder-val="{{ false }}">
+        <span style="align-self: flex-start; padding: 2px 10px; border-radius: 999px; background: {{ t.signal }}; color: {{ t.onSignal }}; font-family: {{ uiFont }}; font-size: {{ fs.label }}; line-height: {{ uiLh }}; font-weight: 600">{{ ph.dislikedText }}</span>
+      </sc-if>
     </div>
     <a href="Sky.dc.html" aria-label="{{ s.skyLabel }}" style="display: flex; flex-direction: column; gap: 2px; color: inherit; text-decoration: none">
       <svg viewBox="0 0 350 40" width="100%" height="40" aria-hidden="true" style="display: block; overflow: visible">
@@ -172,7 +175,7 @@ body{margin:0}
   <dc-import name="Nav" active="today" theme="{{ themeName }}" ui="{{ uiName }}" hint-size="390px,72px"></dc-import>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["classic","white","dynamic","night","black"],"default":"classic"},"titles":{"editor":"enum","options":["urdu","english"],"default":"urdu"},"ui":{"editor":"enum","options":["english","urdu"],"default":"english"},"data":{"editor":"enum","options":["demo","worst"],"default":"demo"},"text":{"editor":"enum","options":["100%","130%","200%"],"default":"100%"},"day":{"editor":"enum","options":["today","future"],"default":"today"},"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["classic","white","dynamic","night","black"],"default":"classic"},"titles":{"editor":"enum","options":["urdu","english"],"default":"urdu"},"ui":{"editor":"enum","options":["english","urdu"],"default":"english"},"data":{"editor":"enum","options":["demo","disliked","worst"],"default":"demo"},"text":{"editor":"enum","options":["100%","130%","200%"],"default":"100%"},"day":{"editor":"enum","options":["today","future"],"default":"today"},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
   palette(name) {
     const T = {
@@ -205,7 +208,7 @@ class Component extends DCLogic {
     const DATA = {
       demo: {
         city: ['Karachi', 'کراچی'], day: ['Fri 9 Oct', 'جمعہ 9 اکتوبر'], hijri: ['28 Rabi al-Thani 1448', '28 ربیع الثانی 1448'],
-        cur: 'asr', start: '3:41 PM', end: '6:11 PM', jam: '3:55 PM', mins: 7, silent: ['3:53', '4:10'], pct: 5, sky: [387, 1091, 948, 739, 941, '6:27 AM', '6:11 PM'], phase: [941, 992, 1071, 1091, 948, '4:32 PM', '5:51 PM', '6:11 PM'],
+        cur: 'asr', start: '3:41 PM', end: '6:11 PM', jam: '3:55 PM', mins: 7, silent: ['3:53', '4:10'], pct: 5, sky: [387, 1091, 948, 739, 941, '6:27 AM', '6:11 PM'], phase: [941, 992, 1061, 1091, 948, '4:32 PM', '5:41 PM', '6:11 PM'],
         rows: [
           ['imsak', '5:01 AM'], ['fajr', '5:11 AM', '5:25 AM', 'ontime'], ['sunrise', '6:27 AM'], ['duha', '6:51 AM'],
           ['jumuah', '12:19 PM', '1:30 PM', 'jamaat'], ['asr', '3:41 PM', '3:55 PM', 'now'], ['maghrib', '6:11 PM', '6:16 PM', 'later'],
@@ -214,7 +217,7 @@ class Component extends DCLogic {
       },
       worst: {
         city: ['Dera Ismail Khan Cantonment', 'ڈیرہ اسماعیل خان کینٹ'], day: ['Tue 8 Dec', 'منگل 8 دسمبر'], hijri: ['29 Jumada al-Akhirah 1448', '29 جمادی الثانی 1448'],
-        cur: 'maghrib', start: '5:08 PM', end: '6:30 PM', jam: '5:09 PM', mins: 1, silent: ['5:08', '5:24'], pct: 1, sky: [432, 1028, 1028, 730, 938, '7:12 AM', '5:08 PM'], phase: [1028, 1066, 1066, 1086, 1028, '', '5:46 PM', '6:06 PM'],
+        cur: 'maghrib', start: '5:08 PM', end: '6:30 PM', jam: '5:09 PM', mins: 1, silent: ['5:08', '5:24'], pct: 1, sky: [432, 1028, 1028, 730, 938, '7:12 AM', '5:08 PM'], phase: [1028, 1056, 1056, 1086, 1028, '', '5:36 PM', '6:06 PM'],
         rows: [
           ['imsak', '5:41 AM'], ['fajr', '5:51 AM', '6:05 AM', 'madeup'], ['sunrise', '7:12 AM'], ['duha', '7:36 AM'],
           ['dhuhr', '12:10 PM', '12:30 PM', 'late'], ['asr', '3:38 PM', '3:50 PM', 'missed'], ['maghrib', '5:08 PM', '5:09 PM', 'now'],
@@ -225,12 +228,16 @@ class Component extends DCLogic {
     DATA.future = {
       city: ['Karachi', 'کراچی'], day: ['Fri 16 Oct', 'جمعہ 16 اکتوبر'], hijri: ['5 Jumada al-Ula 1448', '5 جمادی الاول 1448'],
       longDay: ['Friday 16 October', 'جمعہ، 16 اکتوبر'], futureNote: ['5 Jumada al-Ula 1448, in 7 days', '5 جمادی الاول 1448، 7 دن بعد'],
-      cur: 'asr', start: '', end: '', jam: '', mins: 0, silent: ['', ''], pct: 0, sky: [390, 1084, 390, 738, 937, '6:30 AM', '6:04 PM'], phase: [937, 988, 1064, 1084, 937, '4:28 PM', '5:44 PM', '6:04 PM'],
+      cur: 'asr', start: '', end: '', jam: '', mins: 0, silent: ['', ''], pct: 0, sky: [390, 1084, 390, 738, 937, '6:30 AM', '6:04 PM'], phase: [937, 988, 1054, 1084, 937, '4:28 PM', '5:34 PM', '6:04 PM'],
       rows: [
         ['imsak', '5:04 AM'], ['fajr', '5:14 AM', '5:25 AM', 'later'], ['sunrise', '6:30 AM'], ['duha', '6:54 AM'],
         ['jumuah', '12:18 PM', '1:30 PM', 'later'], ['asr', '3:37 PM', '3:50 PM', 'later'], ['maghrib', '6:04 PM', '6:09 PM', 'later'],
         ['isha', '7:20 PM', '7:35 PM', 'later'], ['midnight', '11:39 PM'], ['qiyam', '1:30 AM'], 'divider', ['fajr', '5:15 AM', '5:25 AM', 'later']
       ]
+    };
+    DATA.disliked = {
+      ...DATA.demo, mins: -1, silent: ['6:14', '6:31'], sky: [387, 1091, 1040, 739, 941, '6:27 AM', '6:11 PM'], phase: [941, 992, 1061, 1091, 1040, '4:32 PM', '5:41 PM', '6:11 PM'],
+      rows: DATA.demo.rows.map((r) => (Array.isArray(r) && r[0] === 'asr' ? ['asr', '3:41 PM', '3:55 PM', 'now'] : r))
     };
     const isFuture = (this.props.day ?? 'today') === 'future';
     const src = isFuture ? DATA.future : (DATA[this.props.data ?? 'demo'] || DATA.demo);
@@ -240,13 +247,13 @@ class Component extends DCLogic {
 
     const s = ur ? {
       current: 'موجودہ نماز', listLabel: 'آج کے اوقات', colPrayer: 'نماز', colStart: 'آغاز', colJam: 'جماعت', tomorrow: 'کل',
-      started: 'شروع', ends: 'ختم', comma: '،', jamaat: 'جماعت', jamIn: `جماعت ${src.mins} منٹ میں`, silent: 'خاموش', to: 'تا',
+      started: 'شروع', ends: 'ختم', comma: '،', jamaat: 'جماعت', jamIn: src.mins < 0 ? `جماعت ${src.jam} پر ہو چکی` : `جماعت ${src.mins} منٹ میں`, silent: 'خاموش', to: 'تا',
       reminder: 'اگلی یاد دہانی: سحری، پیر 4:33', allReminders: 'سب', skyLabel: 'سورج اور چاند', toSet: (m) => `غروب میں ${Math.floor(m / 60)} گھنٹے ${m % 60} منٹ`,
       prevDay: 'پچھلا دن', nextDay: 'اگلا دن', pickDate: 'تاریخ چنیں', backToday: 'آج پر واپس',
       mark: `${curUr} ادا کر لی`, progress: `${curUr} کا ${src.pct} فیصد وقت گزر گیا`
     } : {
       current: 'Current prayer', listLabel: "Today's times", colPrayer: 'Prayer', colStart: 'Start', colJam: 'Jamaat', tomorrow: 'Tomorrow',
-      started: 'Started', ends: 'ends', comma: ',', jamaat: 'Jamaat', jamIn: `Jamaat in ${src.mins} min`, silent: 'Silent', to: 'to',
+      started: 'Started', ends: 'ends', comma: ',', jamaat: 'Jamaat', jamIn: src.mins < 0 ? `Jamaat was at ${src.jam}` : `Jamaat in ${src.mins} min`, silent: 'Silent', to: 'to',
       reminder: 'Next reminder: Suhoor, Mon 4:33 AM', allReminders: 'All reminders', skyLabel: 'Sun and moon', toSet: (m) => (m <= 0 ? 'Sunset now' : `${Math.floor(m / 60) ? Math.floor(m / 60) + ' h ' : ''}${m % 60} min to sunset`),
       prevDay: 'Previous day', nextDay: 'Next day', pickDate: 'Choose a date', backToday: 'Back to today',
       mark: `Mark ${curEn} prayed`, progress: `${src.pct} percent of ${curEn} time has passed`
@@ -293,9 +300,11 @@ class Component extends DCLogic {
     const ph = {
       a: String(Math.max(0, pBest - pS)), b: String(Math.max(0, pWarn - pBest)), c: String(Math.max(0, pEnd - pWarn)),
       now: `${Math.round(Math.min(1, Math.max(0, (pNow - pS) / total)) * 1000) / 10}%`,
-      left: ur ? (bestL ? `بہتر وقت ${bestL} تک` : `${warnL} تک`) : (bestL ? `Best before ${bestL}` : `On time until ${warnL}`),
+      left: ur ? (bestL ? `افضل وقت ${bestL} تک` : `${warnL} تک`) : (bestL ? `Preferred until ${bestL}` : `On time until ${warnL}`),
       right: ur ? `ختم ${endL}` : `Ends ${endL}`,
-      aria: ur ? `بہتر وقت ${bestL || warnL} تک، ختم ${endL}` : `${curEn} is on time${bestL ? ' and at its best until ' + bestL + ', then past its best time' : ' until ' + warnL}, and ends at ${endL}; the last 20 minutes are shown in red.`
+      aria: ur ? `افضل وقت ${bestL || warnL} تک، ختم ${endL}` : `${curEn} is preferred${bestL ? ' until ' + bestL + ', then disliked' : ' until ' + warnL}, and ends at ${endL}; the last ${pEnd - pWarn} minutes before it counts as late are red.`,
+      disliked: pNow >= pBest && pNow < pEnd && pBest < pWarn,
+      dislikedText: ur ? `مکروہ، ختم ${Math.floor((pEnd - pNow) / 60) ? Math.floor((pEnd - pNow) / 60) + ' گھنٹے ' : ''}${(pEnd - pNow) % 60} منٹ میں` : `Disliked · ends in ${Math.floor((pEnd - pNow) / 60) ? Math.floor((pEnd - pNow) / 60) + ' h ' : ''}${(pEnd - pNow) % 60} min`
     };
     const heroSize = sp(34);
     return {

@@ -65,11 +65,11 @@ class Component extends DCLogic {
     const t = T[this.props.theme ?? 'light'] || T.light;
     const sel = (this.state && this.state.school) || 'hanafi';
     const S = [
-      ['hanafi', 'Hanafi', 'Asr at two shadows', '4:32 PM'],
-      ['shafii', "Shafi'i", 'Asr at one shadow', '3:41 PM'],
-      ['maliki', 'Maliki', 'Asr at one shadow, short Maghrib', '3:41 PM'],
-      ['hanbali', 'Hanbali', 'Asr at one shadow', '3:41 PM'],
-      ['jafari', "Ja'fari", 'Maghrib when the eastern redness goes', '3:41 PM']
+      ['hanafi', 'Hanafi', 'Asr at two shadow lengths', '4:32 PM'],
+      ['shafii', "Shafi'i", 'Asr at one shadow length', '3:41 PM'],
+      ['maliki', 'Maliki', 'Asr at one shadow length, short preferred Maghrib', '3:41 PM'],
+      ['hanbali', 'Hanbali', 'Asr at one shadow length', '3:41 PM'],
+      ['jafari', "Ja'fari (Shia)", 'Maghrib when the eastern redness is gone', '3:41 PM']
     ];
     const schools = S.map(([id, name, note, asr]) => ({
       name, note, asr,
@@ -78,7 +78,7 @@ class Component extends DCLogic {
       ring: sel === id ? `6px solid ${t.brand}` : `2px solid ${t.later}`,
       pick: () => this.setState({ school: id })
     }));
-    return { t, schools, method: sel === 'jafari' ? 'Shia Ithna Ashari, Leva Institute, Qom' : 'University of Islamic Sciences, Karachi' };
+    return { t, schools, method: sel === 'jafari' ? "Ja'fari (Leva Institute, Qom)" : 'University of Islamic Sciences, Karachi' };
   }
 }
 </script>

@@ -25,7 +25,7 @@ body{margin:0}
 
   <div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; padding: 0 16px 24px">
     <div role="radiogroup" aria-label="School" style="display: flex; flex-direction: column; gap: 8px">
-      <span style="padding-inline: 4px; font-size: 13px; font-weight: 600; color: {{ t.ink2 }}">Your school sets every rule below</span>
+      <span style="padding-inline: 4px; font-size: 13px; font-weight: 600; color: {{ t.ink2 }}">School (sets every rule; new users start on Hanafi)</span>
       <sc-for list="{{ schools }}" as="o" hint-placeholder-count="5">
         <button role="radio" aria-checked="{{ o.checked }}" onClick="{{ o.pick }}" style="display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 12px; text-align: start; border-radius: 12px; border: {{ o.border }}; background: {{ t.surface }}; color: inherit; font: inherit; cursor: pointer">
           <span aria-hidden="true" style="flex-shrink: 0; width: 20px; height: 20px; box-sizing: border-box; border-radius: 10px; border: {{ o.ring }}"></span>
@@ -47,8 +47,8 @@ body{margin:0}
       </sc-for>
     </section>
 
-    <div role="radiogroup" aria-label="Late warning" style="display: flex; flex-direction: column; gap: 8px">
-      <span style="padding-inline: 4px; font-size: 13px; font-weight: 600; color: {{ t.ink2 }}">Late warning, if a prayer isn't marked</span>
+    <div role="radiogroup" aria-label="Counts as late after" style="display: flex; flex-direction: column; gap: 8px">
+      <span style="padding-inline: 4px; font-size: 13px; font-weight: 600; color: {{ t.ink2 }}">Counts as late after</span>
       <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 16px; background: {{ t.sunken }}">
         <sc-for list="{{ warns }}" as="o" hint-placeholder-count="2">
           <button role="radio" aria-checked="{{ o.checked }}" onClick="{{ o.pick }}" style="min-height: 48px; padding: 4px 8px; border: none; border-radius: 12px; background: {{ o.bg }}; color: {{ o.ink }}; font: inherit; font-size: 13px; line-height: 1.25; font-weight: {{ o.weight }}; cursor: pointer">{{ o.label }}</button>
@@ -78,7 +78,7 @@ body{margin:0}
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { school: 'shafii', warn: 'preferred' };
+    this.state = { school: 'shafii', warn: 'valid' };
   }
 
   renderVals() {
@@ -87,20 +87,20 @@ class Component extends DCLogic {
       dark: { bg: 'oklch(19% 0.012 175)', surface: 'oklch(23% 0.014 175)', sunken: 'oklch(28% 0.014 175)', ink: 'oklch(93% 0.008 170)', ink2: 'oklch(76% 0.015 170)', line: 'oklch(31% 0.012 175)', brand: 'oklch(74% 0.09 165)', later: 'oklch(57% 0.015 175)' }
     };
     const t = T[this.props.theme ?? 'light'] || T.light;
-    const st = this.state || { school: 'shafii', warn: 'preferred' };
+    const st = this.state || { school: 'shafii', warn: 'valid' };
     // Karachi, Fri 9 Oct: one shadow 3:41, two shadows 4:32, sun yellow ~5:51, sunset 6:11,
     // red twilight 15 deg 7:14, white twilight / Isha 7:27, first third of night 9:51, midnight 11:41.
     const S = {
-      hanafi: { name: 'Hanafi', note: 'Asr at two shadows; Maghrib until the white twilight',
-        rows: [['Asr starts', 'Two shadows', '4:32 PM'], ['Asr, best before', 'The sun turns yellow', '5:51 PM'], ['Maghrib, best before', 'Stars appear', '6:46 PM'], ['Maghrib ends', 'White twilight goes', '7:27 PM'], ['Isha, best before', 'First third of the night', '9:51 PM']] },
-      shafii: { name: "Shafi'i", note: 'Asr at one shadow; Maghrib until the red twilight',
-        rows: [['Asr starts', 'One shadow', '3:41 PM'], ['Asr, best before', 'Two shadows', '4:32 PM'], ['Maghrib starts', 'Sunset', '6:11 PM'], ['Maghrib ends', 'Red twilight goes (15°)', '7:14 PM'], ['Isha, best before', 'First third of the night', '9:51 PM']] },
-      maliki: { name: 'Maliki', note: 'Asr at one shadow; a short Maghrib',
-        rows: [['Asr starts', 'One shadow', '3:41 PM'], ['Asr, best before', 'Two shadows', '4:32 PM'], ['Maghrib starts', 'Sunset', '6:11 PM'], ['Maghrib ends', 'Short window, about 25 min', '6:36 PM'], ['Isha, best before', 'First third of the night', '9:51 PM']] },
-      hanbali: { name: 'Hanbali', note: 'Asr at one shadow; Maghrib until the red twilight',
-        rows: [['Asr starts', 'One shadow', '3:41 PM'], ['Asr, best before', 'Two shadows', '4:32 PM'], ['Maghrib starts', 'Sunset', '6:11 PM'], ['Maghrib ends', 'Red twilight goes (15°)', '7:14 PM'], ['Isha, best before', 'First third of the night', '9:51 PM']] },
-      jafari: { name: "Ja'fari", note: 'Maghrib when the eastern redness goes; Leva, Qom method',
-        rows: [['Asr starts', 'One shadow', '3:41 PM'], ['Maghrib starts', 'Eastern redness gone', '6:29 PM'], ['Maghrib ends', 'Midnight', '11:41 PM'], ['Isha ends', 'Midnight', '11:41 PM'], ['Best-time rules', 'Not set yet for this school', '']] }
+      hanafi: { name: 'Hanafi', note: 'Asr at two shadow lengths; Maghrib until Isha starts',
+        rows: [['Asr starts at', 'Two shadow lengths', '4:32 PM'], ['Asr preferred until', 'Sun turns yellow, about 20 min before sunset', '5:51 PM'], ['Maghrib preferred until', 'Stars appear, about 35 min after sunset', '6:46 PM'], ['Maghrib ends at', 'Isha starts', '7:27 PM'], ['Isha preferred until', 'Islamic midnight', '11:41 PM']] },
+      shafii: { name: "Shafi'i", note: 'Asr at one shadow length; Maghrib until the red twilight',
+        rows: [['Asr starts at', 'One shadow length', '3:41 PM'], ['Asr preferred until', 'Shadow twice its length', '4:32 PM'], ['Maghrib ends at', 'Red twilight gone, 15°', '7:14 PM'], ['Isha preferred until', 'First third of the night', '9:51 PM'], ['Isha ends at', 'Fajr', '5:12 AM']] },
+      maliki: { name: 'Maliki', note: 'Asr at one shadow length; a short preferred Maghrib',
+        rows: [['Asr starts at', 'One shadow length', '3:41 PM'], ['Asr preferred until', 'Shadow twice its length', '4:32 PM'], ['Maghrib preferred until', 'Short window, about 25 min after sunset', '6:36 PM'], ['Maghrib ends at', 'Red twilight gone, 15°', '7:14 PM'], ['Isha preferred until', 'First third of the night', '9:51 PM']] },
+      hanbali: { name: 'Hanbali', note: 'Asr at one shadow length; Maghrib until the red twilight',
+        rows: [['Asr starts at', 'One shadow length', '3:41 PM'], ['Asr preferred until', 'Shadow twice its length', '4:32 PM'], ['Maghrib ends at', 'Red twilight gone, 15°', '7:14 PM'], ['Isha preferred until', 'First third of the night', '9:51 PM'], ['Isha ends at', 'Fajr', '5:12 AM']] },
+      jafari: { name: "Ja'fari (Shia)", note: 'Maghrib when the eastern redness is gone; until Islamic midnight',
+        rows: [['Asr starts at', 'One shadow length', '3:41 PM'], ['Maghrib starts at', 'Eastern redness gone', '6:29 PM'], ['Maghrib ends at', 'Islamic midnight', '11:41 PM'], ['Isha ends at', 'Islamic midnight', '11:41 PM'], ['Preferred times', 'No preferred end', '']] }
     };
     const order = ['hanafi', 'shafii', 'maliki', 'hanbali', 'jafari'];
     const schools = order.map((id) => ({
@@ -110,7 +110,7 @@ class Component extends DCLogic {
       ring: st.school === id ? `6px solid ${t.brand}` : `2px solid ${t.later}`,
       pick: () => this.setState({ school: id })
     }));
-    const warns = [['preferred', 'Before the best time ends'], ['valid', 'Before the prayer ends']].map(([id, label]) => ({
+    const warns = [['valid', 'End of the prayer\u2019s time'], ['preferred', 'End of its preferred time']].map(([id, label]) => ({
       label,
       checked: st.warn === id ? 'true' : 'false',
       bg: st.warn === id ? t.surface : 'transparent',
@@ -122,8 +122,8 @@ class Component extends DCLogic {
       t, schools, warns,
       schoolName: S[st.school].name,
       preview: S[st.school].rows.map(([label, why, time]) => ({ label, why, time })),
-      warnNote: st.warn === 'preferred' ? 'Today: Asr warning at 4:22 PM, 10 min before two shadows.' : 'Today: Asr warning at 5:51 PM, 20 min before sunset.',
-      method: st.school === 'jafari' ? 'Shia Ithna Ashari, Leva Institute, Qom' : 'University of Islamic Sciences, Karachi'
+      warnNote: st.warn === 'preferred' ? 'Asr counts as late after 4:32 PM; the ending-soon countdown starts 30 min before, at 4:02.' : 'Asr counts as late after 6:11 PM; the ending-soon countdown starts 30 min before, at 5:41.',
+      method: st.school === 'jafari' ? "Ja'fari (Leva Institute, Qom)" : 'University of Islamic Sciences, Karachi'
     };
   }
 }

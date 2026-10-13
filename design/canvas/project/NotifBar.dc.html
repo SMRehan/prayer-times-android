@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Notification bar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=Noto+Nastaliq+Urdu:wght@400;600&amp;family=Roboto:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1250px; height: 844px; display: flex; gap: 40px; background: {{ s.board }}; font-family: Roboto, system-ui, sans-serif">
+
+  <sc-for list="{{ panes }}" as="p" hint-placeholder-count="2">
+    <section aria-label="{{ p.aria }}" style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; padding: 0 12px 24px; background: {{ s.shade }}; color: {{ s.ink }}">
+      <div style="display: flex; align-items: center; justify-content: space-between; height: 40px; padding: 0 12px; font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums">
+        <span>{{ m.clock }}</span>
+        <span style="display: flex; align-items: center; gap: 6px">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 20h20V4z" opacity=".9"/></svg>
+          <svg width="18" height="16" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="1" y="1" width="21" height="12" rx="3"/><rect x="3" y="3" width="13" height="8" rx="1.5" fill="currentColor" stroke="none"/><path d="M24 5v4"/></svg>
+        </span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 4px; padding: 0 12px 8px">
+        <span style="font-size: 16px; font-weight: 500">{{ m.longDate }}</span>
+        <div style="display: flex; gap: 8px">
+          <sc-for list="{{ tiles }}" as="q" hint-placeholder-count="4">
+            <span style="flex: 1; height: 48px; border-radius: 24px; background: {{ q.bg }}"></span>
+          </sc-for>
+        </div>
+      </div>
+
+      <article aria-label="{{ p.cardAria }}" style="display: flex; flex-direction: column; gap: 6px; padding: 14px 16px 6px; border-radius: 24px; background: {{ s.card }}">
+        <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: {{ s.ink2 }}">
+          <span style="display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 12px; background: {{ s.iconBg }}">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{{ s.iconInk }}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V11a7 7 0 0 1 14 0v10M3 21h18M12 4V2"/></svg>
+          </span>
+          <span style="flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Prayer times · {{ m.sub }}</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="transform: {{ p.chev }}"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 10px; min-height: 48px">
+          <span lang="ur" dir="rtl" style="flex-shrink: 0; font-family: 'Noto Nastaliq Urdu', serif; font-size: 20px; line-height: 1.9; font-weight: 600">{{ m.ur }}</span>
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
+            <span style="font-size: 15px; font-weight: 500; line-height: 1.3">{{ m.title }}</span>
+            <span style="font-size: 13px; line-height: 1.3; color: {{ s.ink2 }}">{{ m.text }}</span>
+          </span>
+          <span role="timer" aria-label="{{ m.chipAria }}" style="flex-shrink: 0; display: flex; flex-direction: column; align-items: center; min-width: 64px; padding: 4px 10px; border-radius: 12px; background: {{ m.chipBg }}; color: {{ m.chipInk }}">
+            <span style="font-size: 11px; font-weight: 500; line-height: 1.3">{{ m.chipLabel }}</span>
+            <span style="font-size: 16px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums">{{ m.count }}</span>
+          </span>
+        </div>
+
+        <sc-if value="{{ p.expanded }}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 4px; padding: 2px 0 4px">
+            <div role="img" aria-label="{{ m.stripAria }}" style="position: relative; height: 8px; margin: 4px 0 2px; border-radius: 4px; overflow: hidden; display: flex; background: {{ s.track }}">
+              <span style="width: {{ strip.ok }}; background: {{ s.ok }}"></span>
+              <span style="width: {{ strip.dis }}; background: {{ s.dis }}"></span>
+              <span style="width: {{ strip.end }}; background: {{ s.end }}"></span>
+              <span style="position: absolute; top: 0; bottom: 0; left: {{ strip.jam }}; width: 2px; background: {{ s.card }}"></span>
+              <span style="position: absolute; top: 0; bottom: 0; left: {{ strip.now }}; width: 3px; border-radius: 2px; background: {{ s.ink }}"></span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 11px; color: {{ s.ink2 }}; font-variant-numeric: tabular-nums">
+              <span>3:41</span><span>{{ m.prefLabel }}</span><span>Ends 6:11</span>
+            </div>
+            <div role="table" aria-label="Rest of today" style="display: flex; flex-direction: column; margin-top: 4px">
+              <div role="row" style="display: flex; align-items: center; gap: 8px; height: 22px; font-size: 11px; color: {{ s.ink2 }}">
+                <span role="columnheader" style="flex: 1">Prayer</span>
+                <span role="columnheader" style="width: 64px; text-align: end">Starts</span>
+                <span role="columnheader" style="width: 64px; text-align: end">Jamaat</span>
+                <span role="columnheader" style="width: 20px"></span>
+              </div>
+              <sc-for list="{{ rows }}" as="r" hint-placeholder-count="5">
+                <div role="row" style="display: flex; align-items: center; gap: 8px; height: 30px; margin: 0 -8px; padding: 0 8px; border-radius: 8px; background: {{ r.bg }}; font-size: 13px; font-variant-numeric: tabular-nums">
+                  <span role="cell" style="flex: 1; display: flex; align-items: center; gap: 8px; font-weight: {{ r.weight }}"><span lang="ur" dir="rtl" style="width: 40px; font-family: 'Noto Nastaliq Urdu', serif; font-size: 13px; line-height: 1.6; text-align: start">{{ r.ur }}</span>{{ r.en }}</span>
+                  <span role="cell" style="width: 64px; text-align: end">{{ r.start }}</span>
+                  <span role="cell" style="width: 64px; text-align: end; color: {{ r.jamInk }}">{{ r.jam }}</span>
+                  <span role="cell" aria-label="{{ r.markAria }}" style="width: 20px; display: flex; justify-content: center">
+                    <sc-if value="{{ r.done }}" hint-placeholder-val="{{ false }}">
+                      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="{{ s.ok }}"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="{{ s.card }}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </sc-if>
+                  </span>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+
+        <div style="display: flex; gap: 4px; margin: 0 -8px">
+          <sc-for list="{{ m.actions }}" as="a" hint-placeholder-count="2">
+            <button style="min-height: 44px; padding: 0 10px; border: none; border-radius: 22px; background: none; color: {{ s.action }}; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer">{{ a.label }}</button>
+          </sc-for>
+        </div>
+      </article>
+
+      <article aria-label="Another app's notification" style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 24px; background: {{ s.card }}">
+        <span style="width: 32px; height: 32px; border-radius: 16px; background: {{ s.tile }}"></span>
+        <span style="flex: 1; display: flex; flex-direction: column; gap: 6px">
+          <span style="width: 40%; height: 10px; border-radius: 5px; background: {{ s.tile }}"></span>
+          <span style="width: 75%; height: 10px; border-radius: 5px; background: {{ s.tile }}"></span>
+        </span>
+      </article>
+
+      <p style="margin: auto 4px 0; font-size: 12px; line-height: 1.45; color: {{ s.ink2 }}; font-family: 'IBM Plex Sans', sans-serif">{{ p.note }}</p>
+    </section>
+  </sc-for>
+
+  <section aria-label="Lock screen with a Live Update" style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; padding: 0 12px 24px; background: {{ s.lock }}; color: oklch(96% 0.006 170)">
+    <div style="display: flex; align-items: center; justify-content: space-between; height: 40px; padding: 0 12px; font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums">
+      <span style="display: flex; align-items: center; gap: 8px">
+        <span>{{ m.clock }}</span>
+        <sc-if value="{{ live.on }}" hint-placeholder-val="{{ true }}">
+          <span aria-label="{{ live.chipAria }}" style="display: flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border-radius: 12px; background: {{ live.chipBg }}; color: {{ live.chipInk }}; font-size: 13px; font-weight: 500">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V11a7 7 0 0 1 14 0v10M3 21h18"/></svg>
+            {{ live.chip }}
+          </span>
+        </sc-if>
+      </span>
+      <svg width="18" height="16" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="1" y="1" width="21" height="12" rx="3"/><rect x="3" y="3" width="13" height="8" rx="1.5" fill="currentColor" stroke="none"/><path d="M24 5v4"/></svg>
+    </div>
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 40px 0 24px">
+      <span style="font-size: 72px; font-weight: 300; line-height: 1; font-variant-numeric: tabular-nums">{{ m.clockShort }}</span>
+      <span style="font-size: 15px; color: oklch(85% 0.015 170)">{{ m.longDate }}</span>
+    </div>
+
+    <sc-if value="{{ live.on }}" hint-placeholder-val="{{ true }}">
+      <article aria-label="Live Update" style="display: flex; flex-direction: column; gap: 8px; padding: 14px 16px 6px; border-radius: 24px; background: {{ s.liveCard }}; color: {{ s.ink }}">
+        <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: {{ s.ink2 }}">
+          <span style="display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 12px; background: {{ s.iconBg }}">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{{ s.iconInk }}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V11a7 7 0 0 1 14 0v10M3 21h18M12 4V2"/></svg>
+          </span>
+          <span style="flex: 1">Prayer times · {{ live.when }}</span>
+          <span style="font-variant-numeric: tabular-nums">{{ m.count }}</span>
+        </div>
+        <span style="font-size: 17px; font-weight: 500">{{ live.title }}</span>
+        <span style="font-size: 14px; line-height: 1.4; color: {{ s.ink2 }}">{{ live.text }}</span>
+        <div role="img" aria-label="{{ m.stripAria }}" style="position: relative; height: 8px; margin: 6px 0; display: flex; gap: 3px">
+          <span style="width: {{ strip.ok }}; border-radius: 4px; background: {{ s.ok }}"></span>
+          <span style="width: {{ strip.dis }}; border-radius: 4px; background: {{ s.dis }}"></span>
+          <span style="width: {{ strip.end }}; border-radius: 4px; background: {{ s.end }}"></span>
+          <span style="position: absolute; top: -4px; left: {{ strip.jam }}; width: 16px; height: 16px; margin-left: -8px; box-sizing: border-box; border-radius: 8px; border: 3px solid {{ s.liveCard }}; background: {{ s.ok }}"></span>
+          <span style="position: absolute; top: -6px; left: {{ strip.now }}; width: 4px; height: 20px; margin-left: -2px; border-radius: 2px; background: {{ s.ink }}"></span>
+        </div>
+        <div style="display: flex; gap: 4px; margin: 0 -8px">
+          <sc-for list="{{ m.actions }}" as="a" hint-placeholder-count="2">
+            <button style="min-height: 44px; padding: 0 10px; border: none; border-radius: 22px; background: none; color: {{ s.action }}; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer">{{ a.label }}</button>
+          </sc-for>
+        </div>
+      </article>
+    </sc-if>
+    <sc-if value="{{ live.off }}" hint-placeholder-val="{{ false }}">
+      <article aria-label="Silent notification on the lock screen" style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 20px; background: oklch(32% 0.025 175); font-size: 14px; color: oklch(90% 0.01 170)">
+        <span lang="ur" dir="rtl" style="font-family: 'Noto Nastaliq Urdu', serif; font-size: 16px; line-height: 1.9">{{ m.ur }}</span>
+        <span style="flex: 1; min-width: 0">{{ m.title }}</span>
+        <span style="font-size: 13px; color: oklch(82% 0.015 170); font-variant-numeric: tabular-nums">{{ m.count }}</span>
+      </article>
+    </sc-if>
+
+    <p style="margin: auto 4px 0; font-size: 12px; line-height: 1.45; color: oklch(84% 0.015 170); font-family: 'IBM Plex Sans', sans-serif">{{ live.note }}</p>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"moment":{"editor":"enum","options":["jamaat","prayed","disliked","ending"],"default":"disliked"},"$preview":{"width":1250,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // System shade colours follow the phone's light or dark mode; only the content inside the card is ours.
+    const S = {
+      light: { board: 'oklch(93% 0.01 170)', shade: 'oklch(95% 0.008 170)', card: 'oklch(99.3% 0.003 170)', liveCard: 'oklch(97% 0.006 170)', ink: 'oklch(24% 0.02 175)', ink2: 'oklch(43% 0.02 175)', tile: 'oklch(90% 0.012 170)', tileOn: 'oklch(80% 0.04 175)', iconBg: 'oklch(33% 0.035 175)', iconInk: 'oklch(97% 0.008 170)', action: 'oklch(33% 0.05 175)', track: 'oklch(90% 0.01 170)', ok: 'oklch(52% 0.09 165)', dis: 'oklch(64% 0.14 70)', end: 'oklch(58% 0.17 30)', rowNow: 'oklch(93% 0.022 175)', lock: 'oklch(23% 0.025 175)',
+        chip: { jamaat: ['oklch(38% 0.06 165)', 'oklch(98% 0.005 170)'], prayed: ['oklch(93% 0.012 170)', 'oklch(24% 0.02 175)'], disliked: ['oklch(88% 0.09 85)', 'oklch(26% 0.04 70)'], ending: ['oklch(52% 0.15 30)', 'oklch(98% 0.005 30)'] } },
+      dark: { board: 'oklch(16% 0.01 175)', shade: 'oklch(20% 0.012 175)', card: 'oklch(25% 0.014 175)', liveCard: 'oklch(27% 0.016 175)', ink: 'oklch(93% 0.008 170)', ink2: 'oklch(76% 0.015 170)', tile: 'oklch(31% 0.012 175)', tileOn: 'oklch(74% 0.09 165)', iconBg: 'oklch(74% 0.09 165)', iconInk: 'oklch(20% 0.02 175)', action: 'oklch(82% 0.08 165)', track: 'oklch(33% 0.012 175)', ok: 'oklch(70% 0.1 165)', dis: 'oklch(80% 0.13 80)', end: 'oklch(70% 0.15 30)', rowNow: 'oklch(31% 0.025 175)', lock: 'oklch(17% 0.015 175)',
+        chip: { jamaat: ['oklch(74% 0.09 165)', 'oklch(20% 0.02 175)'], prayed: ['oklch(32% 0.014 175)', 'oklch(93% 0.008 170)'], disliked: ['oklch(80% 0.13 80)', 'oklch(24% 0.03 70)'], ending: ['oklch(70% 0.15 30)', 'oklch(20% 0.03 30)'] } }
+    };
+    const s = S[this.props.theme ?? 'light'] || S.light;
+    const k = this.props.moment ?? 'disliked';
+    // Asr in Karachi, Fri 9 Oct: starts 3:41 (941), preferred until 4:32 (992), ending soon from 5:41 (1061), ends 6:11 (1091); jamaat 3:55 (955).
+    const M = {
+      jamaat: { clock: '3:48', now: 948, ur: 'عصر', title: 'Asr jamaat in 7 min', text: 'Jamaat 3:55 PM. Silent 3:53 to 4:10.', chipLabel: 'to jamaat', count: '6:40',
+        actions: ['Skip silence today', 'Qibla'], asr: 'now' },
+      prayed: { clock: '4:20', now: 980, ur: 'مغرب', title: 'Next: Maghrib 6:11 PM', text: 'Asr prayed with jamaat. Jamaat 6:16 PM.', chipLabel: 'to Maghrib', count: '1:50:41',
+        actions: ['Open Today', 'Qibla'], asr: 'done' },
+      disliked: { clock: '5:20', now: 1040, ur: 'عصر', title: 'Asr, preferred time over', text: 'Not marked yet. Asr ends at 6:11 PM.', chipLabel: 'Asr ends', count: '50:46',
+        actions: ['Prayed', 'Qibla'], asr: 'now' },
+      ending: { clock: '5:49', now: 1069.5, ur: 'عصر', title: 'Asr ending soon', text: 'Not marked yet. Counts as late after 6:11 PM.', chipLabel: 'Asr ends', count: '21:30',
+        actions: ['Prayed', 'Prayed late', 'Qibla'], asr: 'now' }
+    };
+    const src = M[k] || M.disliked;
+    const [chipBg, chipInk] = s.chip[k] || s.chip.disliked;
+    const span = 1091 - 941;
+    const pct = (v) => `${(((v - 941) / span) * 100).toFixed(1)}%`;
+    const strip = { ok: pct(992), dis: `${((1061 - 992) / span * 100).toFixed(1)}%`, end: `${((1091 - 1061) / span * 100).toFixed(1)}%`, jam: pct(955), now: pct(src.now) };
+    const m = {
+      ...src, chipBg, chipInk,
+      clockShort: src.clock, longDate: 'Friday 9 October',
+      sub: 'Karachi · 28 Rabi al-Thani',
+      actions: src.actions.map((label) => ({ label })),
+      chipAria: `${src.chipLabel} in ${src.count}`,
+      prefLabel: 'Preferred until 4:32',
+      stripAria: 'Asr from 3:41 PM: preferred until 4:32 PM, disliked until 5:41 PM, ending soon until 6:11 PM. Jamaat at 3:55 PM.'
+    };
+    const R = [
+      ['asr', 'عصر', 'Asr', '3:41 PM', '3:55 PM'],
+      ['maghrib', 'مغرب', 'Maghrib', '6:11 PM', '6:16 PM'],
+      ['isha', 'عشاء', 'Isha', '7:27 PM', '7:40 PM'],
+      ['midnight', 'نصف شب', 'Midnight', '11:41 PM', ''],
+      ['fajr', 'فجر', 'Fajr, Sat', '5:12 AM', '5:25 AM']
+    ];
+    const nowId = k === 'prayed' ? 'maghrib' : 'asr';
+    const rows = R.map(([id, ur, en, start, jam]) => {
+      const done = id === 'asr' && src.asr === 'done';
+      const isNow = id === nowId;
+      return {
+        ur, en, start, jam: jam || '—', done,
+        bg: isNow ? s.rowNow : 'transparent',
+        weight: isNow ? '600' : '400',
+        jamInk: jam ? s.ink : s.ink2,
+        markAria: done ? 'Prayed with jamaat' : ''
+      };
+    });
+    const tiles = [s.tileOn, s.tile, s.tileOn, s.tile].map((bg) => ({ bg }));
+    const panes = [
+      { aria: 'Notification shade, collapsed', cardAria: 'Prayer times notification, collapsed', expanded: false, chev: 'none',
+        note: 'Collapsed: Urdu name, what matters now, and a countdown chip coloured by phase (green jamaat, amber disliked, red ending soon). The header carries city and Hijri date. Text uses the system font; Urdu gets a LocaleSpan("ur") so the phone picks its Nastaliq font.' },
+      { aria: 'Notification shade, expanded', cardAria: 'Prayer times notification, expanded', expanded: true, chev: 'rotate(180deg)',
+        note: "Expanded: the same phase strip as Today, then the rest of the day with jamaat times and a tick once marked. Actions change with the moment: skip silence before jamaat, Prayed when it's not marked. At most three actions." }
+    ];
+    const LIVE = {
+      jamaat: { on: true, chip: '7m', when: 'Jamaat 3:55 PM', title: 'Asr jamaat in 7 min', text: 'Phone goes silent 3:53 to 4:10.' },
+      ending: { on: true, chip: '21m', when: 'Ends 6:11 PM', title: 'Asr ends in 21 min', text: 'Not marked yet. It counts as late after 6:11 PM.' }
+    };
+    const lv = LIVE[k];
+    const live = lv
+      ? { ...lv, off: false, chipBg: k === 'ending' ? chipBg : 'oklch(96% 0.006 170)', chipInk: k === 'ending' ? chipInk : 'oklch(24% 0.02 175)', chipAria: `Live Update: ${lv.title}`,
+          note: 'Android 16 Live Update: a status bar chip and a top spot on the lock screen. Used only for the 15 min before jamaat and the ending-soon time, then it drops back to the normal silent notification. Live Updates need the standard style, so this one has no custom layout; the segments come from ProgressStyle.' }
+      : { on: false, off: true, chip: '', when: '', title: '', text: '', chipBg: '', chipInk: '', chipAria: '',
+          note: 'No Live Update right now: it only runs in the 15 min before jamaat and the ending-soon time. The rest of the day the notification is silent and sits in the shade, and the lock screen shows one line.' };
+    return { s, m, strip, rows, tiles, panes, live };
+  }
+}
+</script>
+</body>
+</html>

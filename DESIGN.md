@@ -306,26 +306,35 @@ phases with the white days and the 29th's sighting note, and daylight across the
 month view links to it with a moon button. The sky drawing does not mirror in the Urdu interface,
 because east is on the left when facing south.
 
-## 19. School, prayer phases and late warning
+## 19. School, prayer phases and lateness
 
-Agreed with the Raycast extension. Settings › Prayer time rules leads with **School**
-(Hanafi, Shafi'i, Maliki, Hanbali, Ja'fari), which sets every timing rule, and previews today's times
-for it. **Rules for each prayer** sits one level down: each rule shows "School" or "Changed" and opens
-to its choices with "School default" first.
+Matches the Raycast extension's build; labels are the extension's, in sentence case.
+Settings › Prayer time rules leads with **School** (Hanafi, Shafi'i, Maliki, Hanbali, Ja'fari (Shia);
+new users start on Hanafi), which sets every rule, and previews today's times for it. **Rules for each
+prayer** sits one level down; every rule has "School default (…)" first and shows "School" or "Changed".
 
-| Rule | Choices |
+| Setting | Choices |
 | --- | --- |
-| Calculation method | adds Ja'fari (Leva Institute, Qom) next to Tehran |
-| Asr starts | one shadow, two shadows |
-| Asr best before | two shadows, the sun turns yellow (~20 min before sunset); valid until sunset |
-| Maghrib starts | sunset, eastern redness gone (~18 min after) |
-| Maghrib ends | white twilight (Isha), red twilight 15° or 12°, stars appear (~35 min), short window (~25 min), midnight |
-| Isha ends | midnight, Fajr; best before the first third of the night |
+| Counts as late after | End of the prayer's time (default), End of its preferred time |
+| Asr starts at | One shadow length, Two shadow lengths |
+| Asr preferred until | Sun turns yellow, about 20 min before sunset; Shadow twice its length; No preferred end |
+| Maghrib starts at | Sunset, Eastern redness gone |
+| Maghrib ends at | Isha starts; Red twilight gone, 15°; Red twilight gone, 12° (cautious); Islamic midnight |
+| Maghrib preferred until | Stars appear, about 35 min after sunset; Short window, about 25 min after sunset; Isha starts; No preferred end |
+| Isha ends at | Islamic midnight, Fajr |
+| Isha preferred until | Islamic midnight, First third of the night, No preferred end |
+| Calculation method | adds Ja'fari (Leva Institute, Qom) |
 
-Every prayer has a valid end and an earlier best-time end. Today shows them as a three-part strip under
-the prayer name: on time, best time over (amber), last 20 minutes (red), with a white tick at "now".
-**Late warning** fires before the best time ends or before the prayer ends, the user's choice.
-Onboarding step 3 asks for the school, with Asr's time for each. Combine Prayers is out of scope, and
-Ja'fari best-time fractions are left out until verified. Final setting names will follow the
-extension's build.
+States, mirrored from the extension in this app's colours:
 
+| Extension | This app |
+| --- | --- |
+| Running (blue) | Normal; the phase strip's first part, "Preferred until 4:32 PM" |
+| Disliked (orange), preferred end to valid end | Amber part of the strip and an amber "Disliked · ends in 51 min" tag |
+| Ending soon (red countdown to the late boundary) | Red part of the strip for the Ending soon time (default 30 min, 10 to 60); "Ending soon" notification |
+| Late / missed | Late and missed status glyphs |
+
+The extension's blue is not used: amber and red carry the warning states, and the running state needs no
+colour of its own. Today's strip reads "Preferred until 4:32 PM" and "Ends 6:11 PM"; the board "Today at
+5:20 PM" shows the disliked tag. Onboarding step 3 asks for the school. Combine Prayers is out of scope;
+Ja'fari preferred-time rules are left out until verified.

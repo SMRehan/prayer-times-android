@@ -55,7 +55,7 @@ body{margin:0}
         </sc-for>
       </section>
     </sc-for>
-    <p style="margin: 0 4px; font-size: 12px; line-height: 1.45; color: {{ t.ink2 }}">Best-time rules mark when a prayer moves from its preferred time into a disliked one. Today shows them as amber, and the last stretch before a prayer ends as red.</p>
+    <p style="margin: 0 4px; font-size: 12px; line-height: 1.45; color: {{ t.ink2 }}">After a prayer's preferred time it is disliked until it ends; Today shows that part in amber with "Disliked, ends in …". The ending-soon time before it counts as late (30 min, set in Notifications) shows in red.</p>
   </div>
 </div>
 </x-dc>
@@ -63,7 +63,7 @@ body{margin:0}
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { open: 'maghribEnd', pick: { maghribEnd: 'default' } };
+    this.state = { open: 'maghribPref', pick: {} };
   }
 
   renderVals() {
@@ -72,30 +72,30 @@ class Component extends DCLogic {
       dark: { bg: 'oklch(19% 0.012 175)', surface: 'oklch(23% 0.014 175)', ink: 'oklch(93% 0.008 170)', ink2: 'oklch(76% 0.015 170)', line: 'oklch(31% 0.012 175)', brand: 'oklch(74% 0.09 165)', later: 'oklch(57% 0.015 175)', defBg: 'oklch(28% 0.014 175)', chBg: 'oklch(34% 0.06 75)', chInk: 'oklch(90% 0.06 85)' }
     };
     const t = T[this.props.theme ?? 'light'] || T.light;
-    const st = this.state || { open: 'maghribEnd', pick: {} };
+    const st = this.state || { open: 'maghribPref', pick: {} };
     const pick = st.pick || {};
     // [id, label, default label, default time, options [label, time]]
     const R = {
-      dhuhr: { en: 'Dhuhr', ur: 'ظہر', rules: [['dhuhrEnd', 'Ends', 'When Asr starts', '3:41 PM', [['When Asr starts', '3:41 PM'], ['At two shadows', '4:32 PM']]]] },
+      late: { en: 'Counts as late after', ur: '', rules: [['late', 'For every prayer', 'End of the prayer\u2019s time', '', [['End of the prayer\u2019s time', ''], ['End of its preferred time', '']]]] },
       asr: { en: 'Asr', ur: 'عصر', rules: [
-        ['asrStart', 'Starts', 'One shadow', '3:41 PM', [['One shadow', '3:41 PM'], ['Two shadows', '4:32 PM']]],
-        ['asrBest', 'Best before', 'Two shadows', '4:32 PM', [['Two shadows', '4:32 PM'], ['The sun turns yellow, about 20 min before sunset', '5:51 PM']]],
-        ['asrEnd', 'Ends', 'Sunset', '6:11 PM', [['Sunset', '6:11 PM']]]] },
+        ['asrStart', 'Starts at', 'One shadow length', '3:41 PM', [['One shadow length', '3:41 PM'], ['Two shadow lengths', '4:32 PM']]],
+        ['asrPref', 'Preferred until', 'Shadow twice its length', '4:32 PM', [['Sun turns yellow, about 20 min before sunset', '5:51 PM'], ['Shadow twice its length', '4:32 PM'], ['No preferred end', '']]]] },
       maghrib: { en: 'Maghrib', ur: 'مغرب', rules: [
-        ['maghribStart', 'Starts', 'Sunset', '6:11 PM', [['Sunset', '6:11 PM'], ['Eastern redness gone, about 18 min after', '6:29 PM']]],
-        ['maghribEnd', 'Ends', 'Red twilight goes (15°)', '7:14 PM', [['White twilight goes, when Isha starts', '7:27 PM'], ['Red twilight goes (15°)', '7:14 PM'], ['Red twilight goes (12°)', '7:00 PM'], ['Stars appear, about 35 min after sunset', '6:46 PM'], ['Short window, about 25 min', '6:36 PM'], ['Midnight', '11:41 PM']]]] },
+        ['maghribStart', 'Starts at', 'Sunset', '6:11 PM', [['Sunset', '6:11 PM'], ['Eastern redness gone', '6:29 PM']]],
+        ['maghribEnd', 'Ends at', 'Red twilight gone, 15°', '7:14 PM', [['Isha starts', '7:27 PM'], ['Red twilight gone, 15°', '7:14 PM'], ['Red twilight gone, 12° (cautious)', '7:00 PM'], ['Islamic midnight', '11:41 PM']]],
+        ['maghribPref', 'Preferred until', 'No preferred end', '', [['Stars appear, about 35 min after sunset', '6:46 PM'], ['Short window, about 25 min after sunset', '6:36 PM'], ['Isha starts', '7:27 PM'], ['No preferred end', '']]]] },
       isha: { en: 'Isha', ur: 'عشاء', rules: [
-        ['ishaEnd', 'Ends', 'Fajr', '5:12 AM', [['Midnight', '11:41 PM'], ['Fajr', '5:12 AM']]],
-        ['ishaBest', 'Best before', 'First third of the night', '9:51 PM', [['First third of the night', '9:51 PM'], ['Midnight', '11:41 PM']]]] }
+        ['ishaEnd', 'Ends at', 'Fajr', '5:12 AM', [['Islamic midnight', '11:41 PM'], ['Fajr', '5:12 AM']]],
+        ['ishaPref', 'Preferred until', 'First third of the night', '9:51 PM', [['Islamic midnight', '11:41 PM'], ['First third of the night', '9:51 PM'], ['No preferred end', '']]]] }
     };
-    const groups = ['dhuhr', 'asr', 'maghrib', 'isha'].map((k) => ({
+    const groups = ['late', 'asr', 'maghrib', 'isha'].map((k) => ({
       en: R[k].en, ur: R[k].ur,
       rules: R[k].rules.map(([id, label, defLabel, defTime, opts]) => {
         const chosen = pick[id] ?? 'default';
         const isDefault = chosen === 'default';
         const cur = isDefault ? [defLabel, defTime] : opts[chosen];
         const open = st.open === id;
-        const options = [['default', `School default: ${defLabel}`, defTime], ...opts.map((o, i) => [i, o[0], o[1]])].map(([key, l, time]) => ({
+        const options = [['default', `School default (${defLabel})`, defTime], ...opts.map((o, i) => [i, o[0], o[1]])].map(([key, l, time]) => ({
           label: l, time,
           checked: chosen === key ? 'true' : 'false',
           border: chosen === key ? `2px solid ${t.brand}` : `1px solid ${t.line}`,
