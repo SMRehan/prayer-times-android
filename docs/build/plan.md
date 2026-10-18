@@ -32,7 +32,7 @@ flutter build apk --debug --dart-define=DEMO_NOW=2026-10-09T15:48:00+05:00
 | 1 | Skeleton, 5 themes light and dark, fonts, five-tab navigation | Done; Qibla, Calendar, Reminders and More are placeholders | |
 | 2 | Engine with tests, Today with real Karachi times | Done in renders (`test/render/goldens/`); emulator run blocked, see below | |
 | 3 | Alerts: adhan (alarm, notification or music), jamaat heads-up, ending soon, auto-silent (DND), notification bar and Android 16 Live Update | Next | 6-8 h |
-| 4 | Tracker (how did you pray sheet), Calendar week/month/year, make-up list. Offer "with jamaat" only once the jamaat has passed and "made up" only after the prayer's time ends; on time and late always (same rules as Raycast, 18 Oct). Labels everywhere, agreed 18 Oct: With jamaat, On time, Late, Made up (qaza), Missed; toast "{prayer} marked made up (qaza)" | | 6-8 h |
+| 4 | Tracker (how did you pray sheet), Calendar week/month/year, make-up list. Offer "with jamaat" on a started prayer with no jamaat time, or once a set jamaat has passed and "made up" only after the prayer's time ends; on time and late always (same rules as Raycast, 18 Oct). Labels everywhere, agreed 18 Oct: With jamaat, On time, Late, Made up (qaza), Missed; toast "{prayer} marked made up (qaza)" | | 6-8 h |
 | 5 | Settings, Locations, Calculation and per-prayer rules, Jamaat editor, Hijri settings, onboarding | | 8-10 h |
 | 6 | Widgets: Android AppWidgetProviders via home_widget; iOS WidgetKit later | | 4-6 h |
 | 7 | Drive sync (drive.appdata, one file per device) and automation hooks (MARK / MARKED / TIMES, app links) | Data model done | 6-8 h |
