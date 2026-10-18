@@ -343,4 +343,206 @@ class LEn extends L {
   @override
   String get remindersEmpty =>
       'Add a reminder timed from a prayer, like leaving 10 minutes before jamaat.';
+
+  @override
+  String alertTimeFor(Object prayer) {
+    return 'Time for $prayer';
+  }
+
+  @override
+  String alertStartedAt(Object prayer, Object time) {
+    return '$prayer, $time';
+  }
+
+  @override
+  String alertJamaatAtIn(Object time, Object duration) {
+    return 'Jamaat $time · in $duration';
+  }
+
+  @override
+  String alertHeadsUpTitle(Object prayer, Object duration) {
+    return '$prayer jamaat in $duration';
+  }
+
+  @override
+  String alertHeadsUpText(Object jamaat, Object from, Object to) {
+    return 'Jamaat $jamaat. Phone goes silent $from to $to; starred contacts still ring.';
+  }
+
+  @override
+  String alertHeadsUpTextNoSilent(Object jamaat) {
+    return 'Jamaat $jamaat.';
+  }
+
+  @override
+  String alertKhutbahTitle(Object duration) {
+    return 'Jumu\'ah khutbah in $duration';
+  }
+
+  @override
+  String alertKhutbahText(Object khutbah, Object jamaat) {
+    return 'Khutbah $khutbah, jamaat $jamaat.';
+  }
+
+  @override
+  String alertSilentFor(Object prayer, Object from, Object to) {
+    return 'Silent for $prayer jamaat, $from to $to';
+  }
+
+  @override
+  String alertDidYouPray(Object prayer) {
+    return 'Did you pray $prayer?';
+  }
+
+  @override
+  String alertDidYouPrayText(Object preferred, Object prayer, Object end) {
+    return 'Sound is back on. Preferred until $preferred; $prayer ends at $end.';
+  }
+
+  @override
+  String alertDidYouPrayTextNoPref(Object prayer, Object end) {
+    return 'Sound is back on. $prayer ends at $end.';
+  }
+
+  @override
+  String alertEndingSoon(Object prayer) {
+    return '$prayer ending soon';
+  }
+
+  @override
+  String alertEndingSoonText(Object time) {
+    return 'Not marked yet. Counts as late after $time.';
+  }
+
+  @override
+  String barJamaatTitle(Object prayer, Object time) {
+    return '$prayer jamaat $time';
+  }
+
+  @override
+  String barJamaatText(Object jamaat, Object from, Object to) {
+    return 'Jamaat $jamaat. Silent $from to $to.';
+  }
+
+  @override
+  String barNowTitle(Object prayer) {
+    return '$prayer now';
+  }
+
+  @override
+  String barNowText(Object preferred, Object end) {
+    return 'Preferred until $preferred. Ends $end.';
+  }
+
+  @override
+  String barNowTextNoPref(Object end) {
+    return 'Ends $end.';
+  }
+
+  @override
+  String barDisliked(Object prayer) {
+    return '$prayer, preferred time over';
+  }
+
+  @override
+  String barNotMarkedEnds(Object prayer, Object end) {
+    return 'Not marked yet. $prayer ends at $end.';
+  }
+
+  @override
+  String barNext(Object prayer, Object time) {
+    return 'Next: $prayer $time';
+  }
+
+  @override
+  String barMarked(Object prayer, Object status, Object jamaat) {
+    return '$prayer: $status. Jamaat $jamaat.';
+  }
+
+  @override
+  String barMarkedNoJamaat(Object prayer, Object status) {
+    return '$prayer: $status.';
+  }
+
+  @override
+  String get chipToJamaat => 'to jamaat';
+
+  @override
+  String chipEnds(Object prayer) {
+    return '$prayer ends';
+  }
+
+  @override
+  String chipTo(Object prayer) {
+    return 'to $prayer';
+  }
+
+  @override
+  String get adhanPlaying => 'Adhan playing';
+
+  @override
+  String get flipHint => 'Or turn the phone face down to stop';
+
+  @override
+  String get actionSnooze => 'Snooze 5 min';
+
+  @override
+  String get actionSkipSilence => 'Skip silence today';
+
+  @override
+  String get actionWithJamaat => 'With jamaat';
+
+  @override
+  String get actionOnTime => 'On time';
+
+  @override
+  String get actionNotYet => 'Not yet';
+
+  @override
+  String get actionPrayed => 'Prayed';
+
+  @override
+  String get actionPrayedLate => 'Prayed late';
+
+  @override
+  String get actionStop => 'Stop adhan';
+
+  @override
+  String get actionAlreadyPrayed => 'Already prayed';
+
+  @override
+  String get actionQibla => 'Qibla';
+
+  @override
+  String get actionOpenToday => 'Open Today';
+
+  @override
+  String get statusJamaat => 'With jamaat';
+
+  @override
+  String get statusOnTime => 'On time';
+
+  @override
+  String get statusLate => 'Late';
+
+  @override
+  String get statusMissed => 'Missed';
+
+  @override
+  String get statusMadeUp => 'Made up (qaza)';
+
+  @override
+  String get channelAdhan => 'Adhan';
+
+  @override
+  String get channelHeadsUp => 'Jamaat heads-up';
+
+  @override
+  String get channelPrompts => 'Did you pray and ending soon';
+
+  @override
+  String get channelBar => 'Prayer notification';
+
+  @override
+  String get channelSilent => 'Auto-silent';
 }

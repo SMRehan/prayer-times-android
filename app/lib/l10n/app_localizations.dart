@@ -612,6 +612,306 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Add a reminder timed from a prayer, like leaving 10 minutes before jamaat.'**
   String get remindersEmpty;
+
+  /// No description provided for @alertTimeFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Time for {prayer}'**
+  String alertTimeFor(Object prayer);
+
+  /// No description provided for @alertStartedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'{prayer}, {time}'**
+  String alertStartedAt(Object prayer, Object time);
+
+  /// No description provided for @alertJamaatAtIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Jamaat {time} · in {duration}'**
+  String alertJamaatAtIn(Object time, Object duration);
+
+  /// No description provided for @alertHeadsUpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{prayer} jamaat in {duration}'**
+  String alertHeadsUpTitle(Object prayer, Object duration);
+
+  /// No description provided for @alertHeadsUpText.
+  ///
+  /// In en, this message translates to:
+  /// **'Jamaat {jamaat}. Phone goes silent {from} to {to}; starred contacts still ring.'**
+  String alertHeadsUpText(Object jamaat, Object from, Object to);
+
+  /// No description provided for @alertHeadsUpTextNoSilent.
+  ///
+  /// In en, this message translates to:
+  /// **'Jamaat {jamaat}.'**
+  String alertHeadsUpTextNoSilent(Object jamaat);
+
+  /// No description provided for @alertKhutbahTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Jumu\'ah khutbah in {duration}'**
+  String alertKhutbahTitle(Object duration);
+
+  /// No description provided for @alertKhutbahText.
+  ///
+  /// In en, this message translates to:
+  /// **'Khutbah {khutbah}, jamaat {jamaat}.'**
+  String alertKhutbahText(Object khutbah, Object jamaat);
+
+  /// No description provided for @alertSilentFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Silent for {prayer} jamaat, {from} to {to}'**
+  String alertSilentFor(Object prayer, Object from, Object to);
+
+  /// No description provided for @alertDidYouPray.
+  ///
+  /// In en, this message translates to:
+  /// **'Did you pray {prayer}?'**
+  String alertDidYouPray(Object prayer);
+
+  /// No description provided for @alertDidYouPrayText.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound is back on. Preferred until {preferred}; {prayer} ends at {end}.'**
+  String alertDidYouPrayText(Object preferred, Object prayer, Object end);
+
+  /// No description provided for @alertDidYouPrayTextNoPref.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound is back on. {prayer} ends at {end}.'**
+  String alertDidYouPrayTextNoPref(Object prayer, Object end);
+
+  /// No description provided for @alertEndingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'{prayer} ending soon'**
+  String alertEndingSoon(Object prayer);
+
+  /// No description provided for @alertEndingSoonText.
+  ///
+  /// In en, this message translates to:
+  /// **'Not marked yet. Counts as late after {time}.'**
+  String alertEndingSoonText(Object time);
+
+  /// No description provided for @barJamaatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{prayer} jamaat {time}'**
+  String barJamaatTitle(Object prayer, Object time);
+
+  /// No description provided for @barJamaatText.
+  ///
+  /// In en, this message translates to:
+  /// **'Jamaat {jamaat}. Silent {from} to {to}.'**
+  String barJamaatText(Object jamaat, Object from, Object to);
+
+  /// No description provided for @barNowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{prayer} now'**
+  String barNowTitle(Object prayer);
+
+  /// No description provided for @barNowText.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferred until {preferred}. Ends {end}.'**
+  String barNowText(Object preferred, Object end);
+
+  /// No description provided for @barNowTextNoPref.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends {end}.'**
+  String barNowTextNoPref(Object end);
+
+  /// No description provided for @barDisliked.
+  ///
+  /// In en, this message translates to:
+  /// **'{prayer}, preferred time over'**
+  String barDisliked(Object prayer);
+
+  /// No description provided for @barNotMarkedEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'Not marked yet. {prayer} ends at {end}.'**
+  String barNotMarkedEnds(Object prayer, Object end);
+
+  /// No description provided for @barNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {prayer} {time}'**
+  String barNext(Object prayer, Object time);
+
+  /// No description provided for @barMarked.
+  ///
+  /// In en, this message translates to:
+  /// **'{prayer}: {status}. Jamaat {jamaat}.'**
+  String barMarked(Object prayer, Object status, Object jamaat);
+
+  /// No description provided for @barMarkedNoJamaat.
+  ///
+  /// In en, this message translates to:
+  /// **'{prayer}: {status}.'**
+  String barMarkedNoJamaat(Object prayer, Object status);
+
+  /// No description provided for @chipToJamaat.
+  ///
+  /// In en, this message translates to:
+  /// **'to jamaat'**
+  String get chipToJamaat;
+
+  /// No description provided for @chipEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'{prayer} ends'**
+  String chipEnds(Object prayer);
+
+  /// No description provided for @chipTo.
+  ///
+  /// In en, this message translates to:
+  /// **'to {prayer}'**
+  String chipTo(Object prayer);
+
+  /// No description provided for @adhanPlaying.
+  ///
+  /// In en, this message translates to:
+  /// **'Adhan playing'**
+  String get adhanPlaying;
+
+  /// No description provided for @flipHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Or turn the phone face down to stop'**
+  String get flipHint;
+
+  /// No description provided for @actionSnooze.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze 5 min'**
+  String get actionSnooze;
+
+  /// No description provided for @actionSkipSilence.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip silence today'**
+  String get actionSkipSilence;
+
+  /// No description provided for @actionWithJamaat.
+  ///
+  /// In en, this message translates to:
+  /// **'With jamaat'**
+  String get actionWithJamaat;
+
+  /// No description provided for @actionOnTime.
+  ///
+  /// In en, this message translates to:
+  /// **'On time'**
+  String get actionOnTime;
+
+  /// No description provided for @actionNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet'**
+  String get actionNotYet;
+
+  /// No description provided for @actionPrayed.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayed'**
+  String get actionPrayed;
+
+  /// No description provided for @actionPrayedLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayed late'**
+  String get actionPrayedLate;
+
+  /// No description provided for @actionStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop adhan'**
+  String get actionStop;
+
+  /// No description provided for @actionAlreadyPrayed.
+  ///
+  /// In en, this message translates to:
+  /// **'Already prayed'**
+  String get actionAlreadyPrayed;
+
+  /// No description provided for @actionQibla.
+  ///
+  /// In en, this message translates to:
+  /// **'Qibla'**
+  String get actionQibla;
+
+  /// No description provided for @actionOpenToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Today'**
+  String get actionOpenToday;
+
+  /// No description provided for @statusJamaat.
+  ///
+  /// In en, this message translates to:
+  /// **'With jamaat'**
+  String get statusJamaat;
+
+  /// No description provided for @statusOnTime.
+  ///
+  /// In en, this message translates to:
+  /// **'On time'**
+  String get statusOnTime;
+
+  /// No description provided for @statusLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Late'**
+  String get statusLate;
+
+  /// No description provided for @statusMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get statusMissed;
+
+  /// No description provided for @statusMadeUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Made up (qaza)'**
+  String get statusMadeUp;
+
+  /// No description provided for @channelAdhan.
+  ///
+  /// In en, this message translates to:
+  /// **'Adhan'**
+  String get channelAdhan;
+
+  /// No description provided for @channelHeadsUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Jamaat heads-up'**
+  String get channelHeadsUp;
+
+  /// No description provided for @channelPrompts.
+  ///
+  /// In en, this message translates to:
+  /// **'Did you pray and ending soon'**
+  String get channelPrompts;
+
+  /// No description provided for @channelBar.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer notification'**
+  String get channelBar;
+
+  /// No description provided for @channelSilent.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-silent'**
+  String get channelSilent;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

@@ -7,24 +7,69 @@
   "tabReminders": "Reminders",
   "tabMore": "More",
   "calendarOwed": "Calendar, {count, plural, =1{1 prayer} other{{count} prayers}} to make up",
-  "@calendarOwed": {"placeholders": {"count": {"type": "int"}}},
+  "@calendarOwed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "currentPrayer": "Current prayer",
   "nextPrayer": "Next prayer",
   "todaysTimes": "Today's times",
   "started": "Started {time}",
-  "@started": {"placeholders": {"time": {"type": "String"}}},
+  "@started": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "starts": "Starts {time}",
-  "@starts": {"placeholders": {"time": {"type": "String"}}},
+  "@starts": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "jamaat": "Jamaat",
   "jamaatIn": "Jamaat in {duration}",
-  "@jamaatIn": {"placeholders": {"duration": {"type": "String"}}},
+  "@jamaatIn": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
   "jamaatNow": "Jamaat now",
   "jamaatWas": "Jamaat was {time}",
-  "@jamaatWas": {"placeholders": {"time": {"type": "String"}}},
+  "@jamaatWas": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "minutes": "{m} min",
-  "@minutes": {"placeholders": {"m": {"type": "int"}}},
+  "@minutes": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
   "hoursMinutes": "{h} h {m} min",
-  "@hoursMinutes": {"placeholders": {"h": {"type": "int"}, "m": {"type": "int"}}},
+  "@hoursMinutes": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  },
   "adhanOn": "Adhan on",
   "adhanOff": "Adhan off",
   "adhanOnShort": "On",
@@ -32,23 +77,80 @@
   "adhanOnAria": "Adhan is on. Change in Notifications",
   "adhanOffAria": "Adhan is off. Change in Notifications",
   "silentWindow": "Silent {from} to {to}",
-  "@silentWindow": {"placeholders": {"from": {"type": "String"}, "to": {"type": "String"}}},
+  "@silentWindow": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
   "silentWindowShort": "{from} to {to}",
-  "@silentWindowShort": {"placeholders": {"from": {"type": "String"}, "to": {"type": "String"}}},
+  "@silentWindowShort": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
   "silentOff": "Silent off",
   "silentOnAria": "Auto-silent is on, {from} to {to}. Change in Auto-silent",
-  "@silentOnAria": {"placeholders": {"from": {"type": "String"}, "to": {"type": "String"}}},
+  "@silentOnAria": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
   "silentOffAria": "Auto-silent is off. Change in Auto-silent",
   "markPrayed": "Mark {prayer} prayed",
-  "@markPrayed": {"placeholders": {"prayer": {"type": "String"}}},
+  "@markPrayed": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
   "markedJamaat": "{prayer} with jamaat. 27 times the reward",
-  "@markedJamaat": {"placeholders": {"prayer": {"type": "String"}}},
+  "@markedJamaat": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
   "markedOnTime": "{prayer} prayed on time",
-  "@markedOnTime": {"placeholders": {"prayer": {"type": "String"}}},
+  "@markedOnTime": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
   "markedLate": "{prayer} marked late",
-  "@markedLate": {"placeholders": {"prayer": {"type": "String"}}},
+  "@markedLate": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
   "undoMark": "Undo {prayer}",
-  "@undoMark": {"placeholders": {"prayer": {"type": "String"}}},
+  "@undoMark": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
   "colPrayer": "Prayer",
   "colStart": "Start",
   "colJamaat": "Jamaat",
@@ -59,21 +161,78 @@
   "onTimeUntil": "On time until",
   "ends": "Ends",
   "endsAt": "Ends {time}",
-  "@endsAt": {"placeholders": {"time": {"type": "String"}}},
+  "@endsAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "preferredUntilAt": "Preferred until {time}",
-  "@preferredUntilAt": {"placeholders": {"time": {"type": "String"}}},
+  "@preferredUntilAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "jamaatAt": "Jamaat {time}",
-  "@jamaatAt": {"placeholders": {"time": {"type": "String"}}},
+  "@jamaatAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "dislikedEndsIn": "Disliked · ends in {duration}",
-  "@dislikedEndsIn": {"placeholders": {"duration": {"type": "String"}}},
+  "@dislikedEndsIn": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
   "endingSoon": "Ending soon · {duration} left",
-  "@endingSoon": {"placeholders": {"duration": {"type": "String"}}},
+  "@endingSoon": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
   "phaseAria": "{prayer} is preferred until {pref}, then disliked, and ends at {end}",
-  "@phaseAria": {"placeholders": {"prayer": {"type": "String"}, "pref": {"type": "String"}, "end": {"type": "String"}}},
+  "@phaseAria": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      },
+      "pref": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
   "phaseAriaNoPref": "{prayer} ends at {end}",
-  "@phaseAriaNoPref": {"placeholders": {"prayer": {"type": "String"}, "end": {"type": "String"}}},
+  "@phaseAriaNoPref": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
   "toSunset": "{duration} to sunset",
-  "@toSunset": {"placeholders": {"duration": {"type": "String"}}},
+  "@toSunset": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
   "sunsetNow": "Sunset now",
   "afterSunset": "After sunset",
   "sunAndMoon": "Sun and moon",
@@ -82,17 +241,47 @@
   "pickDate": "Choose a date",
   "backToday": "Today",
   "inDays": "{n, plural, =1{tomorrow} other{in {n} days}}",
-  "@inDays": {"placeholders": {"n": {"type": "int"}}},
+  "@inDays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "daysAgo": "{n, plural, =1{yesterday} other{{n} days ago}}",
-  "@daysAgo": {"placeholders": {"n": {"type": "int"}}},
+  "@daysAgo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "expected": "{date}, expected",
-  "@expected": {"placeholders": {"date": {"type": "String"}}},
+  "@expected": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "noReminders": "No reminders yet",
   "allReminders": "All reminders",
   "chooseCity": "{city}. Change location",
-  "@chooseCity": {"placeholders": {"city": {"type": "String"}}},
+  "@chooseCity": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
   "comingIn": "Coming in milestone {n}",
-  "@comingIn": {"placeholders": {"n": {"type": "int"}}},
+  "@comingIn": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "appearance": "Appearance",
   "theme": "Theme",
   "prayerTimeRules": "Prayer time rules",
@@ -112,7 +301,161 @@
   "schoolHanbali": "Hanbali",
   "schoolJafari": "Ja'fari (Shia)",
   "qiblaEmpty": "The compass comes in milestone 5. Qibla from {city}: {bearing}° from north.",
-  "@qiblaEmpty": {"placeholders": {"city": {"type": "String"}, "bearing": {"type": "String"}}},
+  "@qiblaEmpty": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      },
+      "bearing": {
+        "type": "String"
+      }
+    }
+  },
   "calendarEmpty": "Mark a prayer on Today and it shows here.",
-  "remindersEmpty": "Add a reminder timed from a prayer, like leaving 10 minutes before jamaat."
+  "remindersEmpty": "Add a reminder timed from a prayer, like leaving 10 minutes before jamaat.",
+  "alertTimeFor": "Time for {prayer}",
+  "alertStartedAt": "{prayer}, {time}",
+  "@alertStartedAt": {
+    "placeholders": {
+      "prayer": {},
+      "time": {}
+    }
+  },
+  "alertJamaatAtIn": "Jamaat {time} · in {duration}",
+  "@alertJamaatAtIn": {
+    "placeholders": {
+      "time": {},
+      "duration": {}
+    }
+  },
+  "alertHeadsUpTitle": "{prayer} jamaat in {duration}",
+  "@alertHeadsUpTitle": {
+    "placeholders": {
+      "prayer": {},
+      "duration": {}
+    }
+  },
+  "alertHeadsUpText": "Jamaat {jamaat}. Phone goes silent {from} to {to}; starred contacts still ring.",
+  "@alertHeadsUpText": {
+    "placeholders": {
+      "jamaat": {},
+      "from": {},
+      "to": {}
+    }
+  },
+  "alertHeadsUpTextNoSilent": "Jamaat {jamaat}.",
+  "alertKhutbahTitle": "Jumu'ah khutbah in {duration}",
+  "alertKhutbahText": "Khutbah {khutbah}, jamaat {jamaat}.",
+  "@alertKhutbahText": {
+    "placeholders": {
+      "khutbah": {},
+      "jamaat": {}
+    }
+  },
+  "alertSilentFor": "Silent for {prayer} jamaat, {from} to {to}",
+  "@alertSilentFor": {
+    "placeholders": {
+      "prayer": {},
+      "from": {},
+      "to": {}
+    }
+  },
+  "alertDidYouPray": "Did you pray {prayer}?",
+  "alertDidYouPrayText": "Sound is back on. Preferred until {preferred}; {prayer} ends at {end}.",
+  "@alertDidYouPrayText": {
+    "placeholders": {
+      "preferred": {},
+      "prayer": {},
+      "end": {}
+    }
+  },
+  "alertDidYouPrayTextNoPref": "Sound is back on. {prayer} ends at {end}.",
+  "@alertDidYouPrayTextNoPref": {
+    "placeholders": {
+      "prayer": {},
+      "end": {}
+    }
+  },
+  "alertEndingSoon": "{prayer} ending soon",
+  "alertEndingSoonText": "Not marked yet. Counts as late after {time}.",
+  "barJamaatTitle": "{prayer} jamaat {time}",
+  "@barJamaatTitle": {
+    "placeholders": {
+      "prayer": {},
+      "time": {}
+    }
+  },
+  "barJamaatText": "Jamaat {jamaat}. Silent {from} to {to}.",
+  "@barJamaatText": {
+    "placeholders": {
+      "jamaat": {},
+      "from": {},
+      "to": {}
+    }
+  },
+  "barNowTitle": "{prayer} now",
+  "barNowText": "Preferred until {preferred}. Ends {end}.",
+  "@barNowText": {
+    "placeholders": {
+      "preferred": {},
+      "end": {}
+    }
+  },
+  "barNowTextNoPref": "Ends {end}.",
+  "barDisliked": "{prayer}, preferred time over",
+  "barNotMarkedEnds": "Not marked yet. {prayer} ends at {end}.",
+  "@barNotMarkedEnds": {
+    "placeholders": {
+      "prayer": {},
+      "end": {}
+    }
+  },
+  "barNext": "Next: {prayer} {time}",
+  "@barNext": {
+    "placeholders": {
+      "prayer": {},
+      "time": {}
+    }
+  },
+  "barMarked": "{prayer}: {status}. Jamaat {jamaat}.",
+  "@barMarked": {
+    "placeholders": {
+      "prayer": {},
+      "status": {},
+      "jamaat": {}
+    }
+  },
+  "barMarkedNoJamaat": "{prayer}: {status}.",
+  "@barMarkedNoJamaat": {
+    "placeholders": {
+      "prayer": {},
+      "status": {}
+    }
+  },
+  "chipToJamaat": "to jamaat",
+  "chipEnds": "{prayer} ends",
+  "chipTo": "to {prayer}",
+  "adhanPlaying": "Adhan playing",
+  "flipHint": "Or turn the phone face down to stop",
+  "actionSnooze": "Snooze 5 min",
+  "actionSkipSilence": "Skip silence today",
+  "actionWithJamaat": "With jamaat",
+  "actionOnTime": "On time",
+  "actionNotYet": "Not yet",
+  "actionPrayed": "Prayed",
+  "actionPrayedLate": "Prayed late",
+  "actionStop": "Stop adhan",
+  "actionAlreadyPrayed": "Already prayed",
+  "actionQibla": "Qibla",
+  "actionOpenToday": "Open Today",
+  "statusJamaat": "With jamaat",
+  "statusOnTime": "On time",
+  "statusLate": "Late",
+  "statusMissed": "Missed",
+  "statusMadeUp": "Made up (qaza)",
+  "channelAdhan": "Adhan",
+  "channelHeadsUp": "Jamaat heads-up",
+  "channelPrompts": "Did you pray and ending soon",
+  "channelBar": "Prayer notification",
+  "channelSilent": "Auto-silent"
 }

@@ -337,4 +337,206 @@ class LUr extends L {
   @override
   String get remindersEmpty =>
       'کسی نماز سے جڑی یاد دہانی شامل کریں، جیسے جماعت سے 10 منٹ پہلے نکلنا۔';
+
+  @override
+  String alertTimeFor(Object prayer) {
+    return '$prayer کا وقت';
+  }
+
+  @override
+  String alertStartedAt(Object prayer, Object time) {
+    return '$prayer، $time';
+  }
+
+  @override
+  String alertJamaatAtIn(Object time, Object duration) {
+    return 'جماعت $time · $duration میں';
+  }
+
+  @override
+  String alertHeadsUpTitle(Object prayer, Object duration) {
+    return '$prayer کی جماعت $duration میں';
+  }
+
+  @override
+  String alertHeadsUpText(Object jamaat, Object from, Object to) {
+    return 'جماعت $jamaat۔ فون $from تا $to خاموش رہے گا؛ ستارہ والے رابطے پھر بھی بجیں گے۔';
+  }
+
+  @override
+  String alertHeadsUpTextNoSilent(Object jamaat) {
+    return 'جماعت $jamaat۔';
+  }
+
+  @override
+  String alertKhutbahTitle(Object duration) {
+    return 'جمعہ کا خطبہ $duration میں';
+  }
+
+  @override
+  String alertKhutbahText(Object khutbah, Object jamaat) {
+    return 'خطبہ $khutbah، جماعت $jamaat۔';
+  }
+
+  @override
+  String alertSilentFor(Object prayer, Object from, Object to) {
+    return '$prayer کی جماعت کے لیے خاموش، $from تا $to';
+  }
+
+  @override
+  String alertDidYouPray(Object prayer) {
+    return 'کیا آپ نے $prayer پڑھ لی؟';
+  }
+
+  @override
+  String alertDidYouPrayText(Object preferred, Object prayer, Object end) {
+    return 'آواز واپس آ گئی۔ افضل وقت $preferred تک؛ $prayer $end پر ختم۔';
+  }
+
+  @override
+  String alertDidYouPrayTextNoPref(Object prayer, Object end) {
+    return 'آواز واپس آ گئی۔ $prayer $end پر ختم۔';
+  }
+
+  @override
+  String alertEndingSoon(Object prayer) {
+    return '$prayer کا وقت ختم ہونے کو ہے';
+  }
+
+  @override
+  String alertEndingSoonText(Object time) {
+    return 'ابھی نشان نہیں لگا۔ $time کے بعد قضا شمار ہو گی۔';
+  }
+
+  @override
+  String barJamaatTitle(Object prayer, Object time) {
+    return '$prayer کی جماعت $time';
+  }
+
+  @override
+  String barJamaatText(Object jamaat, Object from, Object to) {
+    return 'جماعت $jamaat۔ خاموش $from تا $to۔';
+  }
+
+  @override
+  String barNowTitle(Object prayer) {
+    return '$prayer کا وقت';
+  }
+
+  @override
+  String barNowText(Object preferred, Object end) {
+    return 'افضل وقت $preferred تک۔ ختم $end۔';
+  }
+
+  @override
+  String barNowTextNoPref(Object end) {
+    return 'ختم $end۔';
+  }
+
+  @override
+  String barDisliked(Object prayer) {
+    return '$prayer، افضل وقت گزر گیا';
+  }
+
+  @override
+  String barNotMarkedEnds(Object prayer, Object end) {
+    return 'ابھی نشان نہیں لگا۔ $prayer $end پر ختم۔';
+  }
+
+  @override
+  String barNext(Object prayer, Object time) {
+    return 'اگلی: $prayer $time';
+  }
+
+  @override
+  String barMarked(Object prayer, Object status, Object jamaat) {
+    return '$prayer: $status۔ جماعت $jamaat۔';
+  }
+
+  @override
+  String barMarkedNoJamaat(Object prayer, Object status) {
+    return '$prayer: $status۔';
+  }
+
+  @override
+  String get chipToJamaat => 'جماعت تک';
+
+  @override
+  String chipEnds(Object prayer) {
+    return '$prayer ختم';
+  }
+
+  @override
+  String chipTo(Object prayer) {
+    return '$prayer تک';
+  }
+
+  @override
+  String get adhanPlaying => 'اذان ہو رہی ہے';
+
+  @override
+  String get flipHint => 'یا روکنے کے لیے فون الٹا رکھ دیں';
+
+  @override
+  String get actionSnooze => '5 منٹ بعد';
+
+  @override
+  String get actionSkipSilence => 'آج خاموشی نہیں';
+
+  @override
+  String get actionWithJamaat => 'جماعت کے ساتھ';
+
+  @override
+  String get actionOnTime => 'وقت پر';
+
+  @override
+  String get actionNotYet => 'ابھی نہیں';
+
+  @override
+  String get actionPrayed => 'پڑھ لی';
+
+  @override
+  String get actionPrayedLate => 'دیر سے پڑھی';
+
+  @override
+  String get actionStop => 'اذان بند کریں';
+
+  @override
+  String get actionAlreadyPrayed => 'پڑھ چکا ہوں';
+
+  @override
+  String get actionQibla => 'قبلہ';
+
+  @override
+  String get actionOpenToday => 'آج کھولیں';
+
+  @override
+  String get statusJamaat => 'جماعت کے ساتھ';
+
+  @override
+  String get statusOnTime => 'وقت پر';
+
+  @override
+  String get statusLate => 'دیر سے';
+
+  @override
+  String get statusMissed => 'چھوٹ گئی';
+
+  @override
+  String get statusMadeUp => 'قضا ادا کی';
+
+  @override
+  String get channelAdhan => 'اذان';
+
+  @override
+  String get channelHeadsUp => 'جماعت کی یاد دہانی';
+
+  @override
+  String get channelPrompts => 'کیا پڑھ لی اور وقت ختم';
+
+  @override
+  String get channelBar => 'نماز کی اطلاع';
+
+  @override
+  String get channelSilent => 'خودکار خاموشی';
 }
