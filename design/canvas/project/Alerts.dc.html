@@ -14,18 +14,18 @@
 body{margin:0}
 </style>
 </helmet>
-<div style="width: 820px; height: 844px; display: flex; gap: 40px; background: oklch(93% 0.01 170); font-family: 'IBM Plex Sans', sans-serif">
+<div style="width: 820px; height: 844px; display: flex; gap: 40px; background: {{ c.board }}; font-family: 'IBM Plex Sans', sans-serif">
 
-  <section aria-label="Lock screen at 3:45 PM, before jamaat" style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; padding: 72px 16px 24px; background: oklch(23% 0.025 175); color: oklch(96% 0.006 170)">
+  <section aria-label="Lock screen at 3:45 PM, before jamaat" style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; padding: 72px 16px 24px; background: {{ c.lock }}; color: oklch(96% 0.006 170)">
     <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding-bottom: 32px">
       <span style="font-size: 72px; font-weight: 300; line-height: 1; font-variant-numeric: tabular-nums">3:45</span>
       <span style="font-size: 15px; color: oklch(85% 0.015 170)">Friday 9 October</span>
     </div>
 
-    <article aria-label="Asr jamaat heads-up" style="display: flex; flex-direction: column; gap: 8px; padding: 16px 16px 8px; border-radius: 24px; background: oklch(96% 0.006 170); color: oklch(24% 0.02 175)">
-      <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: oklch(43% 0.02 175)">
-        <span style="display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 11px; background: oklch(33% 0.035 175)">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="oklch(97% 0.008 170)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V11a7 7 0 0 1 14 0v10M3 21h18M12 4V2"/></svg>
+    <article aria-label="Asr jamaat heads-up" style="display: flex; flex-direction: column; gap: 8px; padding: 16px 16px 8px; border-radius: 24px; background: {{ c.card }}; color: {{ c.ink }}">
+      <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: {{ c.ink2 }}">
+        <span style="display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 11px; background: {{ c.btn }}">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="{{ c.onBtn }}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V11a7 7 0 0 1 14 0v10M3 21h18M12 4V2"/></svg>
         </span>
         <span>Prayer times, now</span>
       </div>
@@ -33,10 +33,10 @@ body{margin:0}
         <span lang="ur" dir="rtl" style="font-family: 'Noto Nastaliq Urdu', serif; font-size: 22px; line-height: 2; font-weight: 600">عصر</span>
         <span style="font-size: 17px; font-weight: 600">Jamaat in 10 min</span>
       </div>
-      <p style="margin: 0; font-size: 14px; line-height: 1.45; color: oklch(40% 0.02 175)">Jamaat 3:55 PM. Phone goes silent 3:53 to 4:10; starred contacts still ring.</p>
+      <p style="margin: 0; font-size: 14px; line-height: 1.45; color: {{ c.ink2 }}">Jamaat 3:55 PM. Phone goes silent 3:53 to 4:10; starred contacts still ring.</p>
       <div style="display: flex; gap: 4px">
-        <button style="min-height: 48px; padding: 0 12px; border: none; border-radius: 12px; background: none; color: oklch(30% 0.035 175); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Snooze 5 min</button>
-        <button style="min-height: 48px; padding: 0 12px; border: none; border-radius: 12px; background: none; color: oklch(30% 0.035 175); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Skip silence today</button>
+        <button style="min-height: 48px; padding: 0 12px; border: none; border-radius: 12px; background: none; color: {{ c.action }}; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Snooze 5 min</button>
+        <button style="min-height: 48px; padding: 0 12px; border: none; border-radius: 12px; background: none; color: {{ c.action }}; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Skip silence today</button>
       </div>
     </article>
 
@@ -47,16 +47,16 @@ body{margin:0}
     </article>
   </section>
 
-  <section aria-label="Lock screen at 4:10 PM, after the silent window" style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; padding: 72px 16px 24px; background: oklch(23% 0.025 175); color: oklch(96% 0.006 170)">
+  <section aria-label="Lock screen at 4:10 PM, after the silent window" style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; padding: 72px 16px 24px; background: {{ c.lock }}; color: oklch(96% 0.006 170)">
     <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding-bottom: 32px">
       <span style="font-size: 72px; font-weight: 300; line-height: 1; font-variant-numeric: tabular-nums">4:10</span>
       <span style="font-size: 15px; color: oklch(85% 0.015 170)">Friday 9 October</span>
     </div>
 
-    <article aria-label="Did you pray Asr" style="display: flex; flex-direction: column; gap: 8px; padding: 16px 16px 8px; border-radius: 24px; background: oklch(96% 0.006 170); color: oklch(24% 0.02 175)">
-      <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: oklch(43% 0.02 175)">
-        <span style="display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 11px; background: oklch(33% 0.035 175)">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="oklch(97% 0.008 170)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V11a7 7 0 0 1 14 0v10M3 21h18M12 4V2"/></svg>
+    <article aria-label="Did you pray Asr" style="display: flex; flex-direction: column; gap: 8px; padding: 16px 16px 8px; border-radius: 24px; background: {{ c.card }}; color: {{ c.ink }}">
+      <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: {{ c.ink2 }}">
+        <span style="display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 11px; background: {{ c.btn }}">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="{{ c.onBtn }}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V11a7 7 0 0 1 14 0v10M3 21h18M12 4V2"/></svg>
         </span>
         <span>Prayer times, now</span>
       </div>
@@ -64,11 +64,11 @@ body{margin:0}
         <span lang="ur" dir="rtl" style="font-family: 'Noto Nastaliq Urdu', serif; font-size: 22px; line-height: 2; font-weight: 600">عصر</span>
         <span style="font-size: 17px; font-weight: 600">Did you pray Asr?</span>
       </div>
-      <p style="margin: 0; font-size: 14px; line-height: 1.45; color: oklch(40% 0.02 175)">Sound is back on. Preferred until 4:32 PM; Asr ends at 6:11 PM.</p>
+      <p style="margin: 0; font-size: 14px; line-height: 1.45; color: {{ c.ink2 }}">Sound is back on. Preferred until 4:32 PM; Asr ends at 6:11 PM.</p>
       <div style="display: flex; gap: 4px">
-        <button style="min-height: 48px; padding: 0 12px; border: none; border-radius: 12px; background: oklch(33% 0.035 175); color: oklch(97% 0.008 170); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">With jamaat</button>
-        <button style="min-height: 48px; padding: 0 12px; border: none; border-radius: 12px; background: none; color: oklch(30% 0.035 175); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">On time</button>
-        <button style="min-height: 48px; padding: 0 12px; border: none; border-radius: 12px; background: none; color: oklch(30% 0.035 175); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Not yet</button>
+        <button style="min-height: 48px; padding: 0 12px; border: none; border-radius: 12px; background: {{ c.btn }}; color: {{ c.onBtn }}; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">With jamaat</button>
+        <button style="min-height: 48px; padding: 0 12px; border: none; border-radius: 12px; background: none; color: {{ c.action }}; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">On time</button>
+        <button style="min-height: 48px; padding: 0 12px; border: none; border-radius: 12px; background: none; color: {{ c.action }}; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Not yet</button>
       </div>
     </article>
 
@@ -79,10 +79,15 @@ body{margin:0}
   </section>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":820,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":820,"height":844}}'>
 class Component extends DCLogic {
   renderVals() {
-    return {};
+    // Notification cards follow the phone's light or dark mode; the lock screen is dark either way.
+    const C = {
+      light: { board: 'oklch(93% 0.01 170)', lock: 'oklch(23% 0.025 175)', card: 'oklch(96% 0.006 170)', ink: 'oklch(24% 0.02 175)', ink2: 'oklch(43% 0.02 175)', btn: 'oklch(33% 0.035 175)', onBtn: 'oklch(97% 0.008 170)', action: 'oklch(30% 0.035 175)' },
+      dark: { board: 'oklch(16% 0.01 175)', lock: 'oklch(17% 0.015 175)', card: 'oklch(27% 0.016 175)', ink: 'oklch(93% 0.008 170)', ink2: 'oklch(78% 0.015 170)', btn: 'oklch(74% 0.09 165)', onBtn: 'oklch(20% 0.02 175)', action: 'oklch(82% 0.08 165)' }
+    };
+    return { c: C[this.props.theme ?? 'light'] || C.light };
   }
 }
 </script>

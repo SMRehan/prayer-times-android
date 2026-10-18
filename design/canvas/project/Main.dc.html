@@ -16,9 +16,10 @@ body{margin:0}
 </helmet>
 <div dir="{{ dir }}" lang="{{ lang }}" style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: {{ t.bg }}; color: {{ t.ink }}; font-family: 'IBM Plex Sans', sans-serif; overflow: hidden">
 
+  <div style="flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-y: {{ lay.outerY }}">
   <section aria-label="{{ s.current }}" style="flex-shrink: 0; display: flex; flex-direction: column; gap: 12px; padding: 8px 20px 20px; background: {{ t.brand }}; color: {{ t.onBrand }}; border-radius: 0 0 28px 28px">
-    <div style="display: flex; align-items: center; gap: 12px">
-      <a href="Locations.dc.html" style="flex: 1; min-width: 0; min-height: 48px; display: flex; align-items: center; gap: 6px; color: inherit; text-decoration: none; font-family: {{ uiFont }}; font-size: {{ fs.city }}; line-height: {{ uiLh }}; font-weight: 500">
+    <div style="display: flex; flex-wrap: {{ lay.headWrap }}; align-items: center; gap: 0 12px">
+      <a href="Locations.dc.html" style="flex: {{ lay.cityFlex }}; min-width: 0; min-height: 48px; display: flex; align-items: center; gap: 6px; color: inherit; text-decoration: none; font-family: {{ uiFont }}; font-size: {{ fs.city }}; line-height: {{ uiLh }}; font-weight: 500">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
         <span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ d.city }}</span>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex-shrink: 0"><path d="M6 9l6 6 6-6"/></svg>
@@ -38,11 +39,13 @@ body{margin:0}
     </div>
 
     <sc-if value="{{ isFuture }}" hint-placeholder-val="{{ false }}">
-      <div style="display: flex; flex-direction: column; gap: 4px">
-        <span style="font-family: {{ uiFont }}; font-size: {{ fs.futureTitle }}; line-height: {{ uiLhTight }}; font-weight: 600; letter-spacing: -0.01em">{{ d.longDay }}</span>
-        <span style="font-family: {{ uiFont }}; font-size: {{ fs.sub }}; line-height: {{ uiLh }}; color: {{ t.onBrand2 }}">{{ d.futureNote }}</span>
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px">
+        <div style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 4px">
+          <span style="font-family: {{ uiFont }}; font-size: {{ fs.futureTitle }}; line-height: {{ uiLhTight }}; font-weight: 600; letter-spacing: -0.01em">{{ d.longDay }}</span>
+          <span style="font-family: {{ uiFont }}; font-size: {{ fs.sub }}; line-height: {{ uiLh }}; color: {{ t.onBrand2 }}">{{ d.futureNote }}</span>
+        </div>
+        <a href="Main.dc.html" style="flex-shrink: 0; display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 16px; border-radius: 16px; background: {{ t.btnBg }}; color: {{ t.btnInk }}; font-family: {{ uiFont }}; font-size: {{ fs.btn }}; line-height: {{ uiLh }}; font-weight: 600; text-decoration: none">{{ s.backToday }}</a>
       </div>
-      <a href="Main.dc.html" style="display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 8px 16px; border-radius: 16px; background: {{ t.btnBg }}; color: {{ t.btnInk }}; font-family: {{ uiFont }}; font-size: {{ fs.btn }}; line-height: {{ uiLh }}; font-weight: 600; text-decoration: none">{{ s.backToday }}</a>
     </sc-if>
     <sc-if value="{{ isToday }}" hint-placeholder-val="{{ true }}">
     <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 12px">
@@ -71,12 +74,13 @@ body{margin:0}
         <span style="position: absolute; top: -4px; inset-inline-start: {{ ph.now }}; width: 4px; height: 14px; margin-inline-start: -2px; border-radius: 2px; background: {{ t.onBrand }}; box-shadow: 0 0 0 2px {{ t.brand }}"></span>
       </span>
       <span style="display: flex; justify-content: space-between; gap: 8px; font-family: {{ uiFont }}; font-size: {{ fs.label }}; line-height: {{ uiLh }}; color: {{ t.onBrand2 }}">
-        <span>{{ ph.left }}</span><span>{{ ph.right }}</span>
+        <span>{{ ph.leftLabel }} <bdi dir="ltr" style="white-space: nowrap">{{ ph.leftTime }}</bdi></span><span style="text-align: end">{{ ph.rightLabel }} <bdi dir="ltr" style="white-space: nowrap">{{ ph.rightTime }}</bdi></span>
       </span>
       <sc-if value="{{ ph.disliked }}" hint-placeholder-val="{{ false }}">
         <span style="align-self: flex-start; padding: 2px 10px; border-radius: 999px; background: {{ t.signal }}; color: {{ t.onSignal }}; font-family: {{ uiFont }}; font-size: {{ fs.label }}; line-height: {{ uiLh }}; font-weight: 600">{{ ph.dislikedText }}</span>
       </sc-if>
     </div>
+    <sc-if value="{{ lay.showArc }}" hint-placeholder-val="{{ true }}">
     <a href="Sky.dc.html" aria-label="{{ s.skyLabel }}" style="display: flex; flex-direction: column; gap: 2px; color: inherit; text-decoration: none">
       <svg viewBox="0 0 350 40" width="100%" height="40" aria-hidden="true" style="display: block; overflow: visible">
         <line x1="0" y1="34" x2="350" y2="34" stroke="{{ t.track }}" stroke-width="1" stroke-dasharray="2 4"/>
@@ -86,14 +90,20 @@ body{margin:0}
         <circle cx="{{ arc.asrX }}" cy="{{ arc.asrY }}" r="3" fill="{{ t.onBrand2 }}"/>
         <circle cx="{{ arc.sunX }}" cy="{{ arc.sunY }}" r="7" fill="{{ t.signal }}" stroke="{{ t.brand }}" stroke-width="2"/>
       </svg>
-      <span style="display: flex; justify-content: space-between; font-size: {{ fs.label }}; color: {{ t.onBrand2 }}; font-variant-numeric: tabular-nums"><bdi dir="ltr">{{ arc.rise }}</bdi><span>{{ arc.toSet }}</span><bdi dir="ltr">{{ arc.set }}</bdi></span>
+      <span style="display: flex; justify-content: space-between; font-size: {{ fs.label }}; color: {{ t.onBrand2 }}; font-variant-numeric: tabular-nums"><bdi dir="ltr" style="white-space: nowrap">{{ arc.rise }}</bdi><span>{{ arc.toSet }}</span><bdi dir="ltr" style="white-space: nowrap">{{ arc.set }}</bdi></span>
     </a>
+    </sc-if>
 
-    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px">
-      <span style="display: inline-flex; align-items: center; padding: 4px 12px; border-radius: 999px; background: {{ t.signal }}; color: {{ t.onSignal }}; font-family: {{ uiFont }}; font-size: {{ fs.pill }}; line-height: {{ uiLh }}; font-weight: 600">{{ s.jamIn }}</span>
-      <a href="AutoSilent.dc.html" style="display: inline-flex; align-items: center; gap: 6px; min-height: 48px; color: {{ t.onBrand2 }}; text-decoration: none; font-family: {{ uiFont }}; font-size: {{ fs.pill }}; line-height: {{ uiLh }}">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M6 8a6 6 0 0 1 9.3-5M18 8c0 7 3 9 3 9H9M13.7 21a2 2 0 0 1-3.4 0"/><path d="M3 3l18 18"/></svg>
-        <span>{{ s.silent }} <bdi dir="ltr">{{ d.silentFrom }}</bdi> {{ s.to }} <bdi dir="ltr">{{ d.silentTo }}</bdi></span>
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; margin-block: -6px">
+      <span style="display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; background: {{ t.signal }}; color: {{ t.onSignal }}; font-family: {{ uiFont }}; font-size: {{ fs.pill }}; line-height: {{ uiLh }}; font-weight: 600">{{ s.jamIn }}</span>
+      <span style="flex: 1 0 0"></span>
+      <a href="Notifications.dc.html" aria-label="{{ st.adhanAria }}" style="display: inline-flex; align-items: center; gap: 4px; min-height: 48px; padding: 0 2px; color: {{ st.adhanInk }}; text-decoration: none; font-family: {{ uiFont }}; font-size: {{ fs.pill }}; line-height: {{ uiLh }}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 8 2.5 8h-17S6 15 6 9zM10.3 20.5a2 2 0 0 0 3.4 0"/><path d="{{ st.adhanSlash }}"/></svg>
+        <span>{{ st.adhan }}</span>
+      </a>
+      <a href="AutoSilent.dc.html" aria-label="{{ st.silentAria }}" style="display: inline-flex; align-items: center; gap: 4px; min-height: 48px; padding: 0 2px; color: {{ st.silentInk }}; text-decoration: none; font-family: {{ uiFont }}; font-size: {{ fs.pill }}; line-height: {{ uiLh }}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M7 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2"/><path d="{{ st.silentMark }}"/></svg>
+        <span>{{ st.silent }}</span>
       </a>
     </div>
 
@@ -101,12 +111,13 @@ body{margin:0}
     </sc-if>
   </section>
 
-  <section aria-label="{{ s.listLabel }}" style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; padding: 12px 16px 0">
-    <div aria-hidden="true" style="display: flex; align-items: center; gap: 12px; padding-inline: 12px; padding-bottom: 4px; font-family: {{ uiFont }}; font-size: {{ fs.colHead }}; line-height: {{ uiLh }}; font-weight: 500; color: {{ t.ink2 }}">
+  <section aria-label="{{ s.listLabel }}" style="flex: {{ lay.listFlex }}; min-height: 0; overflow-y: {{ lay.listY }}; display: flex; flex-direction: column; gap: 2px; padding: 0 16px">
+    <div aria-hidden="true" style="position: sticky; top: 0; flex-shrink: 0; display: flex; align-items: flex-end; gap: 12px; margin-inline: -16px; padding: 12px 28px 6px; background: {{ t.bg }}; font-family: {{ uiFont }}; font-size: {{ fs.colHead }}; line-height: {{ uiLhTight }}; font-weight: 500; color: {{ t.ink2 }}">
       <span style="width: 22px; flex-shrink: 0"></span>
       <span style="flex: 1">{{ s.colPrayer }}</span>
-      <span style="width: {{ fs.timeCol }}; text-align: end">{{ s.colStart }}</span>
-      <span style="width: {{ fs.timeCol }}; text-align: end">{{ s.colJam }}</span>
+      <span style="width: {{ fs.timeCol }}; display: flex; flex-direction: column; align-items: flex-end; text-align: end"><span>{{ s.colStart }}</span><span style="display: inline-flex; align-items: center; gap: 4px; color: {{ t.jamaatText }}"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 20v-6a4.5 4.5 0 0 1 9 0v6z" fill="currentColor"/><path d="M12 3v4M3.5 20V10M20.5 20V10M2 21h20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>{{ s.colJam }}</span></span>
+      <span style="width: {{ fs.endCol }}; margin-inline-start: -4px; display: flex; flex-direction: column; align-items: flex-end; text-align: end"><span>{{ s.colEnd }}</span><span style="display: inline-flex; align-items: center; gap: 4px; color: {{ t.prefText }}"><span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 2px; background: {{ t.signal }}"></span>{{ s.colPref }}</span></span>
+      <span style="position: absolute; left: 0; right: 0; top: 100%; height: 12px; background: linear-gradient({{ t.bg }}, {{ t.bgClear }}); pointer-events: none"></span>
     </div>
 
     <sc-for list="{{ rows }}" as="item" hint-placeholder-count="12">
@@ -120,7 +131,7 @@ body{margin:0}
         <div style="flex-shrink: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; min-height: {{ item.minH }}; padding-inline: 12px; border-radius: 12px; background: {{ item.bg }}">
           <span style="display: flex; justify-content: center; width: 22px; flex-shrink: 0">
             <sc-if value="{{ item.g.jamaat }}" hint-placeholder-val="{{ false }}">
-              <svg width="22" height="22" viewBox="0 0 24 24" role="img" aria-label="{{ g.jamaat }}"><circle cx="12" cy="12" r="11" fill="{{ t.jamaat }}"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="{{ t.onJamaat }}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <svg width="22" height="22" viewBox="0 0 24 24" role="img" aria-label="{{ g.jamaat }}"><circle cx="12" cy="12" r="11" fill="{{ t.jamaat }}"/><path d="M8.4 17.2v-3.3a3.6 3.6 0 0 1 7.2 0v3.3z" fill="{{ t.onJamaat }}"/><path d="M12 6.6v2.3M6.3 17.2v-5.4M17.7 17.2v-5.4M4.8 17.4h14.4" fill="none" stroke="{{ t.onJamaat }}" stroke-width="1.6" stroke-linecap="round"/></svg>
             </sc-if>
             <sc-if value="{{ item.g.ontime }}" hint-placeholder-val="{{ false }}">
               <svg width="22" height="22" viewBox="0 0 24 24" role="img" aria-label="{{ g.ontime }}"><circle cx="12" cy="12" r="10" fill="none" stroke="{{ t.jamaat }}" stroke-width="2"/><path d="M7.5 12.5l3 3L16.5 9" fill="none" stroke="{{ t.jamaat }}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -155,9 +166,19 @@ body{margin:0}
               <span style="font-size: {{ item.enSize }}; line-height: 1.4; padding-block: 8px; font-weight: {{ item.enWeight }}; color: {{ item.nameInk }}">{{ item.en }}</span>
             </sc-if>
           </span>
-          <bdi dir="ltr" style="flex-shrink: 0; margin-inline-start: auto; display: flex; flex-direction: {{ timesDir }}">
-            <span style="width: {{ fs.timeCol }}; text-align: end; font-size: {{ item.timeSize }}; line-height: 1.4; font-variant-numeric: tabular-nums; color: {{ item.startInk }}">{{ item.start }}</span>
-            <span style="width: {{ fs.timeCol }}; text-align: end; font-size: {{ fs.time }}; line-height: 1.4; font-weight: 600; font-variant-numeric: tabular-nums; color: {{ item.nameInk }}">{{ item.jam }}</span>
+          <bdi dir="ltr" style="flex-shrink: 0; margin-inline-start: auto; display: flex; align-items: center; gap: 8px; flex-direction: {{ timesDir }}">
+            <span style="width: {{ fs.timeCol }}; display: flex; flex-direction: column; align-items: flex-end; font-variant-numeric: tabular-nums">
+              <span style="white-space: nowrap; font-size: {{ item.timeSize }}; line-height: 1.35; color: {{ item.startInk }}">{{ item.start }}</span>
+              <sc-if value="{{ item.hasJam }}" hint-placeholder-val="{{ true }}">
+                <span aria-label="{{ item.jamAria }}" style="white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; font-size: {{ fs.time }}; line-height: 1.35; font-weight: 600; color: {{ item.nameInk }}"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" style="color: {{ t.jamaatText }}"><path d="M7.5 20v-6a4.5 4.5 0 0 1 9 0v6z" fill="currentColor"/><path d="M12 3v4M3.5 20V10M20.5 20V10M2 21h20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>{{ item.jam }}</span>
+              </sc-if>
+            </span>
+            <span style="width: {{ fs.endCol }}; display: flex; flex-direction: column; align-items: flex-end; font-variant-numeric: tabular-nums">
+              <span aria-label="{{ item.endAria }}" style="white-space: nowrap; font-size: {{ item.timeSize }}; line-height: 1.35; color: {{ t.ink2 }}">{{ item.end }}</span>
+              <sc-if value="{{ item.hasPref }}" hint-placeholder-val="{{ false }}">
+                <span aria-label="{{ item.prefAria }}" style="white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; font-size: {{ fs.pref }}; line-height: 1.35; color: {{ t.prefText }}"><span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 2px; background: {{ t.signal }}"></span>{{ item.pref }}</span>
+              </sc-if>
+            </span>
           </bdi>
         </div>
       </sc-if>
@@ -172,18 +193,20 @@ body{margin:0}
     <div aria-hidden="true" style="position: sticky; bottom: 0; flex-shrink: 0; height: 24px; margin-top: 8px; background: linear-gradient({{ t.bgClear }}, {{ t.bg }}); pointer-events: none"></div>
   </section>
 
+  </div>
+
   <dc-import name="Nav" active="today" theme="{{ themeName }}" ui="{{ uiName }}" hint-size="390px,72px"></dc-import>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["classic","white","dynamic","night","black"],"default":"classic"},"titles":{"editor":"enum","options":["urdu","english"],"default":"urdu"},"ui":{"editor":"enum","options":["english","urdu"],"default":"english"},"data":{"editor":"enum","options":["demo","disliked","worst"],"default":"demo"},"text":{"editor":"enum","options":["100%","130%","200%"],"default":"100%"},"day":{"editor":"enum","options":["today","future"],"default":"today"},"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["classic","white","dynamic","night","black"],"default":"classic"},"titles":{"editor":"enum","options":["urdu","english"],"default":"urdu"},"ui":{"editor":"enum","options":["english","urdu"],"default":"english"},"data":{"editor":"enum","options":["demo","disliked","worst"],"default":"demo"},"text":{"editor":"enum","options":["100%","130%","200%"],"default":"100%"},"day":{"editor":"enum","options":["today","future"],"default":"today"},"alerts":{"editor":"enum","options":["on","adhan off","silent off"],"default":"on"},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
   palette(name) {
     const T = {
-      classic: {bg:'oklch(97.5% 0.006 170)',surface:'oklch(99.3% 0.003 170)',sunken:'oklch(93% 0.012 170)',ink:'oklch(24% 0.02 175)',ink2:'oklch(43% 0.02 175)',line:'oklch(90% 0.01 170)',brand:'oklch(33% 0.035 175)',onBrand:'oklch(97% 0.008 170)',onBrand2:'oklch(86% 0.02 170)',track:'oklch(46% 0.03 175)',btnBg:'oklch(97% 0.008 170)',btnInk:'oklch(28% 0.035 175)',rowNow:'oklch(92.5% 0.022 175)',signal:'oklch(82% 0.12 80)',onSignal:'oklch(24% 0.03 70)',now:'oklch(55% 0.12 70)',jamaat:'oklch(38% 0.06 165)',onJamaat:'oklch(98% 0.005 170)',late:'oklch(52% 0.12 65)',lateFill:'oklch(93% 0.05 80)',missed:'oklch(52% 0.15 30)',madeup:'oklch(43% 0.02 175)',later:'oklch(60% 0.015 175)',phaseEnd:'oklch(72% 0.14 30)'},
-      white: {bg:'oklch(99.2% 0.002 170)',surface:'oklch(99.2% 0.002 170)',sunken:'oklch(94.5% 0.008 170)',ink:'oklch(24% 0.02 175)',ink2:'oklch(43% 0.02 175)',line:'oklch(91% 0.008 170)',brand:'oklch(99.2% 0.002 170)',onBrand:'oklch(24% 0.02 175)',onBrand2:'oklch(43% 0.02 175)',track:'oklch(91% 0.01 170)',btnBg:'oklch(33% 0.035 175)',btnInk:'oklch(97% 0.008 170)',rowNow:'oklch(94.5% 0.015 175)',signal:'oklch(82% 0.12 80)',onSignal:'oklch(24% 0.03 70)',now:'oklch(55% 0.12 70)',jamaat:'oklch(38% 0.06 165)',onJamaat:'oklch(98% 0.005 170)',late:'oklch(52% 0.12 65)',lateFill:'oklch(93% 0.05 80)',missed:'oklch(52% 0.15 30)',madeup:'oklch(43% 0.02 175)',later:'oklch(60% 0.015 175)',phaseEnd:'oklch(52% 0.15 30)'},
-      dynamic: {bg:'oklch(97.5% 0.008 125)',surface:'oklch(99.3% 0.004 125)',sunken:'oklch(93% 0.014 125)',ink:'oklch(24% 0.02 125)',ink2:'oklch(43% 0.025 125)',line:'oklch(90% 0.012 125)',brand:'oklch(35% 0.05 125)',onBrand:'oklch(97% 0.01 125)',onBrand2:'oklch(87% 0.03 125)',track:'oklch(48% 0.045 125)',btnBg:'oklch(97% 0.01 125)',btnInk:'oklch(30% 0.05 125)',rowNow:'oklch(92.5% 0.03 125)',signal:'oklch(82% 0.12 80)',onSignal:'oklch(24% 0.03 70)',now:'oklch(55% 0.12 70)',jamaat:'oklch(38% 0.06 140)',onJamaat:'oklch(98% 0.005 125)',late:'oklch(52% 0.12 65)',lateFill:'oklch(93% 0.05 80)',missed:'oklch(52% 0.15 30)',madeup:'oklch(43% 0.025 125)',later:'oklch(60% 0.02 125)',phaseEnd:'oklch(72% 0.14 30)'},
-      night: {bg:'oklch(19% 0.012 175)',surface:'oklch(23% 0.014 175)',sunken:'oklch(26% 0.014 175)',ink:'oklch(93% 0.008 170)',ink2:'oklch(76% 0.015 170)',line:'oklch(31% 0.012 175)',brand:'oklch(27% 0.03 175)',onBrand:'oklch(95% 0.008 170)',onBrand2:'oklch(82% 0.02 170)',track:'oklch(40% 0.03 175)',btnBg:'oklch(90% 0.02 170)',btnInk:'oklch(22% 0.03 175)',rowNow:'oklch(27% 0.025 175)',signal:'oklch(82% 0.12 80)',onSignal:'oklch(24% 0.03 70)',now:'oklch(80% 0.13 80)',jamaat:'oklch(74% 0.09 165)',onJamaat:'oklch(20% 0.02 175)',late:'oklch(80% 0.13 80)',lateFill:'oklch(34% 0.06 75)',missed:'oklch(72% 0.14 30)',madeup:'oklch(76% 0.015 170)',later:'oklch(57% 0.015 175)',phaseEnd:'oklch(72% 0.14 30)'},
-      black: {bg:'oklch(14% 0.006 175)',surface:'oklch(18% 0.008 175)',sunken:'oklch(21% 0.01 175)',ink:'oklch(93% 0.008 170)',ink2:'oklch(76% 0.015 170)',line:'oklch(26% 0.008 175)',brand:'oklch(14% 0.006 175)',onBrand:'oklch(95% 0.008 170)',onBrand2:'oklch(80% 0.015 170)',track:'oklch(30% 0.01 175)',btnBg:'oklch(90% 0.02 170)',btnInk:'oklch(22% 0.03 175)',rowNow:'oklch(22% 0.015 175)',signal:'oklch(82% 0.12 80)',onSignal:'oklch(24% 0.03 70)',now:'oklch(80% 0.13 80)',jamaat:'oklch(74% 0.09 165)',onJamaat:'oklch(20% 0.02 175)',late:'oklch(80% 0.13 80)',lateFill:'oklch(32% 0.06 75)',missed:'oklch(72% 0.14 30)',madeup:'oklch(76% 0.015 170)',later:'oklch(55% 0.012 175)',phaseEnd:'oklch(72% 0.14 30)'}
+      classic: {prefText:'oklch(45% 0.1 65)',jamaatText:'oklch(38% 0.06 165)',bg:'oklch(97.5% 0.006 170)',surface:'oklch(99.3% 0.003 170)',sunken:'oklch(93% 0.012 170)',ink:'oklch(24% 0.02 175)',ink2:'oklch(43% 0.02 175)',line:'oklch(90% 0.01 170)',brand:'oklch(33% 0.035 175)',onBrand:'oklch(97% 0.008 170)',onBrand2:'oklch(86% 0.02 170)',track:'oklch(46% 0.03 175)',btnBg:'oklch(97% 0.008 170)',btnInk:'oklch(28% 0.035 175)',rowNow:'oklch(92.5% 0.022 175)',signal:'oklch(82% 0.12 80)',onSignal:'oklch(24% 0.03 70)',now:'oklch(55% 0.12 70)',jamaat:'oklch(38% 0.06 165)',onJamaat:'oklch(98% 0.005 170)',late:'oklch(52% 0.12 65)',lateFill:'oklch(93% 0.05 80)',missed:'oklch(52% 0.15 30)',madeup:'oklch(43% 0.02 175)',later:'oklch(60% 0.015 175)',phaseEnd:'oklch(72% 0.14 30)'},
+      white: {prefText:'oklch(45% 0.1 65)',jamaatText:'oklch(38% 0.06 165)',bg:'oklch(99.2% 0.002 170)',surface:'oklch(99.2% 0.002 170)',sunken:'oklch(94.5% 0.008 170)',ink:'oklch(24% 0.02 175)',ink2:'oklch(43% 0.02 175)',line:'oklch(91% 0.008 170)',brand:'oklch(99.2% 0.002 170)',onBrand:'oklch(24% 0.02 175)',onBrand2:'oklch(43% 0.02 175)',track:'oklch(91% 0.01 170)',btnBg:'oklch(33% 0.035 175)',btnInk:'oklch(97% 0.008 170)',rowNow:'oklch(94.5% 0.015 175)',signal:'oklch(82% 0.12 80)',onSignal:'oklch(24% 0.03 70)',now:'oklch(55% 0.12 70)',jamaat:'oklch(38% 0.06 165)',onJamaat:'oklch(98% 0.005 170)',late:'oklch(52% 0.12 65)',lateFill:'oklch(93% 0.05 80)',missed:'oklch(52% 0.15 30)',madeup:'oklch(43% 0.02 175)',later:'oklch(60% 0.015 175)',phaseEnd:'oklch(52% 0.15 30)'},
+      dynamic: {prefText:'oklch(45% 0.1 65)',jamaatText:'oklch(38% 0.06 140)',bg:'oklch(97.5% 0.008 125)',surface:'oklch(99.3% 0.004 125)',sunken:'oklch(93% 0.014 125)',ink:'oklch(24% 0.02 125)',ink2:'oklch(43% 0.025 125)',line:'oklch(90% 0.012 125)',brand:'oklch(35% 0.05 125)',onBrand:'oklch(97% 0.01 125)',onBrand2:'oklch(87% 0.03 125)',track:'oklch(48% 0.045 125)',btnBg:'oklch(97% 0.01 125)',btnInk:'oklch(30% 0.05 125)',rowNow:'oklch(92.5% 0.03 125)',signal:'oklch(82% 0.12 80)',onSignal:'oklch(24% 0.03 70)',now:'oklch(55% 0.12 70)',jamaat:'oklch(38% 0.06 140)',onJamaat:'oklch(98% 0.005 125)',late:'oklch(52% 0.12 65)',lateFill:'oklch(93% 0.05 80)',missed:'oklch(52% 0.15 30)',madeup:'oklch(43% 0.025 125)',later:'oklch(60% 0.02 125)',phaseEnd:'oklch(72% 0.14 30)'},
+      night: {prefText:'oklch(82% 0.11 80)',jamaatText:'oklch(74% 0.09 165)',bg:'oklch(19% 0.012 175)',surface:'oklch(23% 0.014 175)',sunken:'oklch(26% 0.014 175)',ink:'oklch(93% 0.008 170)',ink2:'oklch(76% 0.015 170)',line:'oklch(31% 0.012 175)',brand:'oklch(27% 0.03 175)',onBrand:'oklch(95% 0.008 170)',onBrand2:'oklch(82% 0.02 170)',track:'oklch(40% 0.03 175)',btnBg:'oklch(90% 0.02 170)',btnInk:'oklch(22% 0.03 175)',rowNow:'oklch(27% 0.025 175)',signal:'oklch(82% 0.12 80)',onSignal:'oklch(24% 0.03 70)',now:'oklch(80% 0.13 80)',jamaat:'oklch(74% 0.09 165)',onJamaat:'oklch(20% 0.02 175)',late:'oklch(80% 0.13 80)',lateFill:'oklch(34% 0.06 75)',missed:'oklch(72% 0.14 30)',madeup:'oklch(76% 0.015 170)',later:'oklch(57% 0.015 175)',phaseEnd:'oklch(72% 0.14 30)'},
+      black: {prefText:'oklch(82% 0.11 80)',jamaatText:'oklch(74% 0.09 165)',bg:'oklch(14% 0.006 175)',surface:'oklch(18% 0.008 175)',sunken:'oklch(21% 0.01 175)',ink:'oklch(93% 0.008 170)',ink2:'oklch(76% 0.015 170)',line:'oklch(26% 0.008 175)',brand:'oklch(14% 0.006 175)',onBrand:'oklch(95% 0.008 170)',onBrand2:'oklch(80% 0.015 170)',track:'oklch(30% 0.01 175)',btnBg:'oklch(90% 0.02 170)',btnInk:'oklch(22% 0.03 175)',rowNow:'oklch(22% 0.015 175)',signal:'oklch(82% 0.12 80)',onSignal:'oklch(24% 0.03 70)',now:'oklch(80% 0.13 80)',jamaat:'oklch(74% 0.09 165)',onJamaat:'oklch(20% 0.02 175)',late:'oklch(80% 0.13 80)',lateFill:'oklch(32% 0.06 75)',missed:'oklch(72% 0.14 30)',madeup:'oklch(76% 0.015 170)',later:'oklch(55% 0.012 175)',phaseEnd:'oklch(72% 0.14 30)'}
     };
     const t = T[name] || T.classic;
     return { ...t, bgClear: t.bg.replace(')', ' / 0)') };
@@ -207,37 +230,37 @@ class Component extends DCLogic {
     };
     const DATA = {
       demo: {
-        city: ['Karachi', 'کراچی'], day: ['Fri 9 Oct', 'جمعہ 9 اکتوبر'], hijri: ['28 Rabi al-Thani 1448', '28 ربیع الثانی 1448'],
+        city: ['Karachi', 'کراچی'], day: ['Fri 9 Oct', 'جمعہ 9 اکتوبر'], hijri: ['26 Rabi al-Thani 1448', '26 ربیع الثانی 1448'],
         cur: 'asr', start: '3:41 PM', end: '6:11 PM', jam: '3:55 PM', mins: 7, silent: ['3:53', '4:10'], pct: 5, sky: [387, 1091, 948, 739, 941, '6:27 AM', '6:11 PM'], phase: [941, 992, 1061, 1091, 948, '4:32 PM', '5:41 PM', '6:11 PM'],
         rows: [
-          ['imsak', '5:01 AM'], ['fajr', '5:11 AM', '5:25 AM', 'ontime'], ['sunrise', '6:27 AM'], ['duha', '6:51 AM'],
-          ['jumuah', '12:19 PM', '1:30 PM', 'jamaat'], ['asr', '3:41 PM', '3:55 PM', 'now'], ['maghrib', '6:11 PM', '6:16 PM', 'later'],
-          ['isha', '7:27 PM', '7:40 PM', 'later'], ['midnight', '11:41 PM'], ['qiyam', '1:32 AM'], 'divider', ['fajr', '5:12 AM', '5:25 AM', 'later']
+          ['imsak', '5:01 AM'], ['fajr', '5:11 AM', '5:25 AM', 'ontime', '6:27 AM', '5:57 AM'], ['sunrise', '6:27 AM'], ['duha', '6:51 AM', '', 'extra', '12:09 PM'],
+          ['jumuah', '12:19 PM', '1:30 PM', 'jamaat', '3:41 PM'], ['asr', '3:41 PM', '3:55 PM', 'now', '6:11 PM', '4:32 PM'], ['maghrib', '6:11 PM', '6:16 PM', 'later', '7:14 PM'],
+          ['isha', '7:27 PM', '7:40 PM', 'later', '5:12 AM', '9:51 PM'], ['midnight', '11:41 PM'], ['qiyam', '1:32 AM', '', 'extra', '5:12 AM'], 'divider', ['fajr', '5:12 AM', '5:25 AM', 'later', '6:28 AM', '5:58 AM']
         ]
       },
       worst: {
         city: ['Dera Ismail Khan Cantonment', 'ڈیرہ اسماعیل خان کینٹ'], day: ['Tue 8 Dec', 'منگل 8 دسمبر'], hijri: ['29 Jumada al-Akhirah 1448', '29 جمادی الثانی 1448'],
         cur: 'maghrib', start: '5:08 PM', end: '6:30 PM', jam: '5:09 PM', mins: 1, silent: ['5:08', '5:24'], pct: 1, sky: [432, 1028, 1028, 730, 938, '7:12 AM', '5:08 PM'], phase: [1028, 1056, 1056, 1086, 1028, '', '5:36 PM', '6:06 PM'],
         rows: [
-          ['imsak', '5:41 AM'], ['fajr', '5:51 AM', '6:05 AM', 'madeup'], ['sunrise', '7:12 AM'], ['duha', '7:36 AM'],
-          ['dhuhr', '12:10 PM', '12:30 PM', 'late'], ['asr', '3:38 PM', '3:50 PM', 'missed'], ['maghrib', '5:08 PM', '5:09 PM', 'now'],
-          ['isha', '6:30 PM', '6:45 PM', 'later'], ['midnight', '11:29 PM'], ['qiyam', '2:22 AM'], 'divider', ['fajr', '5:52 AM', '6:05 AM', 'later']
+          ['imsak', '5:41 AM'], ['fajr', '5:51 AM', '6:05 AM', 'madeup', '7:12 AM', '6:42 AM'], ['sunrise', '7:12 AM'], ['duha', '7:36 AM', '', 'extra', '12:00 PM'],
+          ['dhuhr', '12:10 PM', '12:30 PM', 'late', '3:38 PM'], ['asr', '3:38 PM', '3:50 PM', 'missed', '5:08 PM', '4:29 PM'], ['maghrib', '5:08 PM', '5:09 PM', 'now', '6:30 PM'],
+          ['isha', '6:30 PM', '6:45 PM', 'later', '5:51 AM', '9:23 PM'], ['midnight', '11:29 PM'], ['qiyam', '2:22 AM', '', 'extra', '5:51 AM'], 'divider', ['fajr', '5:52 AM', '6:05 AM', 'later', '7:13 AM', '6:43 AM']
         ]
       }
     };
     DATA.future = {
-      city: ['Karachi', 'کراچی'], day: ['Fri 16 Oct', 'جمعہ 16 اکتوبر'], hijri: ['5 Jumada al-Ula 1448', '5 جمادی الاول 1448'],
-      longDay: ['Friday 16 October', 'جمعہ، 16 اکتوبر'], futureNote: ['5 Jumada al-Ula 1448, in 7 days', '5 جمادی الاول 1448، 7 دن بعد'],
+      city: ['Karachi', 'کراچی'], day: ['Fri 16 Oct', 'جمعہ 16 اکتوبر'], hijri: ['4 Jumada al-Ula 1448', '4 جمادی الاول 1448'],
+      longDay: ['Friday 16 October', 'جمعہ، 16 اکتوبر'], futureNote: ['4 Jumada al-Ula 1448, in 7 days', '4 جمادی الاول 1448، 7 دن بعد'],
       cur: 'asr', start: '', end: '', jam: '', mins: 0, silent: ['', ''], pct: 0, sky: [390, 1084, 390, 738, 937, '6:30 AM', '6:04 PM'], phase: [937, 988, 1054, 1084, 937, '4:28 PM', '5:34 PM', '6:04 PM'],
       rows: [
-        ['imsak', '5:04 AM'], ['fajr', '5:14 AM', '5:25 AM', 'later'], ['sunrise', '6:30 AM'], ['duha', '6:54 AM'],
-        ['jumuah', '12:18 PM', '1:30 PM', 'later'], ['asr', '3:37 PM', '3:50 PM', 'later'], ['maghrib', '6:04 PM', '6:09 PM', 'later'],
-        ['isha', '7:20 PM', '7:35 PM', 'later'], ['midnight', '11:39 PM'], ['qiyam', '1:30 AM'], 'divider', ['fajr', '5:15 AM', '5:25 AM', 'later']
+        ['imsak', '5:04 AM'], ['fajr', '5:14 AM', '5:25 AM', 'later', '6:30 AM', '6:00 AM'], ['sunrise', '6:30 AM'], ['duha', '6:54 AM', '', 'extra', '12:08 PM'],
+        ['jumuah', '12:18 PM', '1:30 PM', 'later', '3:37 PM'], ['asr', '3:37 PM', '3:50 PM', 'later', '6:04 PM', '4:28 PM'], ['maghrib', '6:04 PM', '6:09 PM', 'later', '7:07 PM'],
+        ['isha', '7:20 PM', '7:35 PM', 'later', '5:15 AM', '9:47 PM'], ['midnight', '11:39 PM'], ['qiyam', '1:30 AM', '', 'extra', '5:15 AM'], 'divider', ['fajr', '5:15 AM', '5:25 AM', 'later', '6:31 AM', '6:01 AM']
       ]
     };
     DATA.disliked = {
       ...DATA.demo, mins: -1, silent: ['6:14', '6:31'], sky: [387, 1091, 1040, 739, 941, '6:27 AM', '6:11 PM'], phase: [941, 992, 1061, 1091, 1040, '4:32 PM', '5:41 PM', '6:11 PM'],
-      rows: DATA.demo.rows.map((r) => (Array.isArray(r) && r[0] === 'asr' ? ['asr', '3:41 PM', '3:55 PM', 'now'] : r))
+      rows: DATA.demo.rows.map((r) => (Array.isArray(r) && r[0] === 'asr' ? ['asr', '3:41 PM', '3:55 PM', 'now', '6:11 PM', '4:32 PM'] : r))
     };
     const isFuture = (this.props.day ?? 'today') === 'future';
     const src = isFuture ? DATA.future : (DATA[this.props.data ?? 'demo'] || DATA.demo);
@@ -246,16 +269,16 @@ class Component extends DCLogic {
     const curName = ur ? curUr : curEn;
 
     const s = ur ? {
-      current: 'موجودہ نماز', listLabel: 'آج کے اوقات', colPrayer: 'نماز', colStart: 'آغاز', colJam: 'جماعت', tomorrow: 'کل',
+      current: 'موجودہ نماز', listLabel: 'آج کے اوقات', colPrayer: 'نماز', colStart: 'آغاز', colJam: 'جماعت', colEnd: 'ختم', colPref: 'افضل', tomorrow: 'کل',
       started: 'شروع', ends: 'ختم', comma: '،', jamaat: 'جماعت', jamIn: src.mins < 0 ? `جماعت ${src.jam} پر ہو چکی` : `جماعت ${src.mins} منٹ میں`, silent: 'خاموش', to: 'تا',
       reminder: 'اگلی یاد دہانی: سحری، پیر 4:33', allReminders: 'سب', skyLabel: 'سورج اور چاند', toSet: (m) => `غروب میں ${Math.floor(m / 60)} گھنٹے ${m % 60} منٹ`,
-      prevDay: 'پچھلا دن', nextDay: 'اگلا دن', pickDate: 'تاریخ چنیں', backToday: 'آج پر واپس',
+      prevDay: 'پچھلا دن', nextDay: 'اگلا دن', pickDate: 'تاریخ چنیں', backToday: 'آج',
       mark: `${curUr} ادا کر لی`, progress: `${curUr} کا ${src.pct} فیصد وقت گزر گیا`
     } : {
-      current: 'Current prayer', listLabel: "Today's times", colPrayer: 'Prayer', colStart: 'Start', colJam: 'Jamaat', tomorrow: 'Tomorrow',
-      started: 'Started', ends: 'ends', comma: ',', jamaat: 'Jamaat', jamIn: src.mins < 0 ? `Jamaat was at ${src.jam}` : `Jamaat in ${src.mins} min`, silent: 'Silent', to: 'to',
+      current: 'Current prayer', listLabel: "Today's times", colPrayer: 'Prayer', colStart: 'Start', colJam: 'Jamaat', colEnd: 'Ends', colPref: 'Preferred', tomorrow: 'Tomorrow',
+      started: 'Started', ends: 'ends', comma: ',', jamaat: 'Jamaat', jamIn: src.mins < 0 ? `Jamaat was ${src.jam}` : `Jamaat in ${src.mins} min`, silent: 'Silent', to: 'to',
       reminder: 'Next reminder: Suhoor, Mon 4:33 AM', allReminders: 'All reminders', skyLabel: 'Sun and moon', toSet: (m) => (m <= 0 ? 'Sunset now' : `${Math.floor(m / 60) ? Math.floor(m / 60) + ' h ' : ''}${m % 60} min to sunset`),
-      prevDay: 'Previous day', nextDay: 'Next day', pickDate: 'Choose a date', backToday: 'Back to today',
+      prevDay: 'Previous day', nextDay: 'Next day', pickDate: 'Choose a date', backToday: 'Today',
       mark: `Mark ${curEn} prayed`, progress: `${src.pct} percent of ${curEn} time has passed`
     };
     const g = ur
@@ -264,14 +287,16 @@ class Component extends DCLogic {
 
     const rows = src.rows.map((r) => {
       if (r === 'divider') return { divider: true, row: false, g: {} };
-      const [key, start, jam = '', status = 'extra'] = r;
+      const [key, start, jam = '', status = 'extra', end = '', pref = ''] = r;
       const extra = status === 'extra';
       const isNow = status === 'now';
       return {
         divider: false, row: true,
-        en: names[key][0], ur: names[key][1], start, jam,
+        en: names[key][0], ur: names[key][1], start, jam, end, pref, hasJam: !!jam, hasPref: !!pref,
+        prefAria: pref ? (ur ? `افضل وقت ${pref} تک` : `Preferred until ${pref}`) : '',
+        jamAria: jam ? (ur ? `جماعت ${jam}` : `Jamaat ${jam}`) : '', endAria: end ? (ur ? `ختم ${end}` : `Ends ${end}`) : '',
         g: { jamaat: status === 'jamaat', ontime: status === 'ontime', late: status === 'late', missed: status === 'missed', madeup: status === 'madeup', now: isNow, later: status === 'later', extra },
-        minH: extra ? '40px' : '48px',
+        minH: extra ? '36px' : '50px',
         urSize: px(extra ? 16 : 20),
         enSize: px(extra ? 14 : 16),
         enWeight: extra ? 400 : 500,
@@ -300,15 +325,33 @@ class Component extends DCLogic {
     const ph = {
       a: String(Math.max(0, pBest - pS)), b: String(Math.max(0, pWarn - pBest)), c: String(Math.max(0, pEnd - pWarn)),
       now: `${Math.round(Math.min(1, Math.max(0, (pNow - pS) / total)) * 1000) / 10}%`,
-      left: ur ? (bestL ? `افضل وقت ${bestL} تک` : `${warnL} تک`) : (bestL ? `Preferred until ${bestL}` : `On time until ${warnL}`),
-      right: ur ? `ختم ${endL}` : `Ends ${endL}`,
+      leftLabel: ur ? (bestL ? 'افضل وقت' : 'وقت پر') : (bestL ? 'Preferred until' : 'On time until'),
+      leftTime: ur ? `${bestL || warnL} تک` : (bestL || warnL),
+      rightLabel: ur ? 'ختم' : 'Ends', rightTime: endL,
       aria: ur ? `افضل وقت ${bestL || warnL} تک، ختم ${endL}` : `${curEn} is preferred${bestL ? ' until ' + bestL + ', then disliked' : ' until ' + warnL}, and ends at ${endL}; the last ${pEnd - pWarn} minutes before it counts as late are red.`,
       disliked: pNow >= pBest && pNow < pEnd && pBest < pWarn,
       dislikedText: ur ? `مکروہ، ختم ${Math.floor((pEnd - pNow) / 60) ? Math.floor((pEnd - pNow) / 60) + ' گھنٹے ' : ''}${(pEnd - pNow) % 60} منٹ میں` : `Disliked · ends in ${Math.floor((pEnd - pNow) / 60) ? Math.floor((pEnd - pNow) / 60) + ' h ' : ''}${(pEnd - pNow) % 60} min`
     };
+    const alerts = this.props.alerts ?? 'on';
+    const adhanOn = alerts !== 'adhan off';
+    const silentOn = alerts !== 'silent off';
+    const st = {
+      adhan: k >= 1.3 ? (ur ? (adhanOn ? 'آن' : 'بند') : (adhanOn ? 'On' : 'Off')) : ur ? (adhanOn ? 'اذان آن' : 'اذان بند') : (adhanOn ? 'Adhan on' : 'Adhan off'),
+      adhanAria: ur ? (adhanOn ? 'اذان آن ہے۔ اطلاعات میں بدلیں' : 'اذان بند ہے۔ اطلاعات میں بدلیں') : (adhanOn ? 'Adhan is on. Change in Notifications' : 'Adhan is off. Change in Notifications'),
+      adhanSlash: adhanOn ? '' : 'M3 3l18 18',
+      adhanInk: adhanOn ? t.onBrand : t.onBrand2, adhanEdge: adhanOn ? t.onBrand2 : t.track,
+      silent: k >= 1.3 ? (silentOn ? `${src.silent[0]} to ${src.silent[1]}` : (ur ? 'بند' : 'Off')) : ur ? (silentOn ? `خاموش ${src.silent[0]} to ${src.silent[1]}` : 'خاموشی بند') : (silentOn ? `Silent ${src.silent[0]} to ${src.silent[1]}` : 'Silent off'),
+      silentAria: ur ? (silentOn ? `خودکار خاموشی آن، ${src.silent[0]} تا ${src.silent[1]}` : 'خودکار خاموشی بند') : (silentOn ? `Auto-silent is on, ${src.silent[0]} to ${src.silent[1]}. Change in Auto-silent` : 'Auto-silent is off. Change in Auto-silent'),
+      silentMark: silentOn ? 'M9.5 8.5l5 5M14.5 8.5l-5 5' : 'M3 3l18 18',
+      silentInk: silentOn ? t.onBrand : t.onBrand2, silentEdge: silentOn ? t.onBrand2 : t.track
+    };
     const heroSize = sp(34);
     return {
-      t, s, g, rows, arc, ph, themeName, uiName, isFuture, isToday: !isFuture, flipX: ur ? 'scaleX(-1)' : 'none',
+      t, s, g, st, rows, arc, ph, themeName,
+      // Above 130% text the whole screen scrolls as one and the sun arc steps aside (DESIGN.md §7).
+      lay: k > 1.3
+        ? { outerY: 'auto', listFlex: 'none', listY: 'visible', showArc: false, headWrap: 'wrap', cityFlex: '1 1 100%' }
+        : { outerY: 'hidden', listFlex: '1', listY: 'auto', showArc: true, headWrap: 'nowrap', cityFlex: '1' }, uiName, isFuture, isToday: !isFuture, flipX: ur ? 'scaleX(-1)' : 'none',
       dir: ur ? 'rtl' : 'ltr', lang: ur ? 'ur' : 'en',
       urduTitles, englishTitles: !urduTitles, showEnSub: !ur,
       uiFont: ur ? "'Noto Nastaliq Urdu', serif" : "'IBM Plex Sans', sans-serif",
@@ -320,9 +363,9 @@ class Component extends DCLogic {
         start: src.start, end: src.end, jam: src.jam, silentFrom: src.silent[0], silentTo: src.silent[1], pctCss: `${src.pct}%`
       },
       fs: {
-        city: px(15), date: px(13), futureTitle: px(26), hero: px(34), heroBox: `${Math.round(heroSize * (urduTitles ? 2.2 : 1.25) + (urduTitles ? heroSize * 0.3 : 0))}px`, heroTail: `${Math.round(heroSize * 0.3)}px`, sub: px(13), label: px(12),
+        city: px(15), date: px(13), futureTitle: px(22), hero: px(34), heroBox: `${Math.round(heroSize * (urduTitles ? 2.2 : 1.25) + (urduTitles ? heroSize * 0.3 : 0))}px`, heroTail: `${Math.round(heroSize * 0.3)}px`, sub: px(13), label: px(12),
         jam: px(28), pill: px(13), btn: px(16), colHead: px(12), enSub: px(12), time: px(15),
-        timeCol: `${Math.round(sp(15) * 4.9)}px`
+        timeCol: `${Math.round(sp(15) * 5.3) + 6}px`, endCol: `${Math.round(sp(13) * 5.5)}px`, pref: px(12)
       }
     };
   }

@@ -74,7 +74,7 @@ body{margin:0}
           </div>
         </sc-for>
         <div style="display: flex; align-items: center; gap: 4px; margin-top: 8px; font-size: 12px; color: {{ c.k3 }}">
-          <span style="margin-inline-end: 4px">Prayers on time a day</span>
+          <span style="margin-inline-end: 4px">Prayers prayed a day (striped: none)</span>
           <sc-for list="{{ ramp }}" as="c" hint-placeholder-count="6">
             <span style="display: flex; flex-direction: column; align-items: center; gap: 2px"><span style="width: 18px; height: 14px; border-radius: 2px; background: {{ c.bg }}"></span><span>{{ c.n }}</span></span>
           </sc-for>
@@ -133,7 +133,8 @@ class Component extends DCLogic {
       };
     });
     const tot = M.reduce((a, r) => [a[0] + r[1] + r[2], a[1] + r[1] + r[2] + r[3] + r[4]], [0, 0]);
-    const rampCols = ['oklch(93% 0.012 170)', 'oklch(88% 0.03 165)', 'oklch(78% 0.05 165)', 'oklch(66% 0.06 165)', 'oklch(52% 0.06 165)', 'oklch(38% 0.06 165)'];
+    // 0 prayed: red stripes, so it reads by pattern as well as colour.
+    const rampCols = ['repeating-linear-gradient(135deg, oklch(58% 0.17 30) 0 3px, oklch(93% 0.04 30) 3px 6px)', 'oklch(88% 0.03 165)', 'oklch(78% 0.05 165)', 'oklch(66% 0.06 165)', 'oklch(52% 0.06 165)', 'oklch(38% 0.06 165)'];
     const days = [31, 28, 31, 30, 31, 30, 31, 31, 30, 9];
     let seed = 7;
     const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
@@ -143,11 +144,11 @@ class Component extends DCLogic {
       for (let d = 0; d < 31; d++) {
         if (d >= days[i]) { cells.push('transparent'); continue; }
         const r = rnd();
-        const n = r < 0.04 ? 2 : r < 0.12 ? 3 : r < 0.35 ? 4 : 5;
+        const n = r < 0.012 ? 0 : r < 0.04 ? 2 : r < 0.12 ? 3 : r < 0.35 ? 4 : 5;
         sum += n;
         cells.push(rampCols[n]);
       }
-      return { name, cells, aria: `${name}: on average ${Math.round((sum / days[i]) * 10) / 10} of 5 prayers on time a day` };
+      return { name, cells, aria: `${name}: on average ${Math.round((sum / days[i]) * 10) / 10} of 5 prayers prayed a day; days with none are red` };
     });
     const P = [['فجر', 'Fajr', 120, 98, 38, 26], ['ظہر', "Dhuhr and Jumu'ah", 160, 90, 20, 12], ['عصر', 'Asr', 150, 95, 25, 12], ['مغرب', 'Maghrib', 190, 75, 8, 9], ['عشاء', 'Isha', 123, 127, 22, 10]];
     const prayers = P.map(([ur, en, j, o, l, x]) => {

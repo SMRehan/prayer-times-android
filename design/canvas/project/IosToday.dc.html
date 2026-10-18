@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>iOS: Today</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=Noto+Nastaliq+Urdu:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position: relative; width: 402px; height: 874px; box-sizing: border-box; display: flex; flex-direction: column; background: {{ t.bg }}; color: {{ t.ink }}; font-family: 'IBM Plex Sans', sans-serif; overflow: hidden">
+  <span aria-hidden="true" style="position: absolute; z-index: 40; top: 11px; left: 50%; width: 124px; height: 36px; margin-left: -62px; border-radius: 18px; background: {{ t.island }}"></span>
+  <div dir="{{ dir }}" lang="{{ lang }}" style="flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-y: {{ lay.outerY }}">
+  <section aria-label="{{ s.current }}" style="flex-shrink: 0; display: flex; flex-direction: column; gap: 12px; padding: 62px 20px 20px; background: {{ t.brand }}; color: {{ t.onBrand }}; border-radius: 0 0 32px 32px">
+    <div style="display: flex; flex-wrap: {{ lay.headWrap }}; align-items: center; gap: 0 12px">
+      <a href="#locations" style="flex: {{ lay.cityFlex }}; min-width: 0; min-height: 44px; display: flex; align-items: center; gap: 6px; color: inherit; text-decoration: none; font-family: {{ uiFont }}; font-size: {{ fs.head }}; font-weight: 600">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+        <span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ d.city }}</span>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="flex-shrink: 0"><path d="M6 9l6 6 6-6"/></svg>
+      </a>
+      <div style="flex-shrink: 0; display: flex; align-items: center">
+        <button aria-label="{{ s.prevDay }}" style="display: flex; align-items: center; justify-content: center; width: 40px; height: 44px; border: none; background: none; color: {{ t.onBrand2 }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="transform: {{ flipX }}"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <a href="IosDatePicker.dc.html" aria-label="{{ s.pickDate }}" style="display: flex; flex-direction: column; align-items: center; min-height: 44px; justify-content: center; color: {{ t.onBrand }}; text-decoration: none; font-family: {{ uiFont }}; font-size: {{ fs.foot }}; line-height: {{ uiLhTight }}"><span style="font-weight: 600">{{ d.day }}</span><span style="color: {{ t.onBrand2 }}">{{ d.hijri }}</span></a>
+        <button aria-label="{{ s.nextDay }}" style="display: flex; align-items: center; justify-content: center; width: 40px; height: 44px; border: none; background: none; color: {{ t.onBrand2 }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="transform: {{ flipX }}"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+    </div>
+    <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 12px">
+      <div style="min-width: 0; display: flex; flex-direction: column; gap: 6px">
+        <span lang="ur" dir="rtl" style="align-self: flex-start; font-family: 'Noto Nastaliq Urdu', serif; font-size: {{ fs.hero }}; line-height: 2.2; padding-bottom: {{ heroTail }}; font-weight: 600">{{ d.curUr }}</span>
+        <span style="font-family: {{ uiFont }}; font-size: {{ fs.foot }}; color: {{ t.onBrand2 }}">{{ s.started }} <bdi dir="ltr" style="white-space: nowrap">{{ d.start }}</bdi></span>
+      </div>
+      <div style="flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end">
+        <span style="font-family: {{ uiFont }}; font-size: {{ fs.cap }}; color: {{ t.onBrand2 }}">{{ s.jamaat }}</span>
+        <bdi dir="ltr" style="white-space: nowrap; font-size: {{ fs.jam }}; line-height: 1.1; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums">{{ d.jam }}</bdi>
+      </div>
+    </div>
+    <div role="img" aria-label="{{ ph.aria }}" style="display: flex; flex-direction: column; gap: 4px">
+      <span style="position: relative; display: flex; gap: 2px; height: 6px">
+        <span style="flex: {{ ph.a }}; border-radius: 3px; background: {{ t.onBrand2 }}"></span>
+        <span style="flex: {{ ph.b }}; border-radius: 3px; background: {{ t.signal }}"></span>
+        <span style="flex: {{ ph.c }}; border-radius: 3px; background: {{ t.phaseEnd }}"></span>
+        <span style="position: absolute; top: -4px; inset-inline-start: {{ ph.now }}; width: 4px; height: 14px; margin-inline-start: -2px; border-radius: 2px; background: {{ t.onBrand }}; box-shadow: 0 0 0 2px {{ t.brand }}"></span>
+      </span>
+      <span style="display: flex; justify-content: space-between; gap: 8px; font-family: {{ uiFont }}; font-size: {{ fs.cap }}; color: {{ t.onBrand2 }}">
+        <span>{{ ph.leftLabel }} <bdi dir="ltr" style="white-space: nowrap">{{ ph.leftTime }}</bdi></span><span style="text-align: end">{{ ph.rightLabel }} <bdi dir="ltr" style="white-space: nowrap">{{ ph.rightTime }}</bdi></span>
+      </span>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; margin-block: -4px">
+      <span style="display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; background: {{ t.signal }}; color: {{ t.onSignal }}; font-family: {{ uiFont }}; font-size: {{ fs.foot }}; font-weight: 600">{{ s.jamIn }}</span>
+      <span style="flex: 1 0 0"></span>
+      <a href="IosAlerts.dc.html" aria-label="{{ st.adhanAria }}" style="display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: {{ t.onBrand }}; text-decoration: none; font-family: {{ uiFont }}; font-size: {{ fs.foot }}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 10v3l2 1.5M5 4L3 6M19 4l2 2"/></svg><span>{{ st.adhan }}</span></a>
+      <a href="IosSilence.dc.html" aria-label="{{ st.silentAria }}" style="display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: {{ st.silentInk }}; text-decoration: none; font-family: {{ uiFont }}; font-size: {{ fs.foot }}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span>{{ st.silent }}</span></a>
+    </div>
+    <button style="min-height: 50px; padding: 8px 16px; border: none; border-radius: 25px; background: {{ t.btnBg }}; color: {{ t.btnInk }}; font: inherit; font-family: {{ uiFont }}; font-size: {{ fs.head }}; font-weight: 600">{{ s.mark }}</button>
+  </section>
+  <section aria-label="{{ s.listLabel }}" style="flex: {{ lay.listFlex }}; min-height: 0; overflow-y: {{ lay.listY }}; display: flex; flex-direction: column; gap: 2px; padding: 0 16px 104px">
+    <div aria-hidden="true" style="position: sticky; top: 0; flex-shrink: 0; display: flex; align-items: flex-end; gap: 12px; margin-inline: -16px; padding: 12px 28px 6px; background: {{ t.bg }}; font-size: {{ fs.cap }}; line-height: 1.3; font-weight: 500; color: {{ t.ink2 }}">
+      <span style="width: 22px; flex-shrink: 0"></span>
+      <span style="flex: 1">{{ s.colPrayer }}</span>
+      <span style="width: {{ col.time }}; display: flex; flex-direction: column; align-items: flex-end"><span>{{ s.colStart }}</span><span style="display: inline-flex; align-items: center; gap: 4px; color: {{ t.jamaatText }}"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink: 0; color: {{ t.jamaatText }}"><path d="M7.5 20v-6a4.5 4.5 0 0 1 9 0v6z" fill="currentColor"/><path d="M12 3v4M3.5 20V10M20.5 20V10M2 21h20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>{{ s.colJam }}</span></span>
+      <span style="width: {{ col.end }}; margin-inline-start: -4px; display: flex; flex-direction: column; align-items: flex-end"><span>{{ s.colEnd }}</span><span style="display: inline-flex; align-items: center; gap: 4px; color: {{ t.prefText }}"><span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 2px; background: {{ t.signal }}"></span>{{ s.colPref }}</span></span>
+      <span style="position: absolute; left: 0; right: 0; top: 100%; height: 12px; background: linear-gradient({{ t.bg }}, {{ t.bgClear }}); pointer-events: none"></span>
+    </div>
+        <sc-for list="{{ rows }}" as="item" hint-placeholder-count="12">
+          <sc-if value="{{ item.divider }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; align-items: center; gap: 12px; min-height: 32px; padding-inline: 12px; font-size: {{ fs.cap }}; font-weight: 600; color: {{ t.ink2 }}"><span>{{ s.tomorrow }}</span><span style="flex: 1; height: 1px; background: {{ t.line }}"></span></div>
+          </sc-if>
+          <sc-if value="{{ item.row }}" hint-placeholder-val="{{ true }}">
+            <div style="flex-shrink: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; min-height: {{ item.minH }}; padding-inline: 12px; border-radius: 14px; background: {{ item.bg }}">
+              <span style="display: flex; justify-content: center; width: 22px; flex-shrink: 0"><sc-if value="{{ item.g.jamaat }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" role="img" aria-label="With jamaat"><circle cx="12" cy="12" r="11" fill="{{ t.jamaat }}"/><path d="M8.4 17.2v-3.3a3.6 3.6 0 0 1 7.2 0v3.3z" fill="{{ t.onJamaat }}"/><path d="M12 6.6v2.3M6.3 17.2v-5.4M17.7 17.2v-5.4M4.8 17.4h14.4" fill="none" stroke="{{ t.onJamaat }}" stroke-width="1.6" stroke-linecap="round"/></svg></sc-if><sc-if value="{{ item.g.ontime }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" role="img" aria-label="On time"><circle cx="12" cy="12" r="10" fill="none" stroke="{{ t.jamaat }}" stroke-width="2"/><path d="M7.5 12.5l3 3L16.5 9" fill="none" stroke="{{ t.jamaat }}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></sc-if><sc-if value="{{ item.g.late }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" role="img" aria-label="Late"><circle cx="12" cy="12" r="10" fill="{{ t.lateFill }}" stroke="{{ t.late }}" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="{{ t.late }}" stroke-width="2" stroke-linecap="round"/></svg></sc-if><sc-if value="{{ item.g.missed }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" role="img" aria-label="Missed"><circle cx="12" cy="12" r="10" fill="none" stroke="{{ t.missed }}" stroke-width="2" stroke-dasharray="3 3"/><path d="M9 9l6 6M15 9l-6 6" stroke="{{ t.missed }}" stroke-width="2" stroke-linecap="round"/></svg></sc-if><sc-if value="{{ item.g.madeup }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" role="img" aria-label="Made up"><circle cx="12" cy="12" r="10" fill="none" stroke="{{ t.madeup }}" stroke-width="2"/><path d="M10 8l-3 3 3 3M7 11h6a3 3 0 0 1 0 6h-2" fill="none" stroke="{{ t.madeup }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></sc-if><sc-if value="{{ item.g.now }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" role="img" aria-label="Now"><circle cx="12" cy="12" r="10" fill="none" stroke="{{ t.now }}" stroke-width="2"/><circle cx="12" cy="12" r="4.5" fill="{{ t.now }}"/></svg></sc-if><sc-if value="{{ item.g.later }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" role="img" aria-label="Later today"><circle cx="12" cy="12" r="10" fill="none" stroke="{{ t.later }}" stroke-width="2"/></svg></sc-if><sc-if value="{{ item.g.extra }}" hint-placeholder-val="{{ false }}"><svg width="8" height="8" viewBox="0 0 8 8" role="img" aria-label="Time, not a prayer"><circle cx="4" cy="4" r="3" fill="{{ t.later }}"/></svg></sc-if></span>
+              <span style="flex: 1 1 auto; min-width: 5em; display: flex; align-items: baseline; gap: 8px">
+                <span lang="ur" dir="rtl" style="font-family: 'Noto Nastaliq Urdu', serif; font-size: {{ item.urSize }}; line-height: 2; color: {{ item.nameInk }}">{{ item.ur }}</span>
+                <sc-if value="{{ showEn }}" hint-placeholder-val="{{ true }}"><span style="font-size: {{ fs.cap }}; color: {{ t.ink2 }}">{{ item.en }}</span></sc-if>
+              </span>
+              <bdi dir="ltr" style="flex-shrink: 0; margin-inline-start: auto; display: flex; align-items: center; gap: 8px; flex-direction: {{ timesDir }}">
+                <span style="width: {{ col.time }}; display: flex; flex-direction: column; align-items: flex-end; font-variant-numeric: tabular-nums">
+                  <span style="white-space: nowrap; font-size: {{ item.timeSize }}; line-height: 1.35; color: {{ t.ink2 }}">{{ item.start }}</span>
+                  <sc-if value="{{ item.hasJam }}" hint-placeholder-val="{{ true }}"><span aria-label="{{ item.jamAria }}" style="white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; font-size: {{ fs.time }}; line-height: 1.35; font-weight: 600; color: {{ item.nameInk }}"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink: 0; color: {{ t.jamaatText }}"><path d="M7.5 20v-6a4.5 4.5 0 0 1 9 0v6z" fill="currentColor"/><path d="M12 3v4M3.5 20V10M20.5 20V10M2 21h20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>{{ item.jam }}</span></sc-if>
+                </span>
+                <span style="width: {{ col.end }}; display: flex; flex-direction: column; align-items: flex-end; font-variant-numeric: tabular-nums">
+                  <span style="white-space: nowrap; font-size: {{ item.timeSize }}; line-height: 1.35; color: {{ t.ink2 }}">{{ item.end }}</span>
+                  <sc-if value="{{ item.hasPref }}" hint-placeholder-val="{{ false }}"><span aria-label="{{ item.prefAria }}" style="white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; font-size: {{ fs.cap }}; line-height: 1.35; color: {{ t.prefText }}"><span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 2px; background: {{ t.signal }}"></span>{{ item.pref }}</span></sc-if>
+                </span>
+              </bdi>
+            </div>
+          </sc-if>
+        </sc-for>
+  </section>
+  </div>
+  <div style="position: absolute; z-index: 20; left: 0; right: 0; bottom: 0"><dc-import name="IosTabBar" active="today" theme="{{ themeName }}" hint-size="402px,83px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme": {"editor": "enum", "options": ["light", "dark"], "default": "light"}, "text": {"editor": "enum", "options": ["100%", "130%", "200%"], "default": "100%"}, "ui": {"editor": "enum", "options": ["english", "urdu"], "default": "english"}, "data": {"editor": "enum", "options": ["demo", "worst"], "default": "demo"}, "silence": {"editor": "enum", "options": ["masjid", "not set up"], "default": "masjid"}, "$preview": {"width": 402, "height": 874}}'>
+class Component extends DCLogic {
+  base() {
+    const dark = (this.props.theme ?? 'light') === 'dark';
+    const k = { '100%': 1, '130%': 1.3, '200%': 2 }[this.props.text ?? '100%'] || 1;
+    // Dynamic Type grows small text more than large text.
+    const sp = (n) => n * (1 + (k - 1) * Math.min(1, Math.max(0.35, (30 - n) / 18)));
+    const px = (n) => `${Math.round(sp(n) * 10) / 10}px`;
+    const L = {"bg": "oklch(97.5% 0.006 170)", "page": "oklch(95.5% 0.008 170)", "cell": "oklch(99.6% 0.002 170)", "ink": "oklch(24% 0.02 175)", "ink2": "oklch(43% 0.02 175)", "line": "oklch(90% 0.01 170)", "sep": "oklch(88% 0.01 170)", "brand": "oklch(33% 0.035 175)", "onBrand": "oklch(97% 0.008 170)", "onBrand2": "oklch(86% 0.02 170)", "track": "oklch(46% 0.03 175)", "btnBg": "oklch(97% 0.008 170)", "btnInk": "oklch(28% 0.035 175)", "rowNow": "oklch(92.5% 0.022 175)", "signal": "oklch(82% 0.12 80)", "onSignal": "oklch(24% 0.03 70)", "now": "oklch(55% 0.12 70)", "jamaat": "oklch(38% 0.06 165)", "onJamaat": "oklch(98% 0.005 170)", "jamaatText": "oklch(38% 0.06 165)", "prefText": "oklch(45% 0.1 65)", "late": "oklch(52% 0.12 65)", "lateFill": "oklch(93% 0.05 80)", "missed": "oklch(52% 0.15 30)", "madeup": "oklch(43% 0.02 175)", "later": "oklch(60% 0.015 175)", "phaseEnd": "oklch(72% 0.14 30)", "event": "oklch(64% 0.14 70)", "zeroBg": "oklch(93% 0.04 30)", "zeroInk": "oklch(45% 0.15 30)", "switchOn": "oklch(45% 0.07 165)", "switchOff": "oklch(88% 0.01 170)", "knob": "oklch(99.5% 0.002 170)", "link": "oklch(38% 0.06 165)", "chevron": "oklch(68% 0.01 175)", "glass": "oklch(97% 0.006 170 / 0.86)", "glassEdge": "oklch(100% 0 0 / 0.7)", "glassShade": "oklch(30% 0.02 175 / 0.12)", "island": "oklch(13% 0.005 175)", "scrim": "oklch(15% 0.01 175 / 0.45)", "sheet": "oklch(99.3% 0.003 170)"};
+    const D = {"bg": "oklch(19% 0.012 175)", "page": "oklch(15.5% 0.01 175)", "cell": "oklch(22.5% 0.014 175)", "ink": "oklch(93% 0.008 170)", "ink2": "oklch(76% 0.015 170)", "line": "oklch(31% 0.012 175)", "sep": "oklch(32% 0.012 175)", "brand": "oklch(27% 0.03 175)", "onBrand": "oklch(95% 0.008 170)", "onBrand2": "oklch(82% 0.02 170)", "track": "oklch(40% 0.03 175)", "btnBg": "oklch(90% 0.02 170)", "btnInk": "oklch(22% 0.03 175)", "rowNow": "oklch(27% 0.025 175)", "signal": "oklch(82% 0.12 80)", "onSignal": "oklch(24% 0.03 70)", "now": "oklch(80% 0.13 80)", "jamaat": "oklch(74% 0.09 165)", "onJamaat": "oklch(20% 0.02 175)", "jamaatText": "oklch(74% 0.09 165)", "prefText": "oklch(82% 0.11 80)", "late": "oklch(80% 0.13 80)", "lateFill": "oklch(34% 0.06 75)", "missed": "oklch(72% 0.14 30)", "madeup": "oklch(76% 0.015 170)", "later": "oklch(57% 0.015 175)", "phaseEnd": "oklch(72% 0.14 30)", "event": "oklch(80% 0.13 80)", "zeroBg": "oklch(32% 0.07 30)", "zeroInk": "oklch(88% 0.06 30)", "switchOn": "oklch(55% 0.09 165)", "switchOff": "oklch(36% 0.01 175)", "knob": "oklch(97% 0.004 170)", "link": "oklch(76% 0.09 165)", "chevron": "oklch(55% 0.012 175)", "glass": "oklch(25% 0.014 175 / 0.86)", "glassEdge": "oklch(100% 0 0 / 0.14)", "glassShade": "oklch(0% 0 0 / 0.3)", "island": "oklch(13% 0.005 175)", "scrim": "oklch(8% 0.005 175 / 0.6)", "sheet": "oklch(23% 0.014 175)"};
+    const t0 = dark ? D : L;
+    const t = { ...t0, bgClear: t0.bg.replace(')', ' / 0)') };
+    // iOS text styles (DESIGN.md section 20), scaled with Dynamic Type.
+    const fs = { lt: px(34), t2: px(22), head: px(17), body: px(17), sub: px(15), foot: px(13), cap: px(12), hero: px(34), jam: px(30), time: px(15), ur: px(20), urSmall: px(16) };
+    return { dark, k, px, t, fs, themeName: dark ? 'dark' : 'light', big: k > 1.3 };
+  }
+
+  renderVals() {
+    const b = this.base();
+    const { t, fs, px, k, dark, big } = b;
+    const ur = (this.props.ui ?? 'english') === 'urdu';
+    const N = { imsak: ['Imsak', 'امساک'], fajr: ['Fajr', 'فجر'], sunrise: ['Sunrise', 'طلوع'], duha: ['Duha', 'چاشت'], dhuhr: ['Dhuhr', 'ظہر'], jumuah: ["Jumu'ah", 'جمعہ'], asr: ['Asr', 'عصر'], maghrib: ['Maghrib', 'مغرب'], isha: ['Isha', 'عشاء'], midnight: ['Midnight', 'نصف شب'], qiyam: ['Qiyam', 'تہجد'] };
+    const DATA = {
+      demo: { city: ['Karachi', 'کراچی'], day: ['Fri 9 Oct', 'جمعہ 9 اکتوبر'], hijri: ['26 Rabi al-Thani 1448', '26 ربیع الثانی 1448'], cur: 'asr', start: '3:41 PM', jam: '3:55 PM', mins: 7,
+        phase: [941, 992, 1061, 1091, 948, '4:32 PM', '5:41 PM', '6:11 PM'],
+        rows: [['imsak', '5:01 AM'], ['fajr', '5:11 AM', '5:25 AM', 'ontime', '6:27 AM', '5:57 AM'], ['sunrise', '6:27 AM'], ['duha', '6:51 AM', '', 'extra', '12:09 PM'], ['jumuah', '12:19 PM', '1:30 PM', 'jamaat', '3:41 PM'], ['asr', '3:41 PM', '3:55 PM', 'now', '6:11 PM', '4:32 PM'], ['maghrib', '6:11 PM', '6:16 PM', 'later', '7:14 PM'], ['isha', '7:27 PM', '7:40 PM', 'later', '5:12 AM', '9:51 PM'], ['midnight', '11:41 PM'], ['qiyam', '1:32 AM', '', 'extra', '5:12 AM'], 'divider', ['fajr', '5:12 AM', '5:25 AM', 'later', '6:28 AM', '5:58 AM']] },
+      worst: { city: ['Dera Ismail Khan Cantonment', 'ڈیرہ اسماعیل خان کینٹ'], day: ['Tue 8 Dec', 'منگل 8 دسمبر'], hijri: ['29 Jumada al-Akhirah 1448', '29 جمادی الثانی 1448'], cur: 'maghrib', start: '5:08 PM', jam: '5:09 PM', mins: 1,
+        phase: [1028, 1056, 1056, 1086, 1028, '', '5:36 PM', '6:06 PM'],
+        rows: [['imsak', '5:41 AM'], ['fajr', '5:51 AM', '6:05 AM', 'madeup', '7:12 AM', '6:42 AM'], ['sunrise', '7:12 AM'], ['duha', '7:36 AM', '', 'extra', '12:00 PM'], ['dhuhr', '12:10 PM', '12:30 PM', 'late', '3:38 PM'], ['asr', '3:38 PM', '3:50 PM', 'missed', '5:08 PM', '4:29 PM'], ['maghrib', '5:08 PM', '5:09 PM', 'now', '6:30 PM'], ['isha', '6:30 PM', '6:45 PM', 'later', '5:51 AM', '9:23 PM'], ['midnight', '11:29 PM'], ['qiyam', '2:22 AM', '', 'extra', '5:51 AM'], 'divider', ['fajr', '5:52 AM', '6:05 AM', 'later', '7:13 AM', '6:43 AM']] }
+    };
+    const src = DATA[this.props.data ?? 'demo'] || DATA.demo;
+    const L = ur ? 1 : 0;
+    const [curEn, curUr] = N[src.cur];
+    const s = ur ? {
+      current: 'موجودہ نماز', listLabel: 'آج کے اوقات', colPrayer: 'نماز', colStart: 'آغاز', colJam: 'جماعت', colEnd: 'ختم', colPref: 'افضل', tomorrow: 'کل',
+      started: 'شروع', jamaat: 'جماعت', jamIn: `جماعت ${src.mins} منٹ میں`, prevDay: 'پچھلا دن', nextDay: 'اگلا دن', pickDate: 'تاریخ چنیں', mark: `${curUr} ادا کر لی`
+    } : {
+      current: 'Current prayer', listLabel: "Today's times", colPrayer: 'Prayer', colStart: 'Start', colJam: 'Jamaat', colEnd: 'Ends', colPref: 'Preferred', tomorrow: 'Tomorrow',
+      started: 'Started', jamaat: 'Jamaat', jamIn: `Jamaat in ${src.mins} min`, prevDay: 'Previous day', nextDay: 'Next day', pickDate: 'Choose a date', mark: `Mark ${curEn} prayed`
+    };
+    const silence = this.props.silence ?? 'masjid';
+    const st = {
+      adhan: big ? (ur ? 'الارم' : 'Alarm') : (ur ? 'اذان: الارم' : 'Adhan alarm'),
+      adhanAria: 'Adhan plays as an alarm. Change in Adhan and alerts',
+      silent: silence === 'masjid' ? (big ? (ur ? 'مسجد' : 'Masjid') : (ur ? 'مسجد میں خاموش' : 'Silent at masjid')) : (ur ? 'خاموشی سیٹ نہیں' : 'Set up silence'),
+      silentAria: silence === 'masjid' ? 'Phone goes silent when you arrive at the masjid. Change in Silence for jamaat' : 'Silence for jamaat is not set up. Set it up',
+      silentInk: silence === 'masjid' ? t.onBrand : t.signal
+    };
+    const rows = src.rows.map((r) => {
+      if (r === 'divider') return { divider: true, row: false, g: {} };
+      const [key, start, jam = '', status = 'extra', end = '', pref = ''] = r;
+      const extra = status === 'extra';
+      return {
+        divider: false, row: true, en: N[key][0], ur: N[key][1], start, jam, end, pref, hasJam: !!jam, hasPref: !!pref,
+        jamAria: jam ? `Jamaat ${jam}` : '', prefAria: pref ? `Preferred until ${pref}` : '',
+        g: { jamaat: status === 'jamaat', ontime: status === 'ontime', late: status === 'late', missed: status === 'missed', madeup: status === 'madeup', now: status === 'now', later: status === 'later', extra },
+        minH: extra ? '36px' : '50px', urSize: extra ? fs.urSmall : fs.ur, timeSize: extra ? fs.foot : fs.time,
+        bg: status === 'now' ? t.rowNow : 'transparent', nameInk: extra ? t.ink2 : t.ink
+      };
+    });
+    const [pS, pBest, pWarn, pEnd, pNow, bestL, warnL, endL] = src.phase;
+    const ph = {
+      a: String(Math.max(0, pBest - pS)), b: String(Math.max(0, pWarn - pBest)), c: String(Math.max(0, pEnd - pWarn)),
+      now: `${Math.round(Math.min(1, Math.max(0, (pNow - pS) / (pEnd - pS))) * 1000) / 10}%`,
+      leftLabel: ur ? 'افضل وقت' : (bestL ? 'Preferred until' : 'On time until'), leftTime: bestL || warnL,
+      rightLabel: ur ? 'ختم' : 'Ends', rightTime: endL,
+      aria: `${curEn} is preferred until ${bestL || warnL} and ends at ${endL}.`
+    };
+    const heroSize = parseFloat(fs.hero);
+    return {
+      t, fs, s, st, rows, ph, themeName: b.themeName,
+      dir: ur ? 'rtl' : 'ltr', lang: ur ? 'ur' : 'en', flipX: ur ? 'scaleX(-1)' : 'none', showEn: !ur,
+      uiFont: ur ? "'Noto Nastaliq Urdu', serif" : "'IBM Plex Sans', sans-serif", uiLhTight: ur ? '1.9' : '1.35',
+      timesDir: ur ? 'row-reverse' : 'row', heroTail: `${Math.round(heroSize * 0.3)}px`,
+      col: { time: `${Math.round(parseFloat(fs.time) * 5.3) + 6}px`, end: `${Math.round(parseFloat(fs.foot) * 5.5)}px` },
+      lay: big ? { outerY: 'auto', listFlex: 'none', listY: 'visible', headWrap: 'wrap', cityFlex: '1 1 100%' } : { outerY: 'hidden', listFlex: '1', listY: 'auto', headWrap: 'nowrap', cityFlex: '1' },
+      d: { city: src.city[L], day: src.day[L], hijri: src.hijri[L], curUr, start: src.start, jam: src.jam }
+    };
+  }
+}
+</script>
+</body>
+</html>

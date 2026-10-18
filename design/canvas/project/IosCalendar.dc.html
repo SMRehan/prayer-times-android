@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>iOS: Calendar, week</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=Noto+Nastaliq+Urdu:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position: relative; width: 402px; height: 874px; box-sizing: border-box; display: flex; flex-direction: column; background: {{ t.bg }}; color: {{ t.ink }}; font-family: 'IBM Plex Sans', sans-serif; overflow: hidden">
+  <span aria-hidden="true" style="position: absolute; z-index: 40; top: 11px; left: 50%; width: 124px; height: 36px; margin-left: -62px; border-radius: 18px; background: {{ t.island }}"></span>
+  <header style="flex-shrink: 0; display: flex; flex-direction: column; padding: 62px 20px 8px">
+    <div style="display: flex; justify-content: flex-end; min-height: 44px; align-items: center; margin-inline-end: -8px"><a href="#sky" aria-label="Sun and moon" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 22px; background: {{ t.cell }}; color: {{ t.ink }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></a><span style="width: 8px"></span><a href="#monthly" aria-label="Month timetable" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 22px; background: {{ t.cell }}; color: {{ t.ink }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4zM4 10h16M4 14.5h16M9 5v14M14.5 5v14"/></svg></a></div>
+    <h1 style="margin: 0; font-size: {{ fs.lt }}; line-height: 1.2; font-weight: 600; letter-spacing: -0.01em">Calendar</h1>
+    
+  </header>
+  <div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 4px 16px 104px">
+    <a href="#makeup" style="display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 16px; border-radius: 22px; background: {{ t.cell }}; color: inherit; text-decoration: none">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink: 0"><circle cx="12" cy="12" r="10" fill="none" stroke="{{ t.missed }}" stroke-width="2" stroke-dasharray="3 3"/><path d="M9 9l6 6M15 9l-6 6" stroke="{{ t.missed }}" stroke-width="2" stroke-linecap="round"/></svg>
+      <span style="flex: 1; font-size: {{ fs.body }}; font-weight: 600">2 prayers to make up</span>
+      <span style="font-size: {{ fs.sub }}; color: {{ t.ink2 }}">Fajr, Isha</span>
+      <svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="{{ t.chevron }}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.5L6.5 7l-5 5.5"/></svg>
+    </a>
+    <div role="tablist" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 3px; border-radius: 12px; background: {{ t.line }}"><a href="IosCalendar.dc.html" role="tab" aria-selected="true" style="display: flex; align-items: center; justify-content: center; min-height: 36px; border-radius: 9px; text-decoration: none; font-size: {{ fs.sub }}; background: {{ t.cell }}; font-weight: 600; box-shadow: 0 1px 3px oklch(10% 0 0 / 0.12); color: {{ t.ink }}">Week</a><a href="IosCalendarMonth.dc.html" role="tab" aria-selected="false" style="display: flex; align-items: center; justify-content: center; min-height: 36px; border-radius: 9px; text-decoration: none; font-size: {{ fs.sub }}; color: {{ t.ink2 }}; font-weight: 500">Month</a><a href="#year" role="tab" aria-selected="false" style="display: flex; align-items: center; justify-content: center; min-height: 36px; border-radius: 9px; text-decoration: none; font-size: {{ fs.sub }}; color: {{ t.ink2 }}; font-weight: 500">Year</a></div>
+    <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 4px">
+      <span style="display: flex; flex-direction: column"><span style="font-size: {{ fs.head }}; font-weight: 600">Sat 3 to Fri 9 Oct</span><span style="font-size: {{ fs.foot }}; color: {{ t.ink2 }}">20 to 26 Rabi al-Thani 1448</span></span>
+      <span style="display: flex; color: {{ t.link }}"><button aria-label="Previous week" style="width: 44px; height: 44px; border: none; background: none; color: inherit"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg></button><button aria-label="Next week" disabled style="width: 44px; height: 44px; border: none; background: none; color: {{ t.later }}"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l8 8-8 8"/></svg></button></span>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 0 4px">
+      <sc-for list="{{ stats }}" as="x" hint-placeholder-count="5"><span style="display: flex; flex-direction: column"><span style="font-size: {{ fs.t2 }}; font-weight: 600; font-variant-numeric: tabular-nums">{{ x.n }}</span><span style="font-size: {{ fs.cap }}; color: {{ t.ink2 }}">{{ x.label }}</span></span></sc-for>
+    </div>
+      <div role="table" aria-label="Sat 3 to Fri 9 October" style="display: flex; flex-direction: column; padding: 8px 12px; border-radius: 22px; background: {{ t.cell }}">
+        <div role="row" style="display: grid; grid-template-columns: 64px repeat(5, minmax(0, 1fr)); align-items: center; min-height: 36px">
+          <span></span>
+          <sc-for list="{{ heads }}" as="h" hint-placeholder-count="5"><span role="columnheader" lang="ur" dir="rtl" style="text-align: center; font-family: 'Noto Nastaliq Urdu', serif; font-size: {{ fs.urSmall }}; line-height: 2">{{ h }}</span></sc-for>
+        </div>
+        <sc-for list="{{ days }}" as="d" hint-placeholder-count="7">
+          <div role="row" style="display: grid; grid-template-columns: 64px repeat(5, minmax(0, 1fr)); align-items: center; min-height: 42px; margin: 0 -6px; padding: 0 6px; border-radius: 14px; background: {{ d.bg }}">
+            <span role="rowheader" style="font-size: {{ fs.sub }}; font-weight: 600">{{ d.label }}</span>
+            <sc-for list="{{ d.cells }}" as="c" hint-placeholder-count="5"><span role="cell" style="display: flex; justify-content: center"><sc-if value="{{ c.g.jamaat }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" role="img" aria-label="With jamaat"><circle cx="12" cy="12" r="11" fill="{{ t.jamaat }}"/><path d="M8.4 17.2v-3.3a3.6 3.6 0 0 1 7.2 0v3.3z" fill="{{ t.onJamaat }}"/><path d="M12 6.6v2.3M6.3 17.2v-5.4M17.7 17.2v-5.4M4.8 17.4h14.4" fill="none" stroke="{{ t.onJamaat }}" stroke-width="1.6" stroke-linecap="round"/></svg></sc-if><sc-if value="{{ c.g.ontime }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" role="img" aria-label="On time"><circle cx="12" cy="12" r="10" fill="none" stroke="{{ t.jamaat }}" stroke-width="2"/><path d="M7.5 12.5l3 3L16.5 9" fill="none" stroke="{{ t.jamaat }}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></sc-if><sc-if value="{{ c.g.late }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" role="img" aria-label="Late"><circle cx="12" cy="12" r="10" fill="{{ t.lateFill }}" stroke="{{ t.late }}" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="{{ t.late }}" stroke-width="2" stroke-linecap="round"/></svg></sc-if><sc-if value="{{ c.g.missed }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" role="img" aria-label="Missed"><circle cx="12" cy="12" r="10" fill="none" stroke="{{ t.missed }}" stroke-width="2" stroke-dasharray="3 3"/><path d="M9 9l6 6M15 9l-6 6" stroke="{{ t.missed }}" stroke-width="2" stroke-linecap="round"/></svg></sc-if><sc-if value="{{ c.g.madeup }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" role="img" aria-label="Made up"><circle cx="12" cy="12" r="10" fill="none" stroke="{{ t.madeup }}" stroke-width="2"/><path d="M10 8l-3 3 3 3M7 11h6a3 3 0 0 1 0 6h-2" fill="none" stroke="{{ t.madeup }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></sc-if><sc-if value="{{ c.g.now }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" role="img" aria-label="Now"><circle cx="12" cy="12" r="10" fill="none" stroke="{{ t.now }}" stroke-width="2"/><circle cx="12" cy="12" r="4.5" fill="{{ t.now }}"/></svg></sc-if><sc-if value="{{ c.g.later }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" role="img" aria-label="Later today"><circle cx="12" cy="12" r="10" fill="none" stroke="{{ t.later }}" stroke-width="2"/></svg></sc-if><sc-if value="{{ c.g.extra }}" hint-placeholder-val="{{ false }}"><svg width="8" height="8" viewBox="0 0 8 8" role="img" aria-label="Time, not a prayer"><circle cx="4" cy="4" r="3" fill="{{ t.later }}"/></svg></sc-if></span></sc-for>
+          </div>
+        </sc-for>
+      </div>
+    <p style="margin: 0 4px; font-size: {{ fs.foot }}; color: {{ t.ink2 }}">Tap a day for its times. On Fridays the second column is Jumu'ah.</p>
+  </div>
+  <div style="position: absolute; z-index: 20; left: 0; right: 0; bottom: 0"><dc-import name="IosTabBar" active="calendar" theme="{{ themeName }}" hint-size="402px,83px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme": {"editor": "enum", "options": ["light", "dark"], "default": "light"}, "text": {"editor": "enum", "options": ["100%", "130%", "200%"], "default": "100%"}, "$preview": {"width": 402, "height": 874}}'>
+class Component extends DCLogic {
+  base() {
+    const dark = (this.props.theme ?? 'light') === 'dark';
+    const k = { '100%': 1, '130%': 1.3, '200%': 2 }[this.props.text ?? '100%'] || 1;
+    // Dynamic Type grows small text more than large text.
+    const sp = (n) => n * (1 + (k - 1) * Math.min(1, Math.max(0.35, (30 - n) / 18)));
+    const px = (n) => `${Math.round(sp(n) * 10) / 10}px`;
+    const L = {"bg": "oklch(97.5% 0.006 170)", "page": "oklch(95.5% 0.008 170)", "cell": "oklch(99.6% 0.002 170)", "ink": "oklch(24% 0.02 175)", "ink2": "oklch(43% 0.02 175)", "line": "oklch(90% 0.01 170)", "sep": "oklch(88% 0.01 170)", "brand": "oklch(33% 0.035 175)", "onBrand": "oklch(97% 0.008 170)", "onBrand2": "oklch(86% 0.02 170)", "track": "oklch(46% 0.03 175)", "btnBg": "oklch(97% 0.008 170)", "btnInk": "oklch(28% 0.035 175)", "rowNow": "oklch(92.5% 0.022 175)", "signal": "oklch(82% 0.12 80)", "onSignal": "oklch(24% 0.03 70)", "now": "oklch(55% 0.12 70)", "jamaat": "oklch(38% 0.06 165)", "onJamaat": "oklch(98% 0.005 170)", "jamaatText": "oklch(38% 0.06 165)", "prefText": "oklch(45% 0.1 65)", "late": "oklch(52% 0.12 65)", "lateFill": "oklch(93% 0.05 80)", "missed": "oklch(52% 0.15 30)", "madeup": "oklch(43% 0.02 175)", "later": "oklch(60% 0.015 175)", "phaseEnd": "oklch(72% 0.14 30)", "event": "oklch(64% 0.14 70)", "zeroBg": "oklch(93% 0.04 30)", "zeroInk": "oklch(45% 0.15 30)", "switchOn": "oklch(45% 0.07 165)", "switchOff": "oklch(88% 0.01 170)", "knob": "oklch(99.5% 0.002 170)", "link": "oklch(38% 0.06 165)", "chevron": "oklch(68% 0.01 175)", "glass": "oklch(97% 0.006 170 / 0.86)", "glassEdge": "oklch(100% 0 0 / 0.7)", "glassShade": "oklch(30% 0.02 175 / 0.12)", "island": "oklch(13% 0.005 175)", "scrim": "oklch(15% 0.01 175 / 0.45)", "sheet": "oklch(99.3% 0.003 170)"};
+    const D = {"bg": "oklch(19% 0.012 175)", "page": "oklch(15.5% 0.01 175)", "cell": "oklch(22.5% 0.014 175)", "ink": "oklch(93% 0.008 170)", "ink2": "oklch(76% 0.015 170)", "line": "oklch(31% 0.012 175)", "sep": "oklch(32% 0.012 175)", "brand": "oklch(27% 0.03 175)", "onBrand": "oklch(95% 0.008 170)", "onBrand2": "oklch(82% 0.02 170)", "track": "oklch(40% 0.03 175)", "btnBg": "oklch(90% 0.02 170)", "btnInk": "oklch(22% 0.03 175)", "rowNow": "oklch(27% 0.025 175)", "signal": "oklch(82% 0.12 80)", "onSignal": "oklch(24% 0.03 70)", "now": "oklch(80% 0.13 80)", "jamaat": "oklch(74% 0.09 165)", "onJamaat": "oklch(20% 0.02 175)", "jamaatText": "oklch(74% 0.09 165)", "prefText": "oklch(82% 0.11 80)", "late": "oklch(80% 0.13 80)", "lateFill": "oklch(34% 0.06 75)", "missed": "oklch(72% 0.14 30)", "madeup": "oklch(76% 0.015 170)", "later": "oklch(57% 0.015 175)", "phaseEnd": "oklch(72% 0.14 30)", "event": "oklch(80% 0.13 80)", "zeroBg": "oklch(32% 0.07 30)", "zeroInk": "oklch(88% 0.06 30)", "switchOn": "oklch(55% 0.09 165)", "switchOff": "oklch(36% 0.01 175)", "knob": "oklch(97% 0.004 170)", "link": "oklch(76% 0.09 165)", "chevron": "oklch(55% 0.012 175)", "glass": "oklch(25% 0.014 175 / 0.86)", "glassEdge": "oklch(100% 0 0 / 0.14)", "glassShade": "oklch(0% 0 0 / 0.3)", "island": "oklch(13% 0.005 175)", "scrim": "oklch(8% 0.005 175 / 0.6)", "sheet": "oklch(23% 0.014 175)"};
+    const t0 = dark ? D : L;
+    const t = { ...t0, bgClear: t0.bg.replace(')', ' / 0)') };
+    // iOS text styles (DESIGN.md section 20), scaled with Dynamic Type.
+    const fs = { lt: px(34), t2: px(22), head: px(17), body: px(17), sub: px(15), foot: px(13), cap: px(12), hero: px(34), jam: px(30), time: px(15), ur: px(20), urSmall: px(16) };
+    return { dark, k, px, t, fs, themeName: dark ? 'dark' : 'light', big: k > 1.3 };
+  }
+
+  renderVals() {
+    const b = this.base();
+    const { t, fs, px, k, dark, big } = b;
+    const M = [['Sat 3', 'JJOJO'], ['Sun 4', 'OJJJJ'], ['Mon 5', 'LOJJO'], ['Tue 6', 'OJJOR'], ['Wed 7', 'JOJJJ'], ['Thu 8', 'MJOJJ'], ['Fri 9', 'OJNUU']];
+    const key = { J: 'jamaat', O: 'ontime', L: 'late', M: 'missed', R: 'madeup', N: 'now', U: 'later' };
+    const days = M.map(([label, m], i) => ({ label, bg: i === 6 ? t.rowNow : 'transparent',
+      cells: m.split('').map((c) => ({ g: { jamaat: c === 'J', ontime: c === 'O', late: c === 'L', missed: c === 'M', madeup: c === 'R', now: c === 'N', later: c === 'U', extra: false } })) }));
+    const all = M.map((x) => x[1]).join('');
+    const n = (c) => String(all.split('').filter((x) => x === c).length);
+    const stats = [[n('J'), 'With jamaat'], [n('O'), 'On time'], [n('L'), 'Late'], [n('M'), 'Missed'], [n('R'), 'Made up']].map(([nn, label]) => ({ n: nn, label }));
+    return { t, fs, themeName: b.themeName, days, stats, heads: ['فجر', 'ظہر', 'عصر', 'مغرب', 'عشاء'] };
+  }
+}
+</script>
+</body>
+</html>

@@ -3,6 +3,11 @@
 Decided design for keeping prayer data safe and in sync: across a user's own phones and tablets for
 everyone. The app does not sync Google Tasks itself.
 
+**Revised 17 Oct 2026.** The app gets automation hooks (app links
+and Android intents) that Tasker or Automate on the phone use to pass marks to and from other apps.
+Drive stays for backup and for syncing a user's own devices, in the hidden app folder, the way
+Cashew does it (`docs/research/cashew.md`).
+
 ## Goals
 
 1. **Everyone**: the record survives a lost phone, works offline, and stays private. No account with us,
@@ -18,7 +23,9 @@ everyone. The app does not sync Google Tasks itself.
 | Google Tasks as the sync channel | Familiar to many users | Sensitive permission with Google verification and a 100-user cap; dates only; no place for status | Rejected |
 | Firebase / Firestore | Real-time, offline cache built in | Religious data in our cloud (GDPR special category), running costs, accounts to manage | Rejected |
 | One SQLite backup file in Drive | Simple | One file, many writers: a second phone overwrites the first | Replaced by the design below |
-| **One file per device in the user's Drive, merged by key** | User owns the data; no server; narrow non-sensitive permission; any number of devices | Phone learns about others' changes by checking, not instantly | **Chosen** |
+| **One file per device in the user's Drive, merged by key** | User owns the data; no server; narrow non-sensitive permission; any number of devices | Phone learns about others' changes by checking, not instantly | **Chosen for backup and own devices** |
+| **Automation hooks: app links and intents, driven by Tasker or Automate** | Seconds both ways; useful to any automation user | Needs an automation app on the phone | **Chosen for connecting other apps** |
+| App sends to a server and gets UnifiedPush back | Seconds both ways, no Tasker | A server integration in the app that almost nobody else uses | Not in v1 |
 
 The pattern is the one DecSync uses for calendars and contacts: a shared folder, one writer per area,
 everyone reads everyone. The merge rule is last-writer-wins per key with a hybrid logical clock, the
@@ -44,19 +51,17 @@ Status values: `jamaat`, `ontime`, `late`, `missed`, `madeup`. A year of marks i
 ### In the user's Google Drive
 
 ```
-My Drive / Prayer Times /
-  devices/
-    phone-7f3a.sqlite      ← written only by that phone
-    tablet-02bc.sqlite     ← written only by that tablet
-  history/
-    2026-10-09.sqlite      ← one merged copy a day, last 30 days
+Drive app data folder (hidden from the user's file list):
+  sync-phone-7f3a.sqlite   ← written only by that phone
+  sync-tablet-02bc.sqlite  ← written only by that tablet
+  history-2026-10-09.sqlite ← one merged copy a day, last 30 days
 ```
 
 - Each device file holds that device's change table plus a `meta` table (`format_version`,
   `device_id`, `device_name`, `exported_at`). The format is versioned and documented: it is the
   contract other apps read, not the app's internal tables.
-- **Permission**: `drive.file` only, which Google rates non-sensitive (basic verification, no user cap).
-  It lets the app see only the files it created.
+- **Permission**: `drive.appdata` only: a hidden folder that only this app can see, rated non-sensitive by
+  Google (basic verification, no user cap). Cashew uses the same scope.
 
 ### Merge rule
 
@@ -83,8 +88,34 @@ remote clocks more than a day in the future.
   nothing is lost even if the old phone is gone. The new phone gets its own file.
 - **Without signing in**: everything works on the phone; Android's own backup keeps a silent copy
   (up to 25 MB per app) for a phone-to-phone restore during setup.
-- **Advanced › Connect another app**: creates a file another app may write to and shows its name. Off
-  unless the user turns it on.
+- **Advanced › Automation**: lists the app links and intents below, with a copy button for each. Off
+  unless the user turns it on (so no other app can mark prayers by default).
+
+## Automation hooks
+
+The app accepts marks from other apps and announces its own, so Tasker, Automate or iOS Shortcuts can
+connect it to anything. Keys and status values are the same as in the change table.
+
+| Direction | Android | iOS |
+| --- | --- | --- |
+| Mark a prayer | Broadcast intent `app.prayertimes.MARK` with extras `id`, `key` (`2026-10-09/asr`), `status` (`jamaat`, `ontime`, `late`, `missed`, `madeup`, or `none` to unmark), `prayed_at` and `at` (below). No screen opens | App Intent "Mark prayer" for Shortcuts, same fields |
+| Open a prayer to mark by hand | App link `https://<app domain>/mark?key=2026-10-09/asr&status=jamaat` | Same universal link |
+| A prayer was marked here | Broadcast `app.prayertimes.MARKED` with `id`, `key`, `status`, `prayed_at`, `at`, `device` | Shortcuts automation "When the app closes" runs App Intent "Marks since" |
+| Read today's times | App link and intent `app.prayertimes.TIMES` returning start, jamaat and end per prayer | App Intent "Today's times" |
+
+A mark from automation goes through the same path as a tap: change table, clock, Drive file. Marks that
+arrive with the device's own id are ignored, so a mark can't loop back.
+
+Fields:
+
+| Field | Meaning |
+| --- | --- |
+| `id` | A UUID per event, so a retried message is applied once |
+| `key` | `YYYY-MM-DD/<fajr|dhuhr|asr|maghrib|isha>`; Friday stays `dhuhr` |
+| `status` | `jamaat`, `ontime`, `late`, `missed`, `madeup`, `none` (unmarked) |
+| `prayed_at` | When the prayer was actually prayed, not when it was tapped: the time given, or jamaat (or start) for "on time" and the prayer's end for "late" when no time is given. Empty for `missed` and `none`. |
+| `at` | When the mark was made (the hybrid clock), as `2026-10-09T11:00:00.000Z-0000`: UTC with milliseconds, then a 4-digit counter, so stamps sort as text. Used only to settle conflicts: latest wins, ties go to the device id |
+| `device` | `phone-7f3a` |
 
 ## Calendar events
 
@@ -98,6 +129,8 @@ ever edits or deletes those.
 
 - The record is religious data. It lives only on the user's devices and in their own Drive; the privacy
   policy says so and that we never see it.
+- Automation is off by default, and only apps on the same phone can send the mark intent. An app link
+  opens the app and asks before it saves a mark.
 - Google Tasks directly in the app is not in v1; it could come back later as an extra.
 
 ## Sources

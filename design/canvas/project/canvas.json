@@ -49,6 +49,26 @@
     {
       "id": "components",
       "name": "Components"
+    },
+    {
+      "id": "ios-today",
+      "name": "iOS: Today and alerts"
+    },
+    {
+      "id": "ios-explore",
+      "name": "iOS: Qibla, calendar, reminders"
+    },
+    {
+      "id": "ios-settings",
+      "name": "iOS: Settings"
+    },
+    {
+      "id": "ios-widgets",
+      "name": "iOS: Widgets and first run"
+    },
+    {
+      "id": "ios-components",
+      "name": "iOS: Shared parts"
     }
   ],
   "boards": {
@@ -84,16 +104,8 @@
       "title": "Qibla compass",
       "page": "explore"
     },
-    "QiblaMap.dc.html": {
-      "x": 470,
-      "y": 0,
-      "w": 390,
-      "h": 844,
-      "title": "Qibla map",
-      "page": "explore"
-    },
     "Calendar.dc.html": {
-      "x": 1410,
+      "x": 940,
       "y": 0,
       "w": 390,
       "h": 844,
@@ -139,14 +151,6 @@
       "w": 390,
       "h": 844,
       "title": "Search a city",
-      "page": "places"
-    },
-    "Masjid.dc.html": {
-      "x": 940,
-      "y": 0,
-      "w": 390,
-      "h": 844,
-      "title": "Masjids nearby",
       "page": "places"
     },
     "Settings.dc.html": {
@@ -447,40 +451,8 @@
       "page": "settings",
       "is_interactive": true
     },
-    "DarkDaily.dc.html": {
-      "x": 0,
-      "y": 0,
-      "w": 2190,
-      "h": 1004,
-      "title": "Daily screens",
-      "page": "dark"
-    },
-    "DarkSettings.dc.html": {
-      "x": 0,
-      "y": 1124,
-      "w": 2190,
-      "h": 1004,
-      "title": "Settings",
-      "page": "dark"
-    },
-    "DarkMore.dc.html": {
-      "x": 0,
-      "y": 2248,
-      "w": 2190,
-      "h": 1004,
-      "title": "More settings",
-      "page": "dark"
-    },
-    "DarkPlaces.dc.html": {
-      "x": 0,
-      "y": 3372,
-      "w": 2190,
-      "h": 1004,
-      "title": "Places and first run",
-      "page": "dark"
-    },
     "CalendarWeek.dc.html": {
-      "x": 940,
+      "x": 470,
       "y": 0,
       "w": 390,
       "h": 844,
@@ -546,6 +518,247 @@
       "h": 844,
       "title": "Notification bar: collapsed, expanded, Live Update",
       "page": "today"
+    },
+    "DarkToday.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 2190,
+      "h": 1004,
+      "title": "Today",
+      "page": "dark"
+    },
+    "DarkAlerts.dc.html": {
+      "x": 0,
+      "y": 1124,
+      "w": 2190,
+      "h": 1004,
+      "title": "Alerts",
+      "page": "dark"
+    },
+    "DarkCalendar.dc.html": {
+      "x": 0,
+      "y": 2248,
+      "w": 2190,
+      "h": 1004,
+      "title": "Qibla and calendar",
+      "page": "dark"
+    },
+    "DarkLists.dc.html": {
+      "x": 0,
+      "y": 3372,
+      "w": 2190,
+      "h": 1004,
+      "title": "Dates, timetable, reminders, places",
+      "page": "dark"
+    },
+    "DarkSettings.dc.html": {
+      "x": 0,
+      "y": 4496,
+      "w": 2190,
+      "h": 1004,
+      "title": "Settings: prayer times",
+      "page": "dark"
+    },
+    "DarkSettings2.dc.html": {
+      "x": 0,
+      "y": 5620,
+      "w": 2190,
+      "h": 1004,
+      "title": "Settings: sound, silence, jamaat, sync",
+      "page": "dark"
+    },
+    "DarkSettings3.dc.html": {
+      "x": 0,
+      "y": 6744,
+      "w": 2190,
+      "h": 1004,
+      "title": "Settings: look, widgets, watch",
+      "page": "dark"
+    },
+    "DarkSettings4.dc.html": {
+      "x": 0,
+      "y": 7868,
+      "w": 2190,
+      "h": 1004,
+      "title": "Settings: Hijri, restore, calendar, search",
+      "page": "dark"
+    },
+    "DarkFirstRun.dc.html": {
+      "x": 0,
+      "y": 8992,
+      "w": 2190,
+      "h": 1004,
+      "title": "First run",
+      "page": "dark"
+    },
+    "IslamicDates.dc.html": {
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Islamic dates",
+      "page": "explore",
+      "is_interactive": true
+    },
+    "IosToday.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 402,
+      "h": 874,
+      "title": "Today",
+      "page": "ios-today"
+    },
+    "IosDatePicker.dc.html": {
+      "x": 482,
+      "y": 0,
+      "w": 402,
+      "h": 874,
+      "title": "Choose a date",
+      "page": "ios-today"
+    },
+    "IosLockScreen.dc.html": {
+      "x": 964,
+      "y": 0,
+      "w": 844,
+      "h": 874,
+      "title": "Lock Screen: Live Activity and adhan alarm",
+      "page": "ios-today"
+    },
+    "IosIsland.dc.html": {
+      "x": 1888,
+      "y": 0,
+      "w": 402,
+      "h": 820,
+      "title": "Dynamic Island",
+      "page": "ios-today"
+    },
+    "IosQibla.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 402,
+      "h": 874,
+      "title": "Qibla",
+      "page": "ios-explore"
+    },
+    "IosCalendar.dc.html": {
+      "x": 482,
+      "y": 0,
+      "w": 402,
+      "h": 874,
+      "title": "Calendar, week",
+      "page": "ios-explore"
+    },
+    "IosCalendarMonth.dc.html": {
+      "x": 964,
+      "y": 0,
+      "w": 402,
+      "h": 874,
+      "title": "Calendar, month",
+      "page": "ios-explore"
+    },
+    "IosIslamicDates.dc.html": {
+      "x": 1446,
+      "y": 0,
+      "w": 402,
+      "h": 874,
+      "title": "Islamic dates",
+      "page": "ios-explore"
+    },
+    "IosReminders.dc.html": {
+      "x": 1928,
+      "y": 0,
+      "w": 402,
+      "h": 874,
+      "title": "Reminders",
+      "page": "ios-explore"
+    },
+    "IosMore.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 402,
+      "h": 874,
+      "title": "More",
+      "page": "ios-settings"
+    },
+    "IosRules.dc.html": {
+      "x": 482,
+      "y": 0,
+      "w": 402,
+      "h": 874,
+      "title": "Prayer time rules",
+      "page": "ios-settings"
+    },
+    "IosAlerts.dc.html": {
+      "x": 964,
+      "y": 0,
+      "w": 402,
+      "h": 874,
+      "title": "Adhan and alerts",
+      "page": "ios-settings"
+    },
+    "IosSilence.dc.html": {
+      "x": 1446,
+      "y": 0,
+      "w": 402,
+      "h": 874,
+      "title": "Silence for jamaat",
+      "page": "ios-settings"
+    },
+    "IosJamaat.dc.html": {
+      "x": 0,
+      "y": 1034,
+      "w": 402,
+      "h": 874,
+      "title": "Jamaat times",
+      "page": "ios-settings"
+    },
+    "IosHijri.dc.html": {
+      "x": 482,
+      "y": 1034,
+      "w": 402,
+      "h": 874,
+      "title": "Hijri date",
+      "page": "ios-settings"
+    },
+    "IosSync.dc.html": {
+      "x": 964,
+      "y": 1034,
+      "w": 402,
+      "h": 874,
+      "title": "Backup and sync",
+      "page": "ios-settings"
+    },
+    "IosAppearance.dc.html": {
+      "x": 1446,
+      "y": 1034,
+      "w": 402,
+      "h": 874,
+      "title": "Appearance",
+      "page": "ios-settings"
+    },
+    "IosWidgets.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 402,
+      "h": 874,
+      "title": "Widgets",
+      "page": "ios-widgets"
+    },
+    "IosOnboarding.dc.html": {
+      "x": 482,
+      "y": 0,
+      "w": 1286,
+      "h": 874,
+      "title": "First run",
+      "page": "ios-widgets"
+    },
+    "IosTabBar.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 402,
+      "h": 83,
+      "title": "Tab bar",
+      "page": "ios-components"
     }
   },
   "order": [
@@ -558,15 +771,14 @@
     "Alerts.dc.html",
     "NotifBar.dc.html",
     "Qibla.dc.html",
-    "QiblaMap.dc.html",
     "CalendarWeek.dc.html",
     "Calendar.dc.html",
+    "IslamicDates.dc.html",
     "TrackerYear.dc.html",
     "MakeUp.dc.html",
     "Monthly.dc.html",
     "Locations.dc.html",
     "LocationSearch.dc.html",
-    "Masjid.dc.html",
     "Settings.dc.html",
     "Calculation.dc.html",
     "PrayerRules.dc.html",
@@ -602,13 +814,38 @@
     "WatchPrefs.dc.html",
     "Complications.dc.html",
     "Themes.dc.html",
-    "DarkDaily.dc.html",
+    "DarkToday.dc.html",
+    "DarkAlerts.dc.html",
+    "DarkCalendar.dc.html",
+    "DarkLists.dc.html",
     "DarkSettings.dc.html",
-    "DarkMore.dc.html",
-    "DarkPlaces.dc.html",
+    "DarkSettings2.dc.html",
+    "DarkSettings3.dc.html",
+    "DarkSettings4.dc.html",
+    "DarkFirstRun.dc.html",
     "StressToday.dc.html",
     "StressMore.dc.html",
-    "Nav.dc.html"
+    "Nav.dc.html",
+    "IosToday.dc.html",
+    "IosDatePicker.dc.html",
+    "IosLockScreen.dc.html",
+    "IosIsland.dc.html",
+    "IosQibla.dc.html",
+    "IosCalendar.dc.html",
+    "IosCalendarMonth.dc.html",
+    "IosIslamicDates.dc.html",
+    "IosReminders.dc.html",
+    "IosMore.dc.html",
+    "IosRules.dc.html",
+    "IosAlerts.dc.html",
+    "IosSilence.dc.html",
+    "IosJamaat.dc.html",
+    "IosHijri.dc.html",
+    "IosSync.dc.html",
+    "IosAppearance.dc.html",
+    "IosWidgets.dc.html",
+    "IosOnboarding.dc.html",
+    "IosTabBar.dc.html"
   ],
   "notes": {
     "tToday": {
@@ -630,9 +867,9 @@
     "tPlaces": {
       "x": 0,
       "y": -300,
-      "text": "Locations and masjids",
+      "text": "Locations",
       "kind": "title1",
-      "maxW": 1330,
+      "maxW": 860,
       "page": "places"
     },
     "tSettings": {

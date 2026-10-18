@@ -27,19 +27,31 @@ body{margin:0}
   </header>
 
   <div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; padding: 4px 16px 24px">
-    <sc-for list="{{ groups }}" as="g" hint-placeholder-count="4">
+    <sc-for list="{{ groups }}" as="g" hint-placeholder-count="6">
       <section aria-label="{{ g.en }}" style="display: flex; flex-direction: column">
         <h2 style="margin: 0 4px 2px; display: flex; align-items: baseline; gap: 8px; font-size: 15px; font-weight: 600"><span lang="ur" dir="rtl" style="font-family: 'Noto Nastaliq Urdu', serif; font-size: 18px; line-height: 2">{{ g.ur }}</span>{{ g.en }}</h2>
         <sc-for list="{{ g.rules }}" as="r" hint-placeholder-count="2">
           <div style="display: flex; flex-direction: column; border-top: 1px solid {{ t.line }}">
-            <button aria-expanded="{{ r.expanded }}" onClick="{{ r.toggle }}" style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 4px; text-align: start; border: none; background: none; color: inherit; font: inherit; cursor: pointer">
-              <span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
-                <span style="font-size: 14px; font-weight: 500">{{ r.label }}</span>
-                <span style="font-size: 12px; color: {{ t.ink2 }}">{{ r.value }}</span>
-              </span>
-              <span style="flex-shrink: 0; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: {{ r.tagBg }}; color: {{ r.tagInk }}">{{ r.tag }}</span>
-              <span style="flex-shrink: 0; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums">{{ r.time }}</span>
-            </button>
+            <sc-if value="{{ r.editable }}" hint-placeholder-val="{{ true }}">
+              <button aria-expanded="{{ r.expanded }}" onClick="{{ r.toggle }}" style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 4px; text-align: start; border: none; background: none; color: inherit; font: inherit; cursor: pointer">
+                <span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+                  <span style="font-size: 14px; font-weight: 500">{{ r.label }}</span>
+                  <span style="font-size: 12px; color: {{ t.ink2 }}">{{ r.value }}</span>
+                </span>
+                <span style="flex-shrink: 0; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: {{ r.tagBg }}; color: {{ r.tagInk }}">{{ r.tag }}</span>
+                <span style="flex-shrink: 0; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums">{{ r.time }}</span>
+              </button>
+            </sc-if>
+            <sc-if value="{{ r.fixed }}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 4px">
+                <span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+                  <span style="font-size: 14px; font-weight: 500">{{ r.label }}</span>
+                  <span style="font-size: 12px; color: {{ t.ink2 }}">{{ r.value }}</span>
+                </span>
+                <span style="flex-shrink: 0; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: {{ r.tagBg }}; color: {{ r.tagInk }}">{{ r.tag }}</span>
+                <span style="flex-shrink: 0; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums">{{ r.time }}</span>
+              </div>
+            </sc-if>
             <sc-if value="{{ r.open }}" hint-placeholder-val="{{ false }}">
               <div role="radiogroup" aria-label="{{ r.label }}" style="display: flex; flex-direction: column; gap: 4px; padding: 0 0 12px">
                 <sc-for list="{{ r.options }}" as="o" hint-placeholder-count="4">
@@ -63,7 +75,7 @@ body{margin:0}
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { open: 'maghribPref', pick: {} };
+    this.state = { open: 'dhuhrStart', pick: {} };
   }
 
   renderVals() {
@@ -72,11 +84,19 @@ class Component extends DCLogic {
       dark: { bg: 'oklch(19% 0.012 175)', surface: 'oklch(23% 0.014 175)', ink: 'oklch(93% 0.008 170)', ink2: 'oklch(76% 0.015 170)', line: 'oklch(31% 0.012 175)', brand: 'oklch(74% 0.09 165)', later: 'oklch(57% 0.015 175)', defBg: 'oklch(28% 0.014 175)', chBg: 'oklch(34% 0.06 75)', chInk: 'oklch(90% 0.06 85)' }
     };
     const t = T[this.props.theme ?? 'light'] || T.light;
-    const st = this.state || { open: 'maghribPref', pick: {} };
+    const st = this.state || { open: 'dhuhrStart', pick: {} };
     const pick = st.pick || {};
     // [id, label, default label, default time, options [label, time]]
     const R = {
       late: { en: 'Counts as late after', ur: '', rules: [['late', 'For every prayer', 'End of the prayer\u2019s time', '', [['End of the prayer\u2019s time', ''], ['End of its preferred time', '']]]] },
+      fajr: { en: 'Fajr', ur: 'فجر', rules: [
+        ['fajrStart', 'Starts at', 'Dawn, sun 18° below', '5:11 AM', [['Dawn, sun 18° below', '5:11 AM'], ['Dawn, sun 15° below', '5:24 AM'], ['Dawn, sun 19.5° below', '5:04 AM']]],
+        ['fajrPref', 'Preferred until', 'Light spreads, about 30 min before sunrise', '5:57 AM', [['Light spreads, about 30 min before sunrise', '5:57 AM'], ['No preferred end', '']]],
+        ['fajrEnd', 'Ends at', 'Sunrise', '6:27 AM', []]] },
+      dhuhr: { en: 'Dhuhr', ur: 'ظہر', rules: [
+        ['dhuhrStart', 'Starts at', 'Sun passes its highest point', '12:19 PM', [['Sun passes its highest point', '12:19 PM'], ['3 min after, to be safe', '12:22 PM'], ['5 min after, to be safe', '12:24 PM']]],
+        ['dhuhrPref', 'Preferred until', 'No preferred end', '', [['No preferred end', ''], ['In summer heat, wait until it eases', 'May to Aug']]],
+        ['dhuhrEnd', 'Ends at', 'Asr starts (Asr rule below)', '3:41 PM', []]] },
       asr: { en: 'Asr', ur: 'عصر', rules: [
         ['asrStart', 'Starts at', 'One shadow length', '3:41 PM', [['One shadow length', '3:41 PM'], ['Two shadow lengths', '4:32 PM']]],
         ['asrPref', 'Preferred until', 'Shadow twice its length', '4:32 PM', [['Sun turns yellow, about 20 min before sunset', '5:51 PM'], ['Shadow twice its length', '4:32 PM'], ['No preferred end', '']]]] },
@@ -88,14 +108,15 @@ class Component extends DCLogic {
         ['ishaEnd', 'Ends at', 'Fajr', '5:12 AM', [['Islamic midnight', '11:41 PM'], ['Fajr', '5:12 AM']]],
         ['ishaPref', 'Preferred until', 'First third of the night', '9:51 PM', [['Islamic midnight', '11:41 PM'], ['First third of the night', '9:51 PM'], ['No preferred end', '']]]] }
     };
-    const groups = ['late', 'asr', 'maghrib', 'isha'].map((k) => ({
+    const groups = ['late', 'fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].map((k) => ({
       en: R[k].en, ur: R[k].ur,
       rules: R[k].rules.map(([id, label, defLabel, defTime, opts]) => {
         const chosen = pick[id] ?? 'default';
         const isDefault = chosen === 'default';
         const cur = isDefault ? [defLabel, defTime] : opts[chosen];
-        const open = st.open === id;
-        const options = [['default', `School default (${defLabel})`, defTime], ...opts.map((o, i) => [i, o[0], o[1]])].map(([key, l, time]) => ({
+        const fixed = opts.length === 0;
+        const open = !fixed && st.open === id;
+        const options = [['default', `School default (${defLabel})`, defTime], ...opts.map((o, i) => [i, o[0], o[1]]).filter((o) => o[1] !== defLabel)].map(([key, l, time]) => ({
           label: l, time,
           checked: chosen === key ? 'true' : 'false',
           border: chosen === key ? `2px solid ${t.brand}` : `1px solid ${t.line}`,
@@ -104,9 +125,9 @@ class Component extends DCLogic {
         }));
         return {
           label, value: cur[0], time: cur[1],
-          tag: isDefault ? 'School' : 'Changed',
-          tagBg: isDefault ? t.defBg : t.chBg, tagInk: isDefault ? t.ink2 : t.chInk,
-          open, expanded: open ? 'true' : 'false',
+          tag: fixed ? 'Fixed' : isDefault ? 'School' : 'Changed',
+          tagBg: fixed || isDefault ? t.defBg : t.chBg, tagInk: fixed || isDefault ? t.ink2 : t.chInk,
+          open, expanded: open ? 'true' : 'false', fixed, editable: !fixed,
           toggle: () => this.setState({ open: open ? '' : id }),
           options
         };

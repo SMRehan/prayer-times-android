@@ -33,7 +33,7 @@ body{margin:0}
   <div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; padding: 20px 16px 24px">
     <div role="radiogroup" aria-label="Follow" style="display: flex; flex-direction: column; gap: 8px">
       <span style="padding-inline: 4px; font-size: 13px; font-weight: 600; color: {{ t.ink2 }}">Follow</span>
-      <sc-for list="{{ sources }}" as="o" hint-placeholder-count="4">
+      <sc-for list="{{ sources }}" as="o" hint-placeholder-count="7">
         <button role="radio" aria-checked="{{ o.checked }}" onClick="{{ o.pick }}" style="display: flex; align-items: flex-start; gap: 12px; min-height: 56px; padding: 12px; text-align: start; border-radius: 12px; border: {{ o.border }}; background: {{ t.surface }}; color: inherit; font: inherit; cursor: pointer">
           <span aria-hidden="true" style="flex-shrink: 0; width: 20px; height: 20px; margin-top: 1px; box-sizing: border-box; border-radius: 10px; border: {{ o.ring }}"></span>
           <span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
@@ -60,7 +60,7 @@ body{margin:0}
       </div>
     </div>
 
-    <p style="margin: 0 4px; font-size: 13px; line-height: 1.45; color: {{ t.ink2 }}">Pakistan's dates come from the Central Ruet-e-Hilal Committee's announcements, published by the Ministry of Religious Affairs. The app checks for them every evening on the 29th and keeps working offline with its own calculation until they arrive.</p>
+    <p style="margin: 0 4px; font-size: 13px; line-height: 1.45; color: {{ t.ink2 }}">This month shows why the choice matters: clouds hid the moon on 12 Sep, so Pakistan began Rabi al-Thani two days after Saudi Arabia. Today is the 26th here and the 28th in Makkah.</p>
   </div>
 </div>
 </x-dc>
@@ -78,21 +78,28 @@ class Component extends DCLogic {
     };
     const t = T[this.props.theme ?? 'light'] || T.light;
     const st = this.state || { src: 'pk', adj: 0 };
-    const base = { pk: 28, uaq: 29, calc: 29, local: 28 };
+    // Fri 9 Oct 2026. Pakistan: Rabi al-Thani began Mon 14 Sep (moon not sighted 12 Sep), so it is the 26th.
+    // Umm al-Qura and the calculated calendars began it Sat 12 Sep; MABIMS on Sun 13 Sep.
+    const base = { pk: 26, uaq: 28, tr: 28, mabims: 27, fcna: 28, calc: 28, local: 26 };
     const day = base[st.src] + st.adj;
     const months = ['Rabi al-Thani', 'Jumada al-Ula'];
     const ur = ['ربیع الثانی', 'جمادی الاول'];
-    const m = day > 30 ? 1 : 0;
-    const n = day > 30 ? day - 30 : day < 1 ? 30 + day : day;
+    const len = st.src === 'pk' || st.src === 'local' ? 29 : 30;
+    const m = day > len ? 1 : 0;
+    const n = day > len ? day - len : day < 1 ? 30 + day : day;
     const SRC = [
-      ['pk', 'Pakistan, Ruet-e-Hilal Committee', 'The date in Pakistani newspapers. Rabi al-Thani began Sat 12 Sep.'],
-      ['uaq', 'Umm al-Qura, Saudi Arabia', 'Calculated in advance. Often a day ahead of Pakistan.'],
-      ['calc', 'Calculated from the new moon', 'Astronomical, the same everywhere. Good for planning ahead.'],
-      ['local', 'My masjid', 'Uses the dates in your masjid’s imported timetable.']
+      ['pk', 'Pakistan, Ruet-e-Hilal Committee', "The date in Pakistani newspapers, announced after the moon sighting on the evening of the 29th. Until then the app shows the expected date from a sighting forecast.", "Announced after the moon sighting; the date in newspapers."],
+      ['uaq', 'Saudi Arabia, Umm al-Qura', "Saudi Arabia's official calendar, fixed in advance: a month starts if, on the 29th, the moon is born before sunset and sets after the sun at Makkah. Can run a day or two ahead of Pakistan.", "Saudi Arabia's official calendar, fixed in advance."],
+      ['tr', 'Türkiye, Diyanet', "Fixed in advance by the 2016 Istanbul unified calendar: a month starts when the crescent can be seen anywhere on Earth. Used by many masjids in Europe.", "Fixed in advance; used by many masjids in Europe."],
+      ['mabims', 'Malaysia, Indonesia, Brunei, Singapore (MABIMS)', 'A month starts when, at sunset, the moon is at least 3° above the horizon and 6.4° from the sun.', "Moon at least 3° up and 6.4° from the sun at sunset."],
+      ['fcna', 'North America, Fiqh Council (ISNA)', 'A month starts the day after the new moon is born, if it is born before 12:00 GMT; otherwise a day later.', "Day after the new moon, if born before 12:00 GMT."],
+      ['calc', 'Calculated from the new moon', "Astronomy only: the month starts the evening after the new moon is born, seen or not. Known years ahead, so good for planning; often a day ahead of sighting.", "Astronomy only; known years ahead."],
+      ['local', 'My masjid', 'Uses the dates in your masjid’s imported timetable.', "Dates from your masjid’s imported timetable."]
     ];
-    const sources = SRC.map(([id, title, note]) => ({
-      title, note,
-      today: `${base[id] + st.adj}`,
+    // Selected calendar shows its full rule; the others show one line.
+    const sources = SRC.map(([id, title, note, brief]) => ({
+      title, note: st.src === id ? note : brief,
+      today: `Today ${base[id] + st.adj}`,
       checked: st.src === id ? 'true' : 'false',
       border: st.src === id ? `2px solid ${t.brand}` : `1px solid ${t.line}`,
       ring: st.src === id ? `6px solid ${t.brand}` : `2px solid ${t.later}`,
@@ -103,7 +110,7 @@ class Component extends DCLogic {
       pv: {
         date: `${n} ${months[m]} 1448`,
         ur: `${n} ${ur[m]} 1448`,
-        note: st.src === 'pk' ? 'Confirmed by the committee. Changes to 29 at Maghrib, 6:11 PM.' : 'Calculated. Changes at Maghrib, 6:11 PM.'
+        note: st.src === 'pk' ? 'Confirmed by the committee on 12 Sep. Changes to 27 at Maghrib, 6:11 PM.' : st.src === 'local' ? 'From your masjid’s timetable.' : 'Calculated in advance. Changes at Maghrib, 6:11 PM.'
       },
       adjLabel: st.adj === 0 ? '0 days' : `${st.adj > 0 ? '+' : '−'}${Math.abs(st.adj)} ${Math.abs(st.adj) === 1 ? 'day' : 'days'}`,
       minus: () => this.setState({ adj: Math.max(-2, st.adj - 1) }),

@@ -17,7 +17,7 @@ a{color:var(--link)}
 </helmet>
 <div style="--link: {{ linkColor }}; width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: {{ c.k0 }}; color: {{ c.k1 }}; font-family: 'IBM Plex Sans', sans-serif; overflow: hidden">
   <header style="display: flex; align-items: center; gap: 4px; height: 60px; padding: 0 8px">
-    <a href="Main.dc.html" aria-label="Back" style="display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; color: {{ c.k1 }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+    <a href="Settings.dc.html" aria-label="Back" style="display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; color: {{ c.k1 }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
     <h1 style="flex: 1; margin: 0; font-size: 20px; font-weight: 600">Locations</h1>
     <a href="LocationSearch.dc.html" aria-label="Add a location" style="display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; color: {{ c.k1 }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></a>
   </header>
@@ -63,9 +63,8 @@ class Component extends DCLogic {
         { n: 'Fajr', t: '5:11' }, { n: 'Dhuhr', t: '12:19' }, { n: 'Asr', t: '3:41' }, { n: 'Maghrib', t: '6:11' }, { n: 'Isha', t: '7:27' }
       ],
       saved: [
-        { name: 'Lahore', note: 'GMT+5 · 1,030 km', times: '[saved city times]' },
-        { name: 'Makkah', note: 'GMT+3 · Umm al-Qura', times: '[saved city times]' },
-        { name: '[YOUR MASJID]', note: 'Jamaat timetable (CSV)', times: '[imported times]' }
+        { name: 'Lahore', note: 'GMT+5 · 1,030 km', times: 'Fajr 4:40 · Asr 3:12 · Maghrib 5:45 · Isha 7:01' },
+        { name: 'Makkah', note: 'GMT+3 · Umm al-Qura', times: 'Fajr 4:58 · Asr 3:26 · Maghrib 5:56 · Isha 7:26' }
       ]
     };
   }

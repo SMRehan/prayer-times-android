@@ -17,15 +17,11 @@ body{margin:0}
 <div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: {{ t.bg }}; color: {{ t.ink }}; font-family: 'IBM Plex Sans', sans-serif; overflow: hidden">
 
   <header style="flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: 12px 8px 4px 16px">
-    <div role="tablist" aria-label="View" style="display: flex; gap: 4px; padding: 4px; border-radius: 16px; background: {{ t.sunken }}">
-      <a href="Qibla.dc.html" role="tab" aria-selected="true" style="display: flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 12px; background: {{ t.surface }}; color: {{ t.ink }}; font-size: 15px; font-weight: 600; text-decoration: none">Compass</a>
-      <a href="QiblaMap.dc.html" role="tab" aria-selected="false" style="display: flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 12px; color: {{ t.ink2 }}; font-size: 15px; font-weight: 500; text-decoration: none">Map</a>
-    </div>
-    <span style="flex: 1"></span>
+    <h1 style="flex: 1; margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.01em">Qibla</h1>
     <a href="#calibrate" aria-label="Calibrate the compass" style="display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; color: {{ t.ink }}">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c-2.5-3-6-4.5-7.5-3S5 15 12 12zM12 12c2.5 3 6 4.5 7.5 3S19 9 12 12z"/></svg>
     </a>
-    <a href="QiblaMap.dc.html" aria-label="Use my location" style="display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; color: {{ t.ink }}">
+    <a href="Locations.dc.html" aria-label="Use my location" style="display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; color: {{ t.ink }}">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
     </a>
   </header>
@@ -54,12 +50,20 @@ body{margin:0}
         <sc-for list="{{ dial.ticks }}" as="k" hint-placeholder-count="180">
           <line x1="{{ k.x1 }}" y1="{{ k.y1 }}" x2="{{ k.x2 }}" y2="{{ k.y2 }}" stroke="{{ k.c }}" stroke-width="{{ k.w }}" stroke-linecap="round"/>
         </sc-for>
-        <sc-for list="{{ dial.nums }}" as="n" hint-placeholder-count="12">
-          <text x="{{ n.x }}" y="{{ n.y }}" transform="{{ n.rot }}" text-anchor="middle" dominant-baseline="middle" font-size="13" font-family="IBM Plex Sans, sans-serif" fill="{{ t.ink2 }}">{{ n.v }}</text>
-        </sc-for>
-        <sc-for list="{{ dial.cards }}" as="c" hint-placeholder-count="4">
-          <text x="{{ c.x }}" y="{{ c.y }}" transform="{{ c.rot }}" text-anchor="middle" dominant-baseline="middle" font-size="{{ c.size }}" font-weight="600" font-family="IBM Plex Sans, sans-serif" fill="{{ c.fill }}">{{ c.v }}</text>
-        </sc-for>
+        <g aria-hidden="true">
+          <text x="244" y="89.1" transform="rotate(30 244 89.1)" text-anchor="middle" dominant-baseline="middle" font-size="13" font-family="IBM Plex Sans, sans-serif" fill="{{ t.ink2 }}">30</text>
+          <text x="290.9" y="136" transform="rotate(60 290.9 136)" text-anchor="middle" dominant-baseline="middle" font-size="13" font-family="IBM Plex Sans, sans-serif" fill="{{ t.ink2 }}">60</text>
+          <text x="290.9" y="264" transform="rotate(120 290.9 264)" text-anchor="middle" dominant-baseline="middle" font-size="13" font-family="IBM Plex Sans, sans-serif" fill="{{ t.ink2 }}">120</text>
+          <text x="244" y="310.9" transform="rotate(150 244 310.9)" text-anchor="middle" dominant-baseline="middle" font-size="13" font-family="IBM Plex Sans, sans-serif" fill="{{ t.ink2 }}">150</text>
+          <text x="116" y="310.9" transform="rotate(210 116 310.9)" text-anchor="middle" dominant-baseline="middle" font-size="13" font-family="IBM Plex Sans, sans-serif" fill="{{ t.ink2 }}">210</text>
+          <text x="69.1" y="264" transform="rotate(240 69.1 264)" text-anchor="middle" dominant-baseline="middle" font-size="13" font-family="IBM Plex Sans, sans-serif" fill="{{ t.ink2 }}">240</text>
+          <text x="69.1" y="136" transform="rotate(300 69.1 136)" text-anchor="middle" dominant-baseline="middle" font-size="13" font-family="IBM Plex Sans, sans-serif" fill="{{ t.ink2 }}">300</text>
+          <text x="116" y="89.1" transform="rotate(330 116 89.1)" text-anchor="middle" dominant-baseline="middle" font-size="13" font-family="IBM Plex Sans, sans-serif" fill="{{ t.ink2 }}">330</text>
+          <text x="180" y="76" transform="rotate(0 180 76)" text-anchor="middle" dominant-baseline="middle" font-size="22" font-weight="600" font-family="IBM Plex Sans, sans-serif" fill="{{ t.north }}">N</text>
+          <text x="304" y="200" transform="rotate(90 304 200)" text-anchor="middle" dominant-baseline="middle" font-size="18" font-weight="600" font-family="IBM Plex Sans, sans-serif" fill="{{ t.ink }}">E</text>
+          <text x="180" y="324" transform="rotate(180 180 324)" text-anchor="middle" dominant-baseline="middle" font-size="18" font-weight="600" font-family="IBM Plex Sans, sans-serif" fill="{{ t.ink }}">S</text>
+          <text x="56" y="200" transform="rotate(270 56 200)" text-anchor="middle" dominant-baseline="middle" font-size="18" font-weight="600" font-family="IBM Plex Sans, sans-serif" fill="{{ t.ink }}">W</text>
+        </g>
         <line x1="180" y1="200" x2="{{ dial.qx }}" y2="{{ dial.qy }}" stroke="{{ t.qibla }}" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round"/>
         <g transform="{{ dial.kaaba }}">
           <rect x="-15" y="-15" width="30" height="30" rx="5" fill="{{ t.qibla }}"/>

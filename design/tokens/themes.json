@@ -9,7 +9,8 @@
     "late": "oklch(52% 0.12 65)", "lateFill": "oklch(93% 0.05 80)", "missed": "oklch(52% 0.15 30)",
     "madeup": "oklch(43% 0.02 175)", "later": "oklch(60% 0.015 175)",
     "navBg": "oklch(99% 0.003 170)", "navInk": "oklch(43% 0.02 175)", "navActiveBg": "oklch(91% 0.025 175)", "navActiveInk": "oklch(28% 0.035 175)",
-    "danger": "oklch(48% 0.15 30)", "switchOn": "oklch(33% 0.035 175)", "switchKnob": "oklch(97% 0.008 170)"
+    "danger": "oklch(48% 0.15 30)", "switchOn": "oklch(33% 0.035 175)", "switchKnob": "oklch(97% 0.008 170)",
+    "jamaatText": "oklch(38% 0.06 165)", "prefText": "oklch(45% 0.1 65)", "event": "oklch(64% 0.14 70)", "zeroBg": "oklch(93% 0.04 30)", "zeroInk": "oklch(45% 0.15 30)"
   },
   "white": {
     "bg": "oklch(99.2% 0.002 170)", "surface": "oklch(99.2% 0.002 170)", "sunken": "oklch(94.5% 0.008 170)",
@@ -21,7 +22,8 @@
     "late": "oklch(52% 0.12 65)", "lateFill": "oklch(93% 0.05 80)", "missed": "oklch(52% 0.15 30)",
     "madeup": "oklch(43% 0.02 175)", "later": "oklch(60% 0.015 175)",
     "navBg": "oklch(99.2% 0.002 170)", "navInk": "oklch(43% 0.02 175)", "navActiveBg": "oklch(93% 0.02 175)", "navActiveInk": "oklch(28% 0.035 175)",
-    "danger": "oklch(48% 0.15 30)", "switchOn": "oklch(33% 0.035 175)", "switchKnob": "oklch(97% 0.008 170)"
+    "danger": "oklch(48% 0.15 30)", "switchOn": "oklch(33% 0.035 175)", "switchKnob": "oklch(97% 0.008 170)",
+    "jamaatText": "oklch(38% 0.06 165)", "prefText": "oklch(45% 0.1 65)", "event": "oklch(64% 0.14 70)", "zeroBg": "oklch(93% 0.04 30)", "zeroInk": "oklch(45% 0.15 30)"
   },
   "dynamic": {
     "bg": "oklch(97.5% 0.008 125)", "surface": "oklch(99.3% 0.004 125)", "sunken": "oklch(93% 0.014 125)",
@@ -33,7 +35,8 @@
     "late": "oklch(52% 0.12 65)", "lateFill": "oklch(93% 0.05 80)", "missed": "oklch(52% 0.15 30)",
     "madeup": "oklch(43% 0.025 125)", "later": "oklch(60% 0.02 125)",
     "navBg": "oklch(99% 0.004 125)", "navInk": "oklch(43% 0.025 125)", "navActiveBg": "oklch(91% 0.035 125)", "navActiveInk": "oklch(30% 0.05 125)",
-    "danger": "oklch(48% 0.15 30)", "switchOn": "oklch(35% 0.05 125)", "switchKnob": "oklch(97% 0.01 125)"
+    "danger": "oklch(48% 0.15 30)", "switchOn": "oklch(35% 0.05 125)", "switchKnob": "oklch(97% 0.01 125)",
+    "jamaatText": "oklch(38% 0.06 140)", "prefText": "oklch(45% 0.1 65)", "event": "oklch(64% 0.14 70)", "zeroBg": "oklch(93% 0.04 30)", "zeroInk": "oklch(45% 0.15 30)"
   },
   "night": {
     "bg": "oklch(19% 0.012 175)", "surface": "oklch(23% 0.014 175)", "sunken": "oklch(26% 0.014 175)",
@@ -45,7 +48,8 @@
     "late": "oklch(80% 0.13 80)", "lateFill": "oklch(34% 0.06 75)", "missed": "oklch(72% 0.14 30)",
     "madeup": "oklch(76% 0.015 170)", "later": "oklch(57% 0.015 175)",
     "navBg": "oklch(21% 0.012 175)", "navInk": "oklch(76% 0.015 170)", "navActiveBg": "oklch(33% 0.03 175)", "navActiveInk": "oklch(95% 0.008 170)",
-    "danger": "oklch(72% 0.14 30)", "switchOn": "oklch(74% 0.09 165)", "switchKnob": "oklch(20% 0.02 175)"
+    "danger": "oklch(72% 0.14 30)", "switchOn": "oklch(74% 0.09 165)", "switchKnob": "oklch(20% 0.02 175)",
+    "jamaatText": "oklch(74% 0.09 165)", "prefText": "oklch(82% 0.11 80)", "event": "oklch(80% 0.13 80)", "zeroBg": "oklch(32% 0.07 30)", "zeroInk": "oklch(88% 0.06 30)"
   },
   "black": {
     "bg": "oklch(14% 0.006 175)", "surface": "oklch(18% 0.008 175)", "sunken": "oklch(21% 0.01 175)",
@@ -57,6 +61,7 @@
     "late": "oklch(80% 0.13 80)", "lateFill": "oklch(32% 0.06 75)", "missed": "oklch(72% 0.14 30)",
     "madeup": "oklch(76% 0.015 170)", "later": "oklch(55% 0.012 175)",
     "navBg": "oklch(14% 0.006 175)", "navInk": "oklch(76% 0.015 170)", "navActiveBg": "oklch(27% 0.02 175)", "navActiveInk": "oklch(95% 0.008 170)",
-    "danger": "oklch(72% 0.14 30)", "switchOn": "oklch(74% 0.09 165)", "switchKnob": "oklch(20% 0.02 175)"
+    "danger": "oklch(72% 0.14 30)", "switchOn": "oklch(74% 0.09 165)", "switchKnob": "oklch(20% 0.02 175)",
+    "jamaatText": "oklch(74% 0.09 165)", "prefText": "oklch(82% 0.11 80)", "event": "oklch(80% 0.13 80)", "zeroBg": "oklch(30% 0.07 30)", "zeroInk": "oklch(88% 0.06 30)"
   }
 }

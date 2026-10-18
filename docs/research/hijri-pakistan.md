@@ -24,9 +24,29 @@ calculated date that is often a day ahead?
 | hijri-calendars.com | Free Umm al-Qura conversion API | No, Saudi tables |
 | moonsighting.org.uk | UK sighting-based API, token required | No, UK |
 
+## Checked against this year's announcements (14 Oct 2026)
+
+A crescent-visibility forecast for Karachi (Odeh's criterion, computed with the JPL DE421 ephemeris)
+against what the committee actually announced:
+
+| Month (1448) | Forecast start | Announced start | Umm al-Qura |
+| --- | --- | --- | --- |
+| Rabi al-Awwal | Sat 15 Aug | Sat 15 Aug | Fri 14 Aug |
+| Rabi al-Thani | Sun 13 Sep (marginal: V = 5.78, just above the 5.65 naked-eye line) | **Mon 14 Sep**: cloudy, not sighted | Sat 12 Sep |
+| Jumada al-Ula | Tue 13 Oct | Tue 13 Oct | Mon 12 Oct |
+
+So on Fri 9 Oct it was 26 Rabi al-Thani in Pakistan and 28 in Makkah. Umm al-Qura was two days
+ahead this month, which is why it can't stand in for the Pakistani date.
+
+The forecast is right when the crescent is clearly visible or clearly not; it can miss when visibility
+is marginal or the weather is bad. The app should say "expected" and, when V is near the line, "may be a
+day later".
+
 ## Plan for the app
 
-1. **Compute locally** with Umm al-Qura (no network needed), so the date is always available.
+1. **Compute locally** with a crescent-visibility forecast for Pakistan (Odeh's criterion at Karachi and
+   Islamabad), not Umm al-Qura. No network needed, and it matched the committee in 2 of the last 3 months
+   where Umm al-Qura matched none.
 2. **Pakistan source** (default when the location is in Pakistan): a small JSON file we host, listing
    the start date of each month as announced by the committee:
    `{"1448-05": {"starts": "2026-10-12", "announced": "2026-10-10T19:40+05:00", "source": "<MoRA press release URL>"}}`.
@@ -41,6 +61,11 @@ Open decision for the owner: who maintains the feed (manual entry by us each mon
 press releases with manual review). Recommendation: scraper that opens a pull request, merged by hand.
 
 ## Sources
+
+- [Daily Pakistan: Jumadi-ul-Awwal 1448 moon sighted, first day 13 Oct](https://en.dailypakistan.com.pk/12-Oct-2026/jumadi-ul-awwal-1448-ah-moon-sighted-in-pakistan-first-day-on-oct-13)
+- [The Nation: moon not sighted, Rabi-ul-Sani begins 14 Sep](https://www.nation.com.pk/13-Sep-2026/moon-sighted-rabi-ul-sani-begin-tomorrow)
+- [24 News: Rabi-ul-Thani moon not sighted](https://www.24newshd.tv/12-Sep-2026/rabi-ul-thani-moon-sighted-pakistan)
+- [ARY: SUPARCO forecast for Rabi-ul-Sani](https://arynews.tv/rabiul-sani-moon-likely-to-be-sighted-on-sept-12-suparco)
 
 - [Daily Times: Ruet-e-Hilal Committee meets for Zil Hajj moon sighting](https://dailytimes.com.pk/1306805/ruet-e-hilal-committee-to-meet-tomorrow-for-zil-hajj-moon-sighting-ahead-of-eid-ul-adha/)
 - [MoRA press release: arrangements for moon sighting, Shaban 1443](https://mora.gov.pk/NewsDetail/YTAzNzgzNjYtNzNjMy00YjJjLTljNDQtYjc4MjMyNmExNDZk)

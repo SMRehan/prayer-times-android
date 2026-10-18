@@ -16,9 +16,9 @@ body{margin:0}
 </helmet>
 <div style="position: relative; width: 390px; height: 844px; overflow: hidden; font-family: 'IBM Plex Sans', sans-serif">
   <dc-import name="Main" theme="{{ themeName }}" hint-size="390px,844px"></dc-import>
-  <div aria-hidden="true" style="position: absolute; inset: 0; background: oklch(15% 0.01 175 / 0.5)"></div>
+  <div aria-hidden="true" style="position: absolute; inset: 0; z-index: 10; background: oklch(15% 0.01 175 / 0.5)"></div>
 
-  <section role="dialog" aria-modal="true" aria-label="Choose a date" style="position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 8px; padding: 8px 16px 24px; border-radius: 28px 28px 0 0; background: {{ t.surface }}; color: {{ t.ink }}">
+  <section role="dialog" aria-modal="true" aria-label="Choose a date" style="position: absolute; z-index: 11; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 8px; padding: 8px 16px 24px; border-radius: 28px 28px 0 0; background: {{ t.surface }}; color: {{ t.ink }}">
     <span aria-hidden="true" style="align-self: center; width: 36px; height: 4px; border-radius: 2px; background: {{ t.later }}"></span>
     <div style="display: flex; align-items: center; justify-content: space-between; padding: 4px 4px 0">
       <h2 style="margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.01em">Choose a date</h2>
@@ -73,8 +73,8 @@ class Component extends DCLogic {
     const t = T[themeName] || T.classic;
     const st = this.state || { sel: 16, cal: 'greg' };
     const greg = st.cal === 'greg';
-    // October 2026 starts on a Thursday; 1 Jumada al-Ula 1448 = Mon 12 Oct (Pakistan).
-    const hijriOf = (d) => (d < 12 ? { n: d + 19, m: 'Rabi al-Thani' } : { n: d - 11, m: 'Jumada al-Ula' });
+    // October 2026 starts on a Thursday; 1 Jumada al-Ula 1448 = Tue 13 Oct (Pakistan, announced 12 Oct).
+    const hijriOf = (d) => (d < 13 ? { n: d + 17, m: 'Rabi al-Thani' } : { n: d - 12, m: 'Jumada al-Ula' });
     const wk = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     const cells = [];
     for (let i = 0; i < 4; i++) cells.push({ empty: true, day: false });

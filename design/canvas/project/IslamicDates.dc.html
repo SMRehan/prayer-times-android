@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Islamic dates</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=Noto+Nastaliq+Urdu:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: {{ t.bg }}; color: {{ t.ink }}; font-family: 'IBM Plex Sans', sans-serif; overflow: hidden">
+
+  <header style="flex-shrink: 0; display: flex; align-items: center; gap: 4px; min-height: 64px; padding: 0 8px">
+    <a href="Calendar.dc.html" aria-label="Back" style="display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; color: inherit">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <span style="flex: 1; display: flex; flex-direction: column">
+      <h1 style="margin: 0; font-size: 22px; line-height: 1.2; font-weight: 600; letter-spacing: -0.01em">Islamic dates</h1>
+      <span style="font-size: 13px; color: {{ t.ink2 }}">1448 to 1449, Pakistan dates</span>
+    </span>
+    <a href="CalendarEvents.dc.html" aria-label="Add these to my calendar" style="display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; color: {{ t.ink }}">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM4 10h16M9 3v4M15 3v4M12 13v5M9.5 15.5h5"/></svg>
+    </a>
+  </header>
+
+  <div role="radiogroup" aria-label="Show" style="flex-shrink: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin: 0 16px 8px; padding: 4px; border-radius: 16px; background: {{ t.sunken }}">
+    <sc-for list="{{ filters }}" as="f" hint-placeholder-count="4">
+      <button role="radio" aria-checked="{{ f.checked }}" onClick="{{ f.pick }}" style="min-height: 40px; border: none; border-radius: 12px; background: {{ f.bg }}; color: {{ f.ink }}; font: inherit; font-size: 14px; font-weight: {{ f.weight }}; cursor: pointer">{{ f.label }}</button>
+    </sc-for>
+  </div>
+
+  <div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; padding: 0 16px 16px">
+    <sc-if value="{{ showWeekly }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; align-items: center; gap: 12px; margin: 4px 0 8px; padding: 10px 12px; border-radius: 14px; background: {{ t.surface }}; border: 1px solid {{ t.line }}">
+        <span style="flex-shrink: 0; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: {{ tag.fast.bg }}; color: {{ tag.fast.ink }}">Fast</span>
+        <span style="flex: 1; font-size: 13px; line-height: 1.4">Every Monday and Thursday, and the white days, the 13th to 15th of each month</span>
+      </div>
+    </sc-if>
+    <sc-for list="{{ months }}" as="mo" hint-placeholder-count="6">
+      <section aria-label="{{ mo.name }}" style="display: flex; flex-direction: column">
+        <h2 style="position: sticky; top: 0; z-index: 1; margin: 0 -16px; padding: 8px 20px 6px; display: flex; align-items: baseline; gap: 8px; background: {{ t.bg }}; border-bottom: 1px solid {{ t.line }}; font-size: 15px; font-weight: 600">
+          <span lang="ur" dir="rtl" style="font-family: 'Noto Nastaliq Urdu', serif; font-size: 17px; line-height: 1.9">{{ mo.ur }}</span>
+          <span style="flex: 1">{{ mo.name }}</span>
+          <span style="font-size: 12px; font-weight: 500; color: {{ t.ink2 }}">{{ mo.starts }}</span>
+        </h2>
+        <sc-for list="{{ mo.items }}" as="e" hint-placeholder-count="2">
+          <div style="display: flex; align-items: flex-start; gap: 12px; padding: 10px 4px; border-bottom: 1px solid {{ t.line }}">
+            <span style="flex-shrink: 0; width: 76px; display: flex; flex-direction: column; align-items: center; padding: 4px 0; border-radius: 10px; background: {{ e.dayBg }}">
+              <span style="font-size: 16px; font-weight: 600; line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums">{{ e.h }}</span>
+              <span style="font-size: 11px; color: {{ t.ink2 }}">{{ e.hm }}</span>
+            </span>
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 15px; font-weight: 600; line-height: 1.3">{{ e.title }}</span>
+              <span style="font-size: 13px; line-height: 1.4; color: {{ t.ink2 }}">{{ e.when }}</span>
+              <span style="display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px">
+                <sc-for list="{{ e.tags }}" as="g" hint-placeholder-count="1">
+                  <span style="padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: {{ g.bg }}; color: {{ g.ink }}">{{ g.label }}</span>
+                </sc-for>
+              </span>
+            </span>
+          </div>
+        </sc-for>
+      </section>
+    </sc-for>
+    <p style="margin: 12px 4px 0; font-size: 12px; line-height: 1.45; color: {{ t.ink2 }}">Dates after this month are expected from a sighting forecast for Pakistan and are confirmed when the Ruet-e-Hilal Committee announces each month. Hajj follows Saudi dates. With the Ja'fari school the list adds Eid al-Ghadir, Arbaeen and the Imams' days.</p>
+  </div>
+
+  <dc-import name="Nav" active="calendar" theme="{{ navTheme }}" hint-size="390px,72px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { filter: 'all' };
+  }
+
+  renderVals() {
+    const T = {
+      light: { bg: 'oklch(97.5% 0.006 170)', surface: 'oklch(99.3% 0.003 170)', sunken: 'oklch(93% 0.012 170)', ink: 'oklch(24% 0.02 175)', ink2: 'oklch(43% 0.02 175)', line: 'oklch(90% 0.01 170)', dayBg: 'oklch(93% 0.012 170)', bigBg: 'oklch(92% 0.05 80)',
+        fastBg: 'oklch(92% 0.04 165)', fastInk: 'oklch(30% 0.06 165)', holBg: 'oklch(92% 0.06 80)', holInk: 'oklch(30% 0.05 70)', nightBg: 'oklch(92% 0.03 270)', nightInk: 'oklch(32% 0.06 270)', noBg: 'oklch(93% 0.04 30)', noInk: 'oklch(40% 0.12 30)', hajjBg: 'oklch(93% 0.012 170)', hajjInk: 'oklch(30% 0.02 175)' },
+      dark: { bg: 'oklch(19% 0.012 175)', surface: 'oklch(23% 0.014 175)', sunken: 'oklch(28% 0.014 175)', ink: 'oklch(93% 0.008 170)', ink2: 'oklch(76% 0.015 170)', line: 'oklch(31% 0.012 175)', dayBg: 'oklch(26% 0.014 175)', bigBg: 'oklch(34% 0.06 75)',
+        fastBg: 'oklch(32% 0.05 165)', fastInk: 'oklch(88% 0.06 165)', holBg: 'oklch(34% 0.06 75)', holInk: 'oklch(90% 0.06 85)', nightBg: 'oklch(32% 0.05 270)', nightInk: 'oklch(88% 0.04 270)', noBg: 'oklch(32% 0.06 30)', noInk: 'oklch(88% 0.05 30)', hajjBg: 'oklch(30% 0.014 175)', hajjInk: 'oklch(90% 0.01 170)' }
+    };
+    const dark = (this.props.theme ?? 'light') === 'dark';
+    const t = T[dark ? 'dark' : 'light'];
+    const tag = {
+      fast: { label: 'Fast', bg: t.fastBg, ink: t.fastInk },
+      hol: { label: 'Holiday', bg: t.holBg, ink: t.holInk },
+      night: { label: 'Night', bg: t.nightBg, ink: t.nightInk },
+      no: { label: 'No fasting', bg: t.noBg, ink: t.noInk },
+      hajj: { label: 'Hajj', bg: t.hajjBg, ink: t.hajjInk }
+    };
+    const filter = (this.state && this.state.filter) || 'all';
+    // Pakistan: Jumada al-Ula began Tue 13 Oct 2026 (announced). Later months are a sighting forecast for Karachi;
+    // Saudi dates are Umm al-Qura.
+    const M = [
+      ['Jumada al-Ula 1448', 'جمادی الاول', 'Began Tue 13 Oct', [
+        ['13 to 15', 'Next white-day fasts', 'Sun 25 to Tue 27 Oct', ['fast']]]],
+      ['Rajab', 'رجب', 'Fri 11 Dec', [
+        ['27', "Isra and Mi'raj, Shab-e-Miraj", 'The night of Tue 5 Jan 2027', ['night'], true]]],
+      ['Shaban', 'شعبان', 'Sun 10 Jan 2027', [
+        ['15', 'Shab-e-Barat', 'The night of Sat 23 Jan; many fast on Sun 24 Jan', ['night'], true]]],
+      ['Ramadan', 'رمضان', 'Tue 9 Feb', [
+        ['1', 'Ramadan begins', 'First fast Tue 9 Feb; first Taraweeh Mon 8 Feb at night. Saudi: Mon 8 Feb', ['fast'], true],
+        ['21 to 29', 'Laylat al-Qadr', 'Odd nights of the last ten, from Sun 28 Feb. The 27th night is Sat 6 Mar', ['night'], true]]],
+      ['Shawwal', 'شوال', 'Wed 10 Mar', [
+        ['1', 'Eid al-Fitr', 'Wed 10 Mar, or Thu 11 Mar if Ramadan has 30 days. Saudi: Tue 9 Mar', ['hol', 'no'], true],
+        ['2 to 30', 'Six fasts of Shawwal', 'Any six days from Thu 11 Mar', ['fast']]]],
+      ['Dhul Hijjah', 'ذوالحجہ', 'Sat 8 May', [
+        ['1 to 9', 'First ten days', 'Sat 8 to Sun 16 May; fasting the first nine is recommended', ['fast']],
+        ['8 to 13', 'Hajj', 'Fri 14 to Wed 19 May, on Saudi dates', ['hajj']],
+        ['9', 'Day of Arafah', 'Sun 16 May. Saudi Arafah is Sat 15 May', ['fast'], true],
+        ['10', 'Eid al-Adha', 'Mon 17 May; Qurbani until Wed 19 May. Saudi: Sun 16 May', ['hol', 'no'], true],
+        ['11 to 13', 'Days of Tashreeq', 'Tue 18 to Thu 20 May', ['no']]]],
+      ['Muharram 1449', 'محرم', 'Mon 7 Jun', [
+        ['1', 'Islamic new year', 'Mon 7 Jun', []],
+        ['9 to 10', 'Ashura', 'Tue 15 and Wed 16 Jun; fast both days', ['fast', 'hol'], true]]],
+      ['Rabi al-Awwal 1449', 'ربیع الاول', 'Wed 4 Aug', [
+        ['12', 'Eid Milad-un-Nabi', 'Sun 15 Aug', ['hol'], true]]]
+    ];
+    const keep = { all: () => true, fast: (g) => g.includes('fast') || g.includes('no'), hol: (g) => g.includes('hol'), night: (g) => g.includes('night') };
+    const SHORT = ['Jumada I', 'Rajab', 'Shaban', 'Ramadan', 'Shawwal', 'Dhul Hijjah', 'Muharram', 'Rabi I'];
+    const months = M.map(([name, ur, starts, items], mi) => ({
+      name, ur, starts,
+      items: items.filter(([, , , g]) => keep[filter](g)).map(([h, title, when, g, big]) => ({
+        h, hm: SHORT[mi], title, when,
+        dayBg: t.dayBg,
+        tags: g.map((k) => tag[k])
+      }))
+    })).filter((m) => m.items.length);
+    const filters = [['all', 'All'], ['fast', 'Fasts'], ['hol', 'Eids'], ['night', 'Nights']].map(([id, label]) => ({
+      label,
+      checked: filter === id ? 'true' : 'false',
+      bg: filter === id ? t.surface : 'transparent',
+      ink: filter === id ? t.ink : t.ink2,
+      weight: filter === id ? 600 : 500,
+      pick: () => this.setState({ filter: id })
+    }));
+    return { t, tag, months, filters, showWeekly: filter === 'all' || filter === 'fast', navTheme: dark ? 'night' : 'classic' };
+  }
+}
+</script>
+</body>
+</html>

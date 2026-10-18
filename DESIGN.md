@@ -83,6 +83,10 @@ Components never use primitives directly. Source of truth: `design/tokens/themes
 | `madeup` | = `ink2` | = `ink2` | = `ink2` | = `ink2` | = `ink2` |
 | `later` | `oklch(60% 0.015 175)` | same | `oklch(60% 0.02 125)` | `oklch(57% 0.015 175)` | `oklch(55% 0.012 175)` |
 | `switchOn` / `switchKnob` | teal 33% / 97% | same | moss 35% / 97% | jamaat 74% / 20% | same as Night |
+| `jamaatText` (jamaat mark and label) | `oklch(38% 0.06 165)` | same | `oklch(38% 0.06 140)` | `oklch(74% 0.09 165)` | same as Night |
+| `prefText` (preferred-until time) | `oklch(45% 0.1 65)` | same | same | `oklch(82% 0.11 80)` | same as Night |
+| `event` (Islamic date mark) | `oklch(64% 0.14 70)` | same | same | `oklch(80% 0.13 80)` | same as Night |
+| `zeroBg` / `zeroInk` (day with no prayer) | `oklch(93% 0.04 30)` / `oklch(45% 0.15 30)` | same | same | `oklch(32% 0.07 30)` / `oklch(88% 0.06 30)` | 30% / 88% |
 
 Rules:
 
@@ -90,6 +94,8 @@ Rules:
 - **Amber means "now" and "best time over"**: the current prayer, the next jamaat pill, the countdown,
   and the disliked part of a prayer's time on the phase strip. Never decoration, never a switch.
 - **Widgets** follow the app theme. **The watch** always uses its own dark set (Black values).
+- **A day with no prayer** is red and has a second cue: a dashed ring in the month grid, stripes in the
+  year heatmap. Red never carries the meaning alone.
 - **Dynamic** derives `brand`, neutrals and `jamaat` hue from Material You; `signal`, `late` and `missed`
   stay fixed so meaning never shifts.
 
@@ -111,7 +117,7 @@ One set, everywhere (Today, Tracker, widgets, watch, notifications). 20–22px i
 
 | State | Glyph | Colour | Label |
 | --- | --- | --- | --- |
-| With jamaat | Filled circle, white check | `jamaat` / `onJamaat` | "With jamaat" |
+| With jamaat | Filled circle, masjid (dome, two minarets) | `jamaat` / `onJamaat` | "With jamaat" |
 | On time | Ring, check inside | `jamaat` | "On time" |
 | Late | Tinted disc, clock hands | `lateFill` / `late` | "Late" |
 | Missed | Dashed ring, cross | `missed` | "Missed" |
@@ -124,14 +130,19 @@ One set, everywhere (Today, Tracker, widgets, watch, notifications). 20–22px i
 
 - **8pt grid**: 4, 8, 12, 16, 24, 32, 48. Page gutter 16px (20px for text-only rows). Row gaps 2px; section
   gaps 24px.
-- **Touch targets**: 48×48px minimum, 8px between adjacent targets.
+- **Touch targets**: 48×48px minimum, 8px between adjacent targets. A control may look smaller (the
+  adhan and silent status on Today) as long as its hit area is 48px.
+- **Edge to edge** (Android 15+): the app draws under the status and navigation bars. The Today header and
+  any screen header pad their top by the status-bar inset; the bottom nav pads by the navigation-bar inset.
+  The boards are drawn without system bars, so add these insets in code.
 - **Radii**: 8px (chips, code), 12px (rows, small buttons), 16px (buttons, cards), 28px (Today header's
   bottom corners, widgets). Pills (999px) only for status tags and the nav's active indicator.
 - **Cards**: only where a group needs a boundary (Tracker week grid, settings groups). **Never a card
   inside a card**; inside a card, group with spacing or a hairline.
 - **Lists**: hairline between rows *or* a card around the group, never both on every row.
 - **Screens with a long list scroll**; fixed: the Today header and the bottom nav. A 24px fade at the
-  bottom of a scroll area tells you there is more.
+  bottom of a scroll area tells you there is more. A pinned column or month header ends in a 12px fade,
+  not a hairline.
 - **RTL**: logical properties only (`padding-inline`, `margin-inline`, `inset-inline`, `text-align:
   start/end`). Times, numbers and ranges sit in `<bdi dir="ltr">` so they don't reorder. Chevrons and the
   back arrow flip; the progress bar fills from the start edge; the clock and the Qibla compass do not
@@ -145,7 +156,10 @@ easing `cubic-bezier(0.16, 1, 0.3, 1)` for everything that enters or moves. No b
 | What | Motion | Duration | Why |
 | --- | --- | --- | --- |
 | Press on any button or row | `scale(0.97)` on press (pointer-down), back on release | 150ms | Instant feedback |
-| Status glyph changes (Mark prayed) | Cross-fade, new glyph from `scale(0.95)` | 150ms | State change, seen often |
+| Status glyph changes (Mark prayed) | Glyph fills from `scale(0.95)` + opacity, light haptic on the same frame | 200ms, `cubic-bezier(0.23, 1, 0.32, 1)` | Feedback for the press; haptic and visual fire together |
+| Reward line after marking ("Asr with jamaat. 27 times the reward") | Fades in, stays 2s, fades out | 150ms in, 200ms out | Exit no slower than enter; opacity only under reduced motion |
+| Filter or segment change (Islamic dates, Calendar views) | Selected pill slides; content swaps without animation | 150ms | The pill shows state; animating content on a frequent control is noise |
+| Tapping a day in the Calendar | No animation; the day panel updates in place | 0 | Tens of times a day |
 | Current-row highlight moves to the next prayer | Highlight slides to the new row | 300ms | Spatial continuity, 5 times a day |
 | Sheet opens / closes | Up from the bottom edge / back down the same edge, drag to dismiss with release velocity | 300ms in, 150ms out | Same path both ways; exit faster |
 | Full-screen adhan alert | Opacity + 16px rise | 500ms in, 150ms out | Rare, important |
@@ -165,7 +179,10 @@ easing `cubic-bezier(0.16, 1, 0.3, 1)` for everything that enters or moves. No b
   `aria-label`.
 - Prayer names carry `lang="ur"` so TalkBack reads them in Urdu; English name follows as visible text or
   in the label.
-- 200% text without loss of content (1.4.4); 320px width without horizontal scroll (1.4.10).
+- 200% text without loss of content (1.4.4); 320px width without horizontal scroll (1.4.10). Today above
+  130% text: the whole screen scrolls as one (the list's column header still pins), the sun arc hides, the
+  date moves under the city so neither truncates, and adhan/silent shrink to icon plus "On" or the times.
+  Times never break across lines (`white-space: nowrap`).
 - Focus order follows the visual order; focus ring 2px `ink` with 2px offset.
 - Every swipe or drag has a button alternative.
 
@@ -243,24 +260,42 @@ Preferences people disagree about are settings, each previewed live where it is 
 
 ## 13. Navigation, calendar and other days
 
-- **Four tabs**: Today, Qibla, Calendar, More. Calendar holds the tracker and opens on **Week** (the
+- **Five tabs**: Today, Qibla, Calendar, Reminders, More. Calendar holds the tracker and opens on **Week** (the
   7×5 grid with full status glyphs; tap a day for its times). **Month** is the Hijri grid with a
   five-segment prayer strip under each past day and a day panel for any day, past or future. **Year** has
   three views. A **"N prayers to make up"** line is pinned above all three and opens the make-up list;
   the Calendar tab shows the same count as a badge.
-- **Reminders** (formerly Agenda) live under More, with the next one linked at the foot of Today.
+- **Reminders** (formerly Agenda) is its own tab; the next one is also linked at the foot of Today.
+- **Today's list** has three columns: the prayer, **Start · Jamaat** stacked in one column (jamaat in
+  bold with a small masjid mark), and **Ends** with **Preferred until** under it (amber mark, matching the
+  amber part of the phase strip). The column header stays pinned while the list scrolls.
+  Above the Mark button, two status items show whether the **adhan** and **auto-silent** are on for the
+  current prayer; each opens its setting.
+- **Back** from a screen under More returns to More, never to Today. Qibla has the compass only (no map).
+- **Islamic dates**: Calendar month marks event days (white-day fasts and the like) and links to an
+  Islamic dates list: month starts, fasts (Mondays and Thursdays, white days, Arafah, Ashura, six of
+  Shawwal), nights (Shab-e-Miraj, Shab-e-Barat, Laylat al-Qadr), Eids and Pakistani holidays, with Saudi
+  dates beside Ramadan, the Eids, Arafah and Hajj. Filters: All, Fasts, Eids, Nights.
+- **A day with no prayer prayed is red**: all missed or nothing marked, in the Calendar month grid and the
+  year heatmap. Its day panel offers to mark what was prayed or add the rest to make up.
+- **No needless scrolling**: if a screen overflows by less than about 80px, tighten it until it fits.
 - The day strip is an overview; colour there is backed by the selected-day panel, which uses the full
   status glyphs, and by each day's accessible label.
 - **Other days on Today**: arrows either side of the date step one day; tapping the date opens the date
   picker (Gregorian or Hijri grid). Another day shows its times, no countdown or Mark button, and a
-  "Back to today" button. The Calendar's day panel shows the same times for past and future days.
+  "Today" button. The Calendar's day panel shows the same times for past and future days.
 
 ## 14. Hijri date
 
 Research and plan: `docs/research/hijri-pakistan.md`. Pakistan's date comes from the Central
-Ruet-e-Hilal Committee's announcements (no official API), so the app computes Umm al-Qura offline and
-applies a small hosted feed of month starts. Before an announcement, the 29th says "the month may end
-tonight" and the next day is marked "expected".
+Ruet-e-Hilal Committee's announcements (no official API). Offline, the app forecasts each month start from
+crescent visibility in Pakistan (it matched 2 of the last 3 announcements; Umm al-Qura matched none), and a
+small hosted feed confirms each announced month. Before an announcement, the 29th says the committee looks
+for the moon tonight and later dates are marked "expected".
+
+Calendars offered: Pakistan (Ruet-e-Hilal), Saudi Arabia (Umm al-Qura), Türkiye (Diyanet), MABIMS
+(Malaysia, Indonesia, Brunei, Singapore), North America (Fiqh Council), calculated from the new moon, and
+the masjid's timetable, each with a one-line rule and today's date under it.
 
 ## 15. Jamaat rules
 
@@ -273,7 +308,8 @@ time changes.
 
 ## 16. Dark theme everywhere
 
-Every phone screen takes the theme. Screens built on the full palette (Today, Calendar, Widgets) take all
+Every phone screen takes the theme, and the Dark theme page shows every phone screen in dark (Today,
+alerts, notification bar, calendar, lists, all settings, first run). Watch screens are dark by design. Screens built on the full palette (Today, Calendar, Widgets) take all
 five themes; the rest take light or dark, where dark maps each light token to its Night token
 (`bg`, `surface`, `sunken`, `line`, `ink`, `ink2`; brand fills become the Night `jamaat` green with dark
 text). Checked: body text 15:1, secondary 7:1, text on green fills 8:1, the later ring 4.2:1.
@@ -338,3 +374,66 @@ The extension's blue is not used: amber and red carry the warning states, and th
 colour of its own. Today's strip reads "Preferred until 4:32 PM" and "Ends 6:11 PM"; the board "Today at
 5:20 PM" shows the disliked tag. Onboarding step 3 asks for the school. Combine Prayers is out of scope;
 Ja'fari preferred-time rules are left out until verified.
+
+## 20. iOS
+
+Research: `docs/research/ios-platform.md`. The iOS app uses this whole system (tokens, fonts, status
+glyphs, copy, motion, the No list). This section lists only what changes on iPhone. Boards are prefixed
+`Ios` and live on the canvas pages that start with "iOS".
+
+**Frame.** iPhone 17, 402 × 874 pt. Top safe area 62 pt, bottom 34 pt. Boards draw the Dynamic Island
+outline only, never a fake clock or battery (§10). The Today header runs under the status bar; every
+other screen starts its content below 62 pt.
+
+**Themes.** Light is Classic and dark is Night, following the system appearance. White and Black stay as
+options. Dynamic is Android only (it comes from Material You).
+
+**Type.** IBM Plex Sans and Noto Nastaliq Urdu stay, at iOS text-style sizes, scaled with Dynamic Type:
+
+| iOS style | Size / line-height | Weight | Used for |
+| --- | --- | --- | --- |
+| Large title | 34 / 1.2 | 600 | Calendar, Reminders, More (collapses on scroll) |
+| Title 2 | 22 / 1.25 | 600 | Sheet titles |
+| Headline | 17 / 1.3 | 600 | Row titles that need weight, inline nav title |
+| Body | 17 / 1.35 | 400 | Row labels, settings |
+| Subheadline | 15 / 1.35 | 400 | Times in lists (600 for jamaat) |
+| Footnote | 13 / 1.35 | 400 | Row secondary text, section footers |
+| Caption | 12 / 1.3 | 500 | Tab labels, column headers |
+
+**Chrome.** The system tab bar (a floating Liquid Glass capsule since iOS 26) with the same five tabs.
+Navigation bars are the system's: large titles on Calendar, Reminders and More; an inline title on
+Qibla; a back chevron with the parent's name on pushed screens, plus the edge swipe. Tab and bar icons
+are SF Symbols (`clock`, `location.north.circle`, `calendar`, `bell`, `ellipsis`); the boards draw
+stand-ins. The app's own glyphs (status marks, masjid) stay custom.
+
+**Settings.** Inset grouped lists. A single choice is a checkmark at the trailing edge, not a radio
+circle. Switches are iOS switches, `jamaat` green when on. Footers under a group explain it in one or
+two lines.
+
+**Sheets.** Date picker, new reminder and the Islamic dates filter open as sheets with a grabber, medium
+and large detents, swipe down to close. A destructive choice uses an action sheet.
+
+**Touch targets.** 44 pt minimum (HIG); 48 pt where the layout allows, as on Android.
+
+**Adhan and alerts.** "Play the adhan as": **Alarm** (full adhan through Silent and Focus, AlarmKit),
+**Notification** (a short adhan under 30 s, Time Sensitive), **Silent notification**. "Fajr always as an
+alarm" stays. There is no "Music" route. Because iOS keeps only 64 pending notifications, alerts are
+scheduled about five days ahead and refreshed in the background; Adhan and alerts shows "Alerts set
+through Wed 21 Oct".
+
+**Silence for jamaat.** iPhone doesn't let apps silence the phone. The app sets up a Shortcuts
+automation instead: arrive at the masjid turns on Do Not Disturb, leaving turns it off (recommended), or
+a one-tap "Silence for jamaat" shortcut for the Action button or Control Center. Today's status shows
+"Silent at the masjid" (or "Silence not set up"), never a time window it can't keep.
+
+**Live Activity.** Replaces the Android notification bar and Live Update: Lock Screen banner plus the
+Dynamic Island (compact, minimal, expanded), only in the 15 minutes before jamaat and in the ending-soon
+time. The full-adhan alarm uses the same look for its countdown.
+
+**Widgets.** Home Screen small, medium and large; Lock Screen circular, rectangular and inline. The
+medium and large widgets have a "Mark prayed" button.
+
+**Permissions, in context.** Location and notifications during onboarding; alarms when the user picks
+"Alarm"; calendar (write only) when they turn on Add to calendar.
+
+**Haptics.** Light impact when a prayer is marked; selection tick on segmented controls.

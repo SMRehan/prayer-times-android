@@ -200,3 +200,150 @@ Verdict: **approve** for the spec as written. Durations over 300ms are limited t
   icons and our own glyphs only for prayer status.
 - **apple-design §12 translucent materials**: Android's nav bar is opaque in Material 3; a blurred bar
   would be the iOS idiom on Android.
+
+---
+
+# Round 2 review: boards added or changed since v1 (14 Oct 2026)
+
+Scope: everything added after the first pass. Today (Start · Jamaat and Ends · Preferred columns, pinned
+header, adhan and auto-silent status), the notification bar and Live Update, Islamic dates, Calendar month
+(event marks, red zero-prayer days), the year heatmap, Hijri date (seven calendars), Rules for each prayer
+(Fajr and Dhuhr), the Qibla dial, the five-tab navigation and the Dark theme page.
+
+Skills loaded for this pass: apple-design, emil-design-eng, break-ui, mobile-native, ui-ux-pro-max (searches:
+color-only meaning, touch target size, small text, sticky headers; plus the `pro-rules.md` pre-delivery
+checklist), minimalist-ui, redesign-existing-projects, design-taste-frontend, high-end-visual-design,
+design-system, review-animations.
+
+How it was checked: every board rendered headless at its real size, Today at 100%, 130% and 200% text and
+in the Urdu interface (`StressToday`), light and dark; contrast measured with the OKLCH checker; every
+`{{ hole }}` resolved for every tweak combination.
+
+Not applied, on purpose: design-taste-frontend and high-end-visual-design are written for landing pages and
+portfolios (taste-skill §13 lists native mobile as out of scope), so their hero, bento, eyebrow and
+"double-bezel" rules don't apply to an Android utility. minimalist-ui's Phosphor icons and serif headings
+stay out for the same reasons recorded in §5 of round 1.
+
+## R2.1 What held up
+
+- **Five tabs** (Today, Qibla, Calendar, Reminders, More) is within the bottom-nav limit of five
+  (ui-ux-pro-max `bottom-nav-limit`); every tab has a text label and the current tab is marked.
+- **Masjid glyph for jamaat** differs from "on time" by shape (filled disc with a masjid vs ring with a
+  check), not colour alone.
+- **Contrast**: preferred-until amber text 7.1:1 (light) and 10.5:1 (dark); zero-day number 6.4:1 and
+  8.9:1; Islamic date tags 7.8:1 to 10.7:1; jamaat icon 9:1. All pass AA.
+- **Pinned table header** stays put while the list scrolls and the list never hides under it.
+- **Qibla dial** turns as one physical object with the Kaaba on its rim and a fixed index line, so the
+  metaphor follows real-world physics (apple-design §16 Familiarity).
+- **Back paths**: every screen under More returns to More; Islamic dates returns to Calendar (apple-design
+  wayfinding: "how do I get out?").
+- **Hijri date** now matches what Pakistan announced, and the settings say where each calendar's date comes
+  from (apple-design Responsibility: don't show a date the user's community doesn't use).
+
+## R2.2 Findings
+
+Severity as in round 1: **High** = fails WCAG 2.1 AA or breaks a journey; **Medium** = visible defect or a
+rule broken in several places; **Low** = polish.
+
+| # | Sev | Screen | Finding | Rule it breaks | Fix |
+| --- | --- | --- | --- | --- | --- |
+| 1 | High | Today, 200% text | The prayer list shrinks to nothing: hero, sun arc and a status row that now wraps to three lines take the whole screen; only the column header is visible above the nav. | WCAG 1.4.4 / 1.4.10; apple-design §15 "scale layout with the text"; break-ui | Above 130% text, let the whole screen scroll as one (hero scrolls away, column header pins), hide the sun arc, and put adhan and silent status on one line of icons. |
+| 2 | High | Calendar month | A red day (no prayer prayed) is told apart by colour only: the red fill is 1.17:1 against the page (1.41:1 dark), so the signal rests on the red number. | ui-ux-pro-max `color-not-only` (High); non-text contrast 3:1 | Add a shape: a small dashed ring around the number, or a "0" under it, and keep the tint. |
+| 3 | Medium | Calendar month | The day strip under a zero day shows unmarked prayers in the same red as missed ones, but the make-up count doesn't include them. Two meanings, one colour. | apple-design Familiarity "same look, same behaviour"; break-ui | Draw unmarked prayers as hollow ticks (outline only); keep solid red for missed. |
+| 4 | Medium | Today, worst case | Dhuhr's jamaat wraps to "12:30 / PM" because the masjid mark eats the column width. | break-ui "never truncate or wrap numbers you compare" | `white-space: nowrap` on every time; widen the Start · Jamaat column by the icon width (14px). |
+| 5 | Medium | Today, 130% and 200% | Times split across lines ("Preferred until 4:32 / PM", "6:27 / AM") and the extra rows drop their times below the name. | break-ui; apple-design §15 | `nowrap` on time strings; at 130%+ shorten "Preferred until" to "Best until"; let extra rows stack name over time on purpose. |
+| 6 | Medium | Today, 130%+ | The city name truncates to "Kar…" at 130% and disappears at 200%; the date block keeps its full width. | break-ui "never truncate what identifies the screen" | At large text, move the date under the city row so both get the full width. |
+| 7 | Medium | All new boards | New colours were added as per-board literals (`prefText`, `jamaatText`, `zeroBg`, `zeroInk`, `event`), not as tokens. | design-system three-layer tokens; DESIGN.md §3.1 | Add them as semantic tokens to `design/tokens/themes.json` for all five themes and list them in DESIGN.md §3. |
+| 8 | Medium | Rules for each prayer | "Fixed" rows (Fajr ends at sunrise, Dhuhr ends when Asr starts) are rendered as buttons that do nothing. | ui-ux-pro-max `disabled-state-clarity` | Render fixed rows as plain text rows (no button, no hover/press state), keep the "Fixed" tag. |
+| 9 | Low | Today status, notification actions | Adhan/Silent status links are 40px tall; notification actions 44px. Android asks for 48dp. | ui-ux-pro-max touch target (48dp Android) | Keep the visual size, make the hit area 48dp. |
+| 10 | Low | Islamic dates | A "White-day fasts" row repeats under every month and pushes the real events down. | apple-design Simplicity: show the common path first | Keep only the next white days; the weekly/monthly fasts card at the top already covers the rest. |
+| 11 | Low | Islamic dates | The amber date block marks "major days" with colour only and no legend. | ui-ux-pro-max `color-not-only` | Drop the amber block (the tags already say Eid, Night, Fast) or add one line of legend. |
+| 12 | Low | Hijri date | Seven cards with two to four lines each make the page scroll about 500px; the "26 / 28" at the right of each card has no label. | apple-design Simplicity; minimalist-ui | One-line rule per calendar, full text when selected; label the number "Today 28". |
+| 13 | Low | Today | The pinned header uses a 1px divider. | apple-design §12 "scroll edge effects, not hard dividers" | Show a soft fade under the header only once the list has scrolled. |
+| 14 | Low | Notification bar | The chip label ("Asr ends") is 11px. | ui-ux-pro-max readable font size | 12px minimum; the system font in notifications already renders slightly larger. |
+| 15 | Low | Every phone board | Boards start at the top edge with no status bar; Android 15 draws apps edge to edge. | mobile-native §7 safe areas | In code, pad the Today header and the nav bar with the system bar insets; note it in DESIGN.md §5. |
+
+## R2.3 Break-ui stress test (new boards)
+
+Worst case used: Dera Ismail Khan Cantonment, Tue 8 Dec, jamaat 1 minute after start, every tracker
+status, English titles, Urdu interface, text at 130% and 200%; Calendar with a zero-prayer day and a
+29-day month; Islamic dates in dark; Hijri set to each of the seven calendars.
+
+### What broke
+
+| # | Severity | Field | Worst-case value | What happens | Fix |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Broken | Today list height | text 200% | List area collapses to 0 rows | Finding 1 |
+| 2 | Ugly | `jamaat` time | 12:30 PM next to the masjid mark | Wraps to two lines | Finding 4 |
+| 3 | Ugly | phase labels, sun times | text 130–200% | "PM" and "AM" drop to the next line | Finding 5 |
+| 4 | Ugly | `city` | Karachi at 130%, any city at 200% | Truncates, then vanishes | Finding 6 |
+| 5 | Fragile | Islamic dates, Hijri, Calendar | any text size | These boards have no text-size tweak, so large text is untested | Add the `text` tweak used on Today |
+
+### Decisions for you
+
+- **Unmarked past days**: count them as missed (and owed), or keep them separate as "not marked"?
+  Recommendation: separate. The app doesn't know the user didn't pray, and adding them to "owed" would
+  inflate the make-up list.
+- **Large text on Today**: scroll the whole screen, or keep the hero fixed and shrink it?
+  Recommendation: scroll the whole screen above 130%; it's what Android's own clock and calendar do.
+
+### What held up
+
+- Urdu interface: columns mirror correctly, Nastaliq names keep their line height, times stay in reading
+  order inside `bdi`.
+- English titles with the long city: the hero, phase bar and status row fit at 100%.
+- A 29-day Hijri month: grid, moon strip and daylight chart all handle it.
+- Dark theme: every new board reads correctly on the Dark theme page.
+
+## R2.4 Motion review (review-animations, emil-design-eng)
+
+These boards are static, so this covers the motion they imply and the marking proposals in
+`docs/research/marking-motivation.md`.
+
+| Before | After | Why |
+| --- | --- | --- |
+| Mark glyph fills over 300 ms | Fill in 200 ms with `cubic-bezier(0.23, 1, 0.32, 1)`; haptic on the same frame | Feedback on a press belongs at 100–200 ms; apple-design §13 harmony: haptic and visual fire together |
+| "27 times the reward" line fades in and stays 2 s | Fade in 150 ms, out 200 ms; no movement under reduced motion | Exit at least as fast as enter; reduced motion keeps opacity, drops travel |
+| Islamic dates filter switches instantly | Move the selected pill with a 150 ms transform, list swaps without animation | The pill is state indication; animating the list on a filter used often is noise |
+| Calendar day tap | No animation on the cell; the day panel updates in place | Tapped tens of times a day: emil frequency table says reduce to nothing |
+| Pinned header divider always shown | Fade the edge in over 150 ms once scrolled | apple-design scroll edge effect; ties the divider to state, not decoration |
+
+**Verdict: Approve with the five changes above.** Nothing animates on a high-frequency action, nothing
+enters from `scale(0)`, and no layout property is animated. Reduced motion must be specified for the mark
+moment before it is built.
+
+## R2.5 Pre-delivery checklist (ui-ux-pro-max `pro-rules.md`)
+
+- Light and dark contrast checked separately: pass (see R2.1), except the zero-day fill (finding 2).
+- Touch targets ≥ 48dp: fail on two controls (finding 9).
+- Colour never the only signal: fail on zero days and major-day blocks (findings 2, 11).
+- Disabled states non-interactive: fail on fixed rule rows (finding 8).
+- Largest text size: fail on Today (finding 1); other new boards untested (break-ui item 5).
+- Semantic tokens only: fail on five new colours (finding 7).
+- Icons from one family, consistent stroke: pass.
+- No emoji as icons: pass.
+
+## R2.6 Fixes applied (14 Oct 2026)
+
+| # | Outcome | Where |
+| --- | --- | --- |
+| 1 | Fixed. Above 130% text Today scrolls as one screen, the sun arc hides, adhan and silent shrink to icon plus "On" or the times. At 200% the list starts right under the Mark button. | `Main.dc.html` (`lay`) |
+| 2 | Fixed. Zero-prayer days get a dashed red ring in the month grid and red stripes in the year heatmap; the month summary says how many there are. | `Calendar.dc.html`, `TrackerYear.dc.html` |
+| 3 | Fixed. Unmarked prayers are hollow outlines in the day strip; solid red stays for missed. Unmarked days are not added to "to make up" (your decision, recommendation taken). | `Calendar.dc.html` |
+| 4 | Fixed. Every time is `nowrap`; the Start · Jamaat column is 6px wider and the gap between the two time columns is 8px, so 12:30 PM fits with its masjid mark. | `Main.dc.html` |
+| 5 | Fixed. Phase labels keep their times whole ("Preferred until" may wrap, "4:32 PM" never splits); sun-arc times are `nowrap`. | `Main.dc.html` |
+| 6 | Fixed. Above 130% the date block moves under the city row. | `Main.dc.html` |
+| 7 | Fixed. `jamaatText`, `prefText`, `event`, `zeroBg`, `zeroInk` added to all five themes. | `design/tokens/themes.json`, DESIGN.md §3.2 |
+| 8 | Fixed. Fixed rule rows are plain rows, not buttons. | `PrayerRules.dc.html` |
+| 9 | Fixed. Adhan and silent status have 48px hit areas; notification actions are 48px. | `Main.dc.html`, `NotifBar.dc.html` |
+| 10 | Fixed. Only the next white days are listed; the card at the top covers the rest. | `IslamicDates.dc.html` |
+| 11 | Fixed. The amber date block is gone; tags carry the meaning. | `IslamicDates.dc.html` |
+| 12 | Fixed. One-line rule per calendar, the full rule on the selected one; the number reads "Today 28". The page scrolls 312px instead of 494px. | `HijriSettings.dc.html` |
+| 13 | Fixed. The pinned header ends in a 12px fade instead of a hairline. | `Main.dc.html` |
+| 14 | Fixed. Chip label is 12px. | `NotifBar.dc.html` |
+| 15 | Fixed in the spec. Edge-to-edge insets are a code concern; DESIGN.md §5 now says which edges take which inset. | DESIGN.md §5 |
+| Motion | Applied. Mark fill 200ms with the haptic on the same frame; reward line 150ms in, 200ms out; segment pill 150ms; no animation on day taps. | DESIGN.md §6, `docs/research/marking-motivation.md` |
+
+Still open: break-ui item 5. Islamic dates, Hijri date and Calendar month have no text-size tweak yet, so
+their large-text behaviour is reasoned from the CSS (flex rows that wrap, no fixed heights on text) rather
+than seen.

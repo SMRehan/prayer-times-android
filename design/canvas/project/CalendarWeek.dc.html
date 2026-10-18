@@ -41,7 +41,7 @@ body{margin:0}
       <button aria-label="Previous week" style="width: 48px; height: 48px; border: none; background: none; color: inherit; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
       <div style="flex: 1; display: flex; flex-direction: column; align-items: center">
         <span style="font-size: 16px; font-weight: 600">Sat 3 to Fri 9 Oct</span>
-        <span style="font-size: 12px; color: {{ t.ink2 }}">22 to 28 Rabi al-Thani 1448</span>
+        <span style="font-size: 12px; color: {{ t.ink2 }}">20 to 26 Rabi al-Thani 1448</span>
       </div>
       <button aria-label="Next week" disabled style="width: 48px; height: 48px; border: none; background: none; color: {{ t.later }}; cursor: default"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
     </div>
@@ -67,7 +67,7 @@ body{margin:0}
           <span style="padding-inline-start: 8px; font-size: 13px; font-weight: 500; color: {{ t.ink2 }}">{{ d.label }}</span>
           <sc-for list="{{ d.cells }}" as="c" hint-placeholder-count="5">
             <span style="display: flex; justify-content: center">
-              <sc-if value="{{ c.jamaat }}" hint-placeholder-val="{{ true }}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="{{ t.jamaat }}"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="{{ t.onJamaat }}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></sc-if>
+              <sc-if value="{{ c.jamaat }}" hint-placeholder-val="{{ true }}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="{{ t.jamaat }}"/><path d="M8.4 17.2v-3.3a3.6 3.6 0 0 1 7.2 0v3.3z" fill="{{ t.onJamaat }}"/><path d="M12 6.6v2.3M6.3 17.2v-5.4M17.7 17.2v-5.4M4.8 17.4h14.4" fill="none" stroke="{{ t.onJamaat }}" stroke-width="1.6" stroke-linecap="round"/></svg></sc-if>
               <sc-if value="{{ c.ontime }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="{{ t.jamaat }}" stroke-width="2"/><path d="M7.5 12.5l3 3L16.5 9" fill="none" stroke="{{ t.jamaat }}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></sc-if>
               <sc-if value="{{ c.late }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="{{ t.lateFill }}" stroke="{{ t.late }}" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="{{ t.late }}" stroke-width="2" stroke-linecap="round"/></svg></sc-if>
               <sc-if value="{{ c.missed }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="{{ t.missed }}" stroke-width="2" stroke-dasharray="3 3"/><path d="M9 9l6 6M15 9l-6 6" stroke="{{ t.missed }}" stroke-width="2" stroke-linecap="round"/></svg></sc-if>
@@ -82,13 +82,13 @@ body{margin:0}
 
     <div style="display: flex; flex-direction: column; gap: 8px; padding: 0 20px">
       <div style="display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 12px; color: {{ t.ink2 }}">
-        <span style="display: inline-flex; align-items: center; gap: 6px"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="{{ t.jamaat }}"/></svg>Jamaat</span>
+        <span style="display: inline-flex; align-items: center; gap: 6px"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="{{ t.jamaat }}"/><path d="M8.4 17.2v-3.3a3.6 3.6 0 0 1 7.2 0v3.3z" fill="{{ t.onJamaat }}"/><path d="M12 6.6v2.3M6.3 17.2v-5.4M17.7 17.2v-5.4M4.8 17.4h14.4" fill="none" stroke="{{ t.onJamaat }}" stroke-width="1.6" stroke-linecap="round"/></svg>With jamaat</span>
         <span style="display: inline-flex; align-items: center; gap: 6px"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="{{ t.jamaat }}" stroke-width="3"/></svg>On time</span>
         <span style="display: inline-flex; align-items: center; gap: 6px"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="{{ t.lateFill }}" stroke="{{ t.late }}" stroke-width="3"/></svg>Late</span>
         <span style="display: inline-flex; align-items: center; gap: 6px"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="{{ t.missed }}" stroke-width="3" stroke-dasharray="4 3"/></svg>Missed</span>
-        <span style="display: inline-flex; align-items: center; gap: 6px"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="{{ t.madeup }}" stroke-width="3"/></svg>Made up</span>
+        <span style="display: inline-flex; align-items: center; gap: 6px"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="{{ t.madeup }}" stroke-width="2"/><path d="M10 8l-3 3 3 3M7 11h6a3 3 0 0 1 0 6h-2" fill="none" stroke="{{ t.madeup }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Made up</span>
       </div>
-      <span style="font-size: 12px; color: {{ t.ink2 }}">Tap a day for its times. On Fridays the second column is Jumu'ah. Marks are kept in your Google Drive if backup is on.</span>
+      <span style="font-size: 12px; color: {{ t.ink2 }}">Tap a day for its times. On Fridays the second column is Jumu'ah.</span>
     </div>
   </div>
 

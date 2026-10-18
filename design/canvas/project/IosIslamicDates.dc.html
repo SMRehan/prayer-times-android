@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>iOS: Islamic dates</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=Noto+Nastaliq+Urdu:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position: relative; width: 402px; height: 874px; box-sizing: border-box; display: flex; flex-direction: column; background: {{ t.page }}; color: {{ t.ink }}; font-family: 'IBM Plex Sans', sans-serif; overflow: hidden">
+  <span aria-hidden="true" style="position: absolute; z-index: 40; top: 11px; left: 50%; width: 124px; height: 36px; margin-left: -62px; border-radius: 18px; background: {{ t.island }}"></span>
+  <header style="flex-shrink: 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 44px; padding: 62px 8px 4px">
+    <a href="IosCalendarMonth.dc.html" aria-label="Back to Calendar" style="justify-self: start; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 8px; color: {{ t.link }}; text-decoration: none; font-size: {{ fs.body }}"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg><span>Calendar</span></a>
+    <h1 style="margin: 0; font-size: {{ fs.head }}; line-height: 1.3; font-weight: 600; text-align: center">Islamic dates</h1>
+    <span style="justify-self: end"><a href="#addcal" aria-label="Add these to my calendar" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 22px; background: {{ t.cell }}; color: {{ t.ink }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM4 10h16M9 3v4M15 3v4M12 13v5M9.5 15.5h5"/></svg></a></span>
+  </header>
+  <div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; padding: 4px 16px 104px; background: {{ t.page }}">
+    <div role="tablist" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 3px; border-radius: 12px; background: {{ t.line }}"><a href="#" role="tab" aria-selected="true" style="display: flex; align-items: center; justify-content: center; min-height: 36px; border-radius: 9px; text-decoration: none; font-size: {{ fs.sub }}; background: {{ t.cell }}; font-weight: 600; box-shadow: 0 1px 3px oklch(10% 0 0 / 0.12); color: {{ t.ink }}">All</a><a href="#" role="tab" aria-selected="false" style="display: flex; align-items: center; justify-content: center; min-height: 36px; border-radius: 9px; text-decoration: none; font-size: {{ fs.sub }}; color: {{ t.ink2 }}; font-weight: 500">Fasts</a><a href="#" role="tab" aria-selected="false" style="display: flex; align-items: center; justify-content: center; min-height: 36px; border-radius: 9px; text-decoration: none; font-size: {{ fs.sub }}; color: {{ t.ink2 }}; font-weight: 500">Eids</a><a href="#" role="tab" aria-selected="false" style="display: flex; align-items: center; justify-content: center; min-height: 36px; border-radius: 9px; text-decoration: none; font-size: {{ fs.sub }}; color: {{ t.ink2 }}; font-weight: 500">Nights</a></div>
+    <p style="margin: 0 4px; font-size: {{ fs.foot }}; color: {{ t.ink2 }}">1448 to 1449, Pakistan dates. Also fast every Monday and Thursday, and on the 13th to 15th of each month.</p>
+    <sc-for list="{{ months }}" as="mo" hint-placeholder-count="5">
+      <section aria-label="{{ mo.name }}" style="display: flex; flex-direction: column; gap: 6px">
+        <h2 style="margin: 0 16px; display: flex; align-items: baseline; gap: 8px; font-size: {{ fs.foot }}; font-weight: 500; color: {{ t.ink2 }}"><span lang="ur" dir="rtl" style="font-family: 'Noto Nastaliq Urdu', serif; font-size: {{ fs.sub }}; line-height: 1.9; color: {{ t.ink }}">{{ mo.ur }}</span><span style="flex: 1">{{ mo.name }}</span><span>{{ mo.starts }}</span></h2>
+        <div style="display: flex; flex-direction: column; border-radius: 22px; background: {{ t.cell }}; overflow: hidden">
+          <sc-for list="{{ mo.items }}" as="e" hint-placeholder-count="2">
+            <div style="display: flex; align-items: stretch; padding-inline-start: 16px">
+              <span style="flex-shrink: 0; align-self: center; width: 64px; display: flex; flex-direction: column; align-items: center; margin-inline-end: 12px; padding: 4px 0; border-radius: 10px; background: {{ t.page }}"><span style="font-size: {{ fs.sub }}; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums">{{ e.h }}</span><span style="font-size: {{ fs.cap }}; color: {{ t.ink2 }}">{{ mo.short }}</span></span>
+              <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 10px 16px 10px 0; border-top: {{ e.sep }}">
+                <span style="font-size: {{ fs.body }}; font-weight: 600">{{ e.title }}</span>
+                <span style="font-size: {{ fs.foot }}; line-height: 1.4; color: {{ t.ink2 }}">{{ e.when }}</span>
+                <span style="display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px"><sc-for list="{{ e.tags }}" as="g" hint-placeholder-count="1"><span style="padding: 1px 8px; border-radius: 999px; font-size: {{ fs.cap }}; font-weight: 600; background: {{ g.bg }}; color: {{ g.ink }}">{{ g.label }}</span></sc-for></span>
+              </span>
+            </div>
+          </sc-for>
+        </div>
+      </section>
+    </sc-for>
+    <p style="margin: 0 4px; font-size: {{ fs.foot }}; color: {{ t.ink2 }}">Later months are expected from a sighting forecast and confirmed when the Ruet-e-Hilal Committee announces them. Hajj follows Saudi dates.</p>
+  </div>
+  
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme": {"editor": "enum", "options": ["light", "dark"], "default": "light"}, "text": {"editor": "enum", "options": ["100%", "130%", "200%"], "default": "100%"}, "$preview": {"width": 402, "height": 874}}'>
+class Component extends DCLogic {
+  base() {
+    const dark = (this.props.theme ?? 'light') === 'dark';
+    const k = { '100%': 1, '130%': 1.3, '200%': 2 }[this.props.text ?? '100%'] || 1;
+    // Dynamic Type grows small text more than large text.
+    const sp = (n) => n * (1 + (k - 1) * Math.min(1, Math.max(0.35, (30 - n) / 18)));
+    const px = (n) => `${Math.round(sp(n) * 10) / 10}px`;
+    const L = {"bg": "oklch(97.5% 0.006 170)", "page": "oklch(95.5% 0.008 170)", "cell": "oklch(99.6% 0.002 170)", "ink": "oklch(24% 0.02 175)", "ink2": "oklch(43% 0.02 175)", "line": "oklch(90% 0.01 170)", "sep": "oklch(88% 0.01 170)", "brand": "oklch(33% 0.035 175)", "onBrand": "oklch(97% 0.008 170)", "onBrand2": "oklch(86% 0.02 170)", "track": "oklch(46% 0.03 175)", "btnBg": "oklch(97% 0.008 170)", "btnInk": "oklch(28% 0.035 175)", "rowNow": "oklch(92.5% 0.022 175)", "signal": "oklch(82% 0.12 80)", "onSignal": "oklch(24% 0.03 70)", "now": "oklch(55% 0.12 70)", "jamaat": "oklch(38% 0.06 165)", "onJamaat": "oklch(98% 0.005 170)", "jamaatText": "oklch(38% 0.06 165)", "prefText": "oklch(45% 0.1 65)", "late": "oklch(52% 0.12 65)", "lateFill": "oklch(93% 0.05 80)", "missed": "oklch(52% 0.15 30)", "madeup": "oklch(43% 0.02 175)", "later": "oklch(60% 0.015 175)", "phaseEnd": "oklch(72% 0.14 30)", "event": "oklch(64% 0.14 70)", "zeroBg": "oklch(93% 0.04 30)", "zeroInk": "oklch(45% 0.15 30)", "switchOn": "oklch(45% 0.07 165)", "switchOff": "oklch(88% 0.01 170)", "knob": "oklch(99.5% 0.002 170)", "link": "oklch(38% 0.06 165)", "chevron": "oklch(68% 0.01 175)", "glass": "oklch(97% 0.006 170 / 0.86)", "glassEdge": "oklch(100% 0 0 / 0.7)", "glassShade": "oklch(30% 0.02 175 / 0.12)", "island": "oklch(13% 0.005 175)", "scrim": "oklch(15% 0.01 175 / 0.45)", "sheet": "oklch(99.3% 0.003 170)"};
+    const D = {"bg": "oklch(19% 0.012 175)", "page": "oklch(15.5% 0.01 175)", "cell": "oklch(22.5% 0.014 175)", "ink": "oklch(93% 0.008 170)", "ink2": "oklch(76% 0.015 170)", "line": "oklch(31% 0.012 175)", "sep": "oklch(32% 0.012 175)", "brand": "oklch(27% 0.03 175)", "onBrand": "oklch(95% 0.008 170)", "onBrand2": "oklch(82% 0.02 170)", "track": "oklch(40% 0.03 175)", "btnBg": "oklch(90% 0.02 170)", "btnInk": "oklch(22% 0.03 175)", "rowNow": "oklch(27% 0.025 175)", "signal": "oklch(82% 0.12 80)", "onSignal": "oklch(24% 0.03 70)", "now": "oklch(80% 0.13 80)", "jamaat": "oklch(74% 0.09 165)", "onJamaat": "oklch(20% 0.02 175)", "jamaatText": "oklch(74% 0.09 165)", "prefText": "oklch(82% 0.11 80)", "late": "oklch(80% 0.13 80)", "lateFill": "oklch(34% 0.06 75)", "missed": "oklch(72% 0.14 30)", "madeup": "oklch(76% 0.015 170)", "later": "oklch(57% 0.015 175)", "phaseEnd": "oklch(72% 0.14 30)", "event": "oklch(80% 0.13 80)", "zeroBg": "oklch(32% 0.07 30)", "zeroInk": "oklch(88% 0.06 30)", "switchOn": "oklch(55% 0.09 165)", "switchOff": "oklch(36% 0.01 175)", "knob": "oklch(97% 0.004 170)", "link": "oklch(76% 0.09 165)", "chevron": "oklch(55% 0.012 175)", "glass": "oklch(25% 0.014 175 / 0.86)", "glassEdge": "oklch(100% 0 0 / 0.14)", "glassShade": "oklch(0% 0 0 / 0.3)", "island": "oklch(13% 0.005 175)", "scrim": "oklch(8% 0.005 175 / 0.6)", "sheet": "oklch(23% 0.014 175)"};
+    const t0 = dark ? D : L;
+    const t = { ...t0, bgClear: t0.bg.replace(')', ' / 0)') };
+    // iOS text styles (DESIGN.md section 20), scaled with Dynamic Type.
+    const fs = { lt: px(34), t2: px(22), head: px(17), body: px(17), sub: px(15), foot: px(13), cap: px(12), hero: px(34), jam: px(30), time: px(15), ur: px(20), urSmall: px(16) };
+    return { dark, k, px, t, fs, themeName: dark ? 'dark' : 'light', big: k > 1.3 };
+  }
+
+  renderVals() {
+    const b = this.base();
+    const { t, fs, px, k, dark, big } = b;
+    const TG = dark
+      ? { fast: ['oklch(32% 0.05 165)', 'oklch(88% 0.06 165)'], hol: ['oklch(34% 0.06 75)', 'oklch(90% 0.06 85)'], night: ['oklch(32% 0.05 270)', 'oklch(88% 0.04 270)'], no: ['oklch(32% 0.06 30)', 'oklch(88% 0.05 30)'], hajj: ['oklch(30% 0.014 175)', 'oklch(90% 0.01 170)'] }
+      : { fast: ['oklch(92% 0.04 165)', 'oklch(30% 0.06 165)'], hol: ['oklch(92% 0.06 80)', 'oklch(30% 0.05 70)'], night: ['oklch(92% 0.03 270)', 'oklch(32% 0.06 270)'], no: ['oklch(93% 0.04 30)', 'oklch(40% 0.12 30)'], hajj: ['oklch(93% 0.012 170)', 'oklch(30% 0.02 175)'] };
+    const LB = { fast: 'Fast', hol: 'Holiday', night: 'Night', no: 'No fasting', hajj: 'Hajj' };
+    const M = [
+      ['Jumada al-Ula 1448', 'جمادی الاول', 'Began Tue 13 Oct', 'Jumada I', [['13 to 15', 'Next white-day fasts', 'Sun 25 to Tue 27 Oct', ['fast']]]],
+      ['Rajab', 'رجب', 'Fri 11 Dec', 'Rajab', [['27', "Isra and Mi'raj, Shab-e-Miraj", 'The night of Tue 5 Jan 2027', ['night']]]],
+      ['Shaban', 'شعبان', 'Sun 10 Jan 2027', 'Shaban', [['15', 'Shab-e-Barat', 'The night of Sat 23 Jan; many fast on Sun 24 Jan', ['night']]]],
+      ['Ramadan', 'رمضان', 'Tue 9 Feb', 'Ramadan', [['1', 'Ramadan begins', 'First fast Tue 9 Feb. Saudi: Mon 8 Feb', ['fast']], ['21 to 29', 'Laylat al-Qadr', 'Odd nights of the last ten. The 27th night is Sat 6 Mar', ['night']]]],
+      ['Shawwal', 'شوال', 'Wed 10 Mar', 'Shawwal', [['1', 'Eid al-Fitr', 'Wed 10 Mar, or Thu 11 Mar if Ramadan has 30 days. Saudi: Tue 9 Mar', ['hol', 'no']], ['2 to 30', 'Six fasts of Shawwal', 'Any six days from Thu 11 Mar', ['fast']]]],
+      ['Dhul Hijjah', 'ذوالحجہ', 'Sat 8 May', 'Dhul Hijjah', [['9', 'Day of Arafah', 'Sun 16 May. Saudi Arafah is Sat 15 May', ['fast']], ['10', 'Eid al-Adha', 'Mon 17 May; Qurbani until Wed 19 May', ['hol', 'no']]]],
+      ['Muharram 1449', 'محرم', 'Mon 7 Jun', 'Muharram', [['9 to 10', 'Ashura', 'Tue 15 and Wed 16 Jun; fast both days', ['fast', 'hol']]]]
+    ];
+    const months = M.map(([name, ur, starts, short, items]) => ({ name, ur, starts, short,
+      items: items.map(([h, title, when, tg], i) => ({ h, title, when, sep: i === 0 ? 'none' : `0.5px solid ${t.sep}`, tags: tg.map((x) => ({ label: LB[x], bg: TG[x][0], ink: TG[x][1] })) })) }));
+    return { t, fs, months };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>iOS: Lock Screen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=Noto+Nastaliq+Urdu:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 844px; height: 874px; display: flex; gap: 40px; background: {{ t.page }}; font-family: 'IBM Plex Sans', sans-serif">
+  <section aria-label="Lock Screen at 3:48 PM with the jamaat Live Activity" style="position: relative; width: 402px; height: 874px; box-sizing: border-box; display: flex; flex-direction: column; align-items: stretch; padding: 62px 12px 40px; background: {{ wall }}; color: oklch(97% 0.004 200); overflow: hidden">
+    <span aria-hidden="true" style="position: absolute; z-index: 40; top: 11px; left: 50%; width: 124px; height: 36px; margin-left: -62px; border-radius: 18px; background: {{ t.island }}"></span>
+    <div style="display: flex; flex-direction: column; align-items: center; padding: 8px 0 0">
+      <span style="font-size: {{ fs.head }}; font-weight: 500">Friday 9 October</span>
+      <span style="font-size: 96px; line-height: 1; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums">3:48</span>
+    </div>
+    <span style="flex: 1"></span>
+    <article aria-label="Live Activity: Asr jamaat in 6 minutes 40 seconds" style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 28px; background: {{ glass }}; color: {{ gInk }}">
+      <div style="display: flex; align-items: center; gap: 10px">
+        <span aria-hidden="true" style="flex-shrink: 0; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 18px; background: {{ t.jamaat }}"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M7.5 20v-6a4.5 4.5 0 0 1 9 0v6z" fill="{{ t.onJamaat }}"/><path d="M12 3v4M3.5 20V10M20.5 20V10M2 21h20" fill="none" stroke="{{ t.onJamaat }}" stroke-width="2.2" stroke-linecap="round"/></svg></span>
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: {{ fs.head }}; font-weight: 600">Asr jamaat</span><span style="font-size: {{ fs.foot }}; color: {{ gInk2 }}">3:55 PM, silent at the masjid</span></span>
+        <span style="font-size: 34px; line-height: 1; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: {{ t.jamaatText }}">6:40</span>
+      </div>
+      <span role="img" aria-label="8 of 15 minutes to jamaat gone" style="position: relative; height: 6px; border-radius: 3px; background: {{ track }}"><span style="position: absolute; left: 0; top: 0; bottom: 0; width: 55%; border-radius: 3px; background: {{ t.jamaat }}"></span></span>
+    </article>
+    <article aria-label="Notification" style="display: flex; gap: 10px; margin-top: 10px; padding: 14px 16px; border-radius: 24px; background: {{ glass }}; color: {{ gInk }}">
+      <span aria-hidden="true" style="flex-shrink: 0; display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 10px; background: {{ t.brand }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{ t.onBrand }}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V11a7 7 0 0 1 14 0v10M3 21h18M12 4V2"/></svg></span>
+      <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
+        <span style="display: flex; justify-content: space-between; font-size: {{ fs.foot }}; color: {{ gInk2 }}"><span>Prayer times, Time Sensitive</span><span>3:45 PM</span></span>
+        <span style="font-size: {{ fs.sub }}; font-weight: 600">Asr jamaat in 10 min</span>
+        <span style="font-size: {{ fs.sub }}; line-height: 1.35">3:55 PM. Do Not Disturb turns on when you reach the masjid.</span>
+      </span>
+    </article>
+  </section>
+  <section aria-label="Full adhan as an iPhone alarm at 3:41 PM" style="position: relative; width: 402px; height: 874px; box-sizing: border-box; display: flex; flex-direction: column; align-items: stretch; padding: 62px 12px 40px; background: {{ wall }}; color: oklch(97% 0.004 200); overflow: hidden">
+    <span aria-hidden="true" style="position: absolute; z-index: 40; top: 11px; left: 50%; width: 124px; height: 36px; margin-left: -62px; border-radius: 18px; background: {{ t.island }}"></span>
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 24px 0 0">
+      <span style="font-size: {{ fs.head }}; font-weight: 500">Alarm, 3:41 PM</span>
+      <span lang="ur" dir="rtl" style="font-family: 'Noto Nastaliq Urdu', serif; font-size: 64px; line-height: 2; font-weight: 600">عصر</span>
+      <span style="font-size: {{ fs.t2 }}; font-weight: 600">Asr adhan</span>
+      <span style="font-size: {{ fs.sub }}; color: oklch(88% 0.01 200)">Karachi. Jamaat 3:55 PM</span>
+    </div>
+    <span style="flex: 1"></span>
+    <div style="display: flex; flex-direction: column; gap: 12px; padding: 0 12px">
+      <button style="min-height: 60px; border: none; border-radius: 30px; background: oklch(97% 0.004 200); color: oklch(22% 0.02 205); font: inherit; font-size: {{ fs.head }}; font-weight: 600">Stop</button>
+      <button style="min-height: 60px; border: none; border-radius: 30px; background: oklch(100% 0 0 / 0.18); color: oklch(97% 0.004 200); font: inherit; font-size: {{ fs.head }}; font-weight: 600">Snooze 5 min</button>
+    </div>
+    <p style="margin: 18px 12px 0; font-size: {{ fs.foot }}; text-align: center; color: oklch(86% 0.01 200)">iPhone draws this screen; the app sets the title, the sound and the second button.</p>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme": {"editor": "enum", "options": ["light", "dark"], "default": "light"}, "text": {"editor": "enum", "options": ["100%", "130%", "200%"], "default": "100%"}, "$preview": {"width": 844, "height": 874}}'>
+class Component extends DCLogic {
+  base() {
+    const dark = (this.props.theme ?? 'light') === 'dark';
+    const k = { '100%': 1, '130%': 1.3, '200%': 2 }[this.props.text ?? '100%'] || 1;
+    // Dynamic Type grows small text more than large text.
+    const sp = (n) => n * (1 + (k - 1) * Math.min(1, Math.max(0.35, (30 - n) / 18)));
+    const px = (n) => `${Math.round(sp(n) * 10) / 10}px`;
+    const L = {"bg": "oklch(97.5% 0.006 170)", "page": "oklch(95.5% 0.008 170)", "cell": "oklch(99.6% 0.002 170)", "ink": "oklch(24% 0.02 175)", "ink2": "oklch(43% 0.02 175)", "line": "oklch(90% 0.01 170)", "sep": "oklch(88% 0.01 170)", "brand": "oklch(33% 0.035 175)", "onBrand": "oklch(97% 0.008 170)", "onBrand2": "oklch(86% 0.02 170)", "track": "oklch(46% 0.03 175)", "btnBg": "oklch(97% 0.008 170)", "btnInk": "oklch(28% 0.035 175)", "rowNow": "oklch(92.5% 0.022 175)", "signal": "oklch(82% 0.12 80)", "onSignal": "oklch(24% 0.03 70)", "now": "oklch(55% 0.12 70)", "jamaat": "oklch(38% 0.06 165)", "onJamaat": "oklch(98% 0.005 170)", "jamaatText": "oklch(38% 0.06 165)", "prefText": "oklch(45% 0.1 65)", "late": "oklch(52% 0.12 65)", "lateFill": "oklch(93% 0.05 80)", "missed": "oklch(52% 0.15 30)", "madeup": "oklch(43% 0.02 175)", "later": "oklch(60% 0.015 175)", "phaseEnd": "oklch(72% 0.14 30)", "event": "oklch(64% 0.14 70)", "zeroBg": "oklch(93% 0.04 30)", "zeroInk": "oklch(45% 0.15 30)", "switchOn": "oklch(45% 0.07 165)", "switchOff": "oklch(88% 0.01 170)", "knob": "oklch(99.5% 0.002 170)", "link": "oklch(38% 0.06 165)", "chevron": "oklch(68% 0.01 175)", "glass": "oklch(97% 0.006 170 / 0.86)", "glassEdge": "oklch(100% 0 0 / 0.7)", "glassShade": "oklch(30% 0.02 175 / 0.12)", "island": "oklch(13% 0.005 175)", "scrim": "oklch(15% 0.01 175 / 0.45)", "sheet": "oklch(99.3% 0.003 170)"};
+    const D = {"bg": "oklch(19% 0.012 175)", "page": "oklch(15.5% 0.01 175)", "cell": "oklch(22.5% 0.014 175)", "ink": "oklch(93% 0.008 170)", "ink2": "oklch(76% 0.015 170)", "line": "oklch(31% 0.012 175)", "sep": "oklch(32% 0.012 175)", "brand": "oklch(27% 0.03 175)", "onBrand": "oklch(95% 0.008 170)", "onBrand2": "oklch(82% 0.02 170)", "track": "oklch(40% 0.03 175)", "btnBg": "oklch(90% 0.02 170)", "btnInk": "oklch(22% 0.03 175)", "rowNow": "oklch(27% 0.025 175)", "signal": "oklch(82% 0.12 80)", "onSignal": "oklch(24% 0.03 70)", "now": "oklch(80% 0.13 80)", "jamaat": "oklch(74% 0.09 165)", "onJamaat": "oklch(20% 0.02 175)", "jamaatText": "oklch(74% 0.09 165)", "prefText": "oklch(82% 0.11 80)", "late": "oklch(80% 0.13 80)", "lateFill": "oklch(34% 0.06 75)", "missed": "oklch(72% 0.14 30)", "madeup": "oklch(76% 0.015 170)", "later": "oklch(57% 0.015 175)", "phaseEnd": "oklch(72% 0.14 30)", "event": "oklch(80% 0.13 80)", "zeroBg": "oklch(32% 0.07 30)", "zeroInk": "oklch(88% 0.06 30)", "switchOn": "oklch(55% 0.09 165)", "switchOff": "oklch(36% 0.01 175)", "knob": "oklch(97% 0.004 170)", "link": "oklch(76% 0.09 165)", "chevron": "oklch(55% 0.012 175)", "glass": "oklch(25% 0.014 175 / 0.86)", "glassEdge": "oklch(100% 0 0 / 0.14)", "glassShade": "oklch(0% 0 0 / 0.3)", "island": "oklch(13% 0.005 175)", "scrim": "oklch(8% 0.005 175 / 0.6)", "sheet": "oklch(23% 0.014 175)"};
+    const t0 = dark ? D : L;
+    const t = { ...t0, bgClear: t0.bg.replace(')', ' / 0)') };
+    // iOS text styles (DESIGN.md section 20), scaled with Dynamic Type.
+    const fs = { lt: px(34), t2: px(22), head: px(17), body: px(17), sub: px(15), foot: px(13), cap: px(12), hero: px(34), jam: px(30), time: px(15), ur: px(20), urSmall: px(16) };
+    return { dark, k, px, t, fs, themeName: dark ? 'dark' : 'light', big: k > 1.3 };
+  }
+
+  renderVals() {
+    const b = this.base();
+    const { t, fs, px, k, dark, big } = b;
+    const wall = dark ? 'oklch(17% 0.02 205)' : 'oklch(34% 0.045 205)';
+    const glass = dark ? 'oklch(24% 0.014 175 / 0.82)' : 'oklch(97% 0.006 170 / 0.8)';
+    const gInk = dark ? t.ink : 'oklch(22% 0.02 175)';
+    const gInk2 = dark ? t.ink2 : 'oklch(38% 0.02 175)';
+    return { t, fs, wall, glass, gInk, gInk2, track: dark ? 'oklch(35% 0.012 175)' : 'oklch(88% 0.01 170)' };
+  }
+}
+</script>
+</body>
+</html>

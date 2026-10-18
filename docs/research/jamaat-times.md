@@ -21,6 +21,31 @@ rounded to 5".
 What this means: a single offset rule is right for some prayers (Maghrib, Asr) and wrong for others
 (Dhuhr and Isha are usually fixed clock times; Fajr is often anchored to sunrise, not the start).
 
+## Regional practice
+
+The table above is mostly UK and US masjids. Elsewhere a national authority often sets one gap after the
+adhan per prayer, which is the "after the start" rule with a per-prayer N.
+
+| Region | Who sets it | Gap after the adhan (minutes) | Confidence |
+| --- | --- | --- | --- |
+| Saudi Arabia | Ministry of Islamic Affairs circulars | 20–30 usual (2018); COVID: 10, Fajr 20 (2021); Ramadan 1446: Fajr and Isha 15; Hajj, Makkah only: Fajr 15, Dhuhr/Asr/Isha 10, Maghrib 5 | Medium, no current year-round circular found |
+| Qatar | Awqaf | 10 for all (2020); Fajr and Asr 20 from 16 Sep 2020; Friday 20 between the two adhans | Medium, 2020 |
+| Kuwait | Awqaf | Shortened for Dhuhr and Asr in Apr 2025 to save electricity, no figure | Low |
+| UAE | Federal Awqaf | 5, Fajr 10 (2020 pandemic rule) | Low |
+| Maldives | Islamic Ministry, nationwide (Jun 2025) | Fajr 15, Dhuhr 12, Asr 12, Maghrib 8, Isha 10 | High |
+| Egypt | Awqaf | 10, Maghrib 5 (Mar 2020, COVID) | Low on whether still in force |
+| Turkey | Each mosque or müftülük | No national figure; short (two to four rak'ahs, three verses for Maghrib); 2018 Istanbul: Fajr 30 after the ezan | Low |
+| Malaysia | Each mosque's digital iqamah clock | No fixed figure ("according to need", short for Maghrib); 10 in one fatwa example; calling iqamah before the clock is makruh | Medium |
+| Indonesia | Each mosque | No Kemenag rule; the quoted 10 and 5 are loudspeaker limits *before* the adhan | Medium |
+| Pakistan and India | Masjid committees: fixed clock times changed by season | Islamabad and Rawalpindi started a government adhan and jamaat timetable on 1 Jan 2026 | Low, no timetable found |
+| Shia mosques | Imam | At or near the start; most pray Dhuhr with Asr and Maghrib with Isha together | Medium, nothing Iran-specific |
+
+What this adds to the model: a **combined** rule (Asr N min after Dhuhr's jamaat, Isha N min after
+Maghrib's), valid before the later prayer's own start only where the two times overlap (Ja'fari). The
+Raycast extension shipped this as `dhuhr+N` / `maghrib+N`; with the Ja'fari school the later prayer's time
+starts at its jamaat, elsewhere a combined jamaat before the start is dropped. Ramadan offsets (Saudi Fajr
+and Isha 15) are covered by the Ramadan exception below.
+
 ## The rule model
 
 Each prayer has **one base rule**, optional **limits**, optional **rounding**, and a list of
@@ -34,6 +59,7 @@ Each prayer has **one base rule**, optional **limits**, optional **rounding**, a
 4. **Weekly**: one time per week, taken from the latest start that week + N min, so the time only moves
    once a week (common for printed weekly boards).
 5. **From the masjid's timetable**: imported CSV or a linked masjid.
+6. **Combined** (Asr, Isha): N min after Dhuhr's / Maghrib's jamaat (Shia mosques; see Regional practice).
 
 **Rounding** (for rules 2–4): none; to the nearest 5, 10 or 15 min; always up; or always down.
 
@@ -72,3 +98,21 @@ jumps (rounding, weekly change, DST).
 - [Masjid Tawheed: Jumu'ah and taraweeh time changes](https://masjidplus.com/snl/masjid-al-tawheed/updates-from-masjid-tawheed-9yo34gflwhl)
 - [ISGH Houston Isha and taraweeh timings 2024 (PDF)](https://isgh.org/wp-content/uploads/2024/04/Isha-Taraweeh-Timings-2024updated-040224.pdf)
 - [Lewisham Islamic Centre, Ramadan 2023](https://lewishamislamiccentre.com/2023/03/21/ramadan-kareem-2023-1444/)
+- [Gulf News: Saudi Ramadan Fajr/Isha gap](https://gulfnews.com/world/gulf/saudi/saudi-arabia-orders-reduction-of-adhan-iqama-gap-to-10-minutes-for-fajr-and-isha-prayers-in-ramadan-1.94712564)
+- [Gulf News: Shura 5-minute proposal, 2018](https://gulfnews.com/world/gulf/saudi/proposal-of-five-minutes-between-adhan-and-iqama-approved-1.2024331)
+- [Okaz: 10 min, Fajr 20 (2021)](https://www.okaz.com.sa/ampArticle/2057022)
+- [Okaz: Hajj gaps](https://www.okaz.com.sa/news/local/2199104)
+- [Qatar Tribune: Fajr and Asr 20 min](https://www.qatar-tribune.com/article/160/TopNews/Waiting-time-between-adhan-and-iqama-increased-to-20-minutes-in-Qatar-Awqaf)
+- [Gulf Times: Qatar 10 min](https://gulf-times.com/story/691936/awqaf-increases-waiting-time-after-adhan-to-10-minutes)
+- [Gulf News: Kuwait shortens the gap](https://gulfnews.com/world/gulf/kuwait/kuwait-orders-shorter-prayer-time-and-mosque-restrictions-to-cut-electricity-use-1.500099132)
+- [Gulf News: UAE call to prayer changes, 2020](https://gulfnews.com/uae/listen-call-to-prayer-changes-in-uae-due-to-coronavirus-1.70443976)
+- [Edition.mv: Maldives standard gaps](https://edition.mv/news/42111)
+- [Egypt Independent: Awqaf 10/5 min](https://www.egyptindependent.com/?p=2658943)
+- [Haber7: Istanbul Fajr change, 2018](https://www.haber7.com/guncel/haber/2762132-dikkat-istanbulda-ezan-ve-namaz-saati-degisti)
+- [Sorularla İslamiyet: ezan and kamet](https://sorularlaislamiyet.com/ezan-ve-kamet-hakkinda-bilgi-verir-misiniz)
+- [Mufti WP: no fixed gap between adhan and iqamah](https://muftiwp.gov.my/en/artikel/al-kafi-li-al-fatawi/4640-al-kafi-1755-is-there-a-specific-period-of-time-between-adhan-and-iqamah)
+- [Mufti WP: iqamah and the digital clock](https://muftiwp.gov.my/en/artikel/al-kafi-li-al-fatawi/4446-al-kafi-1702-the-ruling-of-calling-the-iqamah-without-following-the-mosque-s-digital-clock)
+- [Detik: gap between adzan and iqamah](https://www.detik.com/hikmah/khazanah/d-7456507/berapa-jarak-waktu-antara-adzan-dan-iqamah-ini-penjelasannya)
+- [NU Online: Kemenag loudspeaker limits](https://nu.or.id/nasional/se-menag-pengeras-suara-luar-sebelum-subuh-maksimal-10-menit-o8Lkr)
+- [Pakistan Observer: Islamabad uniform timings from 2026](https://pakobserver.net/uniform-adhan-azan-prayer-timings-due-to-start-in-islamabad-from-jan-1-2026/)
+- [Al-Islam.org: combining prayers](https://al-islam.org/ask/topics/9150/questions-about-Combining-Prayers)
