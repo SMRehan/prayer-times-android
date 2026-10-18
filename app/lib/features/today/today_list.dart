@@ -119,7 +119,19 @@ class TomorrowDivider extends StatelessWidget {
 
 /// One time on Today.
 class TodayRowTile extends StatelessWidget {
-  const TodayRowTile({super.key, required this.row, required this.urduNames, required this.showEnglishSub, this.onTap});
+  const TodayRowTile({
+    super.key,
+    required this.row,
+    required this.urduNames,
+    required this.showEnglishSub,
+    this.onTap,
+    this.showJamaat = true,
+    this.showEnds = true,
+  });
+
+  /// Times shown › Jamaat column and Ending times.
+  final bool showJamaat;
+  final bool showEnds;
 
   final TodayRow row;
 
@@ -171,15 +183,15 @@ class TodayRowTile extends StatelessWidget {
     final startCol = SizedBox(
       width: cols.start,
       child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-        Text(fmtTime(row.start), style: timeStyle, softWrap: false),
-        if (row.jamaat != null)
+        Text(fmtTimeColumn(row.start), style: timeStyle, softWrap: false),
+        if (row.jamaat != null && showJamaat)
           Semantics(
             label: l.jamaatAt(fmtTime(row.jamaat!)),
             excludeSemantics: true,
             child: Row(mainAxisAlignment: MainAxisAlignment.end, spacing: 4, children: [
               MasjidMark(color: c.jamaatText),
               Text(
-                fmtTime(row.jamaat!),
+                fmtTimeColumn(row.jamaat!),
                 softWrap: false,
                 style: context.type.time.copyWith(fontWeight: FontWeight.w600, color: nameInk),
               ),
@@ -190,20 +202,20 @@ class TodayRowTile extends StatelessWidget {
     final endCol = SizedBox(
       width: cols.end,
       child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-        if (row.end != null)
+        if (row.end != null && showEnds)
           Semantics(
             label: l.endsAt(fmtTime(row.end!)),
             excludeSemantics: true,
-            child: Text(fmtTime(row.end!), style: timeStyle, softWrap: false),
+            child: Text(fmtTimeColumn(row.end!), style: timeStyle, softWrap: false),
           ),
-        if (row.preferredUntil != null)
+        if (row.preferredUntil != null && showEnds)
           Semantics(
             label: l.preferredUntilAt(fmtTime(row.preferredUntil!)),
             excludeSemantics: true,
             child: Row(mainAxisAlignment: MainAxisAlignment.end, spacing: 4, children: [
               _prefSquare(c),
               Text(
-                fmtTime(row.preferredUntil!),
+                fmtTimeColumn(row.preferredUntil!),
                 softWrap: false,
                 style: context.type.time.copyWith(fontSize: 12, color: c.prefText),
               ),

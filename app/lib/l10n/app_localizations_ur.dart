@@ -1659,4 +1659,117 @@ class LUr extends L {
 
   @override
   String get whyDnd => 'صرف جماعت پر خودکار خاموشی کے لیے';
+
+  @override
+  String get timesShown => 'دکھائے گئے اوقات';
+
+  @override
+  String get timesShownIntro =>
+      'پانچوں نمازیں ہمیشہ دکھیں گی۔ آج، وجٹس اور گھڑی کے لیے اضافی اوقات چنیں۔';
+
+  @override
+  String nTimes(String n) {
+    return '$n اوقات';
+  }
+
+  @override
+  String get showJamaatColumn => 'جماعت کا خانہ';
+
+  @override
+  String get showJamaatColumnNote => 'ہر شروع کے وقت کے نیچے';
+
+  @override
+  String get showImsakNote => 'فجر سے پہلے سحری ختم';
+
+  @override
+  String get showSunriseNote => 'فجر کا اختتام';
+
+  @override
+  String get showDuhaNote => 'چاشت کی نماز';
+
+  @override
+  String get showMidnightNote => 'عشاء کا اختتام (حنفی پسندیدہ وقت)';
+
+  @override
+  String get showQiyamNote => 'رات کا آخری تہائی';
+
+  @override
+  String get showTomorrowFajr => 'کل کی فجر';
+
+  @override
+  String get showTomorrowFajrNote => 'عشاء کے بعد';
+
+  @override
+  String get showEndingTimes => 'اختتامی اوقات';
+
+  @override
+  String get showEndingTimesNote =>
+      'ختم کا خانہ، ہر نماز کے پسندیدہ وقت کے ساتھ';
+
+  @override
+  String get languageNumbers => 'زبان اور اعداد';
+
+  @override
+  String get languageNote => 'آج، وجٹس اور گھڑی یہی انتخاب استعمال کرتے ہیں۔';
+
+  @override
+  String get digits => 'اعداد';
+
+  @override
+  String get digitsWestern => 'مغربی';
+
+  @override
+  String get digitsUrdu => 'اردو';
+
+  @override
+  String get clock => 'گھڑی';
+
+  @override
+  String get clock12 => '12 گھنٹے';
+
+  @override
+  String get clock24 => '24 گھنٹے';
+
+  @override
+  String get clockUrduNote =>
+      'اردو میں 12 گھنٹے کی گھڑی دن کا حصہ بتاتی ہے: صبح، دوپہر، سہ پہر، شام، رات۔';
+
+  @override
+  String get exceptionsTitle => 'استثنا، یہ اصولوں پر غالب';
+
+  @override
+  String get addException => 'استثنا شامل کریں';
+
+  @override
+  String exceptionLine(String prayer, String time) {
+    return '$prayer $time';
+  }
+
+  @override
+  String oneDay(String day) {
+    return 'صرف $day';
+  }
+
+  @override
+  String get newException => 'نیا استثنا';
+
+  @override
+  String get prayerLabel => 'نماز';
+
+  @override
+  String get fromDay => 'سے';
+
+  @override
+  String get toDay => 'تک';
+
+  @override
+  String wholeRamadan(String year) {
+    return 'پورا رمضان $year';
+  }
+
+  @override
+  String get saveException => 'استثنا محفوظ کریں';
+
+  @override
+  String get removeException => 'استثنا ہٹائیں';
 }

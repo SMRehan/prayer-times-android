@@ -1679,4 +1679,117 @@ class LEn extends L {
 
   @override
   String get whyDnd => 'Only for auto-silent at jamaat';
+
+  @override
+  String get timesShown => 'Times shown';
+
+  @override
+  String get timesShownIntro =>
+      'The five prayers always show. Pick the extra times for Today, widgets and the watch.';
+
+  @override
+  String nTimes(String n) {
+    return '$n times';
+  }
+
+  @override
+  String get showJamaatColumn => 'Jamaat column';
+
+  @override
+  String get showJamaatColumnNote => 'Under each start time';
+
+  @override
+  String get showImsakNote => 'Stop eating before Fajr';
+
+  @override
+  String get showSunriseNote => 'When Fajr ends';
+
+  @override
+  String get showDuhaNote => 'Forenoon prayer';
+
+  @override
+  String get showMidnightNote => 'When Isha ends (Hanafi preferred time)';
+
+  @override
+  String get showQiyamNote => 'Last third of the night';
+
+  @override
+  String get showTomorrowFajr => 'Tomorrow’s Fajr';
+
+  @override
+  String get showTomorrowFajrNote => 'After Isha';
+
+  @override
+  String get showEndingTimes => 'Ending times';
+
+  @override
+  String get showEndingTimesNote =>
+      'The Ends column with each prayer’s preferred time';
+
+  @override
+  String get languageNumbers => 'Language and numbers';
+
+  @override
+  String get languageNote => 'Today, widgets and the watch use these choices.';
+
+  @override
+  String get digits => 'Digits';
+
+  @override
+  String get digitsWestern => 'Western';
+
+  @override
+  String get digitsUrdu => 'Urdu';
+
+  @override
+  String get clock => 'Clock';
+
+  @override
+  String get clock12 => '12-hour';
+
+  @override
+  String get clock24 => '24-hour';
+
+  @override
+  String get clockUrduNote =>
+      'In Urdu, the 12-hour clock names the part of the day: صبح، دوپہر، سہ پہر، شام، رات.';
+
+  @override
+  String get exceptionsTitle => 'Exceptions, these win over the rules';
+
+  @override
+  String get addException => 'Add an exception';
+
+  @override
+  String exceptionLine(String prayer, String time) {
+    return '$prayer $time';
+  }
+
+  @override
+  String oneDay(String day) {
+    return '$day only';
+  }
+
+  @override
+  String get newException => 'New exception';
+
+  @override
+  String get prayerLabel => 'Prayer';
+
+  @override
+  String get fromDay => 'From';
+
+  @override
+  String get toDay => 'Until';
+
+  @override
+  String wholeRamadan(String year) {
+    return 'All of Ramadan $year';
+  }
+
+  @override
+  String get saveException => 'Save exception';
+
+  @override
+  String get removeException => 'Remove exception';
 }

@@ -1227,5 +1227,70 @@
   "whyNotifications": "For prayer, jamaat and ending alerts",
   "whyExact": "So alerts fire to the minute",
   "whyBattery": "Stops Android pausing the app",
-  "whyDnd": "Only for auto-silent at jamaat"
+  "whyDnd": "Only for auto-silent at jamaat",
+  "timesShown": "Times shown",
+  "timesShownIntro": "The five prayers always show. Pick the extra times for Today, widgets and the watch.",
+  "nTimes": "{n} times",
+  "@nTimes": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "showJamaatColumn": "Jamaat column",
+  "showJamaatColumnNote": "Under each start time",
+  "showImsakNote": "Stop eating before Fajr",
+  "showSunriseNote": "When Fajr ends",
+  "showDuhaNote": "Forenoon prayer",
+  "showMidnightNote": "When Isha ends (Hanafi preferred time)",
+  "showQiyamNote": "Last third of the night",
+  "showTomorrowFajr": "Tomorrow’s Fajr",
+  "showTomorrowFajrNote": "After Isha",
+  "showEndingTimes": "Ending times",
+  "showEndingTimesNote": "The Ends column with each prayer’s preferred time",
+  "languageNumbers": "Language and numbers",
+  "languageNote": "Today, widgets and the watch use these choices.",
+  "digits": "Digits",
+  "digitsWestern": "Western",
+  "digitsUrdu": "Urdu",
+  "clock": "Clock",
+  "clock12": "12-hour",
+  "clock24": "24-hour",
+  "clockUrduNote": "In Urdu, the 12-hour clock names the part of the day: صبح، دوپہر، سہ پہر، شام، رات.",
+  "exceptionsTitle": "Exceptions, these win over the rules",
+  "addException": "Add an exception",
+  "exceptionLine": "{prayer} {time}",
+  "@exceptionLine": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "oneDay": "{day} only",
+  "@oneDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "newException": "New exception",
+  "prayerLabel": "Prayer",
+  "fromDay": "From",
+  "toDay": "Until",
+  "wholeRamadan": "All of Ramadan {year}",
+  "@wholeRamadan": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "saveException": "Save exception",
+  "removeException": "Remove exception"
 }

@@ -59,6 +59,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           urduNames: urduNames,
           showEnglishSub: !urduUi,
           onTap: _canMark(r, model) ? () => _openSheet(r, model) : null,
+          showJamaat: settings.jamaatColumn,
+          showEnds: settings.endingTimes,
         ),
       ],
       if (model.isToday) ReminderFooter(onTap: () => context.go('/reminders')),

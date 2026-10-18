@@ -6,6 +6,7 @@ import '../../app/providers.dart';
 import '../../core/engine/day_times.dart';
 import '../../core/engine/jamaat.dart';
 import '../../core/engine/prayer.dart';
+import '../../core/tracker/tracker.dart';
 import '../../data/settings_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/format.dart';
@@ -110,7 +111,150 @@ class JamaatScreen extends ConsumerWidget {
             ),
         ],
       ]),
+      SettingsGroup(title: l.exceptionsTitle, children: [
+        for (final (i, e) in s.jamaat.exceptions.indexed)
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 4, 8),
+            child: Row(children: [
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(l.exceptionLine(_name(e.prayer, s), ltr(fmtClock(e.time))),
+                      style: context.type.body.copyWith(color: context.c.ink, fontWeight: FontWeight.w600)),
+                  Text(
+                    e.from == e.to
+                        ? l.oneDay(fmtDayShort(e.from, Localizations.localeOf(context).languageCode))
+                        : l.rangeTo(
+                            fmtDayShort(e.from, Localizations.localeOf(context).languageCode),
+                            fmtDayShort(e.to, Localizations.localeOf(context).languageCode),
+                          ),
+                    style: context.type.secondary.copyWith(color: context.c.ink2),
+                  ),
+                ]),
+              ),
+              Pressable(
+                semanticLabel: l.removeException,
+                onTap: () => ref.read(settingsRepositoryProvider).set(
+                      'jamaat',
+                      s.jamaat.withExceptions([...s.jamaat.exceptions]..removeAt(i)),
+                    ),
+                child: SizedBox(
+                  width: 44,
+                  height: 44,
+                  child: Center(child: Text('×', style: context.type.title.copyWith(color: context.c.ink2))),
+                ),
+              ),
+            ]),
+          ),
+        LinkRow(label: l.addException, onTap: () => context.push('/more/jamaat/exception')),
+      ]),
       Note(l.jamaatIntro),
+    ]);
+  }
+}
+
+/// A new exception: which prayer, which days, what time.
+class JamaatExceptionScreen extends ConsumerStatefulWidget {
+  const JamaatExceptionScreen({super.key});
+
+  @override
+  ConsumerState<JamaatExceptionScreen> createState() => _JamaatExceptionState();
+}
+
+class _JamaatExceptionState extends ConsumerState<JamaatExceptionScreen> {
+  Prayer prayer = Prayer.isha;
+  late CivilDate from = ref.read(todayDateProvider);
+  late CivilDate to = from;
+  ClockTime time = const ClockTime(20, 30);
+
+  Future<CivilDate?> _pickDate(CivilDate initial) async {
+    final d = await showDatePicker(
+      context: context,
+      initialDate: DateTime(initial.year, initial.month, initial.day),
+      firstDate: DateTime(initial.year - 1),
+      lastDate: DateTime(initial.year + 2),
+    );
+    return d == null ? null : CivilDate.of(d);
+  }
+
+  /// The next Ramadan in the user's Hijri calendar, or this one if it is on.
+  ({CivilDate first, CivilDate last, int year})? _ramadan() {
+    final cal = ref.read(hijriProvider);
+    var d = ref.read(todayDateProvider);
+    for (var i = 0; i < 400; i++, d = d.addDays(1)) {
+      final h = cal.of(d);
+      if (h.month == 9) {
+        final m = hijriMonthOf(d, cal);
+        return (first: m.first, last: m.last, year: h.year);
+      }
+    }
+    return null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    final c = context.c;
+    final s = ref.watch(currentSettingsProvider);
+    final locale = Localizations.localeOf(context).languageCode;
+    final ramadan = _ramadan();
+
+    return PageScaffold(title: l.newException, back: true, children: [
+      SettingsGroup(title: l.prayerLabel, children: [
+        for (final p in Prayer.values)
+          ChoiceRow(label: _name(p, s), selected: prayer == p, onTap: () => setState(() => prayer = p)),
+      ]),
+      SettingsGroup(title: l.timeLabel, children: [
+        LinkRow(
+          label: l.fromDay,
+          value: fmtDayShort(from, locale),
+          onTap: () async {
+            final d = await _pickDate(from);
+            if (d == null) return;
+            setState(() {
+              from = d;
+              if (to.compareTo(d) < 0) to = d;
+            });
+          },
+        ),
+        LinkRow(
+          label: l.toDay,
+          value: fmtDayShort(to, locale),
+          onTap: () async {
+            final d = await _pickDate(to);
+            if (d != null && d.compareTo(from) >= 0) setState(() => to = d);
+          },
+        ),
+        if (ramadan != null)
+          LinkRow(
+            label: l.wholeRamadan('${ramadan.year}'),
+            value: l.rangeTo(fmtDayShort(ramadan.first, locale), fmtDayShort(ramadan.last, locale)),
+            onTap: () => setState(() {
+              from = ramadan.first;
+              to = ramadan.last;
+            }),
+          ),
+        LinkRow(
+          label: l.jamaat,
+          value: ltr(fmtClock(time)),
+          onTap: () async {
+            final t = await showTimePicker(context: context, initialTime: TimeOfDay(hour: time.hour, minute: time.minute));
+            if (t != null) setState(() => time = ClockTime(t.hour, t.minute));
+          },
+        ),
+      ]),
+      Pressable(
+        onTap: () async {
+          final e = JamaatException(prayer: prayer, from: from, to: to, time: time);
+          await ref.read(settingsRepositoryProvider).set('jamaat', s.jamaat.withExceptions([...s.jamaat.exceptions, e]));
+          if (context.mounted) context.pop();
+        },
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 52),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(color: controlAccent(c), borderRadius: BorderRadius.circular(16)),
+          child: Text(l.saveException, style: context.type.button.copyWith(color: onControlAccent(c))),
+        ),
+      ),
     ]);
   }
 }

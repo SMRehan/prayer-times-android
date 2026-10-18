@@ -257,6 +257,11 @@ class MoreScreen extends ConsumerWidget {
       SettingsGroup(title: l.groupPrayerTimes, children: [
         LinkRow(label: l.prayerTimeRules, value: schoolLabel(l, s.school), onTap: () => context.push('/more/rules')),
         LinkRow(
+          label: l.timesShown,
+          value: l.nTimes('${5 + s.extras.length}'),
+          onTap: () => context.push('/more/times-shown'),
+        ),
+        LinkRow(
           label: l.jamaatTimes,
           value: s.jamaat.masjid ?? l.masjidTimetable,
           onTap: () => context.push('/more/jamaat'),
@@ -281,6 +286,11 @@ class MoreScreen extends ConsumerWidget {
       ]),
       SettingsGroup(title: l.groupLook, children: [
         LinkRow(label: l.appearance, value: themeLabel(l, s.theme), onTap: () => context.push('/more/appearance')),
+        LinkRow(
+          label: l.languageNumbers,
+          value: s.urduInterface ? 'اردو' : 'English',
+          onTap: () => context.push('/more/language'),
+        ),
         LinkRow(label: l.hijriDate, value: h, onTap: () => context.push('/more/hijri')),
         LinkRow(label: l.sunAndMoonRow, onTap: () => context.push('/more/sky')),
       ]),
@@ -303,14 +313,6 @@ class AppearanceScreen extends ConsumerWidget {
       SettingsGroup(title: l.theme, children: [
         for (final t in AppThemeName.values)
           ChoiceRow(label: themeLabel(l, t), selected: s.theme == t, onTap: () => repo.set('theme', t)),
-      ]),
-      SettingsGroup(title: l.prayerNames, children: [
-        ChoiceRow(label: l.namesUrdu, selected: s.names.name == 'urdu', onTap: () => repo.set('names', 'urdu')),
-        ChoiceRow(label: l.namesEnglish, selected: s.names.name == 'english', onTap: () => repo.set('names', 'english')),
-      ]),
-      SettingsGroup(title: l.interface, children: [
-        ChoiceRow(label: 'English', selected: !s.urduInterface, onTap: () => repo.set('urduInterface', false)),
-        ChoiceRow(label: 'اردو', selected: s.urduInterface, onTap: () => repo.set('urduInterface', true)),
       ]),
     ]);
   }

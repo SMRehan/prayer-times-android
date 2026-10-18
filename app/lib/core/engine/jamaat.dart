@@ -152,9 +152,54 @@ class JumuahRule {
   final List<ClockTime> jamaats;
 }
 
+/// A dated change that wins over the rule: Ramadan, a season, or one day
+/// (Jamaat board, "Exceptions").
+class JamaatException {
+  const JamaatException({required this.prayer, required this.from, required this.to, required this.time});
+
+  final Prayer prayer;
+
+  /// First and last day, inclusive.
+  final CivilDate from;
+  final CivilDate to;
+  final ClockTime time;
+
+  bool covers(CivilDate d) => d.compareTo(from) >= 0 && d.compareTo(to) <= 0;
+
+  Map<String, Object?> toJson() => {'prayer': prayer.name, 'from': from.iso, 'to': to.iso, 'time': time.hm};
+
+  static JamaatException? fromJson(Object? raw) {
+    if (raw is! Map) return null;
+    final p = Prayer.values.where((x) => x.name == raw['prayer']).firstOrNull;
+    final t = ClockTime.parse(raw['time']);
+    final f = raw['from'], to = raw['to'];
+    if (p == null || t == null || f is! String || to is! String) return null;
+    try {
+      return JamaatException(prayer: p, from: CivilDate.parse(f), to: CivilDate.parse(to), time: t);
+    } catch (_) {
+      return null;
+    }
+  }
+}
+
 /// A masjid's rules for all five prayers plus Jumu'ah.
 class JamaatSchedule {
-  const JamaatSchedule({required this.rules, this.jumuah, this.masjid});
+  const JamaatSchedule({required this.rules, this.jumuah, this.masjid, this.exceptions = const []});
+
+  /// Dated changes, newest last; a later one wins where two overlap.
+  final List<JamaatException> exceptions;
+
+  JamaatSchedule _copy({Map<Prayer, JamaatRule>? rules, Object? jumuah = _keep, Object? masjid = _keep, List<JamaatException>? exceptions}) =>
+      JamaatSchedule(
+        rules: rules ?? this.rules,
+        jumuah: identical(jumuah, _keep) ? this.jumuah : jumuah as JumuahRule?,
+        masjid: identical(masjid, _keep) ? this.masjid : masjid as String?,
+        exceptions: exceptions ?? this.exceptions,
+      );
+
+  static const _keep = Object();
+
+  JamaatSchedule withExceptions(List<JamaatException> e) => _copy(exceptions: e);
 
   /// The masjid's name, as the user typed it.
   final String? masjid;
@@ -181,12 +226,12 @@ class JamaatSchedule {
     } else {
       next[p] = rule;
     }
-    return JamaatSchedule(rules: next, jumuah: jumuah, masjid: masjid);
+    return _copy(rules: next);
   }
 
-  JamaatSchedule withMasjid(String? name) => JamaatSchedule(rules: rules, jumuah: jumuah, masjid: name);
+  JamaatSchedule withMasjid(String? name) => _copy(masjid: name);
 
-  JamaatSchedule withJumuah(JumuahRule? j) => JamaatSchedule(rules: rules, jumuah: j, masjid: masjid);
+  JamaatSchedule withJumuah(JumuahRule? j) => _copy(jumuah: j);
 
   Map<String, Object?> toJson() => {
         'masjid': masjid,
@@ -194,6 +239,7 @@ class JamaatSchedule {
         'jumuah': jumuah == null
             ? null
             : {'khutbah': jumuah!.khutbah.hm, 'jamaats': [for (final j in jumuah!.jamaats) j.hm]},
+        'exceptions': [for (final e in exceptions) e.toJson()],
       };
 
   static JamaatSchedule fromJson(Object? raw, [JamaatSchedule fallback = demo]) {
@@ -213,7 +259,14 @@ class JamaatSchedule {
       final js = [for (final x in (j['jamaats'] as List? ?? const [])) ClockTime.parse(x)].whereType<ClockTime>().toList();
       if (k != null && js.isNotEmpty) jumuah = JumuahRule(khutbah: k, jamaats: js.take(3).toList());
     }
-    return JamaatSchedule(rules: rules, jumuah: jumuah, masjid: raw['masjid'] as String?);
+    return JamaatSchedule(
+      rules: rules,
+      jumuah: jumuah,
+      masjid: raw['masjid'] as String?,
+      exceptions: [for (final e in (raw['exceptions'] as List? ?? const [])) JamaatException.fromJson(e)]
+          .whereType<JamaatException>()
+          .toList(),
+    );
   }
 }
 
@@ -239,6 +292,8 @@ class JamaatResolver {
     if (prayer == Prayer.dhuhr && day.date.isFriday && schedule.jumuah != null) {
       return at(schedule.jumuah!.jamaats.first.minutes);
     }
+    final exception = schedule.exceptions.where((e) => e.prayer == prayer && e.covers(day.date)).lastOrNull;
+    if (exception != null) return at(exception.time.minutes);
     final rule = schedule.rules[prayer];
     if (rule == null) return null;
 

@@ -154,6 +154,8 @@ TodayModel buildToday({
   bool autoSilentOn = true,
   HijriCalendar hijri = const PakistanHijri(),
   bool hijriAtMaghrib = false,
+  Set<TimeKey>? extras,
+  bool tomorrowFajr = true,
 }) {
   final isToday = day.date == today;
   final friday = day.date.isFriday;
@@ -183,6 +185,7 @@ TodayModel buildToday({
   for (final key in TimeKey.values) {
     final prayer = Prayer.fromKey(key);
     if (prayer == null) {
+      if (extras != null && !extras.contains(key)) continue;
       rows.add(TodayRow(key: key, friday: friday, start: day[key], end: day.ends[key], status: Status.extra));
       continue;
     }
@@ -200,16 +203,18 @@ TodayModel buildToday({
     ));
   }
   final fajrTomorrow = tomorrow.window(Prayer.fajr);
-  rows.add(TodayRow(
-    key: TimeKey.fajr,
-    friday: false,
-    start: fajrTomorrow.start,
-    jamaat: jamaat.jamaat(tomorrow, Prayer.fajr),
-    end: fajrTomorrow.end,
-    preferredUntil: fajrTomorrow.preferredUntil,
-    status: Status.later,
-    tomorrow: true,
-  ));
+  if (tomorrowFajr) {
+    rows.add(TodayRow(
+      key: TimeKey.fajr,
+      friday: false,
+      start: fajrTomorrow.start,
+      jamaat: jamaat.jamaat(tomorrow, Prayer.fajr),
+      end: fajrTomorrow.end,
+      preferredUntil: fajrTomorrow.preferredUntil,
+      status: Status.later,
+      tomorrow: true,
+    ));
+  }
 
   HeroModel? hero;
   if (isToday) {

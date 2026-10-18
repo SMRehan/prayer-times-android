@@ -2856,6 +2856,210 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Only for auto-silent at jamaat'**
   String get whyDnd;
+
+  /// No description provided for @timesShown.
+  ///
+  /// In en, this message translates to:
+  /// **'Times shown'**
+  String get timesShown;
+
+  /// No description provided for @timesShownIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'The five prayers always show. Pick the extra times for Today, widgets and the watch.'**
+  String get timesShownIntro;
+
+  /// No description provided for @nTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} times'**
+  String nTimes(String n);
+
+  /// No description provided for @showJamaatColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Jamaat column'**
+  String get showJamaatColumn;
+
+  /// No description provided for @showJamaatColumnNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Under each start time'**
+  String get showJamaatColumnNote;
+
+  /// No description provided for @showImsakNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop eating before Fajr'**
+  String get showImsakNote;
+
+  /// No description provided for @showSunriseNote.
+  ///
+  /// In en, this message translates to:
+  /// **'When Fajr ends'**
+  String get showSunriseNote;
+
+  /// No description provided for @showDuhaNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Forenoon prayer'**
+  String get showDuhaNote;
+
+  /// No description provided for @showMidnightNote.
+  ///
+  /// In en, this message translates to:
+  /// **'When Isha ends (Hanafi preferred time)'**
+  String get showMidnightNote;
+
+  /// No description provided for @showQiyamNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Last third of the night'**
+  String get showQiyamNote;
+
+  /// No description provided for @showTomorrowFajr.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow’s Fajr'**
+  String get showTomorrowFajr;
+
+  /// No description provided for @showTomorrowFajrNote.
+  ///
+  /// In en, this message translates to:
+  /// **'After Isha'**
+  String get showTomorrowFajrNote;
+
+  /// No description provided for @showEndingTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Ending times'**
+  String get showEndingTimes;
+
+  /// No description provided for @showEndingTimesNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The Ends column with each prayer’s preferred time'**
+  String get showEndingTimesNote;
+
+  /// No description provided for @languageNumbers.
+  ///
+  /// In en, this message translates to:
+  /// **'Language and numbers'**
+  String get languageNumbers;
+
+  /// No description provided for @languageNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Today, widgets and the watch use these choices.'**
+  String get languageNote;
+
+  /// No description provided for @digits.
+  ///
+  /// In en, this message translates to:
+  /// **'Digits'**
+  String get digits;
+
+  /// No description provided for @digitsWestern.
+  ///
+  /// In en, this message translates to:
+  /// **'Western'**
+  String get digitsWestern;
+
+  /// No description provided for @digitsUrdu.
+  ///
+  /// In en, this message translates to:
+  /// **'Urdu'**
+  String get digitsUrdu;
+
+  /// No description provided for @clock.
+  ///
+  /// In en, this message translates to:
+  /// **'Clock'**
+  String get clock;
+
+  /// No description provided for @clock12.
+  ///
+  /// In en, this message translates to:
+  /// **'12-hour'**
+  String get clock12;
+
+  /// No description provided for @clock24.
+  ///
+  /// In en, this message translates to:
+  /// **'24-hour'**
+  String get clock24;
+
+  /// No description provided for @clockUrduNote.
+  ///
+  /// In en, this message translates to:
+  /// **'In Urdu, the 12-hour clock names the part of the day: صبح، دوپہر، سہ پہر، شام، رات.'**
+  String get clockUrduNote;
+
+  /// No description provided for @exceptionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Exceptions, these win over the rules'**
+  String get exceptionsTitle;
+
+  /// No description provided for @addException.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an exception'**
+  String get addException;
+
+  /// No description provided for @exceptionLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{prayer} {time}'**
+  String exceptionLine(String prayer, String time);
+
+  /// No description provided for @oneDay.
+  ///
+  /// In en, this message translates to:
+  /// **'{day} only'**
+  String oneDay(String day);
+
+  /// No description provided for @newException.
+  ///
+  /// In en, this message translates to:
+  /// **'New exception'**
+  String get newException;
+
+  /// No description provided for @prayerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer'**
+  String get prayerLabel;
+
+  /// No description provided for @fromDay.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get fromDay;
+
+  /// No description provided for @toDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Until'**
+  String get toDay;
+
+  /// No description provided for @wholeRamadan.
+  ///
+  /// In en, this message translates to:
+  /// **'All of Ramadan {year}'**
+  String wholeRamadan(String year);
+
+  /// No description provided for @saveException.
+  ///
+  /// In en, this message translates to:
+  /// **'Save exception'**
+  String get saveException;
+
+  /// No description provided for @removeException.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove exception'**
+  String get removeException;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

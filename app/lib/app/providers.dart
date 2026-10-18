@@ -7,6 +7,7 @@ import '../core/clock.dart';
 import '../core/engine/day_times.dart';
 import '../core/engine/hijri.dart';
 import '../core/engine/jamaat.dart';
+import '../core/engine/prayer.dart';
 import '../core/engine/rules.dart';
 import '../data/db/app_db.dart';
 import '../data/marks_repository.dart';
@@ -119,5 +120,10 @@ final todayModelProvider = Provider<TodayModel>((ref) {
     autoSilentOn: ref.watch(currentSettingsProvider.select((s) => s.autoSilentOn)),
     hijri: ref.watch(hijriProvider),
     hijriAtMaghrib: ref.watch(currentSettingsProvider.select((s) => s.hijriAtMaghrib)),
+    extras: {
+      for (final k in TimeKey.values)
+        if (ref.watch(currentSettingsProvider.select((s) => s.extras)).contains(k.name)) k,
+    },
+    tomorrowFajr: ref.watch(currentSettingsProvider.select((s) => s.tomorrowFajr)),
   );
 });

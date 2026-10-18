@@ -5,6 +5,7 @@ import '../core/engine/day_times.dart';
 import '../core/engine/hijri.dart';
 import '../core/engine/jamaat.dart';
 import '../core/engine/rules.dart';
+import '../ui/format.dart';
 import '../ui/theme/app_theme.dart';
 import 'db/app_db.dart';
 
@@ -35,7 +36,16 @@ class AppSettings {
     this.hijriAdjust = 0,
     this.hijriAtMaghrib = true,
     this.onboarded = true,
+    this.extras = defaultExtras,
+    this.jamaatColumn = true,
+    this.endingTimes = true,
+    this.tomorrowFajr = true,
+    this.urduDigits = false,
+    this.clock24 = false,
   });
+
+  /// Times that are not prayers, shown on Today by default (TimesShown board).
+  static const defaultExtras = ['imsak', 'sunrise', 'duha', 'midnight', 'qiyam'];
 
   final AppThemeName theme;
   final School school;
@@ -71,6 +81,19 @@ class AppSettings {
   /// Setup finished. A new install (no stored value) starts on Welcome.
   final bool onboarded;
 
+  /// Times shown: extra times by TimeKey name, the jamaat and ending
+  /// columns, and tomorrow's Fajr after Isha.
+  final List<String> extras;
+  final bool jamaatColumn;
+  final bool endingTimes;
+  final bool tomorrowFajr;
+
+  /// Language and numbers: Urdu digits (۳:۵۵) and the 24-hour clock.
+  final bool urduDigits;
+  final bool clock24;
+
+  TimeFormat get timeFormat => TimeFormat(h24: clock24, urduDigits: urduDigits, urduDayParts: urduInterface && !clock24);
+
   HijriCalendar get hijri => switch (hijriSource) {
         HijriSource.pakistan => PakistanHijri(adjustDays: hijriAdjust),
         HijriSource.calculated => CalculatedHijri(adjustDays: hijriAdjust),
@@ -103,6 +126,12 @@ class AppSettings {
       hijriAdjust: (m['hijriAdjust'] as num? ?? 0).toInt().clamp(-2, 2),
       hijriAtMaghrib: m['hijriAtMaghrib'] as bool? ?? d.hijriAtMaghrib,
       onboarded: m['onboarded'] as bool? ?? false,
+      extras: (m['extras'] as List?)?.whereType<String>().toList() ?? defaultExtras,
+      jamaatColumn: m['jamaatColumn'] as bool? ?? d.jamaatColumn,
+      endingTimes: m['endingTimes'] as bool? ?? d.endingTimes,
+      tomorrowFajr: m['tomorrowFajr'] as bool? ?? d.tomorrowFajr,
+      urduDigits: m['urduDigits'] as bool? ?? d.urduDigits,
+      clock24: m['clock24'] as bool? ?? d.clock24,
     );
   }
 }

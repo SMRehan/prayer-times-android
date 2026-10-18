@@ -22,10 +22,15 @@ class PrayerNameLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = muted ? context.c.ink2 : context.c.ink;
     if (urdu) {
-      return Text(name,
-          locale: const Locale('ur'),
-          textDirection: TextDirection.rtl,
-          style: AppText.urduList.copyWith(fontSize: 18, color: color));
+      // Sits at the row's start; the RTL text alone would hug the far edge.
+      return Align(
+        alignment: AlignmentDirectional.centerStart,
+        widthFactor: 1,
+        child: Text(name,
+            locale: const Locale('ur'),
+            textDirection: TextDirection.rtl,
+            style: AppText.urduList.copyWith(fontSize: 18, color: color)),
+      );
     }
     return Text(name, style: context.type.body.copyWith(color: color, fontWeight: FontWeight.w600));
   }

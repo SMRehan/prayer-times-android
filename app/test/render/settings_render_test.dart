@@ -6,6 +6,8 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:prayertimes/app/app.dart';
 import 'package:prayertimes/core/engine/day_times.dart';
+import 'package:prayertimes/core/engine/jamaat.dart';
+import 'package:prayertimes/core/engine/prayer.dart';
 import 'package:prayertimes/core/engine/rules.dart';
 import 'package:prayertimes/data/settings_repository.dart';
 import 'package:prayertimes/ui/theme/app_theme.dart';
@@ -31,6 +33,9 @@ void main() {
     'qibla': '/qibla',
     'sky': '/more/sky',
     'welcome': '/welcome',
+    'times_shown': '/more/times-shown',
+    'language': '/more/language',
+    'jamaat_exception': '/more/jamaat/exception',
   };
   for (final MapEntry(key: name, value: route) in screens.entries) {
     for (final theme in [AppThemeName.classic, AppThemeName.night]) {
@@ -38,7 +43,15 @@ void main() {
       testWidgets(file, (tester) async {
         await pumpApp(
           tester,
-          settings: AppSettings(theme: theme, school: School.shafii, savedPlaces: const [lahore, makkah]),
+          settings: AppSettings(
+            theme: theme,
+            school: School.shafii,
+            savedPlaces: const [lahore, makkah],
+            jamaat: JamaatSchedule.demo.withExceptions(const [
+              JamaatException(prayer: Prayer.dhuhr, from: CivilDate(2026, 11, 1), to: CivilDate(2027, 2, 28), time: ClockTime(13, 15)),
+              JamaatException(prayer: Prayer.isha, from: CivilDate(2026, 10, 17), to: CivilDate(2026, 10, 17), time: ClockTime(20, 15)),
+            ]),
+          ),
           route: route,
           height: 4400,
         );

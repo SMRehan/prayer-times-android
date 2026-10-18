@@ -107,8 +107,8 @@ class AppType {
 
   static TextStyle _fb(TextStyle s) => s.copyWith(fontFamilyFallback: const [Fonts.nastaliq]);
 
-  static final urdu = AppType._(AppText.display, _ur(AppText.title), _ur(AppText.body), _ur(AppText.button),
-      _ur(AppText.city), AppText.time, _ur(AppText.secondary), _ur(AppText.caption), _ur(AppText.label));
+  static final urdu = AppType._(_fb(AppText.display), _ur(AppText.title), _ur(AppText.body), _ur(AppText.button),
+      _ur(AppText.city), _fb(AppText.time), _ur(AppText.secondary), _ur(AppText.caption), _ur(AppText.label));
 
   static TextStyle _ur(TextStyle s) => s.copyWith(
         fontFamily: Fonts.nastaliq,

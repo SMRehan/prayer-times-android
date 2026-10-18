@@ -9,6 +9,7 @@ import '../features/alerts/alert_settings_screens.dart';
 import '../core/engine/prayer.dart';
 import '../features/onboarding/onboarding_screen.dart';
 import '../features/qibla/qibla_screen.dart';
+import '../features/settings/display_screens.dart';
 import '../features/settings/hijri_screen.dart';
 import '../features/sky/sky_screen.dart';
 import '../features/settings/jamaat_screens.dart';
@@ -19,6 +20,7 @@ import '../features/tracker/calendar_screen.dart';
 import '../features/tracker/make_up_screen.dart';
 import '../features/today/today_screen.dart';
 import '../l10n/app_localizations.dart';
+import '../ui/format.dart';
 import '../ui/theme/app_theme.dart';
 import 'nav_bar.dart';
 import 'providers.dart';
@@ -72,6 +74,7 @@ final _router = GoRouter(
                 builder: (_, _) => const JamaatScreen(),
                 routes: [
                   GoRoute(path: 'jumuah', builder: (_, _) => const JumuahEditScreen()),
+                  GoRoute(path: 'exception', builder: (_, _) => const JamaatExceptionScreen()),
                   GoRoute(
                     path: ':prayer',
                     builder: (_, state) => JamaatEditScreen(
@@ -83,6 +86,8 @@ final _router = GoRouter(
               GoRoute(path: 'auto-silent', builder: (_, _) => const AutoSilentScreen()),
               GoRoute(path: 'sky', builder: (_, _) => const SkyScreen()),
               GoRoute(path: 'hijri', builder: (_, _) => const HijriSettingsScreen()),
+              GoRoute(path: 'times-shown', builder: (_, _) => const TimesShownScreen()),
+              GoRoute(path: 'language', builder: (_, _) => const LanguageNumbersScreen()),
             ],
           ),
         ]),
@@ -143,6 +148,7 @@ class PrayerApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(currentSettingsProvider);
+    appTimeFormat = settings.timeFormat;
     ref.watch(alertControllerProvider);
     // A new install starts on Welcome once its settings have loaded.
     ref.listen(settingsProvider, (prev, next) {
