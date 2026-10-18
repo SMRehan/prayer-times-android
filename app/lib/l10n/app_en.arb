@@ -1292,5 +1292,96 @@
     }
   },
   "saveException": "Save exception",
-  "removeException": "Remove exception"
+  "removeException": "Remove exception",
+  "wJamaatAt": "Jamaat {time}",
+  "@wJamaatAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "wInMinAt": "In {minutes} at {masjid}",
+  "@wInMinAt": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      },
+      "masjid": {
+        "type": "String"
+      }
+    }
+  },
+  "wIn": "In {minutes}",
+  "@wIn": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "wTheMasjid": "the masjid",
+  "wSilentFrom": "Silent {time}",
+  "@wSilentFrom": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "wToJamaat": "to jamaat",
+  "wToStart": "to {prayer}",
+  "@wToStart": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
+  "wLeft": "left",
+  "wOfFive": "{n} of 5",
+  "@wOfFive": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "wMarkPrayed": "Mark {prayer} prayed",
+  "@wMarkPrayed": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
+  "wAllMarked": "All marked today",
+  "wStarts": "Starts {time}",
+  "@wStarts": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetsTitle": "Widgets",
+  "widgetLook": "Look",
+  "lookAsApp": "As app",
+  "lookLight": "Light",
+  "lookDark": "Dark",
+  "lookClear": "See-through",
+  "widgetHijri": "Hijri date",
+  "widgetHijriNote": "Dropped first when the widget is narrow",
+  "widgetsIntro": "Four widgets: Next jamaat, Today, Countdown and Tracker with a Mark prayed button. Long-press the home screen, then Widgets, to add one.",
+  "addWidget": "Add to home screen",
+  "widgetNext": "Next jamaat",
+  "widgetToday": "Today",
+  "widgetCountdown": "Countdown",
+  "widgetTracker": "Tracker",
+  "widgetNextNote": "4 by 1: the next jamaat, minutes left and when the phone goes silent",
+  "widgetTodayNote": "4 by 2: today’s five prayers with start and jamaat times",
+  "widgetCountdownNote": "2 by 2: minutes to the next jamaat",
+  "widgetTrackerNote": "2 by 2: today’s marks and a Mark prayed button",
+  "pinNotSupported": "This launcher can’t add widgets from the app. Long-press the home screen, then Widgets, then Prayer times.",
+  "groupWidgets": "Widgets and watch"
 }

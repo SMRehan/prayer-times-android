@@ -109,4 +109,11 @@ class NativeApi {
       (await _call<Map<Object?, Object?>>('currentLocation'))?.cast<String, Object?>();
 
   Future<String?> timeZone() => _call<String>('timeZone');
+
+  /// Hands the home-screen widgets their data and redraws them.
+  Future<void> setWidgetFeed(Map<String, Object?> feed) => _call('setWidgetFeed', jsonEncode(feed));
+
+  /// Asks the launcher to add a widget: `next`, `today`, `countdown` or
+  /// `tracker`. False when the launcher can't.
+  Future<bool> pinWidget(String kind) async => await _call<bool>('pinWidget', kind) ?? false;
 }

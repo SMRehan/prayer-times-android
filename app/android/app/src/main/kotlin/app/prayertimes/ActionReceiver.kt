@@ -19,7 +19,11 @@ class ActionReceiver : BroadcastReceiver() {
                 .put("status", status)
                 .put("at", System.currentTimeMillis())
                 .put("source", source))
-            if (status != "none") AlertStore.addMarkedLocal(c, key)
+            if (status != "none") {
+                AlertStore.addMarkedLocal(c, key)
+                AlertStore.setLocalMark(c, key, status)
+            }
+            WidgetUpdater.updateAll(c)
         }
     }
 
@@ -46,6 +50,14 @@ class ActionReceiver : BroadcastReceiver() {
             }
             action == "stop" -> AdhanService.stop(c)
             action == "dismiss" -> Notifier.cancel(c, id)
+            action == "markClock" -> {
+                // Widget button: the status the clock gives right now.
+                val feed = WidgetFeed.load(c) ?: return
+                val now = System.currentTimeMillis()
+                val p = feed.markTarget(c, now) ?: return
+                queueMark(c, p.key, feed.clockStatus(p, now), "widget")
+                BackgroundRunner.run(c, goAsync(), "mark")
+            }
             action.startsWith("mark:") && key != null -> {
                 queueMark(c, key, action.removePrefix("mark:"), "notification")
                 if (e.optString("kind") == "adhan") AdhanService.stop(c)

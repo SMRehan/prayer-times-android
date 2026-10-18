@@ -9,6 +9,9 @@ import '../ui/format.dart';
 import '../ui/theme/app_theme.dart';
 import 'db/app_db.dart';
 
+/// How the home-screen widgets look (Widget setup board).
+enum WidgetLook { app, light, dark, clear }
+
 /// Hijri calendars the app can follow.
 enum HijriSource { pakistan, calculated }
 
@@ -42,6 +45,8 @@ class AppSettings {
     this.tomorrowFajr = true,
     this.urduDigits = false,
     this.clock24 = false,
+    this.widgetLook = WidgetLook.app,
+    this.widgetHijri = true,
   });
 
   /// Times that are not prayers, shown on Today by default (TimesShown board).
@@ -92,6 +97,10 @@ class AppSettings {
   final bool urduDigits;
   final bool clock24;
 
+  /// Home-screen widgets: look and whether they show the Hijri date.
+  final WidgetLook widgetLook;
+  final bool widgetHijri;
+
   TimeFormat get timeFormat => TimeFormat(h24: clock24, urduDigits: urduDigits, urduDayParts: urduInterface && !clock24);
 
   HijriCalendar get hijri => switch (hijriSource) {
@@ -132,6 +141,8 @@ class AppSettings {
       tomorrowFajr: m['tomorrowFajr'] as bool? ?? d.tomorrowFajr,
       urduDigits: m['urduDigits'] as bool? ?? d.urduDigits,
       clock24: m['clock24'] as bool? ?? d.clock24,
+      widgetLook: _enum(WidgetLook.values, m['widgetLook'], d.widgetLook),
+      widgetHijri: m['widgetHijri'] as bool? ?? d.widgetHijri,
     );
   }
 }

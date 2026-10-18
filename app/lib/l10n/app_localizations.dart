@@ -3060,6 +3060,198 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Remove exception'**
   String get removeException;
+
+  /// No description provided for @wJamaatAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Jamaat {time}'**
+  String wJamaatAt(String time);
+
+  /// No description provided for @wInMinAt.
+  ///
+  /// In en, this message translates to:
+  /// **'In {minutes} at {masjid}'**
+  String wInMinAt(String minutes, String masjid);
+
+  /// No description provided for @wIn.
+  ///
+  /// In en, this message translates to:
+  /// **'In {minutes}'**
+  String wIn(String minutes);
+
+  /// No description provided for @wTheMasjid.
+  ///
+  /// In en, this message translates to:
+  /// **'the masjid'**
+  String get wTheMasjid;
+
+  /// No description provided for @wSilentFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Silent {time}'**
+  String wSilentFrom(String time);
+
+  /// No description provided for @wToJamaat.
+  ///
+  /// In en, this message translates to:
+  /// **'to jamaat'**
+  String get wToJamaat;
+
+  /// No description provided for @wToStart.
+  ///
+  /// In en, this message translates to:
+  /// **'to {prayer}'**
+  String wToStart(String prayer);
+
+  /// No description provided for @wLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'left'**
+  String get wLeft;
+
+  /// No description provided for @wOfFive.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} of 5'**
+  String wOfFive(String n);
+
+  /// No description provided for @wMarkPrayed.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark {prayer} prayed'**
+  String wMarkPrayed(String prayer);
+
+  /// No description provided for @wAllMarked.
+  ///
+  /// In en, this message translates to:
+  /// **'All marked today'**
+  String get wAllMarked;
+
+  /// No description provided for @wStarts.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts {time}'**
+  String wStarts(String time);
+
+  /// No description provided for @widgetsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Widgets'**
+  String get widgetsTitle;
+
+  /// No description provided for @widgetLook.
+  ///
+  /// In en, this message translates to:
+  /// **'Look'**
+  String get widgetLook;
+
+  /// No description provided for @lookAsApp.
+  ///
+  /// In en, this message translates to:
+  /// **'As app'**
+  String get lookAsApp;
+
+  /// No description provided for @lookLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get lookLight;
+
+  /// No description provided for @lookDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get lookDark;
+
+  /// No description provided for @lookClear.
+  ///
+  /// In en, this message translates to:
+  /// **'See-through'**
+  String get lookClear;
+
+  /// No description provided for @widgetHijri.
+  ///
+  /// In en, this message translates to:
+  /// **'Hijri date'**
+  String get widgetHijri;
+
+  /// No description provided for @widgetHijriNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Dropped first when the widget is narrow'**
+  String get widgetHijriNote;
+
+  /// No description provided for @widgetsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Four widgets: Next jamaat, Today, Countdown and Tracker with a Mark prayed button. Long-press the home screen, then Widgets, to add one.'**
+  String get widgetsIntro;
+
+  /// No description provided for @addWidget.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to home screen'**
+  String get addWidget;
+
+  /// No description provided for @widgetNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next jamaat'**
+  String get widgetNext;
+
+  /// No description provided for @widgetToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get widgetToday;
+
+  /// No description provided for @widgetCountdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Countdown'**
+  String get widgetCountdown;
+
+  /// No description provided for @widgetTracker.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracker'**
+  String get widgetTracker;
+
+  /// No description provided for @widgetNextNote.
+  ///
+  /// In en, this message translates to:
+  /// **'4 by 1: the next jamaat, minutes left and when the phone goes silent'**
+  String get widgetNextNote;
+
+  /// No description provided for @widgetTodayNote.
+  ///
+  /// In en, this message translates to:
+  /// **'4 by 2: today’s five prayers with start and jamaat times'**
+  String get widgetTodayNote;
+
+  /// No description provided for @widgetCountdownNote.
+  ///
+  /// In en, this message translates to:
+  /// **'2 by 2: minutes to the next jamaat'**
+  String get widgetCountdownNote;
+
+  /// No description provided for @widgetTrackerNote.
+  ///
+  /// In en, this message translates to:
+  /// **'2 by 2: today’s marks and a Mark prayed button'**
+  String get widgetTrackerNote;
+
+  /// No description provided for @pinNotSupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This launcher can’t add widgets from the app. Long-press the home screen, then Widgets, then Prayer times.'**
+  String get pinNotSupported;
+
+  /// No description provided for @groupWidgets.
+  ///
+  /// In en, this message translates to:
+  /// **'Widgets and watch'**
+  String get groupWidgets;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

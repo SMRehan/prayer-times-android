@@ -71,7 +71,17 @@ object AlertStore {
         prefs(c).edit().putStringSet("markedLocal", s).apply()
     }
 
-    fun clearMarkedLocal(c: Context) = prefs(c).edit().remove("markedLocal").apply()
+    fun clearMarkedLocal(c: Context) = prefs(c).edit().remove("markedLocal").remove("markedLocalStatus").apply()
+
+    /** The status of a mark made here (widget, notification) that Dart hasn't applied yet. */
+    fun localMark(c: Context, key: String): String? =
+        runCatching { JSONObject(prefs(c).getString("markedLocalStatus", "{}")!!).optString(key).ifEmpty { null } }.getOrNull()
+
+    fun setLocalMark(c: Context, key: String, status: String) {
+        val o = runCatching { JSONObject(prefs(c).getString("markedLocalStatus", "{}")!!) }.getOrDefault(JSONObject())
+        o.put(key, status)
+        prefs(c).edit().putString("markedLocalStatus", o.toString()).apply()
+    }
 
     // Actions for Dart (marks from notifications, MARK broadcasts).
     @Synchronized

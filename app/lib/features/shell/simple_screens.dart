@@ -294,6 +294,9 @@ class MoreScreen extends ConsumerWidget {
         LinkRow(label: l.hijriDate, value: h, onTap: () => context.push('/more/hijri')),
         LinkRow(label: l.sunAndMoonRow, onTap: () => context.push('/more/sky')),
       ]),
+      SettingsGroup(title: l.groupWidgets, children: [
+        LinkRow(label: l.widgetsTitle, onTap: () => context.push('/more/widgets')),
+      ]),
       SettingsGroup(title: l.groupAbout, children: [
         LinkRow(label: l.setUpAgain, onTap: () => context.push('/welcome')),
       ]),

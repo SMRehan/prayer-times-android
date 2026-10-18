@@ -102,6 +102,12 @@ class NativeBridge(
             }
             "silentActive" -> result.success(SilentController.active(c))
             "currentLocation" -> LocationHelper.current(c, activity, result)
+            "setWidgetFeed" -> {
+                WidgetFeed.save(c, call.arguments as String)
+                WidgetUpdater.updateAll(c)
+                result.success(true)
+            }
+            "pinWidget" -> result.success(pinWidget(c, call.arguments as String))
             "timeZone" -> result.success(java.util.TimeZone.getDefault().id)
             else -> result.notImplemented()
         }
@@ -139,6 +145,19 @@ class NativeBridge(
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         runCatching { (activity ?: c).startActivity(intent) }
             .onFailure { c.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+    }
+
+    /** Asks the launcher to add a widget (Android 8+ launchers that support it). */
+    private fun pinWidget(c: Context, kind: String): Boolean {
+        val m = android.appwidget.AppWidgetManager.getInstance(c)
+        if (!m.isRequestPinAppWidgetSupported) return false
+        val cls = when (kind) {
+            "next" -> NextWidget::class.java
+            "countdown" -> CountdownWidget::class.java
+            "tracker" -> TrackerWidget::class.java
+            else -> TodayWidget::class.java
+        }
+        return m.requestPinAppWidget(android.content.ComponentName(c, cls), null, null)
     }
 
     fun detach() {

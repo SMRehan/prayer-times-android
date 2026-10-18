@@ -13,6 +13,7 @@ import '../../data/marks_repository.dart';
 import '../../data/settings_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../platform/native_api.dart';
+import '../widgets/widget_feed.dart';
 import 'alert_texts.dart';
 
 /// Days of alerts handed to Android at a time. The plan is rebuilt every
@@ -107,6 +108,16 @@ class AlertSync {
       },
       'look': {'brand': s.theme.palette.brand.toARGB32()},
     });
+    await native.setWidgetFeed(buildWidgetFeed(
+      // From yesterday, so last night's Isha is there until Fajr.
+      days: days.take(widgetDays + 1).toList(),
+      jamaat: JamaatResolver(schedule, times),
+      marks: marked,
+      settings: s,
+      l: l,
+      hijri: s.hijri,
+      now: now,
+    ));
     return plan;
   }
 }

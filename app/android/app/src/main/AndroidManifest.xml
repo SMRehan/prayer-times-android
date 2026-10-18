@@ -60,6 +60,31 @@
             </intent-filter>
         </receiver>
         <receiver android:name=".ActionReceiver" android:exported="false"/>
+        <receiver android:name=".WidgetTickReceiver" android:exported="false"/>
+        <receiver android:name=".NextWidget" android:exported="false" android:label="Next jamaat">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_next_info"/>
+        </receiver>
+        <receiver android:name=".TodayWidget" android:exported="false" android:label="Today">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_today_info"/>
+        </receiver>
+        <receiver android:name=".CountdownWidget" android:exported="false" android:label="Countdown">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_countdown_info"/>
+        </receiver>
+        <receiver android:name=".TrackerWidget" android:exported="false" android:label="Tracker">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_tracker_info"/>
+        </receiver>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

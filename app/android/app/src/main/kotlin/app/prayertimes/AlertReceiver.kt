@@ -22,6 +22,7 @@ class AlertReceiver : BroadcastReceiver() {
                 Notifier.ensureChannels(c)
                 Notifier.applyCurrentBar(c)
                 AlertScheduler.armNext(c)
+                WidgetUpdater.updateAll(c)
                 // Times depend on the zone and the date: rebuild the plan.
                 BackgroundRunner.run(c, goAsync(), "boot")
             }

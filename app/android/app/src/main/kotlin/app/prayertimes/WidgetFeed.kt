@@ -1,0 +1,170 @@
+package app.prayertimes
+
+import android.content.Context
+import android.graphics.Color
+import org.json.JSONObject
+import java.io.File
+
+/** One prayer in the widget feed (lib/features/widgets/widget_feed.dart). */
+data class WPrayer(
+    val key: String,
+    val name: String,
+    val nameEn: String,
+    val start: Long,
+    val end: Long,
+    val lateAt: Long,
+    val jamaat: Long?,
+    val startLabel: String,
+    val jamaatLabel: String,
+    val jamaatFull: String,
+    val startFull: String,
+    val silentFrom: Long?,
+    val silentLabel: String,
+    val mark: String?,
+    val markLabel: String,
+    val toStart: String,
+)
+
+data class WDay(val date: String, val dayStart: Long, val label: String, val hijri: String, val prayers: List<WPrayer>)
+
+/**
+ * The widgets' data, written by Dart with the alert plan. Everything that
+ * depends on the clock (which prayer is now, minutes left) is worked out
+ * here from the current time, so widgets stay right between rebuilds.
+ */
+class WidgetFeed(val json: JSONObject) {
+    companion object {
+        private fun file(c: Context) = File(c.filesDir, "widget_feed.json")
+
+        @Synchronized
+        fun save(c: Context, text: String) {
+            val tmp = File(c.filesDir, "widget_feed.json.tmp")
+            tmp.writeText(text)
+            tmp.renameTo(file(c))
+        }
+
+        fun load(c: Context): WidgetFeed? {
+            val f = file(c)
+            if (!f.exists()) return null
+            return runCatching { WidgetFeed(JSONObject(f.readText())) }.getOrNull()
+        }
+    }
+
+    val place: String = json.optString("place")
+    val rtl = json.optBoolean("rtl")
+    val urduNames = json.optBoolean("urduNames", true)
+    val urduDigits = json.optBoolean("urduDigits")
+    val showHijri = json.optBoolean("showHijri", true)
+    private val colors = json.optJSONObject("colors") ?: JSONObject()
+    private val strings = json.optJSONObject("strings") ?: JSONObject()
+
+    fun color(name: String, fallback: Int = Color.BLACK): Int =
+        runCatching { Color.parseColor(colors.optString(name)) }.getOrDefault(fallback)
+
+    val surfaceAlpha: Int get() = (colors.optDouble("surfaceAlpha", 1.0) * 255).toInt().coerceIn(0, 255)
+
+    fun s(name: String): String = strings.optString(name)
+
+    val days: List<WDay> by lazy {
+        val arr = json.optJSONArray("days") ?: return@lazy emptyList()
+        (0 until arr.length()).map { i ->
+            val d = arr.getJSONObject(i)
+            val ps = d.getJSONArray("prayers")
+            WDay(
+                date = d.optString("date"),
+                dayStart = d.optLong("dayStart"),
+                label = d.optString("label"),
+                hijri = d.optString("hijri"),
+                prayers = (0 until ps.length()).map { j ->
+                    val p = ps.getJSONObject(j)
+                    fun ms(k: String): Long? = if (p.isNull(k)) null else p.optLong(k)
+                    WPrayer(
+                        key = p.optString("key"),
+                        name = p.optString("name"),
+                        nameEn = p.optString("nameEn"),
+                        start = p.optLong("start"),
+                        end = p.optLong("end"),
+                        lateAt = p.optLong("lateAt"),
+                        jamaat = ms("jamaat"),
+                        startLabel = p.optString("startLabel"),
+                        jamaatLabel = p.optString("jamaatLabel"),
+                        jamaatFull = p.optString("jamaatFull"),
+                        startFull = p.optString("startFull"),
+                        silentFrom = ms("silentFrom"),
+                        silentLabel = p.optString("silentLabel"),
+                        mark = if (p.isNull("mark")) null else p.optString("mark").ifEmpty { null },
+                        markLabel = p.optString("markLabel"),
+                        toStart = p.optString("toStart"),
+                    )
+                },
+            )
+        }
+    }
+
+    private val all: List<WPrayer> get() = days.flatMap { it.prayers }
+
+    /** The day whose midnight has passed most recently. */
+    fun today(now: Long): WDay? = days.lastOrNull { it.dayStart <= now } ?: days.firstOrNull()
+
+    fun current(now: Long): WPrayer? = all.firstOrNull { now >= it.start && now < it.end }
+
+    /** A mark made from a widget or notification since Dart last rebuilt the feed. */
+    fun markOf(c: Context, p: WPrayer): String? = p.mark ?: AlertStore.localMark(c, p.key)
+
+    /**
+     * What Next and Countdown show: the next jamaat still ahead (in the
+     * current prayer or a later one); with no jamaat set, the next start.
+     */
+    fun target(now: Long): Pair<WPrayer, Boolean>? {
+        val withJamaat = all.firstOrNull { it.end > now && it.jamaat != null && it.jamaat > now }
+        if (withJamaat != null) return withJamaat to true
+        return all.firstOrNull { it.start > now }?.let { it to false }
+    }
+
+    /** "7 min" or "1 h 5 min", in the feed's digits. */
+    fun duration(ms: Long): String {
+        val total = ((ms + 59_999) / 60_000).coerceAtLeast(0)
+        val text = if (total < 60) {
+            s("minutes").replace("{minutes}", total.toString())
+        } else {
+            s("hoursMinutes").replace("{hours}", (total / 60).toString()).replace("{minutes}", (total % 60).toString())
+        }
+        return digits(text)
+    }
+
+    fun digits(text: String): String =
+        if (!urduDigits) text else text.map { ch -> if (ch in '0'..'9') '۰' + (ch - '0') else ch }.joinToString("")
+
+    /** Status of a prayer at [now] for glyphs: a mark, or now / later / unmarked. */
+    fun status(c: Context, p: WPrayer, now: Long): String = markOf(c, p) ?: when {
+        now < p.start -> "later"
+        now < p.end -> "now"
+        else -> "unmarked"
+    }
+
+    /**
+     * The prayer the Mark button marks: the current one if unmarked (last
+     * night's Isha counts until Fajr), else the latest unmarked one today.
+     */
+    fun markTarget(c: Context, now: Long): WPrayer? {
+        current(now)?.let { if (markOf(c, it) == null) return it }
+        val day = today(now) ?: return null
+        return day.prayers.filter { it.start <= now }.lastOrNull { markOf(c, it) == null }
+    }
+
+    /** Before anything today has started: the next prayer, for the button's label. */
+    fun nextStart(now: Long): WPrayer? = all.firstOrNull { it.start > now }
+
+    /** Raycast's clock rule for a mark with no choice: on time, late, made up. */
+    fun clockStatus(p: WPrayer, now: Long): String = when {
+        now < p.lateAt -> "ontime"
+        now < p.end -> "late"
+        else -> "madeup"
+    }
+
+    /** Every time a widget's content changes, after [now]. */
+    fun nextBoundary(now: Long): Long? =
+        (all.flatMap { listOfNotNull(it.start, it.end, it.jamaat, it.silentFrom) } + days.map { it.dayStart })
+            .filter { it > now }
+            .minOrNull()
+}

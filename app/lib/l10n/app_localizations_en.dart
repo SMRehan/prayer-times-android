@@ -1792,4 +1792,121 @@ class LEn extends L {
 
   @override
   String get removeException => 'Remove exception';
+
+  @override
+  String wJamaatAt(String time) {
+    return 'Jamaat $time';
+  }
+
+  @override
+  String wInMinAt(String minutes, String masjid) {
+    return 'In $minutes at $masjid';
+  }
+
+  @override
+  String wIn(String minutes) {
+    return 'In $minutes';
+  }
+
+  @override
+  String get wTheMasjid => 'the masjid';
+
+  @override
+  String wSilentFrom(String time) {
+    return 'Silent $time';
+  }
+
+  @override
+  String get wToJamaat => 'to jamaat';
+
+  @override
+  String wToStart(String prayer) {
+    return 'to $prayer';
+  }
+
+  @override
+  String get wLeft => 'left';
+
+  @override
+  String wOfFive(String n) {
+    return '$n of 5';
+  }
+
+  @override
+  String wMarkPrayed(String prayer) {
+    return 'Mark $prayer prayed';
+  }
+
+  @override
+  String get wAllMarked => 'All marked today';
+
+  @override
+  String wStarts(String time) {
+    return 'Starts $time';
+  }
+
+  @override
+  String get widgetsTitle => 'Widgets';
+
+  @override
+  String get widgetLook => 'Look';
+
+  @override
+  String get lookAsApp => 'As app';
+
+  @override
+  String get lookLight => 'Light';
+
+  @override
+  String get lookDark => 'Dark';
+
+  @override
+  String get lookClear => 'See-through';
+
+  @override
+  String get widgetHijri => 'Hijri date';
+
+  @override
+  String get widgetHijriNote => 'Dropped first when the widget is narrow';
+
+  @override
+  String get widgetsIntro =>
+      'Four widgets: Next jamaat, Today, Countdown and Tracker with a Mark prayed button. Long-press the home screen, then Widgets, to add one.';
+
+  @override
+  String get addWidget => 'Add to home screen';
+
+  @override
+  String get widgetNext => 'Next jamaat';
+
+  @override
+  String get widgetToday => 'Today';
+
+  @override
+  String get widgetCountdown => 'Countdown';
+
+  @override
+  String get widgetTracker => 'Tracker';
+
+  @override
+  String get widgetNextNote =>
+      '4 by 1: the next jamaat, minutes left and when the phone goes silent';
+
+  @override
+  String get widgetTodayNote =>
+      '4 by 2: today’s five prayers with start and jamaat times';
+
+  @override
+  String get widgetCountdownNote => '2 by 2: minutes to the next jamaat';
+
+  @override
+  String get widgetTrackerNote =>
+      '2 by 2: today’s marks and a Mark prayed button';
+
+  @override
+  String get pinNotSupported =>
+      'This launcher can’t add widgets from the app. Long-press the home screen, then Widgets, then Prayer times.';
+
+  @override
+  String get groupWidgets => 'Widgets and watch';
 }

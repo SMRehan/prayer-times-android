@@ -1772,4 +1772,118 @@ class LUr extends L {
 
   @override
   String get removeException => 'استثنا ہٹائیں';
+
+  @override
+  String wJamaatAt(String time) {
+    return 'جماعت $time';
+  }
+
+  @override
+  String wInMinAt(String minutes, String masjid) {
+    return '$masjid میں $minutes بعد';
+  }
+
+  @override
+  String wIn(String minutes) {
+    return '$minutes بعد';
+  }
+
+  @override
+  String get wTheMasjid => 'مسجد';
+
+  @override
+  String wSilentFrom(String time) {
+    return 'خاموش $time';
+  }
+
+  @override
+  String get wToJamaat => 'جماعت تک';
+
+  @override
+  String wToStart(String prayer) {
+    return '$prayer تک';
+  }
+
+  @override
+  String get wLeft => 'باقی';
+
+  @override
+  String wOfFive(String n) {
+    return '5 میں سے $n';
+  }
+
+  @override
+  String wMarkPrayed(String prayer) {
+    return '$prayer ادا کر لی';
+  }
+
+  @override
+  String get wAllMarked => 'آج سب مکمل';
+
+  @override
+  String wStarts(String time) {
+    return 'شروع $time';
+  }
+
+  @override
+  String get widgetsTitle => 'وجٹس';
+
+  @override
+  String get widgetLook => 'انداز';
+
+  @override
+  String get lookAsApp => 'ایپ جیسا';
+
+  @override
+  String get lookLight => 'روشن';
+
+  @override
+  String get lookDark => 'تاریک';
+
+  @override
+  String get lookClear => 'شفاف';
+
+  @override
+  String get widgetHijri => 'ہجری تاریخ';
+
+  @override
+  String get widgetHijriNote => 'تنگ وجٹ میں سب سے پہلے ہٹے';
+
+  @override
+  String get widgetsIntro =>
+      'چار وجٹس: اگلی جماعت، آج، الٹی گنتی اور ٹریکر بمع نشان کا بٹن۔ شامل کرنے کے لیے ہوم اسکرین پر دیر تک دبائیں، پھر وجٹس۔';
+
+  @override
+  String get addWidget => 'ہوم اسکرین پر شامل کریں';
+
+  @override
+  String get widgetNext => 'اگلی جماعت';
+
+  @override
+  String get widgetToday => 'آج';
+
+  @override
+  String get widgetCountdown => 'الٹی گنتی';
+
+  @override
+  String get widgetTracker => 'ٹریکر';
+
+  @override
+  String get widgetNextNote => '4×1: اگلی جماعت، باقی منٹ اور خاموشی کا وقت';
+
+  @override
+  String get widgetTodayNote => '4×2: آج کی پانچ نمازیں، شروع اور جماعت';
+
+  @override
+  String get widgetCountdownNote => '2×2: اگلی جماعت تک منٹ';
+
+  @override
+  String get widgetTrackerNote => '2×2: آج کے نشان اور ادا کرنے کا بٹن';
+
+  @override
+  String get pinNotSupported =>
+      'یہ لانچر ایپ سے وجٹ شامل نہیں کر سکتا۔ ہوم اسکرین پر دیر تک دبائیں، پھر وجٹس، پھر اوقاتِ نماز۔';
+
+  @override
+  String get groupWidgets => 'وجٹس اور گھڑی';
 }

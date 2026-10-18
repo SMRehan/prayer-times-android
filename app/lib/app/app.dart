@@ -19,6 +19,7 @@ import '../features/shell/simple_screens.dart';
 import '../features/tracker/calendar_screen.dart';
 import '../features/tracker/make_up_screen.dart';
 import '../features/today/today_screen.dart';
+import '../features/widgets/widget_settings_screen.dart';
 import '../l10n/app_localizations.dart';
 import '../ui/format.dart';
 import '../ui/theme/app_theme.dart';
@@ -86,6 +87,7 @@ final _router = GoRouter(
               GoRoute(path: 'auto-silent', builder: (_, _) => const AutoSilentScreen()),
               GoRoute(path: 'sky', builder: (_, _) => const SkyScreen()),
               GoRoute(path: 'hijri', builder: (_, _) => const HijriSettingsScreen()),
+              GoRoute(path: 'widgets', builder: (_, _) => const WidgetSettingsScreen()),
               GoRoute(path: 'times-shown', builder: (_, _) => const TimesShownScreen()),
               GoRoute(path: 'language', builder: (_, _) => const LanguageNumbersScreen()),
             ],
