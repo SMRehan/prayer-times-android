@@ -19,7 +19,7 @@ enum Status {
         Status.onTime => 'On time',
         Status.late => 'Late',
         Status.missed => 'Missed',
-        Status.madeUp => 'Made up',
+        Status.madeUp => 'Made up (qaza)',
         Status.now => 'Now',
         Status.later => 'Later today',
         Status.unmarked => 'Not marked',
