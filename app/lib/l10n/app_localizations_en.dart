@@ -545,4 +545,1138 @@ class LEn extends L {
 
   @override
   String get channelSilent => 'Auto-silent';
+
+  @override
+  String get notifications => 'Notifications';
+
+  @override
+  String get autoSilent => 'Auto-silent';
+
+  @override
+  String get adhanAndAlerts => 'Adhan and alerts';
+
+  @override
+  String get adhanAndAlertsNote => 'At each prayer\'s start, and before jamaat';
+
+  @override
+  String get eachPrayer => 'Each prayer';
+
+  @override
+  String get typeAdhan => 'Adhan';
+
+  @override
+  String get typeBeep => 'Beep';
+
+  @override
+  String get typeVibrate => 'Vibrate';
+
+  @override
+  String get typeSilent => 'Silent';
+
+  @override
+  String get phoneAlarmSound => 'Phone alarm sound';
+
+  @override
+  String headsUpBefore(String n) {
+    return 'Heads-up $n min before jamaat';
+  }
+
+  @override
+  String headsUpBeforeKhutbah(String n) {
+    return 'Heads-up $n min before khutbah';
+  }
+
+  @override
+  String get headsUpNone => 'No heads-up';
+
+  @override
+  String get playAs => 'Play the adhan and alerts as';
+
+  @override
+  String get streamAlarm => 'Alarm';
+
+  @override
+  String get streamAlarmVolume => 'Alarm volume';
+
+  @override
+  String get streamAlarmNote =>
+      'Sounds even when the phone is on silent or vibrate, like an alarm clock. Swipe or turn the phone over to stop.';
+
+  @override
+  String get streamNotification => 'Notification';
+
+  @override
+  String get streamNotificationVolume => 'Notification volume';
+
+  @override
+  String get streamNotificationNote =>
+      'Follows your ringer: quiet when the phone is on silent or vibrate, like a message.';
+
+  @override
+  String get streamMedia => 'Music';
+
+  @override
+  String get streamMediaVolume => 'Media volume';
+
+  @override
+  String get streamMediaNote =>
+      'Plays like music: through headphones, Bluetooth or the car, and pauses what you are listening to.';
+
+  @override
+  String get fajrAsAlarm => 'Fajr always as an alarm';
+
+  @override
+  String get fajrAsAlarmNote => 'So it can wake you whatever you pick above';
+
+  @override
+  String get fullScreen => 'Full-screen at prayer time';
+
+  @override
+  String get fullScreenNote => 'Over the lock screen, like an alarm';
+
+  @override
+  String get endingSoonToggle => 'Ending soon';
+
+  @override
+  String get endingSoonNote => 'Before a prayer counts as late, if not marked';
+
+  @override
+  String get flipToStop => 'Turn over to stop the adhan';
+
+  @override
+  String get flipToStopNote => 'Place the phone face down';
+
+  @override
+  String get keepNotification => 'Keep prayer notification';
+
+  @override
+  String get keepNotificationNote => 'Next prayer stays in the status bar';
+
+  @override
+  String get didYouPrayToggle => 'Did you pray?';
+
+  @override
+  String get didYouPrayNote => 'After the silent window, if not marked';
+
+  @override
+  String soundFor(String prayer) {
+    return 'Sound for $prayer';
+  }
+
+  @override
+  String get sound => 'Sound';
+
+  @override
+  String get chooseSoundFile => 'Choose a sound file';
+
+  @override
+  String get useAlarmSound => 'Use the phone\'s alarm sound';
+
+  @override
+  String get headsUp => 'Heads-up';
+
+  @override
+  String get beforeJamaat => 'Before jamaat';
+
+  @override
+  String get beforeKhutbah => 'Before khutbah';
+
+  @override
+  String get offLabel => 'Off';
+
+  @override
+  String minutesShort(String n) {
+    return '$n min';
+  }
+
+  @override
+  String get playTest => 'Play a test now';
+
+  @override
+  String get decrease => 'Less';
+
+  @override
+  String get increase => 'More';
+
+  @override
+  String get silenceForJamaat => 'Silence for jamaat';
+
+  @override
+  String get silenceForJamaatNote =>
+      'Timed from each jamaat, not the prayer start';
+
+  @override
+  String get todayHeading => 'Today';
+
+  @override
+  String get silentDone => 'Done';
+
+  @override
+  String get silentLater => 'Later';
+
+  @override
+  String get silentNow => 'Now';
+
+  @override
+  String silentInMin(String duration) {
+    return 'In $duration';
+  }
+
+  @override
+  String get silentStart => 'Start';
+
+  @override
+  String silentStartNote(String n) {
+    return '$n min before jamaat, never before the adhan';
+  }
+
+  @override
+  String get silentStay => 'Stay silent';
+
+  @override
+  String silentStayNote(String n) {
+    return '$n min after jamaat';
+  }
+
+  @override
+  String get silentJumuahBefore => 'Jumu\'ah, before khutbah';
+
+  @override
+  String get silentJumuahAfter => 'Jumu\'ah, after the last jamaat';
+
+  @override
+  String get silentMode => 'Mode';
+
+  @override
+  String get modeDnd => 'Do Not Disturb';
+
+  @override
+  String get modeVibrate => 'Vibrate';
+
+  @override
+  String get modeSilent => 'Silent';
+
+  @override
+  String get dndAllowed =>
+      'Do Not Disturb access allowed. The adhan and your alarms always sound.';
+
+  @override
+  String get dndNeeded => 'Auto-silent needs Do Not Disturb access.';
+
+  @override
+  String get allow => 'Allow';
+
+  @override
+  String get allowed => 'Allowed';
+
+  @override
+  String get reliability => 'Alerts not arriving?';
+
+  @override
+  String get permNotifications => 'Notifications';
+
+  @override
+  String get permExactAlarms => 'Alarms at exact times';
+
+  @override
+  String get permBattery => 'Battery: unrestricted';
+
+  @override
+  String get permFullScreen => 'Full-screen alerts';
+
+  @override
+  String get permDnd => 'Do Not Disturb access';
+
+  @override
+  String nextAlertAt(String time) {
+    return 'Next alert $time';
+  }
+
+  @override
+  String get noAlertsPlanned => 'No alerts planned';
+
+  @override
+  String get timing => 'Timing';
+
+  @override
+  String howDidYouPray(String prayer) {
+    return 'How did you pray $prayer?';
+  }
+
+  @override
+  String markSheetWhen(String day, String start, String end) {
+    return '$day, $start to $end';
+  }
+
+  @override
+  String get removeMark => 'Remove mark';
+
+  @override
+  String markedMadeUp(String prayer) {
+    return '$prayer marked made up (qaza)';
+  }
+
+  @override
+  String markedMissed(String prayer) {
+    return '$prayer marked missed';
+  }
+
+  @override
+  String markedRemoved(String prayer) {
+    return '$prayer mark removed';
+  }
+
+  @override
+  String get choiceJamaatNote => '27 times the reward';
+
+  @override
+  String get choiceLateNote =>
+      'After its preferred time, still within its time';
+
+  @override
+  String get choiceMadeUpNote => 'Prayed after its time ended';
+
+  @override
+  String get choiceMissedNote => 'Not prayed yet. Adds it to the make-up list';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get tabWeek => 'Week';
+
+  @override
+  String get tabMonth => 'Month';
+
+  @override
+  String get tabYear => 'Year';
+
+  @override
+  String rangeTo(String from, String to) {
+    return '$from to $to';
+  }
+
+  @override
+  String get weekHint =>
+      'Tap a day for its prayers. On Fridays the second column is Jumu’ah.';
+
+  @override
+  String get dayToday => 'Today';
+
+  @override
+  String get zeroDayNote =>
+      'Nothing marked as prayed. Mark what you prayed, or add the rest to make up.';
+
+  @override
+  String get addRestToMakeUp => 'Add the rest to make up';
+
+  @override
+  String get openOnToday => 'Open on Today';
+
+  @override
+  String get yearHint =>
+      'Each square is a day. Darker means more prayers prayed; red is a day with none.';
+
+  @override
+  String get makeUpTitle => 'To make up';
+
+  @override
+  String get madeUpAction => 'Made up';
+
+  @override
+  String get madeUpRecently => 'Made up recently';
+
+  @override
+  String get makeUpNote =>
+      'A made-up prayer stays in your record as made up, on every device that shares it.';
+
+  @override
+  String get makeUpEmpty => 'Nothing to make up.';
+
+  @override
+  String prayerOnDay(String prayer, String day) {
+    return '$prayer, $day';
+  }
+
+  @override
+  String get notYetMarked => 'Not marked';
+
+  @override
+  String get laterToday => 'Later';
+
+  @override
+  String owedLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count prayers to make up',
+      one: '1 prayer to make up',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String owedOldestFirst(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count prayers',
+      one: '1 prayer',
+    );
+    return '$_temp0, oldest first';
+  }
+
+  @override
+  String monthSummary(int prayed, int total, int jamaat) {
+    return '$prayed of $total prayed, $jamaat with jamaat';
+  }
+
+  @override
+  String get schoolSetsEvery =>
+      'School (sets every rule; new users start on Hanafi)';
+
+  @override
+  String get schoolNoteHanafi =>
+      'Asr at two shadow lengths; Maghrib until Isha starts';
+
+  @override
+  String get schoolNoteShafii =>
+      'Asr at one shadow length; Maghrib until the red twilight';
+
+  @override
+  String get schoolNoteMaliki =>
+      'Asr at one shadow length; a short preferred Maghrib';
+
+  @override
+  String get schoolNoteHanbali =>
+      'Asr at one shadow length; Maghrib until the red twilight';
+
+  @override
+  String get schoolNoteJafari =>
+      'Maghrib when the eastern redness is gone; until Islamic midnight';
+
+  @override
+  String todayWith(String city, String school) {
+    return 'Today in $city with $school';
+  }
+
+  @override
+  String get lateAfterLabel => 'Counts as late after';
+
+  @override
+  String get lateEndOfTime => 'End of the prayer’s time';
+
+  @override
+  String get lateEndOfPreferred => 'End of its preferred time';
+
+  @override
+  String get lateWarn =>
+      'With this default, Late is never used: a prayer after its time is Made up (qaza).';
+
+  @override
+  String get methodLabel => 'Calculation method';
+
+  @override
+  String get methodKarachi =>
+      'University of Islamic Sciences, Karachi (18°, 18°)';
+
+  @override
+  String get methodJafari => 'Jafari, Leva Institute, Qom (16°, 14°)';
+
+  @override
+  String get rulesEachPrayer => 'Rules for each prayer';
+
+  @override
+  String get allOnDefault => 'All on school default';
+
+  @override
+  String nChanged(String n) {
+    return '$n changed';
+  }
+
+  @override
+  String rulesIntro(String school) {
+    return 'School: $school. Change only what your masjid does differently.';
+  }
+
+  @override
+  String schoolDefault(String value) {
+    return 'School default ($value)';
+  }
+
+  @override
+  String get tagSchool => 'School';
+
+  @override
+  String get tagChanged => 'Changed';
+
+  @override
+  String get ruleStartsAt => 'Starts at';
+
+  @override
+  String get rulePreferredUntil => 'Preferred until';
+
+  @override
+  String get ruleEndsAt => 'Ends at';
+
+  @override
+  String get rulesPhaseNote =>
+      'After a prayer’s preferred time it is disliked until it ends; Today shows that part in amber. The ending-soon time before it counts as late shows in red.';
+
+  @override
+  String get optDawn18 => 'Dawn, sun 18° below';
+
+  @override
+  String get optDawn15 => 'Dawn, sun 15° below';
+
+  @override
+  String get optDawn19_5 => 'Dawn, sun 19.5° below';
+
+  @override
+  String get optLightSpreads => 'Light spreads, about 30 min before sunrise';
+
+  @override
+  String get optNoPreferred => 'No preferred end';
+
+  @override
+  String get optTransit => 'Sun passes its highest point';
+
+  @override
+  String get optPlus3 => '3 min after, to be safe';
+
+  @override
+  String get optPlus5 => '5 min after, to be safe';
+
+  @override
+  String get optOneShadow => 'One shadow length';
+
+  @override
+  String get optTwoShadows => 'Two shadow lengths';
+
+  @override
+  String get optSunYellow => 'Sun turns yellow, about 20 min before sunset';
+
+  @override
+  String get optShadowTwice => 'Shadow twice its length';
+
+  @override
+  String get optSunset => 'Sunset';
+
+  @override
+  String get optEasternRedness => 'Eastern redness gone';
+
+  @override
+  String get optIshaStarts => 'Isha starts';
+
+  @override
+  String get optRed15 => 'Red twilight gone, 15°';
+
+  @override
+  String get optRed12 => 'Red twilight gone, 12° (cautious)';
+
+  @override
+  String get optMidnight => 'Islamic midnight';
+
+  @override
+  String get optStarsAppear => 'Stars appear, about 35 min after sunset';
+
+  @override
+  String get optShortWindow => 'Short window, about 25 min after sunset';
+
+  @override
+  String get optFajr => 'Fajr';
+
+  @override
+  String get optFirstThird => 'First third of the night';
+
+  @override
+  String get ruleFajrEndsSunrise => 'Sunrise';
+
+  @override
+  String get ruleDhuhrEndsAsr => 'Asr starts (Asr rule below)';
+
+  @override
+  String get ruleAsrEndsSunset => 'Sunset';
+
+  @override
+  String get jamaatTimes => 'Jamaat times';
+
+  @override
+  String get masjidName => 'Masjid name';
+
+  @override
+  String get masjidNameHint => 'For example Masjid Tooba';
+
+  @override
+  String get jamaatIntro =>
+      'Times come from these rules. The jamaat heads-up and auto-silent move when a time changes.';
+
+  @override
+  String get noJamaat => 'No jamaat time';
+
+  @override
+  String ruleFixedAt(String time) {
+    return 'Fixed at $time';
+  }
+
+  @override
+  String ruleAfterStart(String n) {
+    return '$n min after the start';
+  }
+
+  @override
+  String ruleBeforeEnd(String n) {
+    return '$n min before the end';
+  }
+
+  @override
+  String ruleBeforeSunrise(String n) {
+    return '$n min before sunrise';
+  }
+
+  @override
+  String ruleWeekly(String n) {
+    return 'Weekly: latest start that week + $n min';
+  }
+
+  @override
+  String roundedDown(String n) {
+    return 'Rounded down to $n';
+  }
+
+  @override
+  String roundedUp(String n) {
+    return 'Rounded up to $n';
+  }
+
+  @override
+  String roundedNearest(String n) {
+    return 'Rounded to $n';
+  }
+
+  @override
+  String get noRounding => 'No rounding';
+
+  @override
+  String atLeastAfter(String n) {
+    return 'at least $n min after the start';
+  }
+
+  @override
+  String jumuahRule(String khutbah, String jamaats) {
+    return 'Khutbah $khutbah, jamaat $jamaats';
+  }
+
+  @override
+  String get jumuahSameAsDhuhr => 'Same as Dhuhr';
+
+  @override
+  String get howMasjidSets => 'How the masjid sets it';
+
+  @override
+  String get kindFixed => 'Fixed time';
+
+  @override
+  String get kindFixedNote => 'Same clock time every day';
+
+  @override
+  String get kindAfter => 'After the adhan';
+
+  @override
+  String get kindAfterNote => 'Minutes after the start time';
+
+  @override
+  String get kindBefore => 'Before the end';
+
+  @override
+  String get kindBeforeNote =>
+      'Minutes before the prayer ends (sunrise for Fajr)';
+
+  @override
+  String get kindWeekly => 'Weekly';
+
+  @override
+  String get kindWeeklyNote =>
+      'One time per week, from that week’s latest start';
+
+  @override
+  String get kindNone => 'No jamaat';
+
+  @override
+  String get kindNoneNote => 'No heads-up or auto-silent for this prayer';
+
+  @override
+  String get timeLabel => 'Time';
+
+  @override
+  String get minutesLabel => 'Minutes';
+
+  @override
+  String get roundResult => 'Round the result';
+
+  @override
+  String get roundOff => 'Off';
+
+  @override
+  String get roundDown => 'Down';
+
+  @override
+  String get roundNearest => 'Nearest';
+
+  @override
+  String get roundUp => 'Up';
+
+  @override
+  String get limits => 'Limits';
+
+  @override
+  String get neverBefore => 'Never before';
+
+  @override
+  String get neverAfter => 'Never after';
+
+  @override
+  String get minAfterAdhan => 'At least this long after the adhan';
+
+  @override
+  String minAfterAdhanNote(String n) {
+    return '$n min, time for the sunnah prayers';
+  }
+
+  @override
+  String get next14Days => 'Next 14 days';
+
+  @override
+  String get changesTag => 'Changes';
+
+  @override
+  String saveRule(String prayer) {
+    return 'Save $prayer rule';
+  }
+
+  @override
+  String jamaatRuleTitle(String prayer) {
+    return '$prayer jamaat';
+  }
+
+  @override
+  String get khutbah => 'Khutbah';
+
+  @override
+  String jamaatN(String n) {
+    return 'Jamaat $n';
+  }
+
+  @override
+  String get addJamaat => 'Add a jamaat';
+
+  @override
+  String get removeLabel => 'Remove';
+
+  @override
+  String get jumuahHasOwn => 'Jumu’ah has its own times';
+
+  @override
+  String get setTime => 'Set';
+
+  @override
+  String get locations => 'Locations';
+
+  @override
+  String get currentPlace => 'Current place';
+
+  @override
+  String coordsZone(String lat, String lon, String zone) {
+    return '$lat, $lon, $zone';
+  }
+
+  @override
+  String get updateAutomatically => 'Update automatically';
+
+  @override
+  String get updateAutomaticallyNote =>
+      'Checks your location when the app opens and moves the times if you travel';
+
+  @override
+  String get saved => 'Saved';
+
+  @override
+  String get addPlace => 'Add a place';
+
+  @override
+  String get searchCity => 'Search a city';
+
+  @override
+  String get searchHint => 'City or country';
+
+  @override
+  String get useCurrentLocation => 'Use my current location';
+
+  @override
+  String get enterCoordinates => 'Enter coordinates';
+
+  @override
+  String get cities => 'Cities';
+
+  @override
+  String get latitude => 'Latitude';
+
+  @override
+  String get longitude => 'Longitude';
+
+  @override
+  String get placeName => 'Name';
+
+  @override
+  String get useThese => 'Use these';
+
+  @override
+  String get locating => 'Finding where you are…';
+
+  @override
+  String get locationDenied =>
+      'Location is off for this app. Search a city instead, or allow location in Android settings.';
+
+  @override
+  String get locationUnavailable =>
+      'Could not find your location. Search a city instead.';
+
+  @override
+  String get noCities =>
+      'No city found. Try another spelling, or enter coordinates.';
+
+  @override
+  String get myLocation => 'My location';
+
+  @override
+  String removePlace(String place) {
+    return 'Remove $place';
+  }
+
+  @override
+  String movedTo(String place) {
+    return 'Times now for $place';
+  }
+
+  @override
+  String get hijriDate => 'Hijri date';
+
+  @override
+  String hijriToday(String date) {
+    return 'Today, $date';
+  }
+
+  @override
+  String get follow => 'Follow';
+
+  @override
+  String get srcPakistan => 'Pakistan, Ruet-e-Hilal Committee';
+
+  @override
+  String get srcPakistanNote =>
+      'The date in Pakistani newspapers, announced after the moon sighting on the evening of the 29th. Until then the app shows the expected date.';
+
+  @override
+  String get srcCalculated => 'Calculated';
+
+  @override
+  String get srcCalculatedNote =>
+      'The tabular calendar: known years ahead, good for planning; often a day ahead of sighting.';
+
+  @override
+  String get adjustByHand => 'Adjust by hand';
+
+  @override
+  String get adjustByHandNote => 'If your masjid or local committee differs';
+
+  @override
+  String adjustDays(String n) {
+    return '$n days';
+  }
+
+  @override
+  String get newDateAtMaghrib => 'New date at Maghrib';
+
+  @override
+  String get newDateAtMaghribNote => 'The Hijri day begins at sunset';
+
+  @override
+  String get moreSettings => 'Settings';
+
+  @override
+  String get groupPrayerTimes => 'Prayer times';
+
+  @override
+  String get groupAlerts => 'Alerts';
+
+  @override
+  String get groupLook => 'Look and language';
+
+  @override
+  String get groupAbout => 'About';
+
+  @override
+  String get atJamaat => 'At jamaat';
+
+  @override
+  String get masjidTimetable => 'Masjid rules';
+
+  @override
+  String get setUpAgain => 'Set up again';
+
+  @override
+  String get sunAndMoonRow => 'Sun and moon';
+
+  @override
+  String get youFace => 'You face';
+
+  @override
+  String get turnLeft => 'Turn left';
+
+  @override
+  String get turnRight => 'Turn right';
+
+  @override
+  String get facingQibla => 'Facing the Qibla';
+
+  @override
+  String qiblaFrom(String deg, String dir) {
+    return 'Qibla $deg° from true north, $dir';
+  }
+
+  @override
+  String kmToKaaba(String city, String km) {
+    return '$city, $km km to the Kaaba';
+  }
+
+  @override
+  String get accuracyGood =>
+      'Accuracy good. Hold the phone flat; keep it away from metal.';
+
+  @override
+  String get accuracyLow =>
+      'Accuracy low. Move the phone in a figure 8 a few times.';
+
+  @override
+  String get holdFlat => 'Hold the phone flat.';
+
+  @override
+  String noCompass(String deg) {
+    return 'This phone has no compass. Face $deg° from north: use the sun or a paper compass.';
+  }
+
+  @override
+  String get dirN => 'north';
+
+  @override
+  String get dirNE => 'north-east';
+
+  @override
+  String get dirE => 'east';
+
+  @override
+  String get dirSE => 'south-east';
+
+  @override
+  String get dirS => 'south';
+
+  @override
+  String get dirSW => 'south-west';
+
+  @override
+  String get dirW => 'west';
+
+  @override
+  String get dirNW => 'north-west';
+
+  @override
+  String skyTitle(String place, String day) {
+    return '$place, $day';
+  }
+
+  @override
+  String get sunLabel => 'Sun';
+
+  @override
+  String sunUp(String deg) {
+    return '$deg° above the horizon';
+  }
+
+  @override
+  String sunDown(String deg) {
+    return '$deg° below the horizon';
+  }
+
+  @override
+  String get shadowLabel => 'A person’s shadow';
+
+  @override
+  String shadowTimes(String x) {
+    return '$x times their height';
+  }
+
+  @override
+  String get shadowNone => 'No shadow: the sun is down';
+
+  @override
+  String get moonLabel => 'Moon';
+
+  @override
+  String moonPhaseLine(String phase, String pct) {
+    return '$phase, $pct% lit';
+  }
+
+  @override
+  String get phaseNew => 'New moon';
+
+  @override
+  String get phaseWaxingCrescent => 'Waxing crescent';
+
+  @override
+  String get phaseFirstQuarter => 'First quarter';
+
+  @override
+  String get phaseWaxingGibbous => 'Waxing gibbous';
+
+  @override
+  String get phaseFull => 'Full moon';
+
+  @override
+  String get phaseWaningGibbous => 'Waning gibbous';
+
+  @override
+  String get phaseLastQuarter => 'Last quarter';
+
+  @override
+  String get phaseWaningCrescent => 'Waning crescent';
+
+  @override
+  String nextNewMoon(String when, String time) {
+    return 'New moon $when, about $time';
+  }
+
+  @override
+  String get daylight => 'Daylight';
+
+  @override
+  String daylightLine(String rise, String set, String length) {
+    return 'Sunrise $rise, sunset $set: $length of daylight';
+  }
+
+  @override
+  String daylightChange(String diff) {
+    return '$diff shorter than a week ago';
+  }
+
+  @override
+  String daylightLonger(String diff) {
+    return '$diff longer than a week ago';
+  }
+
+  @override
+  String get appName => 'Prayer times';
+
+  @override
+  String get welcomeLine =>
+      'Prayer times with your masjid’s jamaat, a silent phone at the right moment, and a record of every prayer.';
+
+  @override
+  String get languageLabel => 'Language';
+
+  @override
+  String get next => 'Next';
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String get finish => 'Finish';
+
+  @override
+  String get skip => 'Skip';
+
+  @override
+  String stepOf(String n, String total) {
+    return 'Step $n of $total';
+  }
+
+  @override
+  String get whereDoYouPray => 'Where do you pray?';
+
+  @override
+  String get whereNote =>
+      'Times are worked out for this place. You can add more later.';
+
+  @override
+  String get useMyLocationNote => 'Keeps up when you travel';
+
+  @override
+  String get searchCityNote => 'Karachi, Lahore, London…';
+
+  @override
+  String chosenPlace(String place) {
+    return 'Times for $place';
+  }
+
+  @override
+  String get whichSchool => 'Which school do you follow?';
+
+  @override
+  String get whichSchoolNote =>
+      'It sets when Asr starts, how long Maghrib lasts and each prayer’s best time. You can change single rules later.';
+
+  @override
+  String asrAt(String time) {
+    return 'Asr $time';
+  }
+
+  @override
+  String get notSureSchool =>
+      'Not sure? Most masjids in Pakistan follow Hanafi. Ask your imam, or match your masjid’s Asr time.';
+
+  @override
+  String get whenIsJamaat => 'When is jamaat at your masjid?';
+
+  @override
+  String get whenIsJamaatNote =>
+      'Alerts, reminders and the silent phone all follow jamaat. Fine-tune each prayer later.';
+
+  @override
+  String get presetCommon => 'Use a common pattern for now';
+
+  @override
+  String get presetCommonNote =>
+      'Fajr 60 min before sunrise, Dhuhr 1:30, Asr 15 min after, Maghrib 5 min after, Isha weekly. Change any later';
+
+  @override
+  String get presetSelf => 'Set each prayer myself';
+
+  @override
+  String get presetSelfNote =>
+      'Fixed times, minutes after the adhan, or weekly. Opens Jamaat times after setup';
+
+  @override
+  String get presetHome => 'I pray at home';
+
+  @override
+  String get presetHomeNote => 'No jamaat; alerts at the start time';
+
+  @override
+  String get letAlertsArrive => 'Let alerts arrive on time';
+
+  @override
+  String get letAlertsNote =>
+      'Each one is asked for separately. Skip any you don’t need.';
+
+  @override
+  String get whyNotifications => 'For prayer, jamaat and ending alerts';
+
+  @override
+  String get whyExact => 'So alerts fire to the minute';
+
+  @override
+  String get whyBattery => 'Stops Android pausing the app';
+
+  @override
+  String get whyDnd => 'Only for auto-silent at jamaat';
 }

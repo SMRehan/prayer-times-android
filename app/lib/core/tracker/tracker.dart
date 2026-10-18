@@ -1,0 +1,93 @@
+import '../engine/day_times.dart';
+import '../engine/hijri.dart';
+import '../engine/prayer.dart';
+import '../status.dart';
+
+/// One day in the tracker: a status for each of the five prayers.
+class TrackerDay {
+  const TrackerDay(this.date, this.statuses, {this.tracked = true});
+
+  /// False before the first day anything was marked: such days are not
+  /// shown as missed.
+  final bool tracked;
+
+  final CivilDate date;
+
+  /// Fajr to Isha, in order.
+  final List<Status> statuses;
+
+  /// Prayers prayed in any way (with jamaat, on time, late or made up).
+  int get prayed => statuses.where(isPrayed).length;
+
+  /// A past day with nothing prayed: all missed or nothing marked (DESIGN.md §13).
+  bool get zero => tracked && statuses.every((s) => s == Status.missed || s == Status.unmarked);
+}
+
+bool isPrayed(Status s) => s == Status.jamaat || s == Status.onTime || s == Status.late || s == Status.madeUp;
+
+Status _fromMark(String? m) => switch (m) {
+      'jamaat' => Status.jamaat,
+      'ontime' => Status.onTime,
+      'late' => Status.late,
+      'missed' => Status.missed,
+      'madeup' => Status.madeUp,
+      _ => Status.unmarked,
+    };
+
+/// Builds the tracker days from [from] to [to] inclusive. [marks] is keyed
+/// `YYYY-MM-DD/<prayer>`. On [today], a prayer not yet marked is "now" while
+/// it is current and "later" before it starts; future days are all "later".
+List<TrackerDay> trackerDays({
+  required CivilDate from,
+  required CivilDate to,
+  required CivilDate today,
+  required Map<String, String> marks,
+  DayTimes? todayTimes,
+  DateTime? now,
+  CivilDate? since,
+}) {
+  final out = <TrackerDay>[];
+  for (var d = from; d.compareTo(to) <= 0; d = d.addDays(1)) {
+    final statuses = <Status>[];
+    for (final p in Prayer.values) {
+      final m = marks['${d.iso}/${p.name}'];
+      if (m != null && m != 'none') {
+        statuses.add(_fromMark(m));
+      } else if (d.compareTo(today) > 0) {
+        statuses.add(Status.later);
+      } else if (d == today && todayTimes != null && now != null) {
+        final w = todayTimes.window(p);
+        statuses.add(now.isBefore(w.start) ? Status.later : (w.contains(now) ? Status.now : Status.unmarked));
+      } else {
+        statuses.add(Status.unmarked);
+      }
+    }
+    out.add(TrackerDay(d, statuses, tracked: since != null && d.compareTo(since) >= 0));
+  }
+  return out;
+}
+
+/// Counts of each marked status, for the Week and Month summaries.
+Map<Status, int> statusCounts(Iterable<TrackerDay> days) {
+  final counts = {for (final s in [Status.jamaat, Status.onTime, Status.late, Status.missed, Status.madeUp]) s: 0};
+  for (final d in days) {
+    for (final s in d.statuses) {
+      if (counts.containsKey(s)) counts[s] = counts[s]! + 1;
+    }
+  }
+  return counts;
+}
+
+/// The Gregorian dates of the Hijri month that contains [date].
+({CivilDate first, CivilDate last, HijriDate hijri}) hijriMonthOf(CivilDate date, HijriCalendar cal) {
+  final h = cal.of(date);
+  final first = date.addDays(-(h.day - 1));
+  var last = first;
+  for (var i = 1; i <= 30; i++) {
+    final next = first.addDays(i);
+    final hn = cal.of(next);
+    if (hn.month != h.month) break;
+    last = next;
+  }
+  return (first: first, last: last, hijri: cal.of(first));
+}

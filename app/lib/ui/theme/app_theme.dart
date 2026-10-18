@@ -101,8 +101,11 @@ class AppType {
 
   final TextStyle display, title, body, button, city, time, secondary, caption, label;
 
-  static const latin = AppType._(AppText.display, AppText.title, AppText.body, AppText.button, AppText.city,
-      AppText.time, AppText.secondary, AppText.caption, AppText.label);
+  /// Urdu prayer names inside English text fall back to Nastaliq.
+  static final latin = AppType._(_fb(AppText.display), _fb(AppText.title), _fb(AppText.body), _fb(AppText.button),
+      _fb(AppText.city), _fb(AppText.time), _fb(AppText.secondary), _fb(AppText.caption), _fb(AppText.label));
+
+  static TextStyle _fb(TextStyle s) => s.copyWith(fontFamilyFallback: const [Fonts.nastaliq]);
 
   static final urdu = AppType._(AppText.display, _ur(AppText.title), _ur(AppText.body), _ur(AppText.button),
       _ur(AppText.city), AppText.time, _ur(AppText.secondary), _ur(AppText.caption), _ur(AppText.label));

@@ -9,7 +9,7 @@ import 'package:prayertimes/core/engine/rules.dart';
 import 'package:prayertimes/features/alerts/alert_texts.dart';
 import 'package:prayertimes/l10n/app_localizations.dart';
 import 'package:prayertimes/ui/format.dart';
-import 'package:timezone/data/latest_10y.dart' as tzdata;
+import 'package:timezone/data/latest_all.dart' as tzdata;
 
 void main() {
   tzdata.initializeTimeZones();

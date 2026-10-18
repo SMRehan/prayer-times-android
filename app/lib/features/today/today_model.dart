@@ -1,5 +1,7 @@
 import 'package:timezone/timezone.dart' as tz;
 
+import '../../core/alerts/alert_plan.dart';
+import '../../core/alerts/alert_settings.dart';
 import '../../core/engine/day_times.dart';
 import '../../core/engine/hijri.dart';
 import '../../core/engine/jamaat.dart';
@@ -75,7 +77,7 @@ class HeroModel {
   final bool current;
   final tz.TZDateTime? jamaat;
   final JamaatCountdown? countdown;
-  final ({tz.TZDateTime from, tz.TZDateTime to})? silent;
+  final ({DateTime from, DateTime to})? silent;
 
   /// The prayer's mark, if any.
   final Status status;
@@ -148,6 +150,10 @@ TodayModel buildToday({
   required Map<String, String> yesterdayMarks,
   required DateTime now,
   required CivilDate today,
+  SilentSettings silentSettings = const SilentSettings(),
+  bool autoSilentOn = true,
+  HijriCalendar hijri = const PakistanHijri(),
+  bool hijriAtMaghrib = false,
 }) {
   final isToday = day.date == today;
   final friday = day.date.isFriday;
@@ -237,7 +243,7 @@ TodayModel buildToday({
       current: current != null,
       jamaat: j,
       countdown: countdown,
-      silent: j == null ? null : silentWindow(w.start, j),
+      silent: autoSilentOn ? prayerSilentWindow(source, w, j, silentSettings, jamaat.schedule.jumuah) : null,
       status: statusFromMark(m[w.prayer.name]),
     );
   }
@@ -245,7 +251,8 @@ TodayModel buildToday({
   return TodayModel(
     place: day.place,
     date: day.date,
-    hijri: const PakistanHijri().of(day.date),
+    // After Maghrib the Hijri day has begun: today shows tomorrow's Hijri date.
+    hijri: hijri.of(isToday && hijriAtMaghrib && !now.isBefore(day.sunset) ? day.date.addDays(1) : day.date),
     isToday: isToday,
     daysFromToday: today.daysUntil(day.date),
     rows: rows,

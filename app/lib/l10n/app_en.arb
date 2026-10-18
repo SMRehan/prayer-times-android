@@ -457,5 +457,775 @@
   "channelHeadsUp": "Jamaat heads-up",
   "channelPrompts": "Did you pray and ending soon",
   "channelBar": "Prayer notification",
-  "channelSilent": "Auto-silent"
+  "channelSilent": "Auto-silent",
+  "notifications": "Notifications",
+  "autoSilent": "Auto-silent",
+  "adhanAndAlerts": "Adhan and alerts",
+  "adhanAndAlertsNote": "At each prayer's start, and before jamaat",
+  "eachPrayer": "Each prayer",
+  "typeAdhan": "Adhan",
+  "typeBeep": "Beep",
+  "typeVibrate": "Vibrate",
+  "typeSilent": "Silent",
+  "phoneAlarmSound": "Phone alarm sound",
+  "headsUpBefore": "Heads-up {n} min before jamaat",
+  "@headsUpBefore": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "headsUpBeforeKhutbah": "Heads-up {n} min before khutbah",
+  "@headsUpBeforeKhutbah": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "headsUpNone": "No heads-up",
+  "playAs": "Play the adhan and alerts as",
+  "streamAlarm": "Alarm",
+  "streamAlarmVolume": "Alarm volume",
+  "streamAlarmNote": "Sounds even when the phone is on silent or vibrate, like an alarm clock. Swipe or turn the phone over to stop.",
+  "streamNotification": "Notification",
+  "streamNotificationVolume": "Notification volume",
+  "streamNotificationNote": "Follows your ringer: quiet when the phone is on silent or vibrate, like a message.",
+  "streamMedia": "Music",
+  "streamMediaVolume": "Media volume",
+  "streamMediaNote": "Plays like music: through headphones, Bluetooth or the car, and pauses what you are listening to.",
+  "fajrAsAlarm": "Fajr always as an alarm",
+  "fajrAsAlarmNote": "So it can wake you whatever you pick above",
+  "fullScreen": "Full-screen at prayer time",
+  "fullScreenNote": "Over the lock screen, like an alarm",
+  "endingSoonToggle": "Ending soon",
+  "endingSoonNote": "Before a prayer counts as late, if not marked",
+  "flipToStop": "Turn over to stop the adhan",
+  "flipToStopNote": "Place the phone face down",
+  "keepNotification": "Keep prayer notification",
+  "keepNotificationNote": "Next prayer stays in the status bar",
+  "didYouPrayToggle": "Did you pray?",
+  "didYouPrayNote": "After the silent window, if not marked",
+  "soundFor": "Sound for {prayer}",
+  "@soundFor": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
+  "sound": "Sound",
+  "chooseSoundFile": "Choose a sound file",
+  "useAlarmSound": "Use the phone's alarm sound",
+  "headsUp": "Heads-up",
+  "beforeJamaat": "Before jamaat",
+  "beforeKhutbah": "Before khutbah",
+  "offLabel": "Off",
+  "minutesShort": "{n} min",
+  "@minutesShort": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "playTest": "Play a test now",
+  "decrease": "Less",
+  "increase": "More",
+  "silenceForJamaat": "Silence for jamaat",
+  "silenceForJamaatNote": "Timed from each jamaat, not the prayer start",
+  "todayHeading": "Today",
+  "silentDone": "Done",
+  "silentLater": "Later",
+  "silentNow": "Now",
+  "silentInMin": "In {duration}",
+  "@silentInMin": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "silentStart": "Start",
+  "silentStartNote": "{n} min before jamaat, never before the adhan",
+  "@silentStartNote": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "silentStay": "Stay silent",
+  "silentStayNote": "{n} min after jamaat",
+  "@silentStayNote": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "silentJumuahBefore": "Jumu'ah, before khutbah",
+  "silentJumuahAfter": "Jumu'ah, after the last jamaat",
+  "silentMode": "Mode",
+  "modeDnd": "Do Not Disturb",
+  "modeVibrate": "Vibrate",
+  "modeSilent": "Silent",
+  "dndAllowed": "Do Not Disturb access allowed. The adhan and your alarms always sound.",
+  "dndNeeded": "Auto-silent needs Do Not Disturb access.",
+  "allow": "Allow",
+  "allowed": "Allowed",
+  "reliability": "Alerts not arriving?",
+  "permNotifications": "Notifications",
+  "permExactAlarms": "Alarms at exact times",
+  "permBattery": "Battery: unrestricted",
+  "permFullScreen": "Full-screen alerts",
+  "permDnd": "Do Not Disturb access",
+  "nextAlertAt": "Next alert {time}",
+  "@nextAlertAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "noAlertsPlanned": "No alerts planned",
+  "timing": "Timing",
+  "howDidYouPray": "How did you pray {prayer}?",
+  "@howDidYouPray": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
+  "markSheetWhen": "{day}, {start} to {end}",
+  "@markSheetWhen": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "removeMark": "Remove mark",
+  "markedMadeUp": "{prayer} marked made up (qaza)",
+  "@markedMadeUp": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
+  "markedMissed": "{prayer} marked missed",
+  "@markedMissed": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
+  "markedRemoved": "{prayer} mark removed",
+  "@markedRemoved": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
+  "choiceJamaatNote": "27 times the reward",
+  "choiceLateNote": "After its preferred time, still within its time",
+  "choiceMadeUpNote": "Prayed after its time ended",
+  "choiceMissedNote": "Not prayed yet. Adds it to the make-up list",
+  "cancel": "Cancel",
+  "tabWeek": "Week",
+  "tabMonth": "Month",
+  "tabYear": "Year",
+  "rangeTo": "{from} to {to}",
+  "@rangeTo": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "weekHint": "Tap a day for its prayers. On Fridays the second column is Jumu’ah.",
+  "dayToday": "Today",
+  "zeroDayNote": "Nothing marked as prayed. Mark what you prayed, or add the rest to make up.",
+  "addRestToMakeUp": "Add the rest to make up",
+  "openOnToday": "Open on Today",
+  "yearHint": "Each square is a day. Darker means more prayers prayed; red is a day with none.",
+  "makeUpTitle": "To make up",
+  "madeUpAction": "Made up",
+  "madeUpRecently": "Made up recently",
+  "makeUpNote": "A made-up prayer stays in your record as made up, on every device that shares it.",
+  "makeUpEmpty": "Nothing to make up.",
+  "prayerOnDay": "{prayer}, {day}",
+  "@prayerOnDay": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "notYetMarked": "Not marked",
+  "laterToday": "Later",
+  "owedLine": "{count, plural, =1{1 prayer to make up} other{{count} prayers to make up}}",
+  "owedOldestFirst": "{count, plural, =1{1 prayer} other{{count} prayers}}, oldest first",
+  "monthSummary": "{prayed} of {total} prayed, {jamaat} with jamaat",
+  "@owedLine": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@owedOldestFirst": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@monthSummary": {
+    "placeholders": {
+      "prayed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "jamaat": {
+        "type": "int"
+      }
+    }
+  },
+  "schoolSetsEvery": "School (sets every rule; new users start on Hanafi)",
+  "schoolNoteHanafi": "Asr at two shadow lengths; Maghrib until Isha starts",
+  "schoolNoteShafii": "Asr at one shadow length; Maghrib until the red twilight",
+  "schoolNoteMaliki": "Asr at one shadow length; a short preferred Maghrib",
+  "schoolNoteHanbali": "Asr at one shadow length; Maghrib until the red twilight",
+  "schoolNoteJafari": "Maghrib when the eastern redness is gone; until Islamic midnight",
+  "todayWith": "Today in {city} with {school}",
+  "@todayWith": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      },
+      "school": {
+        "type": "String"
+      }
+    }
+  },
+  "lateAfterLabel": "Counts as late after",
+  "lateEndOfTime": "End of the prayer’s time",
+  "lateEndOfPreferred": "End of its preferred time",
+  "lateWarn": "With this default, Late is never used: a prayer after its time is Made up (qaza).",
+  "methodLabel": "Calculation method",
+  "methodKarachi": "University of Islamic Sciences, Karachi (18°, 18°)",
+  "methodJafari": "Jafari, Leva Institute, Qom (16°, 14°)",
+  "rulesEachPrayer": "Rules for each prayer",
+  "allOnDefault": "All on school default",
+  "nChanged": "{n} changed",
+  "@nChanged": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "rulesIntro": "School: {school}. Change only what your masjid does differently.",
+  "@rulesIntro": {
+    "placeholders": {
+      "school": {
+        "type": "String"
+      }
+    }
+  },
+  "schoolDefault": "School default ({value})",
+  "@schoolDefault": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "tagSchool": "School",
+  "tagChanged": "Changed",
+  "ruleStartsAt": "Starts at",
+  "rulePreferredUntil": "Preferred until",
+  "ruleEndsAt": "Ends at",
+  "rulesPhaseNote": "After a prayer’s preferred time it is disliked until it ends; Today shows that part in amber. The ending-soon time before it counts as late shows in red.",
+  "optDawn18": "Dawn, sun 18° below",
+  "optDawn15": "Dawn, sun 15° below",
+  "optDawn19_5": "Dawn, sun 19.5° below",
+  "optLightSpreads": "Light spreads, about 30 min before sunrise",
+  "optNoPreferred": "No preferred end",
+  "optTransit": "Sun passes its highest point",
+  "optPlus3": "3 min after, to be safe",
+  "optPlus5": "5 min after, to be safe",
+  "optOneShadow": "One shadow length",
+  "optTwoShadows": "Two shadow lengths",
+  "optSunYellow": "Sun turns yellow, about 20 min before sunset",
+  "optShadowTwice": "Shadow twice its length",
+  "optSunset": "Sunset",
+  "optEasternRedness": "Eastern redness gone",
+  "optIshaStarts": "Isha starts",
+  "optRed15": "Red twilight gone, 15°",
+  "optRed12": "Red twilight gone, 12° (cautious)",
+  "optMidnight": "Islamic midnight",
+  "optStarsAppear": "Stars appear, about 35 min after sunset",
+  "optShortWindow": "Short window, about 25 min after sunset",
+  "optFajr": "Fajr",
+  "optFirstThird": "First third of the night",
+  "ruleFajrEndsSunrise": "Sunrise",
+  "ruleDhuhrEndsAsr": "Asr starts (Asr rule below)",
+  "ruleAsrEndsSunset": "Sunset",
+  "jamaatTimes": "Jamaat times",
+  "masjidName": "Masjid name",
+  "masjidNameHint": "For example Masjid Tooba",
+  "jamaatIntro": "Times come from these rules. The jamaat heads-up and auto-silent move when a time changes.",
+  "noJamaat": "No jamaat time",
+  "ruleFixedAt": "Fixed at {time}",
+  "@ruleFixedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleAfterStart": "{n} min after the start",
+  "@ruleAfterStart": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleBeforeEnd": "{n} min before the end",
+  "@ruleBeforeEnd": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleBeforeSunrise": "{n} min before sunrise",
+  "@ruleBeforeSunrise": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleWeekly": "Weekly: latest start that week + {n} min",
+  "@ruleWeekly": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "roundedDown": "Rounded down to {n}",
+  "@roundedDown": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "roundedUp": "Rounded up to {n}",
+  "@roundedUp": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "roundedNearest": "Rounded to {n}",
+  "@roundedNearest": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "noRounding": "No rounding",
+  "atLeastAfter": "at least {n} min after the start",
+  "@atLeastAfter": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "jumuahRule": "Khutbah {khutbah}, jamaat {jamaats}",
+  "@jumuahRule": {
+    "placeholders": {
+      "khutbah": {
+        "type": "String"
+      },
+      "jamaats": {
+        "type": "String"
+      }
+    }
+  },
+  "jumuahSameAsDhuhr": "Same as Dhuhr",
+  "howMasjidSets": "How the masjid sets it",
+  "kindFixed": "Fixed time",
+  "kindFixedNote": "Same clock time every day",
+  "kindAfter": "After the adhan",
+  "kindAfterNote": "Minutes after the start time",
+  "kindBefore": "Before the end",
+  "kindBeforeNote": "Minutes before the prayer ends (sunrise for Fajr)",
+  "kindWeekly": "Weekly",
+  "kindWeeklyNote": "One time per week, from that week’s latest start",
+  "kindNone": "No jamaat",
+  "kindNoneNote": "No heads-up or auto-silent for this prayer",
+  "timeLabel": "Time",
+  "minutesLabel": "Minutes",
+  "roundResult": "Round the result",
+  "roundOff": "Off",
+  "roundDown": "Down",
+  "roundNearest": "Nearest",
+  "roundUp": "Up",
+  "limits": "Limits",
+  "neverBefore": "Never before",
+  "neverAfter": "Never after",
+  "minAfterAdhan": "At least this long after the adhan",
+  "minAfterAdhanNote": "{n} min, time for the sunnah prayers",
+  "@minAfterAdhanNote": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "next14Days": "Next 14 days",
+  "changesTag": "Changes",
+  "saveRule": "Save {prayer} rule",
+  "@saveRule": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
+  "jamaatRuleTitle": "{prayer} jamaat",
+  "@jamaatRuleTitle": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
+  "khutbah": "Khutbah",
+  "jamaatN": "Jamaat {n}",
+  "@jamaatN": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "addJamaat": "Add a jamaat",
+  "removeLabel": "Remove",
+  "jumuahHasOwn": "Jumu’ah has its own times",
+  "setTime": "Set",
+  "locations": "Locations",
+  "currentPlace": "Current place",
+  "coordsZone": "{lat}, {lon}, {zone}",
+  "@coordsZone": {
+    "placeholders": {
+      "lat": {
+        "type": "String"
+      },
+      "lon": {
+        "type": "String"
+      },
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "updateAutomatically": "Update automatically",
+  "updateAutomaticallyNote": "Checks your location when the app opens and moves the times if you travel",
+  "saved": "Saved",
+  "addPlace": "Add a place",
+  "searchCity": "Search a city",
+  "searchHint": "City or country",
+  "useCurrentLocation": "Use my current location",
+  "enterCoordinates": "Enter coordinates",
+  "cities": "Cities",
+  "latitude": "Latitude",
+  "longitude": "Longitude",
+  "placeName": "Name",
+  "useThese": "Use these",
+  "locating": "Finding where you are…",
+  "locationDenied": "Location is off for this app. Search a city instead, or allow location in Android settings.",
+  "locationUnavailable": "Could not find your location. Search a city instead.",
+  "noCities": "No city found. Try another spelling, or enter coordinates.",
+  "myLocation": "My location",
+  "removePlace": "Remove {place}",
+  "@removePlace": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "movedTo": "Times now for {place}",
+  "@movedTo": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "hijriDate": "Hijri date",
+  "hijriToday": "Today, {date}",
+  "@hijriToday": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "follow": "Follow",
+  "srcPakistan": "Pakistan, Ruet-e-Hilal Committee",
+  "srcPakistanNote": "The date in Pakistani newspapers, announced after the moon sighting on the evening of the 29th. Until then the app shows the expected date.",
+  "srcCalculated": "Calculated",
+  "srcCalculatedNote": "The tabular calendar: known years ahead, good for planning; often a day ahead of sighting.",
+  "adjustByHand": "Adjust by hand",
+  "adjustByHandNote": "If your masjid or local committee differs",
+  "adjustDays": "{n} days",
+  "@adjustDays": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "newDateAtMaghrib": "New date at Maghrib",
+  "newDateAtMaghribNote": "The Hijri day begins at sunset",
+  "moreSettings": "Settings",
+  "groupPrayerTimes": "Prayer times",
+  "groupAlerts": "Alerts",
+  "groupLook": "Look and language",
+  "groupAbout": "About",
+  "atJamaat": "At jamaat",
+  "masjidTimetable": "Masjid rules",
+  "setUpAgain": "Set up again",
+  "sunAndMoonRow": "Sun and moon",
+  "youFace": "You face",
+  "turnLeft": "Turn left",
+  "turnRight": "Turn right",
+  "facingQibla": "Facing the Qibla",
+  "qiblaFrom": "Qibla {deg}° from true north, {dir}",
+  "@qiblaFrom": {
+    "placeholders": {
+      "deg": {
+        "type": "String"
+      },
+      "dir": {
+        "type": "String"
+      }
+    }
+  },
+  "kmToKaaba": "{city}, {km} km to the Kaaba",
+  "@kmToKaaba": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      },
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "accuracyGood": "Accuracy good. Hold the phone flat; keep it away from metal.",
+  "accuracyLow": "Accuracy low. Move the phone in a figure 8 a few times.",
+  "holdFlat": "Hold the phone flat.",
+  "noCompass": "This phone has no compass. Face {deg}° from north: use the sun or a paper compass.",
+  "@noCompass": {
+    "placeholders": {
+      "deg": {
+        "type": "String"
+      }
+    }
+  },
+  "dirN": "north",
+  "dirNE": "north-east",
+  "dirE": "east",
+  "dirSE": "south-east",
+  "dirS": "south",
+  "dirSW": "south-west",
+  "dirW": "west",
+  "dirNW": "north-west",
+  "skyTitle": "{place}, {day}",
+  "@skyTitle": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "sunLabel": "Sun",
+  "sunUp": "{deg}° above the horizon",
+  "@sunUp": {
+    "placeholders": {
+      "deg": {
+        "type": "String"
+      }
+    }
+  },
+  "sunDown": "{deg}° below the horizon",
+  "@sunDown": {
+    "placeholders": {
+      "deg": {
+        "type": "String"
+      }
+    }
+  },
+  "shadowLabel": "A person’s shadow",
+  "shadowTimes": "{x} times their height",
+  "@shadowTimes": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "shadowNone": "No shadow: the sun is down",
+  "moonLabel": "Moon",
+  "moonPhaseLine": "{phase}, {pct}% lit",
+  "@moonPhaseLine": {
+    "placeholders": {
+      "phase": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "phaseNew": "New moon",
+  "phaseWaxingCrescent": "Waxing crescent",
+  "phaseFirstQuarter": "First quarter",
+  "phaseWaxingGibbous": "Waxing gibbous",
+  "phaseFull": "Full moon",
+  "phaseWaningGibbous": "Waning gibbous",
+  "phaseLastQuarter": "Last quarter",
+  "phaseWaningCrescent": "Waning crescent",
+  "nextNewMoon": "New moon {when}, about {time}",
+  "@nextNewMoon": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "daylight": "Daylight",
+  "daylightLine": "Sunrise {rise}, sunset {set}: {length} of daylight",
+  "@daylightLine": {
+    "placeholders": {
+      "rise": {
+        "type": "String"
+      },
+      "set": {
+        "type": "String"
+      },
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "daylightChange": "{diff} shorter than a week ago",
+  "@daylightChange": {
+    "placeholders": {
+      "diff": {
+        "type": "String"
+      }
+    }
+  },
+  "daylightLonger": "{diff} longer than a week ago",
+  "@daylightLonger": {
+    "placeholders": {
+      "diff": {
+        "type": "String"
+      }
+    }
+  },
+  "appName": "Prayer times",
+  "welcomeLine": "Prayer times with your masjid’s jamaat, a silent phone at the right moment, and a record of every prayer.",
+  "languageLabel": "Language",
+  "next": "Next",
+  "back": "Back",
+  "finish": "Finish",
+  "skip": "Skip",
+  "stepOf": "Step {n} of {total}",
+  "@stepOf": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "whereDoYouPray": "Where do you pray?",
+  "whereNote": "Times are worked out for this place. You can add more later.",
+  "useMyLocationNote": "Keeps up when you travel",
+  "searchCityNote": "Karachi, Lahore, London…",
+  "chosenPlace": "Times for {place}",
+  "@chosenPlace": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "whichSchool": "Which school do you follow?",
+  "whichSchoolNote": "It sets when Asr starts, how long Maghrib lasts and each prayer’s best time. You can change single rules later.",
+  "asrAt": "Asr {time}",
+  "@asrAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "notSureSchool": "Not sure? Most masjids in Pakistan follow Hanafi. Ask your imam, or match your masjid’s Asr time.",
+  "whenIsJamaat": "When is jamaat at your masjid?",
+  "whenIsJamaatNote": "Alerts, reminders and the silent phone all follow jamaat. Fine-tune each prayer later.",
+  "presetCommon": "Use a common pattern for now",
+  "presetCommonNote": "Fajr 60 min before sunrise, Dhuhr 1:30, Asr 15 min after, Maghrib 5 min after, Isha weekly. Change any later",
+  "presetSelf": "Set each prayer myself",
+  "presetSelfNote": "Fixed times, minutes after the adhan, or weekly. Opens Jamaat times after setup",
+  "presetHome": "I pray at home",
+  "presetHomeNote": "No jamaat; alerts at the start time",
+  "letAlertsArrive": "Let alerts arrive on time",
+  "letAlertsNote": "Each one is asked for separately. Skip any you don’t need.",
+  "whyNotifications": "For prayer, jamaat and ending alerts",
+  "whyExact": "So alerts fire to the minute",
+  "whyBattery": "Stops Android pausing the app",
+  "whyDnd": "Only for auto-silent at jamaat"
 }

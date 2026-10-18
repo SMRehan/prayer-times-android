@@ -11,6 +11,24 @@ class ClockTime {
   final int minute;
 
   int get minutes => hour * 60 + minute;
+
+  /// `13:30`
+  String get hm => '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
+
+  static ClockTime? parse(Object? raw) {
+    if (raw is! String) return null;
+    final m = RegExp(r'^(\d{1,2}):(\d{2})$').firstMatch(raw);
+    if (m == null) return null;
+    final h = int.parse(m[1]!), mi = int.parse(m[2]!);
+    if (h > 23 || mi > 59) return null;
+    return ClockTime(h, mi);
+  }
+
+  @override
+  bool operator ==(Object other) => other is ClockTime && other.minutes == minutes;
+
+  @override
+  int get hashCode => minutes;
 }
 
 /// The base rule for a prayer's jamaat (docs/research/jamaat-times.md).
@@ -86,6 +104,44 @@ class JamaatRule {
   /// Never less than this many minutes after the adhan. Protects the adhan
   /// and sunnah when a rule lands too close to the start.
   final int minAfterStart;
+
+  Map<String, Object?> toJson() => {
+        'base': switch (base) {
+          FixedTime(:final time) => {'kind': 'fixed', 'time': time.hm},
+          AfterStart(:final minutes) => {'kind': 'afterStart', 'minutes': minutes},
+          BeforeEnd(:final minutes) => {'kind': 'beforeEnd', 'minutes': minutes},
+          Weekly(:final minutes, :final weekStartsOn) => {'kind': 'weekly', 'minutes': minutes, 'weekStartsOn': weekStartsOn},
+        },
+        'round': rounding.step,
+        'roundMode': rounding.mode.name,
+        'notBefore': notBefore?.hm,
+        'notAfter': notAfter?.hm,
+        'minAfterStart': minAfterStart,
+      };
+
+  static JamaatRule? fromJson(Object? raw) {
+    if (raw is! Map) return null;
+    final b = raw['base'];
+    if (b is! Map) return null;
+    int n(Object? v, int d) => v is num ? v.toInt() : d;
+    final JamaatBase? base = switch (b['kind']) {
+      'fixed' => ClockTime.parse(b['time']) == null ? null : FixedTime(ClockTime.parse(b['time'])!),
+      'afterStart' => AfterStart(n(b['minutes'], 10).clamp(0, 180)),
+      'beforeEnd' => BeforeEnd(n(b['minutes'], 30).clamp(0, 180)),
+      'weekly' => Weekly(n(b['minutes'], 10).clamp(0, 180), weekStartsOn: n(b['weekStartsOn'], DateTime.saturday).clamp(1, 7)),
+      _ => null,
+    };
+    if (base == null) return null;
+    final step = n(raw['round'], 0);
+    return JamaatRule(
+      base,
+      rounding: Rounding(const [0, 5, 10, 15].contains(step) ? step : 0,
+          RoundingMode.values.where((m) => m.name == raw['roundMode']).firstOrNull ?? RoundingMode.nearest),
+      notBefore: ClockTime.parse(raw['notBefore']),
+      notAfter: ClockTime.parse(raw['notAfter']),
+      minAfterStart: n(raw['minAfterStart'], 0).clamp(0, 60),
+    );
+  }
 }
 
 /// Jumu'ah: the khutbah and up to three jamaats.
@@ -98,7 +154,10 @@ class JumuahRule {
 
 /// A masjid's rules for all five prayers plus Jumu'ah.
 class JamaatSchedule {
-  const JamaatSchedule({required this.rules, this.jumuah});
+  const JamaatSchedule({required this.rules, this.jumuah, this.masjid});
+
+  /// The masjid's name, as the user typed it.
+  final String? masjid;
 
   /// The demo masjid on the Jamaat board.
   static const demo = JamaatSchedule(
@@ -114,6 +173,48 @@ class JamaatSchedule {
 
   final Map<Prayer, JamaatRule> rules;
   final JumuahRule? jumuah;
+
+  JamaatSchedule withRule(Prayer p, JamaatRule? rule) {
+    final next = {...rules};
+    if (rule == null) {
+      next.remove(p);
+    } else {
+      next[p] = rule;
+    }
+    return JamaatSchedule(rules: next, jumuah: jumuah, masjid: masjid);
+  }
+
+  JamaatSchedule withMasjid(String? name) => JamaatSchedule(rules: rules, jumuah: jumuah, masjid: name);
+
+  JamaatSchedule withJumuah(JumuahRule? j) => JamaatSchedule(rules: rules, jumuah: j, masjid: masjid);
+
+  Map<String, Object?> toJson() => {
+        'masjid': masjid,
+        'rules': {for (final e in rules.entries) e.key.name: e.value.toJson()},
+        'jumuah': jumuah == null
+            ? null
+            : {'khutbah': jumuah!.khutbah.hm, 'jamaats': [for (final j in jumuah!.jamaats) j.hm]},
+      };
+
+  static JamaatSchedule fromJson(Object? raw, [JamaatSchedule fallback = demo]) {
+    if (raw is! Map) return fallback;
+    final rules = <Prayer, JamaatRule>{};
+    final r = raw['rules'];
+    if (r is Map) {
+      for (final p in Prayer.values) {
+        final rule = JamaatRule.fromJson(r[p.name]);
+        if (rule != null) rules[p] = rule;
+      }
+    }
+    JumuahRule? jumuah;
+    final j = raw['jumuah'];
+    if (j is Map) {
+      final k = ClockTime.parse(j['khutbah']);
+      final js = [for (final x in (j['jamaats'] as List? ?? const [])) ClockTime.parse(x)].whereType<ClockTime>().toList();
+      if (k != null && js.isNotEmpty) jumuah = JumuahRule(khutbah: k, jamaats: js.take(3).toList());
+    }
+    return JamaatSchedule(rules: rules, jumuah: jumuah, masjid: raw['masjid'] as String?);
+  }
 }
 
 /// Works out jamaat times from a [JamaatSchedule].

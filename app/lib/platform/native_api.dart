@@ -1,0 +1,112 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
+
+/// Permission and alert health, for Alerts not arriving? (Reliability board).
+class NativeStatus {
+  const NativeStatus({
+    this.sdk = 0,
+    this.notifications = true,
+    this.exactAlarms = true,
+    this.battery = true,
+    this.fullScreen = true,
+    this.dnd = false,
+    this.nextAlert,
+    this.planEnds,
+    this.available = false,
+  });
+
+  final int sdk;
+  final bool notifications;
+  final bool exactAlarms;
+
+  /// Battery: "Unrestricted" (not optimised).
+  final bool battery;
+  final bool fullScreen;
+
+  /// Do Not Disturb access, needed for auto-silent.
+  final bool dnd;
+  final DateTime? nextAlert;
+  final DateTime? planEnds;
+
+  /// False off Android (tests, iOS until its extras land).
+  final bool available;
+
+  factory NativeStatus.fromMap(Map<Object?, Object?> m) {
+    DateTime? t(Object? v) => v is int ? DateTime.fromMillisecondsSinceEpoch(v) : null;
+    return NativeStatus(
+      sdk: m['sdk'] as int? ?? 0,
+      notifications: m['notifications'] as bool? ?? false,
+      exactAlarms: m['exactAlarms'] as bool? ?? false,
+      battery: m['battery'] as bool? ?? false,
+      fullScreen: m['fullScreen'] as bool? ?? false,
+      dnd: m['dnd'] as bool? ?? false,
+      nextAlert: t(m['nextAlert']),
+      planEnds: t(m['planEnds']),
+      available: true,
+    );
+  }
+}
+
+/// The `app.prayertimes/native` channel (NativeBridge.kt). Every call is a
+/// no-op where the native side isn't there.
+class NativeApi {
+  NativeApi([MethodChannel? channel]) : _ch = channel ?? const MethodChannel('app.prayertimes/native');
+
+  final MethodChannel _ch;
+
+  Future<T?> _call<T>(String method, [Object? args]) async {
+    try {
+      return await _ch.invokeMethod<T>(method, args);
+    } on MissingPluginException {
+      return null;
+    }
+  }
+
+  /// Native calls into Dart: `background` (work queued), `openRoute`.
+  void listen(Future<void> Function(String method, Object? args) handler) {
+    _ch.setMethodCallHandler((call) => handler(call.method, call.arguments));
+  }
+
+  Future<void> setPlan(Map<String, Object?> plan) => _call('setPlan', jsonEncode(plan));
+
+  Future<List<Map<String, Object?>>> takeQueue() async {
+    final raw = await _call<String>('takeQueue');
+    if (raw == null) return const [];
+    return [for (final e in jsonDecode(raw) as List) (e as Map).cast<String, Object?>()];
+  }
+
+  Future<void> backgroundDone() => _call('backgroundDone');
+
+  Future<NativeStatus> status() async {
+    final m = await _call<Map<Object?, Object?>>('status');
+    return m == null ? const NativeStatus() : NativeStatus.fromMap(m);
+  }
+
+  /// `notifications`, `exactAlarms`, `battery`, `fullScreen`, `dnd`.
+  Future<void> openSettings(String kind) => _call('openSettings', kind);
+
+  Future<void> requestNotifications() => _call('requestNotifications');
+
+  Future<void> testAlert(Map<String, Object?> event) => _call('testAlert', jsonEncode(event));
+
+  Future<void> fireNow(Map<String, Object?> event) => _call('fireNow', jsonEncode(event));
+
+  Future<void> stopAdhan() => _call('stopAdhan');
+
+  /// Lets the user pick an audio file; returns its uri and name.
+  Future<({String uri, String name})?> pickSound() async {
+    final m = await _call<Map<Object?, Object?>>('pickSound');
+    if (m == null) return null;
+    return (uri: m['uri'] as String, name: m['name'] as String);
+  }
+
+  Future<String?> launchRoute() => _call<String>('launchRoute');
+
+  /// One location fix with the device's zone and, when the geocoder knows
+  /// it, the city. `error` is `permission` or `unavailable` on failure.
+  Future<Map<String, Object?>?> currentLocation() async =>
+      (await _call<Map<Object?, Object?>>('currentLocation'))?.cast<String, Object?>();
+
+  Future<String?> timeZone() => _call<String>('timeZone');
+}

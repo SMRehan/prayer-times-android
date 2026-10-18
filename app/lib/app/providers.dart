@@ -5,6 +5,7 @@ import 'package:timezone/timezone.dart' as tz;
 
 import '../core/clock.dart';
 import '../core/engine/day_times.dart';
+import '../core/engine/hijri.dart';
 import '../core/engine/jamaat.dart';
 import '../core/engine/rules.dart';
 import '../data/db/app_db.dart';
@@ -52,14 +53,18 @@ final nowProvider = StreamProvider<DateTime>((ref) {
   return controller.stream;
 });
 
-/// The place times are shown for. Karachi until Locations (milestone 5).
-final placeProvider = Provider<Place>((ref) => Place.karachi);
+/// The Hijri calendar the user follows.
+final hijriProvider = Provider<HijriCalendar>((ref) {
+  final s = ref.watch(currentSettingsProvider);
+  return s.hijri;
+});
 
-final rulesProvider = Provider<PrayerRules>(
-  (ref) => PrayerRules.forSchool(ref.watch(currentSettingsProvider.select((s) => s.school))),
-);
+/// The place times are shown for (Locations).
+final placeProvider = Provider<Place>((ref) => ref.watch(currentSettingsProvider.select((s) => s.place)));
 
-final jamaatScheduleProvider = Provider<JamaatSchedule>((ref) => JamaatSchedule.demo);
+final rulesProvider = Provider<PrayerRules>((ref) => ref.watch(currentSettingsProvider).rules);
+
+final jamaatScheduleProvider = Provider<JamaatSchedule>((ref) => ref.watch(currentSettingsProvider.select((s) => s.jamaat)));
 
 /// Engine output per date, cached while the rules and place stay the same.
 final dayTimesProvider = Provider.family<DayTimes, CivilDate>((ref, date) {
@@ -73,7 +78,7 @@ final jamaatResolverProvider = Provider<JamaatResolver>((ref) {
 /// Today's civil date in the place's zone.
 final todayDateProvider = Provider<CivilDate>((ref) {
   final now = ref.watch(nowProvider).value ?? ref.watch(clockProvider).now();
-  final zone = tz.getLocation(ref.watch(placeProvider).timeZone);
+  final zone = ref.watch(placeProvider).location;
   return CivilDate.of(tz.TZDateTime.from(now, zone));
 });
 
@@ -110,5 +115,9 @@ final todayModelProvider = Provider<TodayModel>((ref) {
     yesterdayMarks: ref.watch(marksForDayProvider(date.addDays(-1))).value ?? const {},
     now: now,
     today: today,
+    silentSettings: ref.watch(currentSettingsProvider.select((s) => s.silent)),
+    autoSilentOn: ref.watch(currentSettingsProvider.select((s) => s.autoSilentOn)),
+    hijri: ref.watch(hijriProvider),
+    hijriAtMaghrib: ref.watch(currentSettingsProvider.select((s) => s.hijriAtMaghrib)),
   );
 });

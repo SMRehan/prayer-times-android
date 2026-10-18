@@ -912,6 +912,1950 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Auto-silent'**
   String get channelSilent;
+
+  /// No description provided for @notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notifications;
+
+  /// No description provided for @autoSilent.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-silent'**
+  String get autoSilent;
+
+  /// No description provided for @adhanAndAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Adhan and alerts'**
+  String get adhanAndAlerts;
+
+  /// No description provided for @adhanAndAlertsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'At each prayer\'s start, and before jamaat'**
+  String get adhanAndAlertsNote;
+
+  /// No description provided for @eachPrayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Each prayer'**
+  String get eachPrayer;
+
+  /// No description provided for @typeAdhan.
+  ///
+  /// In en, this message translates to:
+  /// **'Adhan'**
+  String get typeAdhan;
+
+  /// No description provided for @typeBeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Beep'**
+  String get typeBeep;
+
+  /// No description provided for @typeVibrate.
+  ///
+  /// In en, this message translates to:
+  /// **'Vibrate'**
+  String get typeVibrate;
+
+  /// No description provided for @typeSilent.
+  ///
+  /// In en, this message translates to:
+  /// **'Silent'**
+  String get typeSilent;
+
+  /// No description provided for @phoneAlarmSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone alarm sound'**
+  String get phoneAlarmSound;
+
+  /// No description provided for @headsUpBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Heads-up {n} min before jamaat'**
+  String headsUpBefore(String n);
+
+  /// No description provided for @headsUpBeforeKhutbah.
+  ///
+  /// In en, this message translates to:
+  /// **'Heads-up {n} min before khutbah'**
+  String headsUpBeforeKhutbah(String n);
+
+  /// No description provided for @headsUpNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No heads-up'**
+  String get headsUpNone;
+
+  /// No description provided for @playAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Play the adhan and alerts as'**
+  String get playAs;
+
+  /// No description provided for @streamAlarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarm'**
+  String get streamAlarm;
+
+  /// No description provided for @streamAlarmVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarm volume'**
+  String get streamAlarmVolume;
+
+  /// No description provided for @streamAlarmNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Sounds even when the phone is on silent or vibrate, like an alarm clock. Swipe or turn the phone over to stop.'**
+  String get streamAlarmNote;
+
+  /// No description provided for @streamNotification.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification'**
+  String get streamNotification;
+
+  /// No description provided for @streamNotificationVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification volume'**
+  String get streamNotificationVolume;
+
+  /// No description provided for @streamNotificationNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Follows your ringer: quiet when the phone is on silent or vibrate, like a message.'**
+  String get streamNotificationNote;
+
+  /// No description provided for @streamMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Music'**
+  String get streamMedia;
+
+  /// No description provided for @streamMediaVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Media volume'**
+  String get streamMediaVolume;
+
+  /// No description provided for @streamMediaNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Plays like music: through headphones, Bluetooth or the car, and pauses what you are listening to.'**
+  String get streamMediaNote;
+
+  /// No description provided for @fajrAsAlarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Fajr always as an alarm'**
+  String get fajrAsAlarm;
+
+  /// No description provided for @fajrAsAlarmNote.
+  ///
+  /// In en, this message translates to:
+  /// **'So it can wake you whatever you pick above'**
+  String get fajrAsAlarmNote;
+
+  /// No description provided for @fullScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Full-screen at prayer time'**
+  String get fullScreen;
+
+  /// No description provided for @fullScreenNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Over the lock screen, like an alarm'**
+  String get fullScreenNote;
+
+  /// No description provided for @endingSoonToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ending soon'**
+  String get endingSoonToggle;
+
+  /// No description provided for @endingSoonNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Before a prayer counts as late, if not marked'**
+  String get endingSoonNote;
+
+  /// No description provided for @flipToStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn over to stop the adhan'**
+  String get flipToStop;
+
+  /// No description provided for @flipToStopNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Place the phone face down'**
+  String get flipToStopNote;
+
+  /// No description provided for @keepNotification.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep prayer notification'**
+  String get keepNotification;
+
+  /// No description provided for @keepNotificationNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Next prayer stays in the status bar'**
+  String get keepNotificationNote;
+
+  /// No description provided for @didYouPrayToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Did you pray?'**
+  String get didYouPrayToggle;
+
+  /// No description provided for @didYouPrayNote.
+  ///
+  /// In en, this message translates to:
+  /// **'After the silent window, if not marked'**
+  String get didYouPrayNote;
+
+  /// No description provided for @soundFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound for {prayer}'**
+  String soundFor(String prayer);
+
+  /// No description provided for @sound.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound'**
+  String get sound;
+
+  /// No description provided for @chooseSoundFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a sound file'**
+  String get chooseSoundFile;
+
+  /// No description provided for @useAlarmSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the phone\'s alarm sound'**
+  String get useAlarmSound;
+
+  /// No description provided for @headsUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Heads-up'**
+  String get headsUp;
+
+  /// No description provided for @beforeJamaat.
+  ///
+  /// In en, this message translates to:
+  /// **'Before jamaat'**
+  String get beforeJamaat;
+
+  /// No description provided for @beforeKhutbah.
+  ///
+  /// In en, this message translates to:
+  /// **'Before khutbah'**
+  String get beforeKhutbah;
+
+  /// No description provided for @offLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get offLabel;
+
+  /// No description provided for @minutesShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} min'**
+  String minutesShort(String n);
+
+  /// No description provided for @playTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Play a test now'**
+  String get playTest;
+
+  /// No description provided for @decrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Less'**
+  String get decrease;
+
+  /// No description provided for @increase.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get increase;
+
+  /// No description provided for @silenceForJamaat.
+  ///
+  /// In en, this message translates to:
+  /// **'Silence for jamaat'**
+  String get silenceForJamaat;
+
+  /// No description provided for @silenceForJamaatNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Timed from each jamaat, not the prayer start'**
+  String get silenceForJamaatNote;
+
+  /// No description provided for @todayHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get todayHeading;
+
+  /// No description provided for @silentDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get silentDone;
+
+  /// No description provided for @silentLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get silentLater;
+
+  /// No description provided for @silentNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get silentNow;
+
+  /// No description provided for @silentInMin.
+  ///
+  /// In en, this message translates to:
+  /// **'In {duration}'**
+  String silentInMin(String duration);
+
+  /// No description provided for @silentStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get silentStart;
+
+  /// No description provided for @silentStartNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} min before jamaat, never before the adhan'**
+  String silentStartNote(String n);
+
+  /// No description provided for @silentStay.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay silent'**
+  String get silentStay;
+
+  /// No description provided for @silentStayNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} min after jamaat'**
+  String silentStayNote(String n);
+
+  /// No description provided for @silentJumuahBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Jumu\'ah, before khutbah'**
+  String get silentJumuahBefore;
+
+  /// No description provided for @silentJumuahAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Jumu\'ah, after the last jamaat'**
+  String get silentJumuahAfter;
+
+  /// No description provided for @silentMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Mode'**
+  String get silentMode;
+
+  /// No description provided for @modeDnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Do Not Disturb'**
+  String get modeDnd;
+
+  /// No description provided for @modeVibrate.
+  ///
+  /// In en, this message translates to:
+  /// **'Vibrate'**
+  String get modeVibrate;
+
+  /// No description provided for @modeSilent.
+  ///
+  /// In en, this message translates to:
+  /// **'Silent'**
+  String get modeSilent;
+
+  /// No description provided for @dndAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Do Not Disturb access allowed. The adhan and your alarms always sound.'**
+  String get dndAllowed;
+
+  /// No description provided for @dndNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-silent needs Do Not Disturb access.'**
+  String get dndNeeded;
+
+  /// No description provided for @allow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get allow;
+
+  /// No description provided for @allowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed'**
+  String get allowed;
+
+  /// No description provided for @reliability.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts not arriving?'**
+  String get reliability;
+
+  /// No description provided for @permNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get permNotifications;
+
+  /// No description provided for @permExactAlarms.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarms at exact times'**
+  String get permExactAlarms;
+
+  /// No description provided for @permBattery.
+  ///
+  /// In en, this message translates to:
+  /// **'Battery: unrestricted'**
+  String get permBattery;
+
+  /// No description provided for @permFullScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Full-screen alerts'**
+  String get permFullScreen;
+
+  /// No description provided for @permDnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Do Not Disturb access'**
+  String get permDnd;
+
+  /// No description provided for @nextAlertAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Next alert {time}'**
+  String nextAlertAt(String time);
+
+  /// No description provided for @noAlertsPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'No alerts planned'**
+  String get noAlertsPlanned;
+
+  /// No description provided for @timing.
+  ///
+  /// In en, this message translates to:
+  /// **'Timing'**
+  String get timing;
+
+  /// No description provided for @howDidYouPray.
+  ///
+  /// In en, this message translates to:
+  /// **'How did you pray {prayer}?'**
+  String howDidYouPray(String prayer);
+
+  /// No description provided for @markSheetWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}, {start} to {end}'**
+  String markSheetWhen(String day, String start, String end);
+
+  /// No description provided for @removeMark.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove mark'**
+  String get removeMark;
+
+  /// No description provided for @markedMadeUp.
+  ///
+  /// In en, this message translates to:
+  /// **'{prayer} marked made up (qaza)'**
+  String markedMadeUp(String prayer);
+
+  /// No description provided for @markedMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'{prayer} marked missed'**
+  String markedMissed(String prayer);
+
+  /// No description provided for @markedRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{prayer} mark removed'**
+  String markedRemoved(String prayer);
+
+  /// No description provided for @choiceJamaatNote.
+  ///
+  /// In en, this message translates to:
+  /// **'27 times the reward'**
+  String get choiceJamaatNote;
+
+  /// No description provided for @choiceLateNote.
+  ///
+  /// In en, this message translates to:
+  /// **'After its preferred time, still within its time'**
+  String get choiceLateNote;
+
+  /// No description provided for @choiceMadeUpNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayed after its time ended'**
+  String get choiceMadeUpNote;
+
+  /// No description provided for @choiceMissedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Not prayed yet. Adds it to the make-up list'**
+  String get choiceMissedNote;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @tabWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get tabWeek;
+
+  /// No description provided for @tabMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get tabMonth;
+
+  /// No description provided for @tabYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get tabYear;
+
+  /// No description provided for @rangeTo.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}'**
+  String rangeTo(String from, String to);
+
+  /// No description provided for @weekHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a day for its prayers. On Fridays the second column is Jumu’ah.'**
+  String get weekHint;
+
+  /// No description provided for @dayToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get dayToday;
+
+  /// No description provided for @zeroDayNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing marked as prayed. Mark what you prayed, or add the rest to make up.'**
+  String get zeroDayNote;
+
+  /// No description provided for @addRestToMakeUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the rest to make up'**
+  String get addRestToMakeUp;
+
+  /// No description provided for @openOnToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Open on Today'**
+  String get openOnToday;
+
+  /// No description provided for @yearHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Each square is a day. Darker means more prayers prayed; red is a day with none.'**
+  String get yearHint;
+
+  /// No description provided for @makeUpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'To make up'**
+  String get makeUpTitle;
+
+  /// No description provided for @madeUpAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Made up'**
+  String get madeUpAction;
+
+  /// No description provided for @madeUpRecently.
+  ///
+  /// In en, this message translates to:
+  /// **'Made up recently'**
+  String get madeUpRecently;
+
+  /// No description provided for @makeUpNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A made-up prayer stays in your record as made up, on every device that shares it.'**
+  String get makeUpNote;
+
+  /// No description provided for @makeUpEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to make up.'**
+  String get makeUpEmpty;
+
+  /// No description provided for @prayerOnDay.
+  ///
+  /// In en, this message translates to:
+  /// **'{prayer}, {day}'**
+  String prayerOnDay(String prayer, String day);
+
+  /// No description provided for @notYetMarked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not marked'**
+  String get notYetMarked;
+
+  /// No description provided for @laterToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get laterToday;
+
+  /// No description provided for @owedLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 prayer to make up} other{{count} prayers to make up}}'**
+  String owedLine(int count);
+
+  /// No description provided for @owedOldestFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 prayer} other{{count} prayers}}, oldest first'**
+  String owedOldestFirst(int count);
+
+  /// No description provided for @monthSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{prayed} of {total} prayed, {jamaat} with jamaat'**
+  String monthSummary(int prayed, int total, int jamaat);
+
+  /// No description provided for @schoolSetsEvery.
+  ///
+  /// In en, this message translates to:
+  /// **'School (sets every rule; new users start on Hanafi)'**
+  String get schoolSetsEvery;
+
+  /// No description provided for @schoolNoteHanafi.
+  ///
+  /// In en, this message translates to:
+  /// **'Asr at two shadow lengths; Maghrib until Isha starts'**
+  String get schoolNoteHanafi;
+
+  /// No description provided for @schoolNoteShafii.
+  ///
+  /// In en, this message translates to:
+  /// **'Asr at one shadow length; Maghrib until the red twilight'**
+  String get schoolNoteShafii;
+
+  /// No description provided for @schoolNoteMaliki.
+  ///
+  /// In en, this message translates to:
+  /// **'Asr at one shadow length; a short preferred Maghrib'**
+  String get schoolNoteMaliki;
+
+  /// No description provided for @schoolNoteHanbali.
+  ///
+  /// In en, this message translates to:
+  /// **'Asr at one shadow length; Maghrib until the red twilight'**
+  String get schoolNoteHanbali;
+
+  /// No description provided for @schoolNoteJafari.
+  ///
+  /// In en, this message translates to:
+  /// **'Maghrib when the eastern redness is gone; until Islamic midnight'**
+  String get schoolNoteJafari;
+
+  /// No description provided for @todayWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Today in {city} with {school}'**
+  String todayWith(String city, String school);
+
+  /// No description provided for @lateAfterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Counts as late after'**
+  String get lateAfterLabel;
+
+  /// No description provided for @lateEndOfTime.
+  ///
+  /// In en, this message translates to:
+  /// **'End of the prayer’s time'**
+  String get lateEndOfTime;
+
+  /// No description provided for @lateEndOfPreferred.
+  ///
+  /// In en, this message translates to:
+  /// **'End of its preferred time'**
+  String get lateEndOfPreferred;
+
+  /// No description provided for @lateWarn.
+  ///
+  /// In en, this message translates to:
+  /// **'With this default, Late is never used: a prayer after its time is Made up (qaza).'**
+  String get lateWarn;
+
+  /// No description provided for @methodLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculation method'**
+  String get methodLabel;
+
+  /// No description provided for @methodKarachi.
+  ///
+  /// In en, this message translates to:
+  /// **'University of Islamic Sciences, Karachi (18°, 18°)'**
+  String get methodKarachi;
+
+  /// No description provided for @methodJafari.
+  ///
+  /// In en, this message translates to:
+  /// **'Jafari, Leva Institute, Qom (16°, 14°)'**
+  String get methodJafari;
+
+  /// No description provided for @rulesEachPrayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules for each prayer'**
+  String get rulesEachPrayer;
+
+  /// No description provided for @allOnDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'All on school default'**
+  String get allOnDefault;
+
+  /// No description provided for @nChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} changed'**
+  String nChanged(String n);
+
+  /// No description provided for @rulesIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'School: {school}. Change only what your masjid does differently.'**
+  String rulesIntro(String school);
+
+  /// No description provided for @schoolDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'School default ({value})'**
+  String schoolDefault(String value);
+
+  /// No description provided for @tagSchool.
+  ///
+  /// In en, this message translates to:
+  /// **'School'**
+  String get tagSchool;
+
+  /// No description provided for @tagChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed'**
+  String get tagChanged;
+
+  /// No description provided for @ruleStartsAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts at'**
+  String get ruleStartsAt;
+
+  /// No description provided for @rulePreferredUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferred until'**
+  String get rulePreferredUntil;
+
+  /// No description provided for @ruleEndsAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends at'**
+  String get ruleEndsAt;
+
+  /// No description provided for @rulesPhaseNote.
+  ///
+  /// In en, this message translates to:
+  /// **'After a prayer’s preferred time it is disliked until it ends; Today shows that part in amber. The ending-soon time before it counts as late shows in red.'**
+  String get rulesPhaseNote;
+
+  /// No description provided for @optDawn18.
+  ///
+  /// In en, this message translates to:
+  /// **'Dawn, sun 18° below'**
+  String get optDawn18;
+
+  /// No description provided for @optDawn15.
+  ///
+  /// In en, this message translates to:
+  /// **'Dawn, sun 15° below'**
+  String get optDawn15;
+
+  /// No description provided for @optDawn19_5.
+  ///
+  /// In en, this message translates to:
+  /// **'Dawn, sun 19.5° below'**
+  String get optDawn19_5;
+
+  /// No description provided for @optLightSpreads.
+  ///
+  /// In en, this message translates to:
+  /// **'Light spreads, about 30 min before sunrise'**
+  String get optLightSpreads;
+
+  /// No description provided for @optNoPreferred.
+  ///
+  /// In en, this message translates to:
+  /// **'No preferred end'**
+  String get optNoPreferred;
+
+  /// No description provided for @optTransit.
+  ///
+  /// In en, this message translates to:
+  /// **'Sun passes its highest point'**
+  String get optTransit;
+
+  /// No description provided for @optPlus3.
+  ///
+  /// In en, this message translates to:
+  /// **'3 min after, to be safe'**
+  String get optPlus3;
+
+  /// No description provided for @optPlus5.
+  ///
+  /// In en, this message translates to:
+  /// **'5 min after, to be safe'**
+  String get optPlus5;
+
+  /// No description provided for @optOneShadow.
+  ///
+  /// In en, this message translates to:
+  /// **'One shadow length'**
+  String get optOneShadow;
+
+  /// No description provided for @optTwoShadows.
+  ///
+  /// In en, this message translates to:
+  /// **'Two shadow lengths'**
+  String get optTwoShadows;
+
+  /// No description provided for @optSunYellow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sun turns yellow, about 20 min before sunset'**
+  String get optSunYellow;
+
+  /// No description provided for @optShadowTwice.
+  ///
+  /// In en, this message translates to:
+  /// **'Shadow twice its length'**
+  String get optShadowTwice;
+
+  /// No description provided for @optSunset.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunset'**
+  String get optSunset;
+
+  /// No description provided for @optEasternRedness.
+  ///
+  /// In en, this message translates to:
+  /// **'Eastern redness gone'**
+  String get optEasternRedness;
+
+  /// No description provided for @optIshaStarts.
+  ///
+  /// In en, this message translates to:
+  /// **'Isha starts'**
+  String get optIshaStarts;
+
+  /// No description provided for @optRed15.
+  ///
+  /// In en, this message translates to:
+  /// **'Red twilight gone, 15°'**
+  String get optRed15;
+
+  /// No description provided for @optRed12.
+  ///
+  /// In en, this message translates to:
+  /// **'Red twilight gone, 12° (cautious)'**
+  String get optRed12;
+
+  /// No description provided for @optMidnight.
+  ///
+  /// In en, this message translates to:
+  /// **'Islamic midnight'**
+  String get optMidnight;
+
+  /// No description provided for @optStarsAppear.
+  ///
+  /// In en, this message translates to:
+  /// **'Stars appear, about 35 min after sunset'**
+  String get optStarsAppear;
+
+  /// No description provided for @optShortWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Short window, about 25 min after sunset'**
+  String get optShortWindow;
+
+  /// No description provided for @optFajr.
+  ///
+  /// In en, this message translates to:
+  /// **'Fajr'**
+  String get optFajr;
+
+  /// No description provided for @optFirstThird.
+  ///
+  /// In en, this message translates to:
+  /// **'First third of the night'**
+  String get optFirstThird;
+
+  /// No description provided for @ruleFajrEndsSunrise.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunrise'**
+  String get ruleFajrEndsSunrise;
+
+  /// No description provided for @ruleDhuhrEndsAsr.
+  ///
+  /// In en, this message translates to:
+  /// **'Asr starts (Asr rule below)'**
+  String get ruleDhuhrEndsAsr;
+
+  /// No description provided for @ruleAsrEndsSunset.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunset'**
+  String get ruleAsrEndsSunset;
+
+  /// No description provided for @jamaatTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Jamaat times'**
+  String get jamaatTimes;
+
+  /// No description provided for @masjidName.
+  ///
+  /// In en, this message translates to:
+  /// **'Masjid name'**
+  String get masjidName;
+
+  /// No description provided for @masjidNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example Masjid Tooba'**
+  String get masjidNameHint;
+
+  /// No description provided for @jamaatIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Times come from these rules. The jamaat heads-up and auto-silent move when a time changes.'**
+  String get jamaatIntro;
+
+  /// No description provided for @noJamaat.
+  ///
+  /// In en, this message translates to:
+  /// **'No jamaat time'**
+  String get noJamaat;
+
+  /// No description provided for @ruleFixedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed at {time}'**
+  String ruleFixedAt(String time);
+
+  /// No description provided for @ruleAfterStart.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} min after the start'**
+  String ruleAfterStart(String n);
+
+  /// No description provided for @ruleBeforeEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} min before the end'**
+  String ruleBeforeEnd(String n);
+
+  /// No description provided for @ruleBeforeSunrise.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} min before sunrise'**
+  String ruleBeforeSunrise(String n);
+
+  /// No description provided for @ruleWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly: latest start that week + {n} min'**
+  String ruleWeekly(String n);
+
+  /// No description provided for @roundedDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Rounded down to {n}'**
+  String roundedDown(String n);
+
+  /// No description provided for @roundedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Rounded up to {n}'**
+  String roundedUp(String n);
+
+  /// No description provided for @roundedNearest.
+  ///
+  /// In en, this message translates to:
+  /// **'Rounded to {n}'**
+  String roundedNearest(String n);
+
+  /// No description provided for @noRounding.
+  ///
+  /// In en, this message translates to:
+  /// **'No rounding'**
+  String get noRounding;
+
+  /// No description provided for @atLeastAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'at least {n} min after the start'**
+  String atLeastAfter(String n);
+
+  /// No description provided for @jumuahRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Khutbah {khutbah}, jamaat {jamaats}'**
+  String jumuahRule(String khutbah, String jamaats);
+
+  /// No description provided for @jumuahSameAsDhuhr.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as Dhuhr'**
+  String get jumuahSameAsDhuhr;
+
+  /// No description provided for @howMasjidSets.
+  ///
+  /// In en, this message translates to:
+  /// **'How the masjid sets it'**
+  String get howMasjidSets;
+
+  /// No description provided for @kindFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed time'**
+  String get kindFixed;
+
+  /// No description provided for @kindFixedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Same clock time every day'**
+  String get kindFixedNote;
+
+  /// No description provided for @kindAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'After the adhan'**
+  String get kindAfter;
+
+  /// No description provided for @kindAfterNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes after the start time'**
+  String get kindAfterNote;
+
+  /// No description provided for @kindBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Before the end'**
+  String get kindBefore;
+
+  /// No description provided for @kindBeforeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes before the prayer ends (sunrise for Fajr)'**
+  String get kindBeforeNote;
+
+  /// No description provided for @kindWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get kindWeekly;
+
+  /// No description provided for @kindWeeklyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'One time per week, from that week’s latest start'**
+  String get kindWeeklyNote;
+
+  /// No description provided for @kindNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No jamaat'**
+  String get kindNone;
+
+  /// No description provided for @kindNoneNote.
+  ///
+  /// In en, this message translates to:
+  /// **'No heads-up or auto-silent for this prayer'**
+  String get kindNoneNote;
+
+  /// No description provided for @timeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get timeLabel;
+
+  /// No description provided for @minutesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes'**
+  String get minutesLabel;
+
+  /// No description provided for @roundResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Round the result'**
+  String get roundResult;
+
+  /// No description provided for @roundOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get roundOff;
+
+  /// No description provided for @roundDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Down'**
+  String get roundDown;
+
+  /// No description provided for @roundNearest.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearest'**
+  String get roundNearest;
+
+  /// No description provided for @roundUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Up'**
+  String get roundUp;
+
+  /// No description provided for @limits.
+  ///
+  /// In en, this message translates to:
+  /// **'Limits'**
+  String get limits;
+
+  /// No description provided for @neverBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Never before'**
+  String get neverBefore;
+
+  /// No description provided for @neverAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Never after'**
+  String get neverAfter;
+
+  /// No description provided for @minAfterAdhan.
+  ///
+  /// In en, this message translates to:
+  /// **'At least this long after the adhan'**
+  String get minAfterAdhan;
+
+  /// No description provided for @minAfterAdhanNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} min, time for the sunnah prayers'**
+  String minAfterAdhanNote(String n);
+
+  /// No description provided for @next14Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Next 14 days'**
+  String get next14Days;
+
+  /// No description provided for @changesTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes'**
+  String get changesTag;
+
+  /// No description provided for @saveRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Save {prayer} rule'**
+  String saveRule(String prayer);
+
+  /// No description provided for @jamaatRuleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{prayer} jamaat'**
+  String jamaatRuleTitle(String prayer);
+
+  /// No description provided for @khutbah.
+  ///
+  /// In en, this message translates to:
+  /// **'Khutbah'**
+  String get khutbah;
+
+  /// No description provided for @jamaatN.
+  ///
+  /// In en, this message translates to:
+  /// **'Jamaat {n}'**
+  String jamaatN(String n);
+
+  /// No description provided for @addJamaat.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a jamaat'**
+  String get addJamaat;
+
+  /// No description provided for @removeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get removeLabel;
+
+  /// No description provided for @jumuahHasOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'Jumu’ah has its own times'**
+  String get jumuahHasOwn;
+
+  /// No description provided for @setTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Set'**
+  String get setTime;
+
+  /// No description provided for @locations.
+  ///
+  /// In en, this message translates to:
+  /// **'Locations'**
+  String get locations;
+
+  /// No description provided for @currentPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Current place'**
+  String get currentPlace;
+
+  /// No description provided for @coordsZone.
+  ///
+  /// In en, this message translates to:
+  /// **'{lat}, {lon}, {zone}'**
+  String coordsZone(String lat, String lon, String zone);
+
+  /// No description provided for @updateAutomatically.
+  ///
+  /// In en, this message translates to:
+  /// **'Update automatically'**
+  String get updateAutomatically;
+
+  /// No description provided for @updateAutomaticallyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Checks your location when the app opens and moves the times if you travel'**
+  String get updateAutomaticallyNote;
+
+  /// No description provided for @saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get saved;
+
+  /// No description provided for @addPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a place'**
+  String get addPlace;
+
+  /// No description provided for @searchCity.
+  ///
+  /// In en, this message translates to:
+  /// **'Search a city'**
+  String get searchCity;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'City or country'**
+  String get searchHint;
+
+  /// No description provided for @useCurrentLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my current location'**
+  String get useCurrentLocation;
+
+  /// No description provided for @enterCoordinates.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter coordinates'**
+  String get enterCoordinates;
+
+  /// No description provided for @cities.
+  ///
+  /// In en, this message translates to:
+  /// **'Cities'**
+  String get cities;
+
+  /// No description provided for @latitude.
+  ///
+  /// In en, this message translates to:
+  /// **'Latitude'**
+  String get latitude;
+
+  /// No description provided for @longitude.
+  ///
+  /// In en, this message translates to:
+  /// **'Longitude'**
+  String get longitude;
+
+  /// No description provided for @placeName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get placeName;
+
+  /// No description provided for @useThese.
+  ///
+  /// In en, this message translates to:
+  /// **'Use these'**
+  String get useThese;
+
+  /// No description provided for @locating.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding where you are…'**
+  String get locating;
+
+  /// No description provided for @locationDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is off for this app. Search a city instead, or allow location in Android settings.'**
+  String get locationDenied;
+
+  /// No description provided for @locationUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not find your location. Search a city instead.'**
+  String get locationUnavailable;
+
+  /// No description provided for @noCities.
+  ///
+  /// In en, this message translates to:
+  /// **'No city found. Try another spelling, or enter coordinates.'**
+  String get noCities;
+
+  /// No description provided for @myLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'My location'**
+  String get myLocation;
+
+  /// No description provided for @removePlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {place}'**
+  String removePlace(String place);
+
+  /// No description provided for @movedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Times now for {place}'**
+  String movedTo(String place);
+
+  /// No description provided for @hijriDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Hijri date'**
+  String get hijriDate;
+
+  /// No description provided for @hijriToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today, {date}'**
+  String hijriToday(String date);
+
+  /// No description provided for @follow.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow'**
+  String get follow;
+
+  /// No description provided for @srcPakistan.
+  ///
+  /// In en, this message translates to:
+  /// **'Pakistan, Ruet-e-Hilal Committee'**
+  String get srcPakistan;
+
+  /// No description provided for @srcPakistanNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The date in Pakistani newspapers, announced after the moon sighting on the evening of the 29th. Until then the app shows the expected date.'**
+  String get srcPakistanNote;
+
+  /// No description provided for @srcCalculated.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculated'**
+  String get srcCalculated;
+
+  /// No description provided for @srcCalculatedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The tabular calendar: known years ahead, good for planning; often a day ahead of sighting.'**
+  String get srcCalculatedNote;
+
+  /// No description provided for @adjustByHand.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust by hand'**
+  String get adjustByHand;
+
+  /// No description provided for @adjustByHandNote.
+  ///
+  /// In en, this message translates to:
+  /// **'If your masjid or local committee differs'**
+  String get adjustByHandNote;
+
+  /// No description provided for @adjustDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} days'**
+  String adjustDays(String n);
+
+  /// No description provided for @newDateAtMaghrib.
+  ///
+  /// In en, this message translates to:
+  /// **'New date at Maghrib'**
+  String get newDateAtMaghrib;
+
+  /// No description provided for @newDateAtMaghribNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The Hijri day begins at sunset'**
+  String get newDateAtMaghribNote;
+
+  /// No description provided for @moreSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get moreSettings;
+
+  /// No description provided for @groupPrayerTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer times'**
+  String get groupPrayerTimes;
+
+  /// No description provided for @groupAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts'**
+  String get groupAlerts;
+
+  /// No description provided for @groupLook.
+  ///
+  /// In en, this message translates to:
+  /// **'Look and language'**
+  String get groupLook;
+
+  /// No description provided for @groupAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get groupAbout;
+
+  /// No description provided for @atJamaat.
+  ///
+  /// In en, this message translates to:
+  /// **'At jamaat'**
+  String get atJamaat;
+
+  /// No description provided for @masjidTimetable.
+  ///
+  /// In en, this message translates to:
+  /// **'Masjid rules'**
+  String get masjidTimetable;
+
+  /// No description provided for @setUpAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up again'**
+  String get setUpAgain;
+
+  /// No description provided for @sunAndMoonRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sun and moon'**
+  String get sunAndMoonRow;
+
+  /// No description provided for @youFace.
+  ///
+  /// In en, this message translates to:
+  /// **'You face'**
+  String get youFace;
+
+  /// No description provided for @turnLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn left'**
+  String get turnLeft;
+
+  /// No description provided for @turnRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn right'**
+  String get turnRight;
+
+  /// No description provided for @facingQibla.
+  ///
+  /// In en, this message translates to:
+  /// **'Facing the Qibla'**
+  String get facingQibla;
+
+  /// No description provided for @qiblaFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Qibla {deg}° from true north, {dir}'**
+  String qiblaFrom(String deg, String dir);
+
+  /// No description provided for @kmToKaaba.
+  ///
+  /// In en, this message translates to:
+  /// **'{city}, {km} km to the Kaaba'**
+  String kmToKaaba(String city, String km);
+
+  /// No description provided for @accuracyGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Accuracy good. Hold the phone flat; keep it away from metal.'**
+  String get accuracyGood;
+
+  /// No description provided for @accuracyLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Accuracy low. Move the phone in a figure 8 a few times.'**
+  String get accuracyLow;
+
+  /// No description provided for @holdFlat.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold the phone flat.'**
+  String get holdFlat;
+
+  /// No description provided for @noCompass.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone has no compass. Face {deg}° from north: use the sun or a paper compass.'**
+  String noCompass(String deg);
+
+  /// No description provided for @dirN.
+  ///
+  /// In en, this message translates to:
+  /// **'north'**
+  String get dirN;
+
+  /// No description provided for @dirNE.
+  ///
+  /// In en, this message translates to:
+  /// **'north-east'**
+  String get dirNE;
+
+  /// No description provided for @dirE.
+  ///
+  /// In en, this message translates to:
+  /// **'east'**
+  String get dirE;
+
+  /// No description provided for @dirSE.
+  ///
+  /// In en, this message translates to:
+  /// **'south-east'**
+  String get dirSE;
+
+  /// No description provided for @dirS.
+  ///
+  /// In en, this message translates to:
+  /// **'south'**
+  String get dirS;
+
+  /// No description provided for @dirSW.
+  ///
+  /// In en, this message translates to:
+  /// **'south-west'**
+  String get dirSW;
+
+  /// No description provided for @dirW.
+  ///
+  /// In en, this message translates to:
+  /// **'west'**
+  String get dirW;
+
+  /// No description provided for @dirNW.
+  ///
+  /// In en, this message translates to:
+  /// **'north-west'**
+  String get dirNW;
+
+  /// No description provided for @skyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{place}, {day}'**
+  String skyTitle(String place, String day);
+
+  /// No description provided for @sunLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sun'**
+  String get sunLabel;
+
+  /// No description provided for @sunUp.
+  ///
+  /// In en, this message translates to:
+  /// **'{deg}° above the horizon'**
+  String sunUp(String deg);
+
+  /// No description provided for @sunDown.
+  ///
+  /// In en, this message translates to:
+  /// **'{deg}° below the horizon'**
+  String sunDown(String deg);
+
+  /// No description provided for @shadowLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'A person’s shadow'**
+  String get shadowLabel;
+
+  /// No description provided for @shadowTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'{x} times their height'**
+  String shadowTimes(String x);
+
+  /// No description provided for @shadowNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No shadow: the sun is down'**
+  String get shadowNone;
+
+  /// No description provided for @moonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Moon'**
+  String get moonLabel;
+
+  /// No description provided for @moonPhaseLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{phase}, {pct}% lit'**
+  String moonPhaseLine(String phase, String pct);
+
+  /// No description provided for @phaseNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New moon'**
+  String get phaseNew;
+
+  /// No description provided for @phaseWaxingCrescent.
+  ///
+  /// In en, this message translates to:
+  /// **'Waxing crescent'**
+  String get phaseWaxingCrescent;
+
+  /// No description provided for @phaseFirstQuarter.
+  ///
+  /// In en, this message translates to:
+  /// **'First quarter'**
+  String get phaseFirstQuarter;
+
+  /// No description provided for @phaseWaxingGibbous.
+  ///
+  /// In en, this message translates to:
+  /// **'Waxing gibbous'**
+  String get phaseWaxingGibbous;
+
+  /// No description provided for @phaseFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Full moon'**
+  String get phaseFull;
+
+  /// No description provided for @phaseWaningGibbous.
+  ///
+  /// In en, this message translates to:
+  /// **'Waning gibbous'**
+  String get phaseWaningGibbous;
+
+  /// No description provided for @phaseLastQuarter.
+  ///
+  /// In en, this message translates to:
+  /// **'Last quarter'**
+  String get phaseLastQuarter;
+
+  /// No description provided for @phaseWaningCrescent.
+  ///
+  /// In en, this message translates to:
+  /// **'Waning crescent'**
+  String get phaseWaningCrescent;
+
+  /// No description provided for @nextNewMoon.
+  ///
+  /// In en, this message translates to:
+  /// **'New moon {when}, about {time}'**
+  String nextNewMoon(String when, String time);
+
+  /// No description provided for @daylight.
+  ///
+  /// In en, this message translates to:
+  /// **'Daylight'**
+  String get daylight;
+
+  /// No description provided for @daylightLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunrise {rise}, sunset {set}: {length} of daylight'**
+  String daylightLine(String rise, String set, String length);
+
+  /// No description provided for @daylightChange.
+  ///
+  /// In en, this message translates to:
+  /// **'{diff} shorter than a week ago'**
+  String daylightChange(String diff);
+
+  /// No description provided for @daylightLonger.
+  ///
+  /// In en, this message translates to:
+  /// **'{diff} longer than a week ago'**
+  String daylightLonger(String diff);
+
+  /// No description provided for @appName.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer times'**
+  String get appName;
+
+  /// No description provided for @welcomeLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer times with your masjid’s jamaat, a silent phone at the right moment, and a record of every prayer.'**
+  String get welcomeLine;
+
+  /// No description provided for @languageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get languageLabel;
+
+  /// No description provided for @next.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get next;
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
+  /// No description provided for @finish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get finish;
+
+  /// No description provided for @skip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get skip;
+
+  /// No description provided for @stepOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {n} of {total}'**
+  String stepOf(String n, String total);
+
+  /// No description provided for @whereDoYouPray.
+  ///
+  /// In en, this message translates to:
+  /// **'Where do you pray?'**
+  String get whereDoYouPray;
+
+  /// No description provided for @whereNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Times are worked out for this place. You can add more later.'**
+  String get whereNote;
+
+  /// No description provided for @useMyLocationNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps up when you travel'**
+  String get useMyLocationNote;
+
+  /// No description provided for @searchCityNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Karachi, Lahore, London…'**
+  String get searchCityNote;
+
+  /// No description provided for @chosenPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Times for {place}'**
+  String chosenPlace(String place);
+
+  /// No description provided for @whichSchool.
+  ///
+  /// In en, this message translates to:
+  /// **'Which school do you follow?'**
+  String get whichSchool;
+
+  /// No description provided for @whichSchoolNote.
+  ///
+  /// In en, this message translates to:
+  /// **'It sets when Asr starts, how long Maghrib lasts and each prayer’s best time. You can change single rules later.'**
+  String get whichSchoolNote;
+
+  /// No description provided for @asrAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Asr {time}'**
+  String asrAt(String time);
+
+  /// No description provided for @notSureSchool.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sure? Most masjids in Pakistan follow Hanafi. Ask your imam, or match your masjid’s Asr time.'**
+  String get notSureSchool;
+
+  /// No description provided for @whenIsJamaat.
+  ///
+  /// In en, this message translates to:
+  /// **'When is jamaat at your masjid?'**
+  String get whenIsJamaat;
+
+  /// No description provided for @whenIsJamaatNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts, reminders and the silent phone all follow jamaat. Fine-tune each prayer later.'**
+  String get whenIsJamaatNote;
+
+  /// No description provided for @presetCommon.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a common pattern for now'**
+  String get presetCommon;
+
+  /// No description provided for @presetCommonNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Fajr 60 min before sunrise, Dhuhr 1:30, Asr 15 min after, Maghrib 5 min after, Isha weekly. Change any later'**
+  String get presetCommonNote;
+
+  /// No description provided for @presetSelf.
+  ///
+  /// In en, this message translates to:
+  /// **'Set each prayer myself'**
+  String get presetSelf;
+
+  /// No description provided for @presetSelfNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed times, minutes after the adhan, or weekly. Opens Jamaat times after setup'**
+  String get presetSelfNote;
+
+  /// No description provided for @presetHome.
+  ///
+  /// In en, this message translates to:
+  /// **'I pray at home'**
+  String get presetHome;
+
+  /// No description provided for @presetHomeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'No jamaat; alerts at the start time'**
+  String get presetHomeNote;
+
+  /// No description provided for @letAlertsArrive.
+  ///
+  /// In en, this message translates to:
+  /// **'Let alerts arrive on time'**
+  String get letAlertsArrive;
+
+  /// No description provided for @letAlertsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Each one is asked for separately. Skip any you don’t need.'**
+  String get letAlertsNote;
+
+  /// No description provided for @whyNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'For prayer, jamaat and ending alerts'**
+  String get whyNotifications;
+
+  /// No description provided for @whyExact.
+  ///
+  /// In en, this message translates to:
+  /// **'So alerts fire to the minute'**
+  String get whyExact;
+
+  /// No description provided for @whyBattery.
+  ///
+  /// In en, this message translates to:
+  /// **'Stops Android pausing the app'**
+  String get whyBattery;
+
+  /// No description provided for @whyDnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Only for auto-silent at jamaat'**
+  String get whyDnd;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

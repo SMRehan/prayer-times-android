@@ -22,6 +22,39 @@ class Place {
   /// IANA zone, e.g. `Asia/Karachi`.
   final String timeZone;
 
+  /// The zone, or Karachi's if the database doesn't know the name (a
+  /// device can report a zone newer than the bundled data).
+  tz.Location get location {
+    try {
+      return tz.getLocation(timeZone);
+    } on tz.LocationNotFoundException {
+      return tz.getLocation('Asia/Karachi');
+    }
+  }
+
+  Map<String, Object?> toJson() =>
+      {'name': name, 'nameUr': nameUr, 'lat': latitude, 'lon': longitude, 'zone': timeZone};
+
+  static Place fromJson(Object? raw, [Place fallback = karachi]) {
+    if (raw is! Map) return fallback;
+    final lat = raw['lat'], lon = raw['lon'], zone = raw['zone'];
+    if (lat is! num || lon is! num || zone is! String) return fallback;
+    return Place(
+      name: raw['name'] as String? ?? '',
+      nameUr: raw['nameUr'] as String? ?? raw['name'] as String? ?? '',
+      latitude: lat.toDouble(),
+      longitude: lon.toDouble(),
+      timeZone: zone,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is Place && other.latitude == latitude && other.longitude == longitude && other.name == name;
+
+  @override
+  int get hashCode => Object.hash(name, latitude, longitude);
+
   static const karachi = Place(
     name: 'Karachi',
     nameUr: 'کراچی',
@@ -36,6 +69,12 @@ class CivilDate implements Comparable<CivilDate> {
   const CivilDate(this.year, this.month, this.day);
 
   factory CivilDate.of(DateTime t) => CivilDate(t.year, t.month, t.day);
+
+  /// From `YYYY-MM-DD`, as in mark keys.
+  factory CivilDate.parse(String iso) {
+    final p = iso.split('-').map(int.parse).toList();
+    return CivilDate(p[0], p[1], p[2]);
+  }
 
   final int year;
   final int month;
@@ -184,7 +223,7 @@ class PrayerEngine {
   static const imsakBeforeFajr = Duration(minutes: 10);
 
   DayTimes compute(Place place, CivilDate date, PrayerRules rules) {
-    final zone = tz.getLocation(place.timeZone);
+    final zone = place.location;
     final sun = SolarDay(date.year, date.month, date.day, place.latitude, place.longitude);
     final prev = date.addDays(-1);
     final next = date.addDays(1);

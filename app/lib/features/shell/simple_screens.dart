@@ -4,12 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/providers.dart';
-import '../../core/engine/qibla.dart';
 import '../../core/engine/rules.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/icons.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/pressable.dart';
+import '../../ui/widgets/settings_rows.dart';
 
 /// A page with a title and content, on the page colour.
 class PageScaffold extends StatelessWidget {
@@ -70,28 +70,6 @@ class Note extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
         child: Text(text, style: context.type.body.copyWith(color: context.c.ink2, fontWeight: FontWeight.w400)),
       );
-}
-
-class QiblaScreen extends ConsumerWidget {
-  const QiblaScreen({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = L.of(context);
-    final place = ref.watch(placeProvider);
-    final bearing = qiblaBearing(place.latitude, place.longitude).round();
-    return PageScaffold(title: l.tabQibla, children: [Note(l.qiblaEmpty(place.name, '$bearing'))]);
-  }
-}
-
-class CalendarScreen extends StatelessWidget {
-  const CalendarScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final l = L.of(context);
-    return PageScaffold(title: l.tabCalendar, children: [Note(l.calendarEmpty)]);
-  }
 }
 
 class RemindersScreen extends StatelessWidget {
@@ -187,7 +165,7 @@ class ChoiceRow extends StatelessWidget {
               height: 22,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(color: selected ? c.brand : c.later, width: selected ? 6 : 2),
+                border: Border.all(color: selected ? controlAccent(c) : c.later, width: selected ? 6 : 2),
               ),
             ),
           ]),
@@ -225,6 +203,31 @@ class LinkRow extends StatelessWidget {
   }
 }
 
+/// A row with any content that opens another screen.
+class LinkRowCustom extends StatelessWidget {
+  const LinkRowCustom({super.key, required this.child, required this.onTap, this.semanticLabel});
+
+  final Widget child;
+  final VoidCallback onTap;
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    return Pressable(
+      onTap: onTap,
+      semanticLabel: semanticLabel,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Row(spacing: 12, children: [
+          Expanded(child: semanticLabel == null ? child : ExcludeSemantics(child: child)),
+          StrokeIcon(AppIcons.chevronEnd, color: c.ink2, size: 18, mirror: true),
+        ]),
+      ),
+    );
+  }
+}
+
 String themeLabel(L l, AppThemeName t) => switch (t) {
       AppThemeName.classic => l.themeClassic,
       AppThemeName.white => l.themeWhite,
@@ -248,10 +251,41 @@ class MoreScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = L.of(context);
     final s = ref.watch(currentSettingsProvider);
-    return PageScaffold(title: l.tabMore, children: [
-      SettingsGroup(title: l.tabMore, children: [
+    final urduUi = Localizations.localeOf(context).languageCode == 'ur';
+    final h = s.hijriSource.name == 'pakistan' ? l.srcPakistan.split(',').first : l.srcCalculated;
+    return PageScaffold(title: l.moreSettings, children: [
+      SettingsGroup(title: l.groupPrayerTimes, children: [
         LinkRow(label: l.prayerTimeRules, value: schoolLabel(l, s.school), onTap: () => context.push('/more/rules')),
+        LinkRow(
+          label: l.jamaatTimes,
+          value: s.jamaat.masjid ?? l.masjidTimetable,
+          onTap: () => context.push('/more/jamaat'),
+        ),
+        LinkRow(
+          label: l.locations,
+          value: urduUi ? s.place.nameUr : s.place.name,
+          onTap: () => context.push('/more/locations'),
+        ),
+      ]),
+      SettingsGroup(title: l.groupAlerts, children: [
+        LinkRow(
+          label: l.notifications,
+          value: s.adhanOn ? l.adhanOnShort : l.adhanOffShort,
+          onTap: () => context.push('/more/notifications'),
+        ),
+        LinkRow(
+          label: l.autoSilent,
+          value: s.autoSilentOn ? l.atJamaat : l.adhanOffShort,
+          onTap: () => context.push('/more/auto-silent'),
+        ),
+      ]),
+      SettingsGroup(title: l.groupLook, children: [
         LinkRow(label: l.appearance, value: themeLabel(l, s.theme), onTap: () => context.push('/more/appearance')),
+        LinkRow(label: l.hijriDate, value: h, onTap: () => context.push('/more/hijri')),
+        LinkRow(label: l.sunAndMoonRow, onTap: () => context.push('/more/sky')),
+      ]),
+      SettingsGroup(title: l.groupAbout, children: [
+        LinkRow(label: l.setUpAgain, onTap: () => context.push('/welcome')),
       ]),
     ]);
   }
@@ -277,23 +311,6 @@ class AppearanceScreen extends ConsumerWidget {
       SettingsGroup(title: l.interface, children: [
         ChoiceRow(label: 'English', selected: !s.urduInterface, onTap: () => repo.set('urduInterface', false)),
         ChoiceRow(label: 'اردو', selected: s.urduInterface, onTap: () => repo.set('urduInterface', true)),
-      ]),
-    ]);
-  }
-}
-
-class RulesScreen extends ConsumerWidget {
-  const RulesScreen({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = L.of(context);
-    final s = ref.watch(currentSettingsProvider);
-    final repo = ref.read(settingsRepositoryProvider);
-    return PageScaffold(title: l.prayerTimeRules, back: true, children: [
-      SettingsGroup(title: l.school, children: [
-        for (final school in School.values)
-          ChoiceRow(label: schoolLabel(l, school), selected: s.school == school, onTap: () => repo.set('school', school)),
       ]),
     ]);
   }

@@ -1,0 +1,112 @@
+import 'dart:ui';
+
+import 'package:timezone/timezone.dart' as tz;
+
+import '../../core/alerts/alert_plan.dart';
+import '../../core/engine/day_times.dart';
+import '../../core/engine/jamaat.dart';
+import '../../core/engine/prayer.dart';
+import '../../core/engine/rules.dart';
+import '../../core/sync/mark_event.dart';
+import '../../data/db/app_db.dart';
+import '../../data/marks_repository.dart';
+import '../../data/settings_repository.dart';
+import '../../l10n/app_localizations.dart';
+import '../../platform/native_api.dart';
+import 'alert_texts.dart';
+
+/// Days of alerts handed to Android at a time. The plan is rebuilt every
+/// night, on every change, and whenever the app opens.
+const planDays = 14;
+
+/// Where the times are computed for, and the masjid's rules. Both become
+/// settings in milestone 5; until then they come from here.
+Place placeFor(AppSettings s) => s.place;
+JamaatSchedule scheduleFor(AppSettings s) => s.jamaat;
+PrayerRules rulesFor(AppSettings s) => s.rules;
+
+/// Keeps the native alert plan in step with settings and marks.
+class AlertSync {
+  AlertSync(this.db, this.native, {this.clock});
+
+  final AppDatabase db;
+  final NativeApi native;
+  final DateTime Function()? clock;
+
+  late final settings = SettingsRepository(db);
+  late final marks = MarksRepository(db);
+
+  /// Applies marks queued by notifications and automation.
+  Future<int> processQueue() async {
+    final queue = await native.takeQueue();
+    if (queue.isEmpty) return 0;
+    final s = await settings.read();
+    var applied = 0;
+    for (final item in queue) {
+      if (item['type'] != 'mark') continue;
+      final key = item['key'] as String?;
+      final status = MarkStatus.tryParse(item['status'] as String?);
+      if (key == null || status == null || !MarkEvent.isValidKey(key)) continue;
+      await marks.markHere(key, status, prayedAt: prayedAtFor(s, key, status));
+      applied++;
+    }
+    return applied;
+  }
+
+  /// When a prayer marked without a time counts as prayed (data-and-backup.md).
+  DateTime? prayedAtFor(AppSettings s, String key, MarkStatus status) {
+    final parts = key.split('/');
+    final d = parts[0].split('-').map(int.parse).toList();
+    final date = CivilDate(d[0], d[1], d[2]);
+    final prayer = Prayer.values.byName(parts[1]);
+    const engine = PrayerEngine();
+    DayTimes times(CivilDate x) => engine.compute(placeFor(s), x, rulesFor(s));
+    final day = times(date);
+    final w = day.window(prayer);
+    final jamaat = JamaatResolver(scheduleFor(s), times).jamaat(day, prayer);
+    return defaultPrayedAt(status, start: w.start, end: w.end, jamaat: jamaat);
+  }
+
+  /// Rebuilds the plan and hands it to Android.
+  Future<List<AlertEvent>> push() async {
+    final s = await settings.read();
+    final now = clock?.call() ?? DateTime.now();
+    final place = placeFor(s);
+    final zone = place.location;
+    final today = CivilDate.of(tz.TZDateTime.from(now, zone));
+    const engine = PrayerEngine();
+    final rules = rulesFor(s);
+    DayTimes times(CivilDate d) => engine.compute(place, d, rules);
+    final days = [for (var i = -1; i < planDays; i++) times(today.addDays(i))];
+    final schedule = scheduleFor(s);
+    final marked = await marks.between(today.addDays(-1).iso, today.addDays(planDays).iso);
+    final l = lookupL(Locale(s.urduInterface ? 'ur' : 'en'));
+    final texts = LocalizedAlertTexts(l, urduNames: s.urduInterface || s.names == PrayerNameScript.urdu);
+    final plan = buildAlertPlan(PlanInput(
+      days: days,
+      jamaat: JamaatResolver(schedule, times),
+      jumuah: schedule.jumuah,
+      alerts: s.alerts,
+      silent: s.silent,
+      adhanOn: s.adhanOn,
+      autoSilentOn: s.autoSilentOn,
+      marks: marked,
+      now: now,
+      texts: texts,
+    ));
+    await native.setPlan({
+      'builtAt': now.millisecondsSinceEpoch,
+      'events': [for (final e in plan) e.toJson()],
+      'marked': marked.keys.toList(),
+      'channels': {
+        'adhan': l.channelAdhan,
+        'headsUp': l.channelHeadsUp,
+        'prompts': l.channelPrompts,
+        'bar': l.channelBar,
+        'silent': l.channelSilent,
+      },
+      'look': {'brand': s.theme.palette.brand.toARGB32()},
+    });
+    return plan;
+  }
+}

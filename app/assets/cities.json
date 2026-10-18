@@ -1,0 +1,1154 @@
+[
+{
+"name": "Karachi",
+"nameUr": "کراچی",
+"region": "Sindh, Pakistan",
+"lat": 24.8607,
+"lon": 67.0011,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Lahore",
+"nameUr": "لاہور",
+"region": "Punjab, Pakistan",
+"lat": 31.5204,
+"lon": 74.3587,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Islamabad",
+"nameUr": "اسلام آباد",
+"region": "Islamabad, Pakistan",
+"lat": 33.6844,
+"lon": 73.0479,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Rawalpindi",
+"nameUr": "راولپنڈی",
+"region": "Punjab, Pakistan",
+"lat": 33.5651,
+"lon": 73.0169,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Faisalabad",
+"nameUr": "فیصل آباد",
+"region": "Punjab, Pakistan",
+"lat": 31.4504,
+"lon": 73.135,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Multan",
+"nameUr": "ملتان",
+"region": "Punjab, Pakistan",
+"lat": 30.1575,
+"lon": 71.5249,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Hyderabad",
+"nameUr": "حیدرآباد",
+"region": "Sindh, Pakistan",
+"lat": 25.396,
+"lon": 68.3578,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Gujranwala",
+"nameUr": "گوجرانوالہ",
+"region": "Punjab, Pakistan",
+"lat": 32.1877,
+"lon": 74.1945,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Peshawar",
+"nameUr": "پشاور",
+"region": "Khyber Pakhtunkhwa, Pakistan",
+"lat": 34.0151,
+"lon": 71.5249,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Quetta",
+"nameUr": "کوئٹہ",
+"region": "Balochistan, Pakistan",
+"lat": 30.1798,
+"lon": 66.975,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Sialkot",
+"nameUr": "سیالکوٹ",
+"region": "Punjab, Pakistan",
+"lat": 32.4945,
+"lon": 74.5229,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Bahawalpur",
+"nameUr": "بہاولپور",
+"region": "Punjab, Pakistan",
+"lat": 29.3956,
+"lon": 71.6836,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Sargodha",
+"nameUr": "سرگودھا",
+"region": "Punjab, Pakistan",
+"lat": 32.074,
+"lon": 72.6861,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Sukkur",
+"nameUr": "سکھر",
+"region": "Sindh, Pakistan",
+"lat": 27.7052,
+"lon": 68.8574,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Larkana",
+"nameUr": "لاڑکانہ",
+"region": "Sindh, Pakistan",
+"lat": 27.557,
+"lon": 68.2264,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Sheikhupura",
+"nameUr": "شیخوپورہ",
+"region": "Punjab, Pakistan",
+"lat": 31.7167,
+"lon": 73.985,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Rahim Yar Khan",
+"nameUr": "رحیم یار خان",
+"region": "Punjab, Pakistan",
+"lat": 28.4202,
+"lon": 70.2952,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Jhang",
+"nameUr": "جھنگ",
+"region": "Punjab, Pakistan",
+"lat": 31.2681,
+"lon": 72.3181,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Dera Ghazi Khan",
+"nameUr": "ڈیرہ غازی خان",
+"region": "Punjab, Pakistan",
+"lat": 30.0459,
+"lon": 70.6403,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Gujrat",
+"nameUr": "گجرات",
+"region": "Punjab, Pakistan",
+"lat": 32.5731,
+"lon": 74.0789,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Sahiwal",
+"nameUr": "ساہیوال",
+"region": "Punjab, Pakistan",
+"lat": 30.6682,
+"lon": 73.1114,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Wah Cantonment",
+"nameUr": "واہ کینٹ",
+"region": "Punjab, Pakistan",
+"lat": 33.7715,
+"lon": 72.751,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Mardan",
+"nameUr": "مردان",
+"region": "Khyber Pakhtunkhwa, Pakistan",
+"lat": 34.1989,
+"lon": 72.0231,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Kasur",
+"nameUr": "قصور",
+"region": "Punjab, Pakistan",
+"lat": 31.1187,
+"lon": 74.463,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Okara",
+"nameUr": "اوکاڑہ",
+"region": "Punjab, Pakistan",
+"lat": 30.8138,
+"lon": 73.4534,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Mingora",
+"nameUr": "مینگورہ",
+"region": "Khyber Pakhtunkhwa, Pakistan",
+"lat": 34.7717,
+"lon": 72.36,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Nawabshah",
+"nameUr": "نوابشاہ",
+"region": "Sindh, Pakistan",
+"lat": 26.2442,
+"lon": 68.41,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Chiniot",
+"nameUr": "چنیوٹ",
+"region": "Punjab, Pakistan",
+"lat": 31.72,
+"lon": 72.9789,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Kotri",
+"nameUr": "کوٹری",
+"region": "Sindh, Pakistan",
+"lat": 25.3656,
+"lon": 68.3083,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Kamoke",
+"nameUr": "کاموکی",
+"region": "Punjab, Pakistan",
+"lat": 31.9747,
+"lon": 74.2244,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Hafizabad",
+"nameUr": "حافظ آباد",
+"region": "Punjab, Pakistan",
+"lat": 32.0712,
+"lon": 73.688,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Sadiqabad",
+"nameUr": "صادق آباد",
+"region": "Punjab, Pakistan",
+"lat": 28.3006,
+"lon": 70.1302,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Mirpur Khas",
+"nameUr": "میرپور خاص",
+"region": "Sindh, Pakistan",
+"lat": 25.5276,
+"lon": 69.0111,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Burewala",
+"nameUr": "بورے والا",
+"region": "Punjab, Pakistan",
+"lat": 30.1667,
+"lon": 72.65,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Kohat",
+"nameUr": "کوہاٹ",
+"region": "Khyber Pakhtunkhwa, Pakistan",
+"lat": 33.5869,
+"lon": 71.4429,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Khanewal",
+"nameUr": "خانیوال",
+"region": "Punjab, Pakistan",
+"lat": 30.3017,
+"lon": 71.9321,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Dera Ismail Khan",
+"nameUr": "ڈیرہ اسماعیل خان",
+"region": "Khyber Pakhtunkhwa, Pakistan",
+"lat": 31.8314,
+"lon": 70.9019,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Abbottabad",
+"nameUr": "ایبٹ آباد",
+"region": "Khyber Pakhtunkhwa, Pakistan",
+"lat": 34.1688,
+"lon": 73.2215,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Muzaffarabad",
+"nameUr": "مظفرآباد",
+"region": "Azad Kashmir, Pakistan",
+"lat": 34.37,
+"lon": 73.4711,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Mirpur",
+"nameUr": "میرپور",
+"region": "Azad Kashmir, Pakistan",
+"lat": 33.1478,
+"lon": 73.7519,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Gilgit",
+"nameUr": "گلگت",
+"region": "Gilgit-Baltistan, Pakistan",
+"lat": 35.9208,
+"lon": 74.308,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Skardu",
+"nameUr": "سکردو",
+"region": "Gilgit-Baltistan, Pakistan",
+"lat": 35.2971,
+"lon": 75.6333,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Gwadar",
+"nameUr": "گوادر",
+"region": "Balochistan, Pakistan",
+"lat": 25.1264,
+"lon": 62.3225,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Turbat",
+"nameUr": "تربت",
+"region": "Balochistan, Pakistan",
+"lat": 26.0031,
+"lon": 63.0544,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Jhelum",
+"nameUr": "جہلم",
+"region": "Punjab, Pakistan",
+"lat": 32.9405,
+"lon": 73.7276,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Attock",
+"nameUr": "اٹک",
+"region": "Punjab, Pakistan",
+"lat": 33.766,
+"lon": 72.36,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Murree",
+"nameUr": "مری",
+"region": "Punjab, Pakistan",
+"lat": 33.907,
+"lon": 73.3943,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Thatta",
+"nameUr": "ٹھٹھہ",
+"region": "Sindh, Pakistan",
+"lat": 24.7461,
+"lon": 67.9236,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Jacobabad",
+"nameUr": "جیکب آباد",
+"region": "Sindh, Pakistan",
+"lat": 28.2769,
+"lon": 68.4514,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Vehari",
+"nameUr": "وہاڑی",
+"region": "Punjab, Pakistan",
+"lat": 30.0452,
+"lon": 72.3489,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Mianwali",
+"nameUr": "میانوالی",
+"region": "Punjab, Pakistan",
+"lat": 32.5853,
+"lon": 71.5436,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Bannu",
+"nameUr": "بنوں",
+"region": "Khyber Pakhtunkhwa, Pakistan",
+"lat": 32.9861,
+"lon": 70.6042,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Swabi",
+"nameUr": "صوابی",
+"region": "Khyber Pakhtunkhwa, Pakistan",
+"lat": 34.12,
+"lon": 72.47,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Nowshera",
+"nameUr": "نوشہرہ",
+"region": "Khyber Pakhtunkhwa, Pakistan",
+"lat": 34.0153,
+"lon": 71.9747,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Chaman",
+"nameUr": "چمن",
+"region": "Balochistan, Pakistan",
+"lat": 30.921,
+"lon": 66.4597,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Khuzdar",
+"nameUr": "خضدار",
+"region": "Balochistan, Pakistan",
+"lat": 27.8,
+"lon": 66.6167,
+"zone": "Asia/Karachi"
+},
+{
+"name": "Makkah",
+"nameUr": "مکہ مکرمہ",
+"region": "Saudi Arabia",
+"lat": 21.4225,
+"lon": 39.8262,
+"zone": "Asia/Riyadh"
+},
+{
+"name": "Madinah",
+"nameUr": "مدینہ منورہ",
+"region": "Saudi Arabia",
+"lat": 24.4672,
+"lon": 39.6111,
+"zone": "Asia/Riyadh"
+},
+{
+"name": "Riyadh",
+"nameUr": "ریاض",
+"region": "Saudi Arabia",
+"lat": 24.7136,
+"lon": 46.6753,
+"zone": "Asia/Riyadh"
+},
+{
+"name": "Jeddah",
+"nameUr": "جدہ",
+"region": "Saudi Arabia",
+"lat": 21.4858,
+"lon": 39.1925,
+"zone": "Asia/Riyadh"
+},
+{
+"name": "Dammam",
+"nameUr": "دمام",
+"region": "Saudi Arabia",
+"lat": 26.4207,
+"lon": 50.0888,
+"zone": "Asia/Riyadh"
+},
+{
+"name": "Dubai",
+"nameUr": "دبئی",
+"region": "United Arab Emirates",
+"lat": 25.2048,
+"lon": 55.2708,
+"zone": "Asia/Dubai"
+},
+{
+"name": "Abu Dhabi",
+"nameUr": "ابوظہبی",
+"region": "United Arab Emirates",
+"lat": 24.4539,
+"lon": 54.3773,
+"zone": "Asia/Dubai"
+},
+{
+"name": "Sharjah",
+"nameUr": "شارجہ",
+"region": "United Arab Emirates",
+"lat": 25.3463,
+"lon": 55.4209,
+"zone": "Asia/Dubai"
+},
+{
+"name": "Doha",
+"nameUr": "دوحہ",
+"region": "Qatar",
+"lat": 25.2854,
+"lon": 51.531,
+"zone": "Asia/Qatar"
+},
+{
+"name": "Kuwait City",
+"nameUr": "کویت",
+"region": "Kuwait",
+"lat": 29.3759,
+"lon": 47.9774,
+"zone": "Asia/Kuwait"
+},
+{
+"name": "Manama",
+"nameUr": "منامہ",
+"region": "Bahrain",
+"lat": 26.2285,
+"lon": 50.586,
+"zone": "Asia/Bahrain"
+},
+{
+"name": "Muscat",
+"nameUr": "مسقط",
+"region": "Oman",
+"lat": 23.588,
+"lon": 58.3829,
+"zone": "Asia/Muscat"
+},
+{
+"name": "Amman",
+"nameUr": "عمان",
+"region": "Jordan",
+"lat": 31.9454,
+"lon": 35.9284,
+"zone": "Asia/Amman"
+},
+{
+"name": "Jerusalem",
+"nameUr": "بیت المقدس",
+"region": "Palestine",
+"lat": 31.7767,
+"lon": 35.2345,
+"zone": "Asia/Jerusalem"
+},
+{
+"name": "Baghdad",
+"nameUr": "بغداد",
+"region": "Iraq",
+"lat": 33.3152,
+"lon": 44.3661,
+"zone": "Asia/Baghdad"
+},
+{
+"name": "Karbala",
+"nameUr": "کربلا",
+"region": "Iraq",
+"lat": 32.616,
+"lon": 44.0249,
+"zone": "Asia/Baghdad"
+},
+{
+"name": "Najaf",
+"nameUr": "نجف",
+"region": "Iraq",
+"lat": 32.0,
+"lon": 44.335,
+"zone": "Asia/Baghdad"
+},
+{
+"name": "Tehran",
+"nameUr": "تہران",
+"region": "Iran",
+"lat": 35.6892,
+"lon": 51.389,
+"zone": "Asia/Tehran"
+},
+{
+"name": "Mashhad",
+"nameUr": "مشہد",
+"region": "Iran",
+"lat": 36.2605,
+"lon": 59.6168,
+"zone": "Asia/Tehran"
+},
+{
+"name": "Qom",
+"nameUr": "قم",
+"region": "Iran",
+"lat": 34.6416,
+"lon": 50.8746,
+"zone": "Asia/Tehran"
+},
+{
+"name": "Istanbul",
+"nameUr": "استنبول",
+"region": "Türkiye",
+"lat": 41.0082,
+"lon": 28.9784,
+"zone": "Europe/Istanbul"
+},
+{
+"name": "Ankara",
+"nameUr": "انقرہ",
+"region": "Türkiye",
+"lat": 39.9334,
+"lon": 32.8597,
+"zone": "Europe/Istanbul"
+},
+{
+"name": "Cairo",
+"nameUr": "قاہرہ",
+"region": "Egypt",
+"lat": 30.0444,
+"lon": 31.2357,
+"zone": "Africa/Cairo"
+},
+{
+"name": "Kabul",
+"nameUr": "کابل",
+"region": "Afghanistan",
+"lat": 34.5553,
+"lon": 69.2075,
+"zone": "Asia/Kabul"
+},
+{
+"name": "Delhi",
+"nameUr": "دہلی",
+"region": "India",
+"lat": 28.6139,
+"lon": 77.209,
+"zone": "Asia/Kolkata"
+},
+{
+"name": "Mumbai",
+"nameUr": "ممبئی",
+"region": "India",
+"lat": 19.076,
+"lon": 72.8777,
+"zone": "Asia/Kolkata"
+},
+{
+"name": "Hyderabad, India",
+"nameUr": "حیدرآباد دکن",
+"region": "Telangana, India",
+"lat": 17.385,
+"lon": 78.4867,
+"zone": "Asia/Kolkata"
+},
+{
+"name": "Lucknow",
+"nameUr": "لکھنؤ",
+"region": "India",
+"lat": 26.8467,
+"lon": 80.9462,
+"zone": "Asia/Kolkata"
+},
+{
+"name": "Srinagar",
+"nameUr": "سری نگر",
+"region": "Kashmir",
+"lat": 34.0837,
+"lon": 74.7973,
+"zone": "Asia/Kolkata"
+},
+{
+"name": "Dhaka",
+"nameUr": "ڈھاکہ",
+"region": "Bangladesh",
+"lat": 23.8103,
+"lon": 90.4125,
+"zone": "Asia/Dhaka"
+},
+{
+"name": "Colombo",
+"nameUr": "کولمبو",
+"region": "Sri Lanka",
+"lat": 6.9271,
+"lon": 79.8612,
+"zone": "Asia/Colombo"
+},
+{
+"name": "Kuala Lumpur",
+"nameUr": "کوالالمپور",
+"region": "Malaysia",
+"lat": 3.139,
+"lon": 101.6869,
+"zone": "Asia/Kuala_Lumpur"
+},
+{
+"name": "Jakarta",
+"nameUr": "جکارتہ",
+"region": "Indonesia",
+"lat": -6.2088,
+"lon": 106.8456,
+"zone": "Asia/Jakarta"
+},
+{
+"name": "Singapore",
+"nameUr": "سنگاپور",
+"region": "Singapore",
+"lat": 1.3521,
+"lon": 103.8198,
+"zone": "Asia/Singapore"
+},
+{
+"name": "Bangkok",
+"nameUr": "بنکاک",
+"region": "Thailand",
+"lat": 13.7563,
+"lon": 100.5018,
+"zone": "Asia/Bangkok"
+},
+{
+"name": "Beijing",
+"nameUr": "بیجنگ",
+"region": "China",
+"lat": 39.9042,
+"lon": 116.4074,
+"zone": "Asia/Shanghai"
+},
+{
+"name": "Shanghai",
+"nameUr": "شنگھائی",
+"region": "China",
+"lat": 31.2304,
+"lon": 121.4737,
+"zone": "Asia/Shanghai"
+},
+{
+"name": "Hong Kong",
+"nameUr": "ہانگ کانگ",
+"region": "China",
+"lat": 22.3193,
+"lon": 114.1694,
+"zone": "Asia/Hong_Kong"
+},
+{
+"name": "Tokyo",
+"nameUr": "ٹوکیو",
+"region": "Japan",
+"lat": 35.6762,
+"lon": 139.6503,
+"zone": "Asia/Tokyo"
+},
+{
+"name": "Seoul",
+"nameUr": "سیول",
+"region": "South Korea",
+"lat": 37.5665,
+"lon": 126.978,
+"zone": "Asia/Seoul"
+},
+{
+"name": "London",
+"nameUr": "لندن",
+"region": "United Kingdom",
+"lat": 51.5074,
+"lon": -0.1278,
+"zone": "Europe/London"
+},
+{
+"name": "Birmingham",
+"nameUr": "برمنگھم",
+"region": "United Kingdom",
+"lat": 52.4862,
+"lon": -1.8904,
+"zone": "Europe/London"
+},
+{
+"name": "Manchester",
+"nameUr": "مانچسٹر",
+"region": "United Kingdom",
+"lat": 53.4808,
+"lon": -2.2426,
+"zone": "Europe/London"
+},
+{
+"name": "Bradford",
+"nameUr": "بریڈفورڈ",
+"region": "United Kingdom",
+"lat": 53.796,
+"lon": -1.7594,
+"zone": "Europe/London"
+},
+{
+"name": "Glasgow",
+"nameUr": "گلاسگو",
+"region": "United Kingdom",
+"lat": 55.8642,
+"lon": -4.2518,
+"zone": "Europe/London"
+},
+{
+"name": "Dublin",
+"nameUr": "ڈبلن",
+"region": "Ireland",
+"lat": 53.3498,
+"lon": -6.2603,
+"zone": "Europe/Dublin"
+},
+{
+"name": "Paris",
+"nameUr": "پیرس",
+"region": "France",
+"lat": 48.8566,
+"lon": 2.3522,
+"zone": "Europe/Paris"
+},
+{
+"name": "Berlin",
+"nameUr": "برلن",
+"region": "Germany",
+"lat": 52.52,
+"lon": 13.405,
+"zone": "Europe/Berlin"
+},
+{
+"name": "Frankfurt",
+"nameUr": "فرینکفرٹ",
+"region": "Germany",
+"lat": 50.1109,
+"lon": 8.6821,
+"zone": "Europe/Berlin"
+},
+{
+"name": "Amsterdam",
+"nameUr": "ایمسٹرڈیم",
+"region": "Netherlands",
+"lat": 52.3676,
+"lon": 4.9041,
+"zone": "Europe/Amsterdam"
+},
+{
+"name": "Brussels",
+"nameUr": "برسلز",
+"region": "Belgium",
+"lat": 50.8503,
+"lon": 4.3517,
+"zone": "Europe/Brussels"
+},
+{
+"name": "Madrid",
+"nameUr": "میڈرڈ",
+"region": "Spain",
+"lat": 40.4168,
+"lon": -3.7038,
+"zone": "Europe/Madrid"
+},
+{
+"name": "Barcelona",
+"nameUr": "بارسلونا",
+"region": "Spain",
+"lat": 41.3874,
+"lon": 2.1686,
+"zone": "Europe/Madrid"
+},
+{
+"name": "Rome",
+"nameUr": "روم",
+"region": "Italy",
+"lat": 41.9028,
+"lon": 12.4964,
+"zone": "Europe/Rome"
+},
+{
+"name": "Milan",
+"nameUr": "میلان",
+"region": "Italy",
+"lat": 45.4642,
+"lon": 9.19,
+"zone": "Europe/Rome"
+},
+{
+"name": "Oslo",
+"nameUr": "اوسلو",
+"region": "Norway",
+"lat": 59.9139,
+"lon": 10.7522,
+"zone": "Europe/Oslo"
+},
+{
+"name": "Stockholm",
+"nameUr": "اسٹاک ہوم",
+"region": "Sweden",
+"lat": 59.3293,
+"lon": 18.0686,
+"zone": "Europe/Stockholm"
+},
+{
+"name": "Copenhagen",
+"nameUr": "کوپن ہیگن",
+"region": "Denmark",
+"lat": 55.6761,
+"lon": 12.5683,
+"zone": "Europe/Copenhagen"
+},
+{
+"name": "Vienna",
+"nameUr": "ویانا",
+"region": "Austria",
+"lat": 48.2082,
+"lon": 16.3738,
+"zone": "Europe/Vienna"
+},
+{
+"name": "Zurich",
+"nameUr": "زیورخ",
+"region": "Switzerland",
+"lat": 47.3769,
+"lon": 8.5417,
+"zone": "Europe/Zurich"
+},
+{
+"name": "Athens",
+"nameUr": "ایتھنز",
+"region": "Greece",
+"lat": 37.9838,
+"lon": 23.7275,
+"zone": "Europe/Athens"
+},
+{
+"name": "Sarajevo",
+"nameUr": "سرائیوو",
+"region": "Bosnia and Herzegovina",
+"lat": 43.8563,
+"lon": 18.4131,
+"zone": "Europe/Sarajevo"
+},
+{
+"name": "Moscow",
+"nameUr": "ماسکو",
+"region": "Russia",
+"lat": 55.7558,
+"lon": 37.6173,
+"zone": "Europe/Moscow"
+},
+{
+"name": "New York",
+"nameUr": "نیویارک",
+"region": "New York, United States",
+"lat": 40.7128,
+"lon": -74.006,
+"zone": "America/New_York"
+},
+{
+"name": "Chicago",
+"nameUr": "شکاگو",
+"region": "Illinois, United States",
+"lat": 41.8781,
+"lon": -87.6298,
+"zone": "America/Chicago"
+},
+{
+"name": "Houston",
+"nameUr": "ہیوسٹن",
+"region": "Texas, United States",
+"lat": 29.7604,
+"lon": -95.3698,
+"zone": "America/Chicago"
+},
+{
+"name": "Dallas",
+"nameUr": "ڈیلس",
+"region": "Texas, United States",
+"lat": 32.7767,
+"lon": -96.797,
+"zone": "America/Chicago"
+},
+{
+"name": "Los Angeles",
+"nameUr": "لاس اینجلس",
+"region": "California, United States",
+"lat": 34.0522,
+"lon": -118.2437,
+"zone": "America/Los_Angeles"
+},
+{
+"name": "San Francisco",
+"nameUr": "سان فرانسسکو",
+"region": "California, United States",
+"lat": 37.7749,
+"lon": -122.4194,
+"zone": "America/Los_Angeles"
+},
+{
+"name": "Seattle",
+"nameUr": "سیئٹل",
+"region": "Washington, United States",
+"lat": 47.6062,
+"lon": -122.3321,
+"zone": "America/Los_Angeles"
+},
+{
+"name": "Washington",
+"nameUr": "واشنگٹن",
+"region": "District of Columbia, United States",
+"lat": 38.9072,
+"lon": -77.0369,
+"zone": "America/New_York"
+},
+{
+"name": "Atlanta",
+"nameUr": "اٹلانٹا",
+"region": "Georgia, United States",
+"lat": 33.749,
+"lon": -84.388,
+"zone": "America/New_York"
+},
+{
+"name": "Detroit",
+"nameUr": "ڈیٹرائٹ",
+"region": "Michigan, United States",
+"lat": 42.3314,
+"lon": -83.0458,
+"zone": "America/Detroit"
+},
+{
+"name": "Toronto",
+"nameUr": "ٹورنٹو",
+"region": "Ontario, Canada",
+"lat": 43.6532,
+"lon": -79.3832,
+"zone": "America/Toronto"
+},
+{
+"name": "Mississauga",
+"nameUr": "مسی ساگا",
+"region": "Ontario, Canada",
+"lat": 43.589,
+"lon": -79.6441,
+"zone": "America/Toronto"
+},
+{
+"name": "Montreal",
+"nameUr": "مونٹریال",
+"region": "Quebec, Canada",
+"lat": 45.5017,
+"lon": -73.5673,
+"zone": "America/Toronto"
+},
+{
+"name": "Vancouver",
+"nameUr": "وینکوور",
+"region": "British Columbia, Canada",
+"lat": 49.2827,
+"lon": -123.1207,
+"zone": "America/Vancouver"
+},
+{
+"name": "Calgary",
+"nameUr": "کیلگری",
+"region": "Alberta, Canada",
+"lat": 51.0447,
+"lon": -114.0719,
+"zone": "America/Edmonton"
+},
+{
+"name": "Mexico City",
+"nameUr": "میکسیکو سٹی",
+"region": "Mexico",
+"lat": 19.4326,
+"lon": -99.1332,
+"zone": "America/Mexico_City"
+},
+{
+"name": "São Paulo",
+"nameUr": "ساؤ پاؤلو",
+"region": "Brazil",
+"lat": -23.5505,
+"lon": -46.6333,
+"zone": "America/Sao_Paulo"
+},
+{
+"name": "Johannesburg",
+"nameUr": "جوہانسبرگ",
+"region": "South Africa",
+"lat": -26.2041,
+"lon": 28.0473,
+"zone": "Africa/Johannesburg"
+},
+{
+"name": "Cape Town",
+"nameUr": "کیپ ٹاؤن",
+"region": "South Africa",
+"lat": -33.9249,
+"lon": 18.4241,
+"zone": "Africa/Johannesburg"
+},
+{
+"name": "Nairobi",
+"nameUr": "نیروبی",
+"region": "Kenya",
+"lat": -1.2921,
+"lon": 36.8219,
+"zone": "Africa/Nairobi"
+},
+{
+"name": "Lagos",
+"nameUr": "لاگوس",
+"region": "Nigeria",
+"lat": 6.5244,
+"lon": 3.3792,
+"zone": "Africa/Lagos"
+},
+{
+"name": "Casablanca",
+"nameUr": "کاسابلانکا",
+"region": "Morocco",
+"lat": 33.5731,
+"lon": -7.5898,
+"zone": "Africa/Casablanca"
+},
+{
+"name": "Sydney",
+"nameUr": "سڈنی",
+"region": "Australia",
+"lat": -33.8688,
+"lon": 151.2093,
+"zone": "Australia/Sydney"
+},
+{
+"name": "Melbourne",
+"nameUr": "میلبورن",
+"region": "Australia",
+"lat": -37.8136,
+"lon": 144.9631,
+"zone": "Australia/Melbourne"
+},
+{
+"name": "Auckland",
+"nameUr": "آکلینڈ",
+"region": "New Zealand",
+"lat": -36.8485,
+"lon": 174.7633,
+"zone": "Pacific/Auckland"
+}
+]

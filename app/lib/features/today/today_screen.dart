@@ -4,6 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/providers.dart';
+import '../../core/engine/prayer.dart';
+import '../tracker/mark_sheet.dart';
+import 'today_model.dart';
 import '../../data/settings_repository.dart';
 import '../../ui/theme/app_theme.dart';
 import 'today_header.dart';
@@ -51,7 +54,12 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final rows = <Widget>[
       for (final r in model.rows) ...[
         if (r.tomorrow) const TomorrowDivider(),
-        TodayRowTile(row: r, urduNames: urduNames, showEnglishSub: !urduUi),
+        TodayRowTile(
+          row: r,
+          urduNames: urduNames,
+          showEnglishSub: !urduUi,
+          onTap: _canMark(r, model) ? () => _openSheet(r, model) : null,
+        ),
       ],
       if (model.isToday) ReminderFooter(onTap: () => context.go('/reminders')),
       const SizedBox(height: 32),
@@ -108,6 +116,17 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
       value: overlayFor(c.brand),
       child: ColoredBox(color: c.bg, child: body),
     );
+  }
+
+  /// A prayer row can be marked once the prayer has started.
+  bool _canMark(TodayRow r, TodayModel m) {
+    final p = Prayer.fromKey(r.key);
+    return p != null && !m.now.isBefore(r.start);
+  }
+
+  Future<void> _openSheet(TodayRow r, TodayModel m) async {
+    final date = r.tomorrow ? m.date.addDays(1) : m.date;
+    await showMarkSheet(context, ref, date, Prayer.fromKey(r.key)!);
   }
 
   bool _headerGone() => _scroll.hasClients && _scroll.offset > 200;

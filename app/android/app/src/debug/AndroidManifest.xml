@@ -4,4 +4,15 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <application>
+        <!-- adb-only test hooks (DebugReceiver.kt). Not in release builds. -->
+        <receiver android:name=".DebugReceiver" android:exported="true"
+            tools:ignore="ExportedReceiver" xmlns:tools="http://schemas.android.com/tools">
+            <intent-filter>
+                <action android:name="app.prayertimes.DEBUG_FIRE"/>
+                <action android:name="app.prayertimes.DEBUG_DUMP"/>
+                <action android:name="app.prayertimes.DEBUG_RUN"/>
+            </intent-filter>
+        </receiver>
+    </application>
 </manifest>

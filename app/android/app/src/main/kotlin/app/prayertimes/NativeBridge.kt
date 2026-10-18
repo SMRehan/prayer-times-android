@@ -1,0 +1,148 @@
+package app.prayertimes
+
+import android.Manifest
+import android.app.Activity
+import android.app.AlarmManager
+import android.app.NotificationManager
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.os.PowerManager
+import android.provider.Settings
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodCall
+import io.flutter.plugin.common.MethodChannel
+import org.json.JSONObject
+
+/**
+ * The `app.prayertimes/native` channel, used by both the app's engine and
+ * the headless one BackgroundRunner starts.
+ */
+class NativeBridge(
+    private val context: Context,
+    engine: FlutterEngine,
+    private val background: Boolean,
+    private val onDone: (() -> Unit)? = null,
+) : MethodChannel.MethodCallHandler {
+    companion object {
+        const val CHANNEL = "app.prayertimes/native"
+
+        /** The visible app's channel, so background work goes to the live engine. */
+        @Volatile var main: MethodChannel? = null
+
+        var activity: Activity? = null
+        var pendingRoute: String? = null
+        var soundResult: MethodChannel.Result? = null
+        const val REQ_SOUND = 4401
+        const val REQ_NOTIFICATIONS = 4402
+    }
+
+    val channel = MethodChannel(engine.dartExecutor.binaryMessenger, CHANNEL).also {
+        it.setMethodCallHandler(this)
+        if (!background) main = it
+    }
+
+    override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
+        val c = context
+        when (call.method) {
+            "setPlan" -> {
+                AlertStore.savePlan(c, call.arguments as String)
+                AlertStore.clearMarkedLocal(c)
+                AlertStore.setLastHandled(c, System.currentTimeMillis())
+                Notifier.ensureChannels(c)
+                Notifier.applyCurrentBar(c)
+                AlertScheduler.armNext(c)
+                result.success(true)
+            }
+            "takeQueue" -> result.success(AlertStore.takeQueue(c))
+            "backgroundDone" -> {
+                result.success(true)
+                onDone?.invoke()
+            }
+            "status" -> result.success(status(c))
+            "openSettings" -> {
+                openSettings(c, call.arguments as String)
+                result.success(true)
+            }
+            "requestNotifications" -> {
+                val a = activity
+                if (Build.VERSION.SDK_INT >= 33 && a != null) {
+                    a.requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQ_NOTIFICATIONS)
+                }
+                result.success(true)
+            }
+            "testAlert" -> {
+                val e = JSONObject(call.arguments as String)
+                AlertScheduler.replay(c, e, System.currentTimeMillis() + (e.optLong("delayMs", 60_000)), test = true)
+                result.success(true)
+            }
+            "fireNow" -> {
+                // Debug and tests: handle one event straight away.
+                AlertReceiver.handle(c, JSONObject(call.arguments as String), replay = true)
+                result.success(true)
+            }
+            "stopAdhan" -> {
+                AdhanService.stop(c)
+                SilentController.end(c, null)
+                result.success(true)
+            }
+            "pickSound" -> {
+                val a = activity ?: return result.success(null)
+                soundResult = result
+                a.startActivityForResult(
+                    Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("audio/*"),
+                    REQ_SOUND,
+                )
+            }
+            "launchRoute" -> {
+                result.success(pendingRoute)
+                pendingRoute = null
+            }
+            "silentActive" -> result.success(SilentController.active(c))
+            "currentLocation" -> LocationHelper.current(c, activity, result)
+            "timeZone" -> result.success(java.util.TimeZone.getDefault().id)
+            else -> result.notImplemented()
+        }
+    }
+
+    private fun status(c: Context): Map<String, Any?> {
+        val nm = c.getSystemService(NotificationManager::class.java)!!
+        val pm = c.getSystemService(PowerManager::class.java)!!
+        return mapOf(
+            "sdk" to Build.VERSION.SDK_INT,
+            "notifications" to ((Build.VERSION.SDK_INT < 33 ||
+                c.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) &&
+                nm.areNotificationsEnabled()),
+            "exactAlarms" to AlertScheduler.canExact(c),
+            "battery" to pm.isIgnoringBatteryOptimizations(c.packageName),
+            "fullScreen" to (Build.VERSION.SDK_INT < 34 || nm.canUseFullScreenIntent()),
+            "dnd" to nm.isNotificationPolicyAccessGranted,
+            "nextAlert" to AlertStore.events(c).firstOrNull {
+                it.optLong("at") > System.currentTimeMillis() && it.optString("kind") != "bar" && it.optString("kind") != "refresh"
+            }?.optLong("at"),
+            "planEnds" to AlertStore.events(c).lastOrNull()?.optLong("at"),
+        )
+    }
+
+    private fun openSettings(c: Context, kind: String) {
+        val pkg = Uri.parse("package:${c.packageName}")
+        val intent = when (kind) {
+            "notifications" -> Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, c.packageName)
+            "exactAlarms" -> if (Build.VERSION.SDK_INT >= 31) Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, pkg) else null
+            "battery" -> Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+            "fullScreen" -> if (Build.VERSION.SDK_INT >= 34) Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, pkg) else null
+            "dnd" -> Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)
+            else -> null
+        } ?: Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg)
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        runCatching { (activity ?: c).startActivity(intent) }
+            .onFailure { c.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+    }
+
+    fun detach() {
+        channel.setMethodCallHandler(null)
+        if (main === channel) main = null
+    }
+}

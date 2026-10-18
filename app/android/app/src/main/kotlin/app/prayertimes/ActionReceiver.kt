@@ -1,0 +1,57 @@
+package app.prayertimes
+
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import org.json.JSONObject
+
+/** Notification buttons: snooze, skip silence, stop, and marks (queued for Dart). */
+class ActionReceiver : BroadcastReceiver() {
+    companion object {
+        const val ACTION = "app.prayertimes.ALERT_ACTION"
+        const val SNOOZE_MS = 5 * 60 * 1000L
+
+        /** Queues a mark for Dart, which applies it like a tap (change table, clock, MARKED). */
+        fun queueMark(c: Context, key: String, status: String, source: String) {
+            AlertStore.enqueue(c, JSONObject()
+                .put("type", "mark")
+                .put("key", key)
+                .put("status", status)
+                .put("at", System.currentTimeMillis())
+                .put("source", source))
+            if (status != "none") AlertStore.addMarkedLocal(c, key)
+        }
+    }
+
+    override fun onReceive(context: Context, intent: Intent) {
+        val c = context.applicationContext
+        val action = intent.getStringExtra("action") ?: return
+        val e = JSONObject(intent.getStringExtra("event") ?: "{}")
+        val id = intent.getIntExtra("notificationId", 0)
+        val key = e.optString("key").ifEmpty { null }
+        when {
+            action == "snooze" -> {
+                Notifier.cancel(c, id)
+                if (e.optString("kind") == "adhan") AdhanService.stop(c)
+                AlertScheduler.replay(c, e, System.currentTimeMillis() + SNOOZE_MS)
+            }
+            action == "skipSilence" -> {
+                val sid = e.optJSONObject("data")?.optString("silentId")?.ifEmpty { null }
+                    ?: key?.let { "silent/$it" }
+                if (sid != null) {
+                    AlertStore.skipSilence(c, sid)
+                    SilentController.end(c, sid)
+                }
+                if (e.optString("kind") != "bar") Notifier.cancel(c, id)
+            }
+            action == "stop" -> AdhanService.stop(c)
+            action == "dismiss" -> Notifier.cancel(c, id)
+            action.startsWith("mark:") && key != null -> {
+                queueMark(c, key, action.removePrefix("mark:"), "notification")
+                if (e.optString("kind") == "adhan") AdhanService.stop(c)
+                if (id != Notifier.ID_BAR) Notifier.cancel(c, id)
+                BackgroundRunner.run(c, goAsync(), "mark")
+            }
+        }
+    }
+}

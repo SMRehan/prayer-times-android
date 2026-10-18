@@ -40,7 +40,24 @@ class HijriDate {
 /// tabular calendar after the last announced month, marked "expected".
 /// The offline crescent-visibility forecast comes with the Hijri settings
 /// (milestone 5).
-class PakistanHijri {
+/// A source of Hijri dates (Hijri date settings).
+abstract class HijriCalendar {
+  const HijriCalendar();
+
+  HijriDate of(CivilDate date);
+}
+
+/// The tabular (calculated) calendar, known years ahead.
+class CalculatedHijri extends HijriCalendar {
+  const CalculatedHijri({this.adjustDays = 0});
+
+  final int adjustDays;
+
+  @override
+  HijriDate of(CivilDate date) => PakistanHijri.tabular(date.addDays(-adjustDays));
+}
+
+class PakistanHijri extends HijriCalendar {
   const PakistanHijri({this.adjustDays = 0});
 
   /// Manual adjustment, −2 to +2 days.
@@ -53,6 +70,7 @@ class PakistanHijri {
     (1448, 5): const CivilDate(2026, 10, 13),
   };
 
+  @override
   HijriDate of(CivilDate date) {
     final d = date.addDays(-adjustDays);
     final starts = announced.entries.toList()..sort((a, b) => a.value.compareTo(b.value));

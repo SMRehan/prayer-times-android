@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:prayertimes/core/engine/day_times.dart';
 import 'package:prayertimes/core/engine/prayer.dart';
 import 'package:prayertimes/core/engine/rules.dart';
-import 'package:timezone/data/latest_10y.dart' as tzdata;
+import 'package:timezone/data/latest_all.dart' as tzdata;
 
 String hm(DateTime? t) {
   if (t == null) return '';

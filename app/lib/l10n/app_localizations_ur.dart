@@ -539,4 +539,1124 @@ class LUr extends L {
 
   @override
   String get channelSilent => 'خودکار خاموشی';
+
+  @override
+  String get notifications => 'اطلاعات';
+
+  @override
+  String get autoSilent => 'خودکار خاموشی';
+
+  @override
+  String get adhanAndAlerts => 'اذان اور اطلاعات';
+
+  @override
+  String get adhanAndAlertsNote => 'ہر نماز کے وقت پر، اور جماعت سے پہلے';
+
+  @override
+  String get eachPrayer => 'ہر نماز';
+
+  @override
+  String get typeAdhan => 'اذان';
+
+  @override
+  String get typeBeep => 'بیپ';
+
+  @override
+  String get typeVibrate => 'تھرتھراہٹ';
+
+  @override
+  String get typeSilent => 'خاموش';
+
+  @override
+  String get phoneAlarmSound => 'فون کے الارم کی آواز';
+
+  @override
+  String headsUpBefore(String n) {
+    return 'جماعت سے $n منٹ پہلے یاد دہانی';
+  }
+
+  @override
+  String headsUpBeforeKhutbah(String n) {
+    return 'خطبے سے $n منٹ پہلے یاد دہانی';
+  }
+
+  @override
+  String get headsUpNone => 'کوئی یاد دہانی نہیں';
+
+  @override
+  String get playAs => 'اذان اور اطلاعات کس طرح چلیں';
+
+  @override
+  String get streamAlarm => 'الارم';
+
+  @override
+  String get streamAlarmVolume => 'الارم کی آواز';
+
+  @override
+  String get streamAlarmNote =>
+      'فون خاموش یا تھرتھراہٹ پر ہو تب بھی بجے، الارم کی طرح۔ بند کرنے کے لیے سوائپ کریں یا فون الٹا رکھیں۔';
+
+  @override
+  String get streamNotification => 'اطلاع';
+
+  @override
+  String get streamNotificationVolume => 'اطلاع کی آواز';
+
+  @override
+  String get streamNotificationNote =>
+      'رنگر کے مطابق: فون خاموش یا تھرتھراہٹ پر ہو تو آواز نہیں، پیغام کی طرح۔';
+
+  @override
+  String get streamMedia => 'موسیقی';
+
+  @override
+  String get streamMediaVolume => 'میڈیا کی آواز';
+
+  @override
+  String get streamMediaNote =>
+      'موسیقی کی طرح: ہیڈفون، بلوٹوتھ یا گاڑی میں، اور جو آپ سن رہے ہیں اسے روک دے۔';
+
+  @override
+  String get fajrAsAlarm => 'فجر ہمیشہ الارم کی طرح';
+
+  @override
+  String get fajrAsAlarmNote => 'تاکہ اوپر جو بھی چنیں، یہ آپ کو جگا سکے';
+
+  @override
+  String get fullScreen => 'نماز کے وقت پوری اسکرین';
+
+  @override
+  String get fullScreenNote => 'لاک اسکرین کے اوپر، الارم کی طرح';
+
+  @override
+  String get endingSoonToggle => 'وقت ختم ہونے والا ہے';
+
+  @override
+  String get endingSoonNote => 'نماز کے قضا ہونے سے پہلے، اگر نشان نہ لگایا ہو';
+
+  @override
+  String get flipToStop => 'اذان بند کرنے کے لیے فون الٹا کریں';
+
+  @override
+  String get flipToStopNote => 'فون کو منہ کے بل رکھیں';
+
+  @override
+  String get keepNotification => 'نماز کی اطلاع رکھیں';
+
+  @override
+  String get keepNotificationNote => 'اگلی نماز اسٹیٹس بار میں رہے';
+
+  @override
+  String get didYouPrayToggle => 'کیا نماز پڑھ لی؟';
+
+  @override
+  String get didYouPrayNote => 'خاموشی کے بعد، اگر نشان نہ لگایا ہو';
+
+  @override
+  String soundFor(String prayer) {
+    return '$prayer کی آواز';
+  }
+
+  @override
+  String get sound => 'آواز';
+
+  @override
+  String get chooseSoundFile => 'آواز کی فائل چنیں';
+
+  @override
+  String get useAlarmSound => 'فون کے الارم کی آواز استعمال کریں';
+
+  @override
+  String get headsUp => 'یاد دہانی';
+
+  @override
+  String get beforeJamaat => 'جماعت سے پہلے';
+
+  @override
+  String get beforeKhutbah => 'خطبے سے پہلے';
+
+  @override
+  String get offLabel => 'بند';
+
+  @override
+  String minutesShort(String n) {
+    return '$n منٹ';
+  }
+
+  @override
+  String get playTest => 'ابھی آزمائیں';
+
+  @override
+  String get decrease => 'کم';
+
+  @override
+  String get increase => 'زیادہ';
+
+  @override
+  String get silenceForJamaat => 'جماعت کے لیے خاموشی';
+
+  @override
+  String get silenceForJamaatNote => 'ہر جماعت کے وقت سے، نماز کے شروع سے نہیں';
+
+  @override
+  String get todayHeading => 'آج';
+
+  @override
+  String get silentDone => 'ہو گیا';
+
+  @override
+  String get silentLater => 'بعد میں';
+
+  @override
+  String get silentNow => 'ابھی';
+
+  @override
+  String silentInMin(String duration) {
+    return '$duration میں';
+  }
+
+  @override
+  String get silentStart => 'شروع';
+
+  @override
+  String silentStartNote(String n) {
+    return 'جماعت سے $n منٹ پہلے، اذان سے پہلے کبھی نہیں';
+  }
+
+  @override
+  String get silentStay => 'خاموش رہیں';
+
+  @override
+  String silentStayNote(String n) {
+    return 'جماعت کے $n منٹ بعد تک';
+  }
+
+  @override
+  String get silentJumuahBefore => 'جمعہ، خطبے سے پہلے';
+
+  @override
+  String get silentJumuahAfter => 'جمعہ، آخری جماعت کے بعد';
+
+  @override
+  String get silentMode => 'طریقہ';
+
+  @override
+  String get modeDnd => 'ڈسٹرب نہ کریں';
+
+  @override
+  String get modeVibrate => 'تھرتھراہٹ';
+
+  @override
+  String get modeSilent => 'خاموش';
+
+  @override
+  String get dndAllowed =>
+      'ڈسٹرب نہ کریں کی اجازت ہے۔ اذان اور آپ کے الارم ہمیشہ بجیں گے۔';
+
+  @override
+  String get dndNeeded => 'خودکار خاموشی کے لیے ڈسٹرب نہ کریں کی اجازت چاہیے۔';
+
+  @override
+  String get allow => 'اجازت دیں';
+
+  @override
+  String get allowed => 'اجازت ہے';
+
+  @override
+  String get reliability => 'اطلاعات نہیں آ رہیں؟';
+
+  @override
+  String get permNotifications => 'اطلاعات';
+
+  @override
+  String get permExactAlarms => 'ٹھیک وقت پر الارم';
+
+  @override
+  String get permBattery => 'بیٹری: بغیر پابندی';
+
+  @override
+  String get permFullScreen => 'پوری اسکرین اطلاعات';
+
+  @override
+  String get permDnd => 'ڈسٹرب نہ کریں کی اجازت';
+
+  @override
+  String nextAlertAt(String time) {
+    return 'اگلی اطلاع $time';
+  }
+
+  @override
+  String get noAlertsPlanned => 'کوئی اطلاع طے نہیں';
+
+  @override
+  String get timing => 'اوقات';
+
+  @override
+  String howDidYouPray(String prayer) {
+    return '$prayer کیسے پڑھی؟';
+  }
+
+  @override
+  String markSheetWhen(String day, String start, String end) {
+    return '$day، $start تا $end';
+  }
+
+  @override
+  String get removeMark => 'نشان ہٹائیں';
+
+  @override
+  String markedMadeUp(String prayer) {
+    return '$prayer قضا ادا کی';
+  }
+
+  @override
+  String markedMissed(String prayer) {
+    return '$prayer چھوٹ گئی';
+  }
+
+  @override
+  String markedRemoved(String prayer) {
+    return '$prayer کا نشان ہٹا دیا';
+  }
+
+  @override
+  String get choiceJamaatNote => 'ستائیس گنا ثواب';
+
+  @override
+  String get choiceLateNote => 'پسندیدہ وقت کے بعد، وقت کے اندر';
+
+  @override
+  String get choiceMadeUpNote => 'وقت ختم ہونے کے بعد پڑھی';
+
+  @override
+  String get choiceMissedNote => 'ابھی نہیں پڑھی۔ قضا کی فہرست میں شامل';
+
+  @override
+  String get cancel => 'منسوخ';
+
+  @override
+  String get tabWeek => 'ہفتہ';
+
+  @override
+  String get tabMonth => 'مہینہ';
+
+  @override
+  String get tabYear => 'سال';
+
+  @override
+  String rangeTo(String from, String to) {
+    return '$from تا $to';
+  }
+
+  @override
+  String get weekHint =>
+      'کسی دن پر ٹیپ کریں۔ جمعہ کو دوسرا خانہ جمعہ کی نماز ہے۔';
+
+  @override
+  String get dayToday => 'آج';
+
+  @override
+  String get zeroDayNote =>
+      'کوئی نماز ادا شدہ نہیں۔ جو پڑھی اس پر نشان لگائیں، یا باقی قضا میں ڈالیں۔';
+
+  @override
+  String get addRestToMakeUp => 'باقی قضا میں ڈالیں';
+
+  @override
+  String get openOnToday => 'آج کی اسکرین پر کھولیں';
+
+  @override
+  String get yearHint =>
+      'ہر خانہ ایک دن ہے۔ گہرا رنگ یعنی زیادہ نمازیں؛ سرخ یعنی کوئی نہیں۔';
+
+  @override
+  String get makeUpTitle => 'قضا';
+
+  @override
+  String get madeUpAction => 'ادا کر لی';
+
+  @override
+  String get madeUpRecently => 'حال ہی میں ادا کی';
+
+  @override
+  String get makeUpNote =>
+      'ادا کی گئی قضا آپ کے ریکارڈ میں قضا کے طور پر رہتی ہے، ہر جڑے آلے پر۔';
+
+  @override
+  String get makeUpEmpty => 'کوئی قضا باقی نہیں۔';
+
+  @override
+  String prayerOnDay(String prayer, String day) {
+    return '$prayer، $day';
+  }
+
+  @override
+  String get notYetMarked => 'نشان نہیں';
+
+  @override
+  String get laterToday => 'بعد میں';
+
+  @override
+  String owedLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count نمازیں قضا',
+      one: '1 نماز قضا',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String owedOldestFirst(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count نمازیں',
+      one: '1 نماز',
+    );
+    return '$_temp0، پہلے پرانی';
+  }
+
+  @override
+  String monthSummary(int prayed, int total, int jamaat) {
+    return '$total میں سے $prayed ادا، $jamaat جماعت سے';
+  }
+
+  @override
+  String get schoolSetsEvery => 'مسلک (ہر اصول اسی سے؛ نئے صارف حنفی سے شروع)';
+
+  @override
+  String get schoolNoteHanafi => 'عصر دو مثل پر؛ مغرب عشاء تک';
+
+  @override
+  String get schoolNoteShafii => 'عصر ایک مثل پر؛ مغرب شفق احمر تک';
+
+  @override
+  String get schoolNoteMaliki => 'عصر ایک مثل پر؛ مغرب کا مختصر پسندیدہ وقت';
+
+  @override
+  String get schoolNoteHanbali => 'عصر ایک مثل پر؛ مغرب شفق احمر تک';
+
+  @override
+  String get schoolNoteJafari => 'مغرب مشرقی سرخی ختم ہونے پر؛ نصف شب تک';
+
+  @override
+  String todayWith(String city, String school) {
+    return 'آج $city میں، $school';
+  }
+
+  @override
+  String get lateAfterLabel => 'تاخیر شمار ہو';
+
+  @override
+  String get lateEndOfTime => 'نماز کا وقت ختم ہونے کے بعد';
+
+  @override
+  String get lateEndOfPreferred => 'پسندیدہ وقت ختم ہونے کے بعد';
+
+  @override
+  String get lateWarn =>
+      'اس ترتیب میں تاخیر کبھی نہیں ہو گی: وقت کے بعد نماز قضا ہے۔';
+
+  @override
+  String get methodLabel => 'حساب کا طریقہ';
+
+  @override
+  String get methodKarachi => 'جامعہ علوم اسلامیہ، کراچی (18°، 18°)';
+
+  @override
+  String get methodJafari => 'جعفری، لیوا انسٹیٹیوٹ، قم (16°، 14°)';
+
+  @override
+  String get rulesEachPrayer => 'ہر نماز کے اصول';
+
+  @override
+  String get allOnDefault => 'سب مسلک کے مطابق';
+
+  @override
+  String nChanged(String n) {
+    return '$n تبدیل';
+  }
+
+  @override
+  String rulesIntro(String school) {
+    return 'مسلک: $school۔ صرف وہی بدلیں جو آپ کی مسجد مختلف کرتی ہے۔';
+  }
+
+  @override
+  String schoolDefault(String value) {
+    return 'مسلک کے مطابق ($value)';
+  }
+
+  @override
+  String get tagSchool => 'مسلک';
+
+  @override
+  String get tagChanged => 'تبدیل';
+
+  @override
+  String get ruleStartsAt => 'شروع';
+
+  @override
+  String get rulePreferredUntil => 'پسندیدہ وقت';
+
+  @override
+  String get ruleEndsAt => 'ختم';
+
+  @override
+  String get rulesPhaseNote =>
+      'پسندیدہ وقت کے بعد نماز ختم ہونے تک مکروہ ہے؛ آج کی اسکرین پر یہ حصہ زرد ہے۔ تاخیر سے پہلے کا آخری وقت سرخ ہے۔';
+
+  @override
+  String get optDawn18 => 'صبح صادق، سورج 18° نیچے';
+
+  @override
+  String get optDawn15 => 'صبح صادق، سورج 15° نیچے';
+
+  @override
+  String get optDawn19_5 => 'صبح صادق، سورج 19.5° نیچے';
+
+  @override
+  String get optLightSpreads => 'روشنی پھیلنے تک، طلوع سے تقریباً 30 منٹ پہلے';
+
+  @override
+  String get optNoPreferred => 'کوئی پسندیدہ حد نہیں';
+
+  @override
+  String get optTransit => 'زوال کے بعد';
+
+  @override
+  String get optPlus3 => 'احتیاطاً 3 منٹ بعد';
+
+  @override
+  String get optPlus5 => 'احتیاطاً 5 منٹ بعد';
+
+  @override
+  String get optOneShadow => 'ایک مثل';
+
+  @override
+  String get optTwoShadows => 'دو مثل';
+
+  @override
+  String get optSunYellow => 'سورج زرد ہونے تک، غروب سے تقریباً 20 منٹ پہلے';
+
+  @override
+  String get optShadowTwice => 'سایہ دو مثل';
+
+  @override
+  String get optSunset => 'غروب';
+
+  @override
+  String get optEasternRedness => 'مشرقی سرخی ختم';
+
+  @override
+  String get optIshaStarts => 'عشاء شروع';
+
+  @override
+  String get optRed15 => 'شفق احمر ختم، 15°';
+
+  @override
+  String get optRed12 => 'شفق احمر ختم، 12° (احتیاط)';
+
+  @override
+  String get optMidnight => 'نصف شب';
+
+  @override
+  String get optStarsAppear => 'ستارے نکلنے تک، غروب سے تقریباً 35 منٹ بعد';
+
+  @override
+  String get optShortWindow => 'مختصر وقت، غروب سے تقریباً 25 منٹ بعد';
+
+  @override
+  String get optFajr => 'فجر';
+
+  @override
+  String get optFirstThird => 'رات کا پہلا تہائی';
+
+  @override
+  String get ruleFajrEndsSunrise => 'طلوع';
+
+  @override
+  String get ruleDhuhrEndsAsr => 'عصر شروع (نیچے عصر کا اصول)';
+
+  @override
+  String get ruleAsrEndsSunset => 'غروب';
+
+  @override
+  String get jamaatTimes => 'جماعت کے اوقات';
+
+  @override
+  String get masjidName => 'مسجد کا نام';
+
+  @override
+  String get masjidNameHint => 'مثلاً مسجد طوبیٰ';
+
+  @override
+  String get jamaatIntro =>
+      'اوقات انہی اصولوں سے بنتے ہیں۔ وقت بدلے تو یاد دہانی اور خاموشی بھی بدلتی ہے۔';
+
+  @override
+  String get noJamaat => 'جماعت کا وقت نہیں';
+
+  @override
+  String ruleFixedAt(String time) {
+    return '$time پر مقرر';
+  }
+
+  @override
+  String ruleAfterStart(String n) {
+    return 'شروع ہونے کے $n منٹ بعد';
+  }
+
+  @override
+  String ruleBeforeEnd(String n) {
+    return 'ختم ہونے سے $n منٹ پہلے';
+  }
+
+  @override
+  String ruleBeforeSunrise(String n) {
+    return 'طلوع سے $n منٹ پہلے';
+  }
+
+  @override
+  String ruleWeekly(String n) {
+    return 'ہفتہ وار: ہفتے کا آخری شروع + $n منٹ';
+  }
+
+  @override
+  String roundedDown(String n) {
+    return '$n پر نیچے گول';
+  }
+
+  @override
+  String roundedUp(String n) {
+    return '$n پر اوپر گول';
+  }
+
+  @override
+  String roundedNearest(String n) {
+    return '$n پر گول';
+  }
+
+  @override
+  String get noRounding => 'گول نہیں';
+
+  @override
+  String atLeastAfter(String n) {
+    return 'شروع سے کم از کم $n منٹ بعد';
+  }
+
+  @override
+  String jumuahRule(String khutbah, String jamaats) {
+    return 'خطبہ $khutbah، جماعت $jamaats';
+  }
+
+  @override
+  String get jumuahSameAsDhuhr => 'ظہر کی طرح';
+
+  @override
+  String get howMasjidSets => 'مسجد وقت کیسے طے کرتی ہے';
+
+  @override
+  String get kindFixed => 'مقرر وقت';
+
+  @override
+  String get kindFixedNote => 'ہر دن ایک ہی وقت';
+
+  @override
+  String get kindAfter => 'اذان کے بعد';
+
+  @override
+  String get kindAfterNote => 'شروع ہونے کے اتنے منٹ بعد';
+
+  @override
+  String get kindBefore => 'ختم ہونے سے پہلے';
+
+  @override
+  String get kindBeforeNote =>
+      'نماز کا وقت ختم ہونے سے اتنے منٹ پہلے (فجر میں طلوع)';
+
+  @override
+  String get kindWeekly => 'ہفتہ وار';
+
+  @override
+  String get kindWeeklyNote => 'ہفتے میں ایک وقت، ہفتے کے آخری شروع سے';
+
+  @override
+  String get kindNone => 'جماعت نہیں';
+
+  @override
+  String get kindNoneNote => 'اس نماز کے لیے نہ یاد دہانی نہ خاموشی';
+
+  @override
+  String get timeLabel => 'وقت';
+
+  @override
+  String get minutesLabel => 'منٹ';
+
+  @override
+  String get roundResult => 'نتیجہ گول کریں';
+
+  @override
+  String get roundOff => 'بند';
+
+  @override
+  String get roundDown => 'نیچے';
+
+  @override
+  String get roundNearest => 'قریب';
+
+  @override
+  String get roundUp => 'اوپر';
+
+  @override
+  String get limits => 'حدود';
+
+  @override
+  String get neverBefore => 'اس سے پہلے کبھی نہیں';
+
+  @override
+  String get neverAfter => 'اس کے بعد کبھی نہیں';
+
+  @override
+  String get minAfterAdhan => 'اذان کے کم از کم اتنی دیر بعد';
+
+  @override
+  String minAfterAdhanNote(String n) {
+    return '$n منٹ، سنتوں کا وقت';
+  }
+
+  @override
+  String get next14Days => 'اگلے 14 دن';
+
+  @override
+  String get changesTag => 'تبدیلی';
+
+  @override
+  String saveRule(String prayer) {
+    return '$prayer کا اصول محفوظ کریں';
+  }
+
+  @override
+  String jamaatRuleTitle(String prayer) {
+    return '$prayer جماعت';
+  }
+
+  @override
+  String get khutbah => 'خطبہ';
+
+  @override
+  String jamaatN(String n) {
+    return 'جماعت $n';
+  }
+
+  @override
+  String get addJamaat => 'جماعت شامل کریں';
+
+  @override
+  String get removeLabel => 'ہٹائیں';
+
+  @override
+  String get jumuahHasOwn => 'جمعہ کے اپنے اوقات';
+
+  @override
+  String get setTime => 'مقرر کریں';
+
+  @override
+  String get locations => 'مقامات';
+
+  @override
+  String get currentPlace => 'موجودہ مقام';
+
+  @override
+  String coordsZone(String lat, String lon, String zone) {
+    return '$lat، $lon، $zone';
+  }
+
+  @override
+  String get updateAutomatically => 'خود بخود اپ ڈیٹ';
+
+  @override
+  String get updateAutomaticallyNote =>
+      'ایپ کھلنے پر مقام دیکھے اور سفر میں اوقات بدلے';
+
+  @override
+  String get saved => 'محفوظ';
+
+  @override
+  String get addPlace => 'مقام شامل کریں';
+
+  @override
+  String get searchCity => 'شہر تلاش کریں';
+
+  @override
+  String get searchHint => 'شہر یا ملک';
+
+  @override
+  String get useCurrentLocation => 'میرا موجودہ مقام';
+
+  @override
+  String get enterCoordinates => 'نقاط درج کریں';
+
+  @override
+  String get cities => 'شہر';
+
+  @override
+  String get latitude => 'عرض بلد';
+
+  @override
+  String get longitude => 'طول بلد';
+
+  @override
+  String get placeName => 'نام';
+
+  @override
+  String get useThese => 'یہ استعمال کریں';
+
+  @override
+  String get locating => 'آپ کا مقام تلاش ہو رہا ہے…';
+
+  @override
+  String get locationDenied =>
+      'اس ایپ کے لیے مقام بند ہے۔ شہر تلاش کریں، یا اینڈرائیڈ سیٹنگز میں اجازت دیں۔';
+
+  @override
+  String get locationUnavailable => 'مقام نہیں ملا۔ شہر تلاش کریں۔';
+
+  @override
+  String get noCities =>
+      'کوئی شہر نہیں ملا۔ دوسرا ہجہ آزمائیں، یا نقاط درج کریں۔';
+
+  @override
+  String get myLocation => 'میرا مقام';
+
+  @override
+  String removePlace(String place) {
+    return '$place ہٹائیں';
+  }
+
+  @override
+  String movedTo(String place) {
+    return 'اب اوقات $place کے';
+  }
+
+  @override
+  String get hijriDate => 'ہجری تاریخ';
+
+  @override
+  String hijriToday(String date) {
+    return 'آج، $date';
+  }
+
+  @override
+  String get follow => 'پیروی';
+
+  @override
+  String get srcPakistan => 'پاکستان، رویت ہلال کمیٹی';
+
+  @override
+  String get srcPakistanNote =>
+      'پاکستانی اخبارات والی تاریخ، 29 کی شام چاند دیکھنے کے بعد اعلان۔ تب تک متوقع تاریخ۔';
+
+  @override
+  String get srcCalculated => 'حسابی';
+
+  @override
+  String get srcCalculatedNote =>
+      'جدولی تقویم: برسوں پہلے معلوم، منصوبہ بندی کے لیے؛ اکثر رویت سے ایک دن آگے۔';
+
+  @override
+  String get adjustByHand => 'ہاتھ سے تبدیل';
+
+  @override
+  String get adjustByHandNote => 'اگر آپ کی مسجد یا مقامی کمیٹی مختلف ہو';
+
+  @override
+  String adjustDays(String n) {
+    return '$n دن';
+  }
+
+  @override
+  String get newDateAtMaghrib => 'مغرب پر نئی تاریخ';
+
+  @override
+  String get newDateAtMaghribNote => 'ہجری دن غروب سے شروع ہوتا ہے';
+
+  @override
+  String get moreSettings => 'ترتیبات';
+
+  @override
+  String get groupPrayerTimes => 'نماز کے اوقات';
+
+  @override
+  String get groupAlerts => 'اطلاعات';
+
+  @override
+  String get groupLook => 'انداز اور زبان';
+
+  @override
+  String get groupAbout => 'تعارف';
+
+  @override
+  String get atJamaat => 'جماعت پر';
+
+  @override
+  String get masjidTimetable => 'مسجد کے اصول';
+
+  @override
+  String get setUpAgain => 'دوبارہ ترتیب دیں';
+
+  @override
+  String get sunAndMoonRow => 'سورج اور چاند';
+
+  @override
+  String get youFace => 'آپ کا رخ';
+
+  @override
+  String get turnLeft => 'بائیں مڑیں';
+
+  @override
+  String get turnRight => 'دائیں مڑیں';
+
+  @override
+  String get facingQibla => 'قبلہ رخ';
+
+  @override
+  String qiblaFrom(String deg, String dir) {
+    return 'قبلہ حقیقی شمال سے $deg°، $dir';
+  }
+
+  @override
+  String kmToKaaba(String city, String km) {
+    return '$city، کعبہ تک $km کلومیٹر';
+  }
+
+  @override
+  String get accuracyGood => 'درستی اچھی۔ فون سیدھا رکھیں؛ دھات سے دور۔';
+
+  @override
+  String get accuracyLow => 'درستی کم۔ فون کو چند بار 8 کی شکل میں گھمائیں۔';
+
+  @override
+  String get holdFlat => 'فون سیدھا رکھیں۔';
+
+  @override
+  String noCompass(String deg) {
+    return 'اس فون میں قطب نما نہیں۔ شمال سے $deg° رخ کریں: سورج یا کاغذی قطب نما استعمال کریں۔';
+  }
+
+  @override
+  String get dirN => 'شمال';
+
+  @override
+  String get dirNE => 'شمال مشرق';
+
+  @override
+  String get dirE => 'مشرق';
+
+  @override
+  String get dirSE => 'جنوب مشرق';
+
+  @override
+  String get dirS => 'جنوب';
+
+  @override
+  String get dirSW => 'جنوب مغرب';
+
+  @override
+  String get dirW => 'مغرب';
+
+  @override
+  String get dirNW => 'شمال مغرب';
+
+  @override
+  String skyTitle(String place, String day) {
+    return '$place، $day';
+  }
+
+  @override
+  String get sunLabel => 'سورج';
+
+  @override
+  String sunUp(String deg) {
+    return 'افق سے $deg° اوپر';
+  }
+
+  @override
+  String sunDown(String deg) {
+    return 'افق سے $deg° نیچے';
+  }
+
+  @override
+  String get shadowLabel => 'انسان کا سایہ';
+
+  @override
+  String shadowTimes(String x) {
+    return 'قد کا $x گنا';
+  }
+
+  @override
+  String get shadowNone => 'سایہ نہیں: سورج غروب ہے';
+
+  @override
+  String get moonLabel => 'چاند';
+
+  @override
+  String moonPhaseLine(String phase, String pct) {
+    return '$phase، $pct% روشن';
+  }
+
+  @override
+  String get phaseNew => 'نیا چاند';
+
+  @override
+  String get phaseWaxingCrescent => 'بڑھتا ہلال';
+
+  @override
+  String get phaseFirstQuarter => 'پہلا چوتھائی';
+
+  @override
+  String get phaseWaxingGibbous => 'بڑھتا چاند';
+
+  @override
+  String get phaseFull => 'پورا چاند';
+
+  @override
+  String get phaseWaningGibbous => 'گھٹتا چاند';
+
+  @override
+  String get phaseLastQuarter => 'آخری چوتھائی';
+
+  @override
+  String get phaseWaningCrescent => 'گھٹتا ہلال';
+
+  @override
+  String nextNewMoon(String when, String time) {
+    return 'نیا چاند $when، تقریباً $time';
+  }
+
+  @override
+  String get daylight => 'دن کی روشنی';
+
+  @override
+  String daylightLine(String rise, String set, String length) {
+    return 'طلوع $rise، غروب $set: $length دن';
+  }
+
+  @override
+  String daylightChange(String diff) {
+    return 'ایک ہفتہ پہلے سے $diff کم';
+  }
+
+  @override
+  String daylightLonger(String diff) {
+    return 'ایک ہفتہ پہلے سے $diff زیادہ';
+  }
+
+  @override
+  String get appName => 'اوقاتِ نماز';
+
+  @override
+  String get welcomeLine =>
+      'آپ کی مسجد کی جماعت کے ساتھ اوقاتِ نماز، صحیح وقت پر خاموش فون، اور ہر نماز کا ریکارڈ۔';
+
+  @override
+  String get languageLabel => 'زبان';
+
+  @override
+  String get next => 'آگے';
+
+  @override
+  String get back => 'پیچھے';
+
+  @override
+  String get finish => 'مکمل';
+
+  @override
+  String get skip => 'چھوڑیں';
+
+  @override
+  String stepOf(String n, String total) {
+    return 'مرحلہ $n از $total';
+  }
+
+  @override
+  String get whereDoYouPray => 'آپ کہاں نماز پڑھتے ہیں؟';
+
+  @override
+  String get whereNote => 'اوقات اسی مقام کے لیے ہیں۔ مزید بعد میں شامل کریں۔';
+
+  @override
+  String get useMyLocationNote => 'سفر میں ساتھ رہے';
+
+  @override
+  String get searchCityNote => 'کراچی، لاہور، لندن…';
+
+  @override
+  String chosenPlace(String place) {
+    return '$place کے اوقات';
+  }
+
+  @override
+  String get whichSchool => 'آپ کس مسلک پر ہیں؟';
+
+  @override
+  String get whichSchoolNote =>
+      'اسی سے عصر کا آغاز، مغرب کا دورانیہ اور ہر نماز کا بہترین وقت طے ہوتا ہے۔ اصول بعد میں بدل سکتے ہیں۔';
+
+  @override
+  String asrAt(String time) {
+    return 'عصر $time';
+  }
+
+  @override
+  String get notSureSchool =>
+      'یقین نہیں؟ پاکستان کی اکثر مساجد حنفی ہیں۔ امام سے پوچھیں، یا اپنی مسجد کا عصر کا وقت ملائیں۔';
+
+  @override
+  String get whenIsJamaat => 'آپ کی مسجد میں جماعت کب ہوتی ہے؟';
+
+  @override
+  String get whenIsJamaatNote =>
+      'اطلاعات، یاد دہانی اور خاموش فون جماعت کے مطابق ہیں۔ ہر نماز بعد میں درست کریں۔';
+
+  @override
+  String get presetCommon => 'فی الحال عام ترتیب';
+
+  @override
+  String get presetCommonNote =>
+      'فجر طلوع سے 60 منٹ پہلے، ظہر 1:30، عصر 15 منٹ بعد، مغرب 5 منٹ بعد، عشاء ہفتہ وار۔ بعد میں بدلیں';
+
+  @override
+  String get presetSelf => 'ہر نماز خود طے کروں';
+
+  @override
+  String get presetSelfNote =>
+      'مقرر وقت، اذان کے بعد کے منٹ، یا ہفتہ وار۔ ترتیب کے بعد جماعت کے اوقات کھلیں گے';
+
+  @override
+  String get presetHome => 'میں گھر پر پڑھتا ہوں';
+
+  @override
+  String get presetHomeNote => 'جماعت نہیں؛ اطلاع وقت شروع ہونے پر';
+
+  @override
+  String get letAlertsArrive => 'اطلاعات وقت پر آنے دیں';
+
+  @override
+  String get letAlertsNote =>
+      'ہر ایک الگ سے پوچھا جائے گا۔ جو نہ چاہیں چھوڑ دیں۔';
+
+  @override
+  String get whyNotifications => 'نماز، جماعت اور اختتام کی اطلاعات کے لیے';
+
+  @override
+  String get whyExact => 'تاکہ اطلاع ٹھیک منٹ پر آئے';
+
+  @override
+  String get whyBattery => 'اینڈرائیڈ ایپ کو نہ روکے';
+
+  @override
+  String get whyDnd => 'صرف جماعت پر خودکار خاموشی کے لیے';
 }

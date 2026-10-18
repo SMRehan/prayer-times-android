@@ -5,6 +5,7 @@ import '../../l10n/app_localizations.dart';
 import '../../ui/format.dart';
 import '../../ui/icons.dart';
 import '../../ui/theme/app_theme.dart';
+import '../../ui/widgets/pressable.dart';
 import '../../ui/widgets/status_glyph.dart';
 import 'today_model.dart';
 
@@ -118,9 +119,12 @@ class TomorrowDivider extends StatelessWidget {
 
 /// One time on Today.
 class TodayRowTile extends StatelessWidget {
-  const TodayRowTile({super.key, required this.row, required this.urduNames, required this.showEnglishSub});
+  const TodayRowTile({super.key, required this.row, required this.urduNames, required this.showEnglishSub, this.onTap});
 
   final TodayRow row;
+
+  /// Opens "How did you pray?" for a prayer that has started.
+  final VoidCallback? onTap;
   final bool urduNames;
   final bool showEnglishSub;
 
@@ -208,7 +212,7 @@ class TodayRowTile extends StatelessWidget {
       ]),
     );
 
-    return Container(
+    final tile = Container(
       constraints: BoxConstraints(minHeight: extra ? 36 : 50),
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
@@ -235,6 +239,8 @@ class TodayRowTile extends StatelessWidget {
         ],
       ),
     );
+    if (onTap == null) return tile;
+    return Pressable(onTap: onTap, button: true, child: tile);
   }
 }
 

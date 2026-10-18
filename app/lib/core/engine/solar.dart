@@ -74,6 +74,18 @@ class SolarDay {
   }
 }
 
+/// The sun's altitude in degrees at [utc] for a place (no refraction).
+double sunAltitude(DateTime utc, double latitude, double longitude) {
+  final pos = _SunPosition.at(utc);
+  final minutes = utc.hour * 60 + utc.minute + utc.second / 60;
+  final solarTime = minutes + pos.equationOfTime + 4 * longitude;
+  final hourAngle = (solarTime / 4 - 180) * math.pi / 180;
+  final phi = latitude * math.pi / 180;
+  final dec = pos.declination * math.pi / 180;
+  final sinAlt = math.sin(phi) * math.sin(dec) + math.cos(phi) * math.cos(dec) * math.cos(hourAngle);
+  return math.asin(sinAlt.clamp(-1.0, 1.0)) * 180 / math.pi;
+}
+
 /// Apparent solar declination (degrees) and equation of time (minutes).
 class _SunPosition {
   const _SunPosition(this.declination, this.equationOfTime);

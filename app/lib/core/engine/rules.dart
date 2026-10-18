@@ -151,3 +151,51 @@ class PrayerRules {
     );
   }
 }
+
+/// "Rules for each prayer": single rules changed from the school's default,
+/// stored as `{field: value}` (DESIGN.md §19).
+extension RuleOverrides on PrayerRules {
+  static const fields = [
+    'method', 'lateAfter', 'fajrStart', 'fajrPreferred', 'dhuhrStart', 'asrStart', 'asrPreferred',
+    'maghribStart', 'maghribEnd', 'maghribPreferred', 'ishaEnd', 'ishaPreferred', 'endingSoonMinutes',
+  ];
+
+  Object valueOf(String field) => switch (field) {
+        'method' => method,
+        'lateAfter' => lateAfter,
+        'fajrStart' => fajrStart,
+        'fajrPreferred' => fajrPreferred,
+        'dhuhrStart' => dhuhrStart,
+        'asrStart' => asrStart,
+        'asrPreferred' => asrPreferred,
+        'maghribStart' => maghribStart,
+        'maghribEnd' => maghribEnd,
+        'maghribPreferred' => maghribPreferred,
+        'ishaEnd' => ishaEnd,
+        'ishaPreferred' => ishaPreferred,
+        'endingSoonMinutes' => endingSoonMinutes,
+        _ => throw ArgumentError.value(field),
+      };
+
+  /// The school's rules with [overrides] applied. Unknown values are ignored.
+  PrayerRules withOverrides(Map<String, Object?> overrides) {
+    T? e<T extends Enum>(List<T> values, String field) =>
+        values.where((v) => v.name == overrides[field]).firstOrNull;
+    final ending = overrides['endingSoonMinutes'];
+    return copyWith(
+      method: e(Method.values, 'method'),
+      lateAfter: e(LateAfter.values, 'lateAfter'),
+      fajrStart: e(FajrStart.values, 'fajrStart'),
+      fajrPreferred: e(FajrPreferred.values, 'fajrPreferred'),
+      dhuhrStart: e(DhuhrStart.values, 'dhuhrStart'),
+      asrStart: e(AsrStart.values, 'asrStart'),
+      asrPreferred: e(AsrPreferred.values, 'asrPreferred'),
+      maghribStart: e(MaghribStart.values, 'maghribStart'),
+      maghribEnd: e(MaghribEnd.values, 'maghribEnd'),
+      maghribPreferred: e(MaghribPreferred.values, 'maghribPreferred'),
+      ishaEnd: e(IshaEnd.values, 'ishaEnd'),
+      ishaPreferred: e(IshaPreferred.values, 'ishaPreferred'),
+      endingSoonMinutes: ending is num ? ending.toInt() : null,
+    );
+  }
+}

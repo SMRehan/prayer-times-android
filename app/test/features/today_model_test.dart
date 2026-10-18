@@ -7,7 +7,7 @@ import 'package:prayertimes/core/engine/rules.dart';
 import 'package:prayertimes/core/status.dart';
 import 'package:prayertimes/features/today/today_model.dart';
 import 'package:prayertimes/ui/format.dart';
-import 'package:timezone/data/latest_10y.dart' as tzdata;
+import 'package:timezone/data/latest_all.dart' as tzdata;
 
 void main() {
   tzdata.initializeTimeZones();

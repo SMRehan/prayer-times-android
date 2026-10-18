@@ -1,0 +1,100 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../app/providers.dart';
+import '../../platform/native_api.dart';
+import 'alert_sync.dart';
+
+final nativeApiProvider = Provider<NativeApi>((ref) => NativeApi());
+
+final alertSyncProvider = Provider<AlertSync>((ref) {
+  final clock = ref.watch(clockProvider);
+  return AlertSync(ref.watch(databaseProvider), ref.watch(nativeApiProvider), clock: clock.now);
+});
+
+/// Where a notification asked to go (`/qibla`, `/today`), for the router.
+class RouteRequest extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void request(String? route) => state = route;
+}
+
+final routeRequestProvider = NotifierProvider<RouteRequest, String?>(RouteRequest.new);
+
+/// Keeps Android's alert plan current while the app runs: at start, after
+/// any settings or marks change, and when native code queued work.
+final alertControllerProvider = Provider<AlertController>((ref) {
+  final c = AlertController(ref);
+  ref.onDispose(c.dispose);
+  c.start();
+  return c;
+});
+
+class AlertController {
+  AlertController(this.ref);
+
+  final Ref ref;
+  Timer? _debounce;
+  StreamSubscription<Object?>? _marks;
+  bool _running = false;
+  bool _again = false;
+
+  AlertSync get sync => ref.read(alertSyncProvider);
+
+  void start() {
+    final native = ref.read(nativeApiProvider);
+    native.listen((method, args) async {
+      switch (method) {
+        case 'background':
+          await refresh();
+        case 'openRoute':
+          if (args is String) ref.read(routeRequestProvider.notifier).request(args);
+      }
+    });
+    native.launchRoute().then((r) {
+      if (r != null) ref.read(routeRequestProvider.notifier).request(r);
+    });
+    ref.listen(settingsProvider, (_, _) => schedule(), fireImmediately: false);
+    final today = ref.read(todayDateProvider);
+    _marks = ref
+        .read(marksRepositoryProvider)
+        .watchBetween(today.addDays(-1).iso, today.addDays(planDays).iso)
+        .skip(1)
+        .listen((_) => schedule());
+    refresh();
+  }
+
+  /// Rebuilds soon; several changes in a row cost one rebuild.
+  void schedule() {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 400), refresh);
+  }
+
+  Future<void> refresh() async {
+    if (_running) {
+      _again = true;
+      return;
+    }
+    _running = true;
+    try {
+      await sync.processQueue();
+      await sync.push();
+    } catch (e, s) {
+      debugPrint('alert refresh failed: $e\n$s');
+    } finally {
+      _running = false;
+      if (_again) {
+        _again = false;
+        unawaited(refresh());
+      }
+    }
+  }
+
+  void dispose() {
+    _debounce?.cancel();
+    _marks?.cancel();
+  }
+}

@@ -7,6 +7,8 @@ import 'package:go_router/go_router.dart';
 import '../../app/providers.dart';
 import '../../core/engine/day_times.dart';
 import '../../core/engine/prayer.dart';
+import '../../core/sync/mark_event.dart';
+import '../tracker/mark_sheet.dart';
 import '../../data/settings_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/format.dart';
@@ -45,18 +47,19 @@ class _TodayHeaderState extends ConsumerState<TodayHeader> {
 
   Future<void> _mark(HeroModel hero, String name) async {
     final l = L.of(context);
-    final key = '${widget.model.date.iso}/${hero.prayer.name}';
-    final repo = ref.read(marksRepositoryProvider);
+    final s = hero.window.start;
+    final date = CivilDate(s.year, s.month, s.day);
+    MarkStatus? picked;
     if (hero.status != Status.unmarked) {
-      await repo.unmark(key);
-      return;
+      await applyMark(ref, date, hero.prayer, MarkStatus.none);
+      picked = MarkStatus.none;
+    } else {
+      picked = await showMarkSheet(context, ref, date, hero.prayer);
+      if (picked != null) markHaptic();
     }
-    final now = widget.model.now;
-    final late = !now.isBefore(hero.window.lateAt);
-    markHaptic();
-    await repo.mark(key, late ? 'late' : 'ontime', now);
+    if (picked == null || !mounted) return;
     _rewardTimer?.cancel();
-    setState(() => _reward = late ? l.markedLate(name) : l.markedOnTime(name));
+    setState(() => _reward = markedMessage(l, picked!, name));
     _rewardTimer = Timer(const Duration(seconds: 2), () {
       if (mounted) setState(() => _reward = null);
     });

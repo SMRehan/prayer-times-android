@@ -3,7 +3,20 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../core/alerts/alert_settings.dart';
+import '../features/alerts/alert_controller.dart';
+import '../features/alerts/alert_settings_screens.dart';
+import '../core/engine/prayer.dart';
+import '../features/onboarding/onboarding_screen.dart';
+import '../features/qibla/qibla_screen.dart';
+import '../features/settings/hijri_screen.dart';
+import '../features/sky/sky_screen.dart';
+import '../features/settings/jamaat_screens.dart';
+import '../features/settings/location_screens.dart';
+import '../features/settings/rules_screens.dart';
 import '../features/shell/simple_screens.dart';
+import '../features/tracker/calendar_screen.dart';
+import '../features/tracker/make_up_screen.dart';
 import '../features/today/today_screen.dart';
 import '../l10n/app_localizations.dart';
 import '../ui/theme/app_theme.dart';
@@ -13,12 +26,19 @@ import 'providers.dart';
 final _router = GoRouter(
   initialLocation: '/today',
   routes: [
+    GoRoute(path: '/welcome', builder: (_, _) => const OnboardingScreen()),
     StatefulShellRoute.indexedStack(
       builder: (context, state, shell) => _Shell(shell: shell),
       branches: [
         StatefulShellBranch(routes: [GoRoute(path: '/today', builder: (_, _) => const TodayScreen())]),
         StatefulShellBranch(routes: [GoRoute(path: '/qibla', builder: (_, _) => const QiblaScreen())]),
-        StatefulShellBranch(routes: [GoRoute(path: '/calendar', builder: (_, _) => const CalendarScreen())]),
+        StatefulShellBranch(routes: [
+          GoRoute(
+            path: '/calendar',
+            builder: (_, _) => const CalendarScreen(),
+            routes: [GoRoute(path: 'make-up', builder: (_, _) => const MakeUpScreen())],
+          ),
+        ]),
         StatefulShellBranch(routes: [GoRoute(path: '/reminders', builder: (_, _) => const RemindersScreen())]),
         StatefulShellBranch(routes: [
           GoRoute(
@@ -26,11 +46,43 @@ final _router = GoRouter(
             builder: (_, _) => const MoreScreen(),
             routes: [
               GoRoute(path: 'appearance', builder: (_, _) => const AppearanceScreen()),
-              GoRoute(path: 'rules', builder: (_, _) => const RulesScreen()),
-              GoRoute(path: 'locations', builder: (_, _) => const LaterScreen(title: 'Locations', milestone: 5)),
-              GoRoute(path: 'notifications', builder: (_, _) => const LaterScreen(title: 'Notifications', milestone: 3)),
-              GoRoute(path: 'auto-silent', builder: (_, _) => const LaterScreen(title: 'Auto-silent', milestone: 3)),
-              GoRoute(path: 'sky', builder: (_, _) => const LaterScreen(title: 'Sun and moon', milestone: 5)),
+              GoRoute(
+                path: 'rules',
+                builder: (_, _) => const PrayerTimeRulesScreen(),
+                routes: [GoRoute(path: 'each', builder: (_, _) => const PrayerRulesScreen())],
+              ),
+              GoRoute(
+                path: 'locations',
+                builder: (_, _) => const LocationsScreen(),
+                routes: [GoRoute(path: 'search', builder: (_, _) => const LocationSearchScreen())],
+              ),
+              GoRoute(
+                path: 'notifications',
+                builder: (_, _) => const NotificationsScreen(),
+                routes: [
+                  GoRoute(
+                    path: ':slot',
+                    builder: (_, state) =>
+                        SlotSoundScreen(slot: AlertSlot.tryParse(state.pathParameters['slot']) ?? AlertSlot.fajr),
+                  ),
+                ],
+              ),
+              GoRoute(
+                path: 'jamaat',
+                builder: (_, _) => const JamaatScreen(),
+                routes: [
+                  GoRoute(path: 'jumuah', builder: (_, _) => const JumuahEditScreen()),
+                  GoRoute(
+                    path: ':prayer',
+                    builder: (_, state) => JamaatEditScreen(
+                      prayer: Prayer.values.where((p) => p.name == state.pathParameters['prayer']).firstOrNull ?? Prayer.fajr,
+                    ),
+                  ),
+                ],
+              ),
+              GoRoute(path: 'auto-silent', builder: (_, _) => const AutoSilentScreen()),
+              GoRoute(path: 'sky', builder: (_, _) => const SkyScreen()),
+              GoRoute(path: 'hijri', builder: (_, _) => const HijriSettingsScreen()),
             ],
           ),
         ]),
@@ -39,18 +91,46 @@ final _router = GoRouter(
   ],
 );
 
-class _Shell extends StatelessWidget {
+class _Shell extends ConsumerStatefulWidget {
   const _Shell({required this.shell});
 
   final StatefulNavigationShell shell;
 
   @override
+  ConsumerState<_Shell> createState() => _ShellState();
+}
+
+class _ShellState extends ConsumerState<_Shell> {
+  late final AppLifecycleListener _life;
+
+  @override
+  void initState() {
+    super.initState();
+    _life = AppLifecycleListener(onResume: _locate);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _locate());
+  }
+
+  /// "Update automatically": follow the phone when the app opens.
+  void _locate() {
+    if (mounted) autoUpdateLocation(ref, L.of(context));
+  }
+
+  @override
+  void dispose() {
+    _life.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final owed = ref.watch(owedProvider).value?.length ?? 0;
+    final shell = widget.shell;
     return Scaffold(
       backgroundColor: context.c.bg,
       body: shell,
       bottomNavigationBar: AppNavBar(
         index: shell.currentIndex,
+        owed: owed,
         onSelect: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
       ),
     );
@@ -63,6 +143,17 @@ class PrayerApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(currentSettingsProvider);
+    ref.watch(alertControllerProvider);
+    // A new install starts on Welcome once its settings have loaded.
+    ref.listen(settingsProvider, (prev, next) {
+      final s = next.value;
+      if (prev?.value == null && s != null && !s.onboarded) _router.go('/welcome');
+    });
+    ref.listen(routeRequestProvider, (_, route) {
+      if (route == null) return;
+      _router.go(route);
+      ref.read(routeRequestProvider.notifier).request(null);
+    });
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
       onGenerateTitle: (context) => 'Prayer times',

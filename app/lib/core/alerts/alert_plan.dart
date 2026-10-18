@@ -236,18 +236,7 @@ List<AlertEvent> buildAlertPlan(PlanInput p) {
     }
 
     // Silent window and the heads-up that announces it.
-    ({DateTime from, DateTime to})? silent;
-    if (jamaat != null && p.autoSilentOn) {
-      if (friday && prayer == Prayer.dhuhr && p.jumuah != null) {
-        DateTime at(ClockTime c) => _local(w, day, c);
-        var from = at(p.jumuah!.khutbah).subtract(Duration(minutes: p.silent.jumuahBeforeKhutbah));
-        if (from.isBefore(w.start)) from = w.start;
-        silent = (from: from, to: at(p.jumuah!.jamaats.last).add(Duration(minutes: p.silent.jumuahAfterLast)));
-      } else {
-        final s = silentWindow(w.start, jamaat, before: p.silent.before, after: p.silent.after);
-        silent = (from: s.from, to: s.to);
-      }
-    }
+    final silent = p.autoSilentOn ? prayerSilentWindow(day, w, jamaat, p.silent, p.jumuah) : null;
 
     if (jamaat != null && pref.headsUp > 0 && marked == null) {
       final isJumuah = friday && prayer == Prayer.dhuhr && p.jumuah != null;
@@ -465,5 +454,26 @@ void _barStates(
 }
 
 /// A clock time on [day] in the place's zone.
+/// The auto-silent window for one prayer: from the user's minutes before
+/// jamaat to minutes after, never before the adhan. Friday's Dhuhr runs from
+/// before the khutbah until after the last Jumu'ah jamaat.
+({DateTime from, DateTime to})? prayerSilentWindow(
+  DayTimes day,
+  PrayerWindow w,
+  DateTime? jamaat,
+  SilentSettings silent,
+  JumuahRule? jumuah,
+) {
+  if (jamaat == null) return null;
+  if (day.date.isFriday && w.prayer == Prayer.dhuhr && jumuah != null) {
+    DateTime at(ClockTime c) => _local(w, day, c);
+    var from = at(jumuah.khutbah).subtract(Duration(minutes: silent.jumuahBeforeKhutbah));
+    if (from.isBefore(w.start)) from = w.start;
+    return (from: from, to: at(jumuah.jamaats.last).add(Duration(minutes: silent.jumuahAfterLast)));
+  }
+  final s = silentWindow(w.start, tz.TZDateTime.from(jamaat, w.start.location), before: silent.before, after: silent.after);
+  return (from: s.from, to: s.to);
+}
+
 tz.TZDateTime _local(PrayerWindow w, DayTimes day, ClockTime c) =>
     tz.TZDateTime(w.start.location, day.date.year, day.date.month, day.date.day, c.hour, c.minute);

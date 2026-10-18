@@ -1,0 +1,477 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../app/providers.dart';
+import '../../core/alerts/alert_plan.dart';
+import '../../core/alerts/alert_settings.dart';
+import '../../core/engine/day_times.dart';
+import '../../core/engine/prayer.dart';
+import '../../data/settings_repository.dart';
+import '../../l10n/app_localizations.dart';
+import '../../platform/native_api.dart';
+import '../../ui/format.dart';
+import '../../ui/theme/app_theme.dart';
+import '../../ui/widgets/settings_rows.dart';
+import '../shell/simple_screens.dart';
+import 'alert_controller.dart';
+
+/// Permission and plan health, refreshed when a screen opens or the app
+/// comes back from Android's settings.
+final nativeStatusProvider = FutureProvider.autoDispose<NativeStatus>((ref) => ref.read(nativeApiProvider).status());
+
+/// Whether prayer names are written in Urdu.
+bool urduNames(AppSettings s) => s.urduInterface || s.names == PrayerNameScript.urdu;
+
+/// The slot's prayer name as the user reads names.
+String slotName(AlertSlot s, AppSettings settings) {
+  final urdu = urduNames(settings);
+  final (key, friday) = switch (s) {
+    AlertSlot.fajr => (TimeKey.fajr, false),
+    AlertSlot.dhuhr => (TimeKey.dhuhr, false),
+    AlertSlot.jumuah => (TimeKey.dhuhr, true),
+    AlertSlot.asr => (TimeKey.asr, false),
+    AlertSlot.maghrib => (TimeKey.maghrib, false),
+    AlertSlot.isha => (TimeKey.isha, false),
+  };
+  return urdu ? PrayerNames.ur(key, friday: friday) : PrayerNames.en(key, friday: friday);
+}
+
+String alertTypeLabel(L l, AlertType t) => switch (t) {
+      AlertType.adhan => l.typeAdhan,
+      AlertType.beep => l.typeBeep,
+      AlertType.vibrate => l.typeVibrate,
+      AlertType.silent => l.typeSilent,
+    };
+
+/// Re-reads permissions whenever the app returns to the foreground.
+class _ResumeRefresh extends ConsumerStatefulWidget {
+  const _ResumeRefresh({required this.child});
+
+  final Widget child;
+
+  @override
+  ConsumerState<_ResumeRefresh> createState() => _ResumeRefreshState();
+}
+
+class _ResumeRefreshState extends ConsumerState<_ResumeRefresh> {
+  late final AppLifecycleListener _listener;
+
+  @override
+  void initState() {
+    super.initState();
+    _listener = AppLifecycleListener(onResume: () => ref.invalidate(nativeStatusProvider));
+  }
+
+  @override
+  void dispose() {
+    _listener.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+class NotificationsScreen extends ConsumerWidget {
+  const NotificationsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
+    final s = ref.watch(currentSettingsProvider);
+    final a = s.alerts;
+    final repo = ref.read(settingsRepositoryProvider);
+    void save(AlertSettings next) => repo.set('alerts', next);
+
+    String extra(AlertSlot slot) {
+      final h = a.slot(slot).headsUp;
+      if (h == 0) return l.headsUpNone;
+      return slot == AlertSlot.jumuah ? l.headsUpBeforeKhutbah('$h') : l.headsUpBefore('$h');
+    }
+
+    String typeLine(AlertSlot slot) {
+      final p = a.slot(slot);
+      final type = alertTypeLabel(l, p.type);
+      return p.type == AlertType.adhan && p.soundName != null ? '$type · ${p.soundName}' : type;
+    }
+
+    return _ResumeRefresh(
+      child: PageScaffold(title: l.notifications, back: true, children: [
+        SettingsGroup(title: l.adhanAndAlerts, children: [
+          SwitchRow(
+            label: l.adhanAndAlerts,
+            note: l.adhanAndAlertsNote,
+            value: s.adhanOn,
+            onChanged: (v) => repo.set('adhanOn', v),
+          ),
+        ]),
+        SettingsGroup(title: l.eachPrayer, children: [
+          for (final slot in AlertSlot.values)
+            _SlotRow(
+              name: slotName(slot, s),
+              urdu: urduNames(s),
+              alert: typeLine(slot),
+              extra: extra(slot),
+              onTap: () => context.push('/more/notifications/${slot.name}'),
+            ),
+        ]),
+        SettingsGroup(title: l.playAs, children: [
+          for (final (stream, title, volume, note) in [
+            (AlertStream.alarm, l.streamAlarm, l.streamAlarmVolume, l.streamAlarmNote),
+            (AlertStream.notification, l.streamNotification, l.streamNotificationVolume, l.streamNotificationNote),
+            (AlertStream.media, l.streamMedia, l.streamMediaVolume, l.streamMediaNote),
+          ])
+            ChoiceRow(
+              label: '$title · $volume',
+              sub: note,
+              selected: a.stream == stream,
+              onTap: () => save(a.copyWith(stream: stream)),
+            ),
+          SwitchRow(
+            label: l.fajrAsAlarm,
+            note: l.fajrAsAlarmNote,
+            value: a.fajrAsAlarm,
+            onChanged: (v) => save(a.copyWith(fajrAsAlarm: v)),
+          ),
+        ]),
+        SettingsGroup(title: l.notifications, children: [
+          SwitchRow(
+            label: l.fullScreen,
+            note: l.fullScreenNote,
+            value: a.fullScreen,
+            onChanged: (v) => save(a.copyWith(fullScreen: v)),
+          ),
+          SwitchRow(
+            label: l.endingSoonToggle,
+            note: l.endingSoonNote,
+            value: a.endingSoon,
+            onChanged: (v) => save(a.copyWith(endingSoon: v)),
+          ),
+          SwitchRow(
+            label: l.didYouPrayToggle,
+            note: l.didYouPrayNote,
+            value: a.didYouPray,
+            onChanged: (v) => save(a.copyWith(didYouPray: v)),
+          ),
+          SwitchRow(
+            label: l.flipToStop,
+            note: l.flipToStopNote,
+            value: a.flipToStop,
+            onChanged: (v) => save(a.copyWith(flipToStop: v)),
+          ),
+          SwitchRow(
+            label: l.keepNotification,
+            note: l.keepNotificationNote,
+            value: a.keepNotification,
+            onChanged: (v) => save(a.copyWith(keepNotification: v)),
+          ),
+        ]),
+        const _Reliability(),
+      ]),
+    );
+  }
+}
+
+class _SlotRow extends StatelessWidget {
+  const _SlotRow({required this.name, required this.urdu, required this.alert, required this.extra, required this.onTap});
+
+  final String name;
+  final bool urdu;
+  final String alert;
+  final String extra;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    return LinkRowCustom(
+      onTap: onTap,
+      semanticLabel: '$name. $alert. $extra',
+      child: Row(spacing: 12, children: [
+        SizedBox(width: 64, child: PrayerNameLabel(name, urdu: urdu)),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(alert, style: context.type.body.copyWith(color: c.ink)),
+            Text(extra, style: context.type.secondary.copyWith(color: c.ink2)),
+          ]),
+        ),
+      ]),
+    );
+  }
+}
+
+/// Alerts not arriving? Each permission the alerts depend on, with a way to fix it.
+class _Reliability extends ConsumerWidget {
+  const _Reliability();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
+    final status = ref.watch(nativeStatusProvider).value;
+    if (status == null || !status.available) return const SizedBox.shrink();
+    final native = ref.read(nativeApiProvider);
+    StatusRow row(String label, bool ok, String kind) => StatusRow(
+          label: label,
+          ok: ok,
+          okLabel: l.allowed,
+          action: l.allow,
+          onAction: () => kind == 'notifications' && status.sdk >= 33
+              ? native.requestNotifications().then((_) => ref.invalidate(nativeStatusProvider))
+              : native.openSettings(kind),
+        );
+    final next = status.nextAlert;
+    return SettingsGroup(title: l.reliability, children: [
+      row(l.permNotifications, status.notifications, 'notifications'),
+      row(l.permExactAlarms, status.exactAlarms, 'exactAlarms'),
+      row(l.permBattery, status.battery, 'battery'),
+      if (status.sdk >= 34) row(l.permFullScreen, status.fullScreen, 'fullScreen'),
+      Note(next == null ? l.noAlertsPlanned : l.nextAlertAt(ltr('${fmtDayShort(_civil(next), Localizations.localeOf(context).languageCode)} ${fmtTime(next)}'))),
+    ]);
+  }
+}
+
+/// One prayer's sound and heads-up (AdhanSounds board).
+class SlotSoundScreen extends ConsumerWidget {
+  const SlotSoundScreen({super.key, required this.slot});
+
+  final AlertSlot slot;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
+    final s = ref.watch(currentSettingsProvider);
+    final a = s.alerts;
+    final p = a.slot(slot);
+    final repo = ref.read(settingsRepositoryProvider);
+    void save(SlotAlert next) => repo.set('alerts', a.withSlot(slot, next));
+    final native = ref.read(nativeApiProvider);
+    final jumuah = slot == AlertSlot.jumuah;
+
+    return PageScaffold(title: l.soundFor(slotName(slot, s)), back: true, children: [
+      SettingsGroup(title: l.sound, children: [
+        for (final t in AlertType.values)
+          ChoiceRow(label: alertTypeLabel(l, t), selected: p.type == t, onTap: () => save(p.copyWith(type: t))),
+      ]),
+      if (p.type == AlertType.adhan || p.type == AlertType.beep)
+        SettingsGroup(title: l.typeAdhan, children: [
+          ChoiceRow(
+            label: l.phoneAlarmSound,
+            selected: p.sound == null,
+            onTap: () => save(p.copyWith(clearSound: true)),
+          ),
+          if (p.sound != null) ChoiceRow(label: p.soundName ?? p.sound!, selected: true, onTap: () {}),
+          LinkRow(
+            label: l.chooseSoundFile,
+            onTap: () async {
+              final picked = await native.pickSound();
+              if (picked != null) save(p.copyWith(sound: picked.uri, soundName: picked.name));
+            },
+          ),
+        ]),
+      SettingsGroup(title: l.headsUp, children: [
+        StepperRow(
+          label: jumuah ? l.beforeKhutbah : l.beforeJamaat,
+          note: p.headsUp == 0
+              ? l.headsUpNone
+              : jumuah
+                  ? l.headsUpBeforeKhutbah('${p.headsUp}')
+                  : l.headsUpBefore('${p.headsUp}'),
+          value: p.headsUp,
+          min: 0,
+          max: 120,
+          step: 5,
+          lessLabel: l.decrease,
+          moreLabel: l.increase,
+          onChanged: (v) => save(p.copyWith(headsUp: v)),
+        ),
+      ]),
+      if (p.type != AlertType.silent)
+        SettingsGroup(title: l.playTest, children: [
+          LinkRow(label: l.playTest, onTap: () => unawaited(_test(ref))),
+        ]),
+    ]);
+  }
+
+  /// Replays this slot's next adhan event in two seconds, marked as a test.
+  Future<void> _test(WidgetRef ref) async {
+    final plan = await ref.read(alertSyncProvider).push();
+    final prayer = slot == AlertSlot.jumuah ? 'dhuhr' : slot.name;
+    final event = plan.where((e) {
+      if (e.kind != AlertKind.adhan || e.key == null) return false;
+      if (!e.key!.endsWith('/$prayer')) return false;
+      final friday = _civilKey(e.key!).isFriday;
+      return slot == AlertSlot.jumuah ? friday : (slot != AlertSlot.dhuhr || !friday);
+    }).firstOrNull;
+    if (event == null) return;
+    await ref.read(nativeApiProvider).testAlert({...event.toJson(), 'delayMs': 2000});
+  }
+}
+
+class AutoSilentScreen extends ConsumerWidget {
+  const AutoSilentScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
+    final s = ref.watch(currentSettingsProvider);
+    final sil = s.silent;
+    final repo = ref.read(settingsRepositoryProvider);
+    void save(SilentSettings next) => repo.set('silent', next);
+    final status = ref.watch(nativeStatusProvider).value;
+    final c = context.c;
+
+    return _ResumeRefresh(
+      child: PageScaffold(title: l.autoSilent, back: true, children: [
+        SettingsGroup(title: l.silenceForJamaat, children: [
+          SwitchRow(
+            label: l.silenceForJamaat,
+            note: l.silenceForJamaatNote,
+            value: s.autoSilentOn,
+            onChanged: (v) => repo.set('autoSilentOn', v),
+          ),
+        ]),
+        if (s.autoSilentOn) const _TodayWindows(),
+        SettingsGroup(title: l.timing, children: [
+          StepperRow(
+            label: l.silentStart,
+            note: l.silentStartNote('${sil.before}'),
+            value: sil.before,
+            min: 0,
+            max: 30,
+            lessLabel: l.decrease,
+            moreLabel: l.increase,
+            onChanged: (v) => save(sil.copyWith(before: v)),
+          ),
+          StepperRow(
+            label: l.silentStay,
+            note: l.silentStayNote('${sil.after}'),
+            value: sil.after,
+            min: 5,
+            max: 60,
+            step: 5,
+            lessLabel: l.decrease,
+            moreLabel: l.increase,
+            onChanged: (v) => save(sil.copyWith(after: v)),
+          ),
+          StepperRow(
+            label: l.silentJumuahBefore,
+            note: l.minutesShort('${sil.jumuahBeforeKhutbah}'),
+            value: sil.jumuahBeforeKhutbah,
+            min: 0,
+            max: 60,
+            step: 5,
+            lessLabel: l.decrease,
+            moreLabel: l.increase,
+            onChanged: (v) => save(sil.copyWith(jumuahBeforeKhutbah: v)),
+          ),
+          StepperRow(
+            label: l.silentJumuahAfter,
+            note: l.minutesShort('${sil.jumuahAfterLast}'),
+            value: sil.jumuahAfterLast,
+            min: 5,
+            max: 60,
+            step: 5,
+            lessLabel: l.decrease,
+            moreLabel: l.increase,
+            onChanged: (v) => save(sil.copyWith(jumuahAfterLast: v)),
+          ),
+        ]),
+        SettingsGroup(title: l.silentMode, children: [
+          for (final (mode, label) in [
+            (SilentMode.dnd, l.modeDnd),
+            (SilentMode.vibrate, l.modeVibrate),
+            (SilentMode.silent, l.modeSilent),
+          ])
+            ChoiceRow(label: label, selected: sil.mode == mode, onTap: () => save(sil.copyWith(mode: mode))),
+        ]),
+        if (status != null && status.available)
+          status.dnd
+              ? Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Text(l.dndAllowed, style: context.type.secondary.copyWith(color: c.ink2)),
+                )
+              : SettingsGroup(title: l.permDnd, children: [
+                  Note(l.dndNeeded),
+                  StatusRow(
+                    label: l.permDnd,
+                    ok: false,
+                    okLabel: l.allowed,
+                    action: l.allow,
+                    onAction: () => ref.read(nativeApiProvider).openSettings('dnd'),
+                  ),
+                ]),
+      ]),
+    );
+  }
+}
+
+/// Today's silent windows with Done, Now, In x min or Later.
+class _TodayWindows extends ConsumerWidget {
+  const _TodayWindows();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
+    final c = context.c;
+    final s = ref.watch(currentSettingsProvider);
+    final date = ref.watch(todayDateProvider);
+    final now = ref.watch(nowProvider).value ?? ref.watch(clockProvider).now();
+    final day = ref.watch(dayTimesProvider(date));
+    final resolver = ref.watch(jamaatResolverProvider);
+    final rows = <Widget>[];
+    for (final prayer in Prayer.values) {
+      final w = day.window(prayer);
+      final win = prayerSilentWindow(day, w, resolver.jamaat(day, prayer), s.silent, s.jamaat.jumuah);
+      if (win == null) continue;
+      final friday = date.isFriday && prayer == Prayer.dhuhr;
+      final urdu = urduNames(s);
+      final name = urdu ? PrayerNames.ur(prayer.key, friday: friday) : PrayerNames.en(prayer.key, friday: friday);
+      final String tag;
+      final bool soon;
+      if (!now.isBefore(win.to)) {
+        tag = l.silentDone;
+        soon = false;
+      } else if (!now.isBefore(win.from)) {
+        tag = l.silentNow;
+        soon = true;
+      } else if (win.from.difference(now) <= const Duration(hours: 1)) {
+        tag = l.silentInMin(fmtDuration(l, win.from.difference(now)));
+        soon = true;
+      } else {
+        tag = l.silentLater;
+        soon = false;
+      }
+      final done = tag == l.silentDone;
+      rows.add(Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        child: Row(spacing: 12, children: [
+          SizedBox(width: 64, child: PrayerNameLabel(name, urdu: urdu, muted: done)),
+          Expanded(
+            child: Text(l.silentWindowShort(ltr(fmtTimeShort(win.from)), ltr(fmtTime(win.to))),
+                style: context.type.body.copyWith(color: done ? c.ink2 : c.ink)),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: soon ? c.signal : (done ? c.sunken : Colors.transparent),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text(tag, style: context.type.caption.copyWith(color: soon ? c.onSignal : c.ink2)),
+          ),
+        ]),
+      ));
+    }
+    if (rows.isEmpty) return const SizedBox.shrink();
+    return SettingsGroup(title: l.todayHeading, children: rows);
+  }
+}
+
+CivilDate _civil(DateTime t) => CivilDate(t.year, t.month, t.day);
+
+CivilDate _civilKey(String key) {
+  final d = key.split('/').first.split('-').map(int.parse).toList();
+  return CivilDate(d[0], d[1], d[2]);
+}

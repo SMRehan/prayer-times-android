@@ -77,6 +77,36 @@ class MarksRepository {
     return q.watch().map((rows) => {for (final r in rows) r.key.split('/').last: r.status});
   }
 
+  /// Marks from [fromIso] to [toIso] inclusive, by key.
+  Future<Map<String, String>> between(String fromIso, String toIso) async {
+    final q = _db.select(_db.marks)
+      ..where((m) => m.key.isBiggerOrEqualValue(fromIso) & m.key.isSmallerThanValue('$toIso/~'));
+    return {for (final r in await q.get()) r.key: r.status};
+  }
+
+  /// Every mark from [fromIso] to [toIso], updated as they change.
+  Stream<Map<String, String>> watchBetween(String fromIso, String toIso) {
+    final q = _db.select(_db.marks)
+      ..where((m) => m.key.isBiggerOrEqualValue(fromIso) & m.key.isSmallerThanValue('$toIso/~'));
+    return q.watch().map((rows) => {for (final r in rows) r.key: r.status});
+  }
+
+  /// The date of the earliest mark (YYYY-MM-DD), or null with none.
+  Stream<String?> watchFirstDate() {
+    final q = _db.select(_db.marks)
+      ..orderBy([(m) => OrderingTerm.asc(m.key)])
+      ..limit(1);
+    return q.watch().map((rows) => rows.isEmpty ? null : rows.first.key.split('/').first);
+  }
+
+  /// Keys of every prayer marked [status], oldest first, updated as they change.
+  Stream<List<String>> watchWithStatus(String status) {
+    final q = _db.select(_db.marks)
+      ..where((m) => m.status.equals(status))
+      ..orderBy([(m) => OrderingTerm.asc(m.key)]);
+    return q.watch().map((rows) => [for (final r in rows) r.key]);
+  }
+
   /// Marks or unmarks a prayer on this device. Returns the event, which the
   /// platform layer announces as `MARKED`.
   Future<MarkEvent> markHere(String key, MarkStatus status, {DateTime? prayedAt}) async {
