@@ -1,0 +1,300 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../app/providers.dart';
+import '../../core/engine/qibla.dart';
+import '../../core/engine/rules.dart';
+import '../../l10n/app_localizations.dart';
+import '../../ui/icons.dart';
+import '../../ui/theme/app_theme.dart';
+import '../../ui/widgets/pressable.dart';
+
+/// A page with a title and content, on the page colour.
+class PageScaffold extends StatelessWidget {
+  const PageScaffold({super.key, required this.title, required this.children, this.back = false});
+
+  final String title;
+  final List<Widget> children;
+
+  /// Pushed screens under More show a back arrow that returns to More.
+  final bool back;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    final top = MediaQuery.paddingOf(context).top;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: overlayFor(c.bg),
+      child: Material(
+        color: c.bg,
+        child: ListView(
+          padding: EdgeInsets.fromLTRB(16, top + 8, 16, 24),
+          children: [
+            Row(children: [
+              if (back)
+                Pressable(
+                  semanticLabel: MaterialLocalizations.of(context).backButtonTooltip,
+                  onTap: () => context.pop(),
+                  child: SizedBox(
+                    width: 48,
+                    height: 48,
+                    child: Center(child: StrokeIcon(AppIcons.chevronStart, color: c.ink, mirror: true)),
+                  ),
+                ),
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsetsDirectional.only(start: back ? 4 : 4, top: 12, bottom: 12),
+                  child: Semantics(header: true, child: Text(title, style: context.type.title.copyWith(color: c.ink))),
+                ),
+              ),
+            ]),
+            const SizedBox(height: 8),
+            ...children,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Plain text block in `ink2`.
+class Note extends StatelessWidget {
+  const Note(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+        child: Text(text, style: context.type.body.copyWith(color: context.c.ink2, fontWeight: FontWeight.w400)),
+      );
+}
+
+class QiblaScreen extends ConsumerWidget {
+  const QiblaScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
+    final place = ref.watch(placeProvider);
+    final bearing = qiblaBearing(place.latitude, place.longitude).round();
+    return PageScaffold(title: l.tabQibla, children: [Note(l.qiblaEmpty(place.name, '$bearing'))]);
+  }
+}
+
+class CalendarScreen extends StatelessWidget {
+  const CalendarScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    return PageScaffold(title: l.tabCalendar, children: [Note(l.calendarEmpty)]);
+  }
+}
+
+class RemindersScreen extends StatelessWidget {
+  const RemindersScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    return PageScaffold(title: l.tabReminders, children: [Note(l.remindersEmpty)]);
+  }
+}
+
+/// A screen that lands in a later milestone.
+class LaterScreen extends StatelessWidget {
+  const LaterScreen({super.key, required this.title, required this.milestone});
+
+  final String title;
+  final int milestone;
+
+  @override
+  Widget build(BuildContext context) =>
+      PageScaffold(title: title, back: true, children: [Note(L.of(context).comingIn(milestone))]);
+}
+
+/// A settings group: a card around rows, with a heading above it.
+class SettingsGroup extends StatelessWidget {
+  const SettingsGroup({super.key, required this.title, required this.children});
+
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 24),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+          child: Semantics(
+            header: true,
+            child: Text(title, style: context.type.secondary.copyWith(color: c.ink2, fontWeight: FontWeight.w600)),
+          ),
+        ),
+        Container(
+          decoration: BoxDecoration(
+            color: c.surface,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: c.line),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Column(children: [
+            for (var i = 0; i < children.length; i++) ...[
+              if (i > 0) Divider(height: 1, thickness: 1, color: c.line, indent: 16, endIndent: 16),
+              children[i],
+            ],
+          ]),
+        ),
+      ]),
+    );
+  }
+}
+
+/// A single-choice row with a radio ring (Settings boards).
+class ChoiceRow extends StatelessWidget {
+  const ChoiceRow({super.key, required this.label, required this.selected, required this.onTap, this.sub});
+
+  final String label;
+  final String? sub;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    return Semantics(
+      inMutuallyExclusiveGroup: true,
+      checked: selected,
+      child: Pressable(
+        button: false,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Row(spacing: 12, children: [
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(label, style: context.type.body.copyWith(color: c.ink)),
+                if (sub != null) Text(sub!, style: context.type.secondary.copyWith(color: c.ink2)),
+              ]),
+            ),
+            Container(
+              width: 22,
+              height: 22,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: selected ? c.brand : c.later, width: selected ? 6 : 2),
+              ),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// A row that opens another screen.
+class LinkRow extends StatelessWidget {
+  const LinkRow({super.key, required this.label, this.value, required this.onTap});
+
+  final String label;
+  final String? value;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    return Pressable(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Row(spacing: 12, children: [
+          Expanded(child: Text(label, style: context.type.body.copyWith(color: c.ink))),
+          if (value != null)
+            Flexible(
+              child: Text(value!, style: context.type.secondary.copyWith(color: c.ink2), overflow: TextOverflow.ellipsis),
+            ),
+          StrokeIcon(AppIcons.chevronEnd, color: c.ink2, size: 18, mirror: true),
+        ]),
+      ),
+    );
+  }
+}
+
+String themeLabel(L l, AppThemeName t) => switch (t) {
+      AppThemeName.classic => l.themeClassic,
+      AppThemeName.white => l.themeWhite,
+      AppThemeName.dynamic => l.themeDynamic,
+      AppThemeName.night => l.themeNight,
+      AppThemeName.black => l.themeBlack,
+    };
+
+String schoolLabel(L l, School s) => switch (s) {
+      School.hanafi => l.schoolHanafi,
+      School.shafii => l.schoolShafii,
+      School.maliki => l.schoolMaliki,
+      School.hanbali => l.schoolHanbali,
+      School.jafari => l.schoolJafari,
+    };
+
+class MoreScreen extends ConsumerWidget {
+  const MoreScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
+    final s = ref.watch(currentSettingsProvider);
+    return PageScaffold(title: l.tabMore, children: [
+      SettingsGroup(title: l.tabMore, children: [
+        LinkRow(label: l.prayerTimeRules, value: schoolLabel(l, s.school), onTap: () => context.push('/more/rules')),
+        LinkRow(label: l.appearance, value: themeLabel(l, s.theme), onTap: () => context.push('/more/appearance')),
+      ]),
+    ]);
+  }
+}
+
+class AppearanceScreen extends ConsumerWidget {
+  const AppearanceScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
+    final s = ref.watch(currentSettingsProvider);
+    final repo = ref.read(settingsRepositoryProvider);
+    return PageScaffold(title: l.appearance, back: true, children: [
+      SettingsGroup(title: l.theme, children: [
+        for (final t in AppThemeName.values)
+          ChoiceRow(label: themeLabel(l, t), selected: s.theme == t, onTap: () => repo.set('theme', t)),
+      ]),
+      SettingsGroup(title: l.prayerNames, children: [
+        ChoiceRow(label: l.namesUrdu, selected: s.names.name == 'urdu', onTap: () => repo.set('names', 'urdu')),
+        ChoiceRow(label: l.namesEnglish, selected: s.names.name == 'english', onTap: () => repo.set('names', 'english')),
+      ]),
+      SettingsGroup(title: l.interface, children: [
+        ChoiceRow(label: 'English', selected: !s.urduInterface, onTap: () => repo.set('urduInterface', false)),
+        ChoiceRow(label: 'اردو', selected: s.urduInterface, onTap: () => repo.set('urduInterface', true)),
+      ]),
+    ]);
+  }
+}
+
+class RulesScreen extends ConsumerWidget {
+  const RulesScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
+    final s = ref.watch(currentSettingsProvider);
+    final repo = ref.read(settingsRepositoryProvider);
+    return PageScaffold(title: l.prayerTimeRules, back: true, children: [
+      SettingsGroup(title: l.school, children: [
+        for (final school in School.values)
+          ChoiceRow(label: schoolLabel(l, school), selected: s.school == school, onTap: () => repo.set('school', school)),
+      ]),
+    ]);
+  }
+}

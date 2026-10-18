@@ -1,0 +1,346 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class LEn extends L {
+  LEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get navLabel => 'Main';
+
+  @override
+  String get tabToday => 'Today';
+
+  @override
+  String get tabQibla => 'Qibla';
+
+  @override
+  String get tabCalendar => 'Calendar';
+
+  @override
+  String get tabReminders => 'Reminders';
+
+  @override
+  String get tabMore => 'More';
+
+  @override
+  String calendarOwed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count prayers',
+      one: '1 prayer',
+    );
+    return 'Calendar, $_temp0 to make up';
+  }
+
+  @override
+  String get currentPrayer => 'Current prayer';
+
+  @override
+  String get nextPrayer => 'Next prayer';
+
+  @override
+  String get todaysTimes => 'Today\'s times';
+
+  @override
+  String started(String time) {
+    return 'Started $time';
+  }
+
+  @override
+  String starts(String time) {
+    return 'Starts $time';
+  }
+
+  @override
+  String get jamaat => 'Jamaat';
+
+  @override
+  String jamaatIn(String duration) {
+    return 'Jamaat in $duration';
+  }
+
+  @override
+  String get jamaatNow => 'Jamaat now';
+
+  @override
+  String jamaatWas(String time) {
+    return 'Jamaat was $time';
+  }
+
+  @override
+  String minutes(int m) {
+    return '$m min';
+  }
+
+  @override
+  String hoursMinutes(int h, int m) {
+    return '$h h $m min';
+  }
+
+  @override
+  String get adhanOn => 'Adhan on';
+
+  @override
+  String get adhanOff => 'Adhan off';
+
+  @override
+  String get adhanOnShort => 'On';
+
+  @override
+  String get adhanOffShort => 'Off';
+
+  @override
+  String get adhanOnAria => 'Adhan is on. Change in Notifications';
+
+  @override
+  String get adhanOffAria => 'Adhan is off. Change in Notifications';
+
+  @override
+  String silentWindow(String from, String to) {
+    return 'Silent $from to $to';
+  }
+
+  @override
+  String silentWindowShort(String from, String to) {
+    return '$from to $to';
+  }
+
+  @override
+  String get silentOff => 'Silent off';
+
+  @override
+  String silentOnAria(String from, String to) {
+    return 'Auto-silent is on, $from to $to. Change in Auto-silent';
+  }
+
+  @override
+  String get silentOffAria => 'Auto-silent is off. Change in Auto-silent';
+
+  @override
+  String markPrayed(String prayer) {
+    return 'Mark $prayer prayed';
+  }
+
+  @override
+  String markedJamaat(String prayer) {
+    return '$prayer with jamaat. 27 times the reward';
+  }
+
+  @override
+  String markedOnTime(String prayer) {
+    return '$prayer prayed on time';
+  }
+
+  @override
+  String markedLate(String prayer) {
+    return '$prayer marked late';
+  }
+
+  @override
+  String undoMark(String prayer) {
+    return 'Undo $prayer';
+  }
+
+  @override
+  String get colPrayer => 'Prayer';
+
+  @override
+  String get colStart => 'Start';
+
+  @override
+  String get colJamaat => 'Jamaat';
+
+  @override
+  String get colEnds => 'Ends';
+
+  @override
+  String get colPreferred => 'Preferred';
+
+  @override
+  String get tomorrow => 'Tomorrow';
+
+  @override
+  String get preferredUntil => 'Preferred until';
+
+  @override
+  String get onTimeUntil => 'On time until';
+
+  @override
+  String get ends => 'Ends';
+
+  @override
+  String endsAt(String time) {
+    return 'Ends $time';
+  }
+
+  @override
+  String preferredUntilAt(String time) {
+    return 'Preferred until $time';
+  }
+
+  @override
+  String jamaatAt(String time) {
+    return 'Jamaat $time';
+  }
+
+  @override
+  String dislikedEndsIn(String duration) {
+    return 'Disliked · ends in $duration';
+  }
+
+  @override
+  String endingSoon(String duration) {
+    return 'Ending soon · $duration left';
+  }
+
+  @override
+  String phaseAria(String prayer, String pref, String end) {
+    return '$prayer is preferred until $pref, then disliked, and ends at $end';
+  }
+
+  @override
+  String phaseAriaNoPref(String prayer, String end) {
+    return '$prayer ends at $end';
+  }
+
+  @override
+  String toSunset(String duration) {
+    return '$duration to sunset';
+  }
+
+  @override
+  String get sunsetNow => 'Sunset now';
+
+  @override
+  String get afterSunset => 'After sunset';
+
+  @override
+  String get sunAndMoon => 'Sun and moon';
+
+  @override
+  String get prevDay => 'Previous day';
+
+  @override
+  String get nextDay => 'Next day';
+
+  @override
+  String get pickDate => 'Choose a date';
+
+  @override
+  String get backToday => 'Today';
+
+  @override
+  String inDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'in $n days',
+      one: 'tomorrow',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daysAgo(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n days ago',
+      one: 'yesterday',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String expected(String date) {
+    return '$date, expected';
+  }
+
+  @override
+  String get noReminders => 'No reminders yet';
+
+  @override
+  String get allReminders => 'All reminders';
+
+  @override
+  String chooseCity(String city) {
+    return '$city. Change location';
+  }
+
+  @override
+  String comingIn(int n) {
+    return 'Coming in milestone $n';
+  }
+
+  @override
+  String get appearance => 'Appearance';
+
+  @override
+  String get theme => 'Theme';
+
+  @override
+  String get prayerTimeRules => 'Prayer time rules';
+
+  @override
+  String get school => 'School';
+
+  @override
+  String get prayerNames => 'Prayer names';
+
+  @override
+  String get namesUrdu => 'Urdu';
+
+  @override
+  String get namesEnglish => 'English';
+
+  @override
+  String get interface => 'Interface language';
+
+  @override
+  String get themeClassic => 'Classic';
+
+  @override
+  String get themeWhite => 'White';
+
+  @override
+  String get themeDynamic => 'Dynamic';
+
+  @override
+  String get themeNight => 'Night';
+
+  @override
+  String get themeBlack => 'Black';
+
+  @override
+  String get schoolHanafi => 'Hanafi';
+
+  @override
+  String get schoolShafii => 'Shafi\'i';
+
+  @override
+  String get schoolMaliki => 'Maliki';
+
+  @override
+  String get schoolHanbali => 'Hanbali';
+
+  @override
+  String get schoolJafari => 'Ja\'fari (Shia)';
+
+  @override
+  String qiblaEmpty(String city, String bearing) {
+    return 'The compass comes in milestone 5. Qibla from $city: $bearing° from north.';
+  }
+
+  @override
+  String get calendarEmpty => 'Mark a prayer on Today and it shows here.';
+
+  @override
+  String get remindersEmpty =>
+      'Add a reminder timed from a prayer, like leaving 10 minutes before jamaat.';
+}

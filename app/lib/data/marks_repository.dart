@@ -1,0 +1,145 @@
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:drift/drift.dart';
+
+import '../core/sync/hlc.dart';
+import '../core/sync/mark_event.dart';
+import 'db/app_db.dart';
+
+/// What happened to an event (applied, stale or duplicate).
+enum ApplyResult {
+  applied,
+
+  /// A newer change for the key is already here.
+  stale,
+
+  /// This event id was applied before.
+  duplicate,
+
+  /// The event came from this device and looped back.
+  own,
+
+  /// The sender's clock is more than a day ahead.
+  future,
+}
+
+/// Marks keyed `2026-10-09/asr`. Taps, the watch and automation all go
+/// through [apply], so every change lands in the marks table, the change
+/// table and the clock the same way.
+class MarksRepository {
+  MarksRepository(this._db, {int Function()? physicalClock, Random? random})
+      : _physical = physicalClock ?? (() => DateTime.now().millisecondsSinceEpoch),
+        _random = random ?? Random.secure();
+
+  final AppDatabase _db;
+  final int Function() _physical;
+  final Random _random;
+  Future<HlcClock>? _clock;
+
+  /// How long applied event ids are remembered.
+  static const seenFor = Duration(days: 30);
+
+  static const deviceIdKey = 'deviceId';
+
+  Future<HlcClock> get clock => _clock ??= _openClock();
+
+  Future<String> get deviceId async => (await clock).device;
+
+  Future<HlcClock> _openClock() async {
+    final device = await _db.transaction(() async {
+      final row = await (_db.select(_db.settings)..where((s) => s.key.equals(deviceIdKey))).getSingleOrNull();
+      if (row != null) return jsonDecode(row.value) as String;
+      final suffix = List.generate(4, (_) => _random.nextInt(16).toRadixString(16)).join();
+      final id = 'phone-$suffix';
+      await _db.into(_db.settings).insert(SettingsCompanion.insert(
+            key: deviceIdKey,
+            value: jsonEncode(id),
+            updatedAt: _physical(),
+          ));
+      return id;
+    });
+    final latest = await _db
+        .customSelect('SELECT MAX(hlc) AS h FROM changes', readsFrom: {_db.changes})
+        .map((r) => r.read<String?>('h'))
+        .getSingle();
+    final last = latest == null ? null : Hlc.parse(latest);
+    return HlcClock(
+      device,
+      last: last == null ? null : Hlc(last.wall, last.counter, device),
+      physical: _physical,
+    );
+  }
+
+  /// Marks for one date, by prayer name (`fajr`, `dhuhr`, …).
+  Stream<Map<String, String>> watchDay(String isoDate) {
+    final q = _db.select(_db.marks)..where((m) => m.key.like('$isoDate/%'));
+    return q.watch().map((rows) => {for (final r in rows) r.key.split('/').last: r.status});
+  }
+
+  /// Marks or unmarks a prayer on this device. Returns the event, which the
+  /// platform layer announces as `MARKED`.
+  Future<MarkEvent> markHere(String key, MarkStatus status, {DateTime? prayedAt}) async {
+    if (!MarkEvent.isValidKey(key)) throw ArgumentError.value(key, 'key');
+    final c = await clock;
+    final event = MarkEvent(
+      id: newEventId(_random),
+      key: key,
+      status: status,
+      prayedAt: status.prayed ? prayedAt : null,
+      hlc: c.tick(),
+    );
+    await _write(event);
+    return event;
+  }
+
+  Future<MarkEvent> mark(String key, String status, DateTime prayedAt) =>
+      markHere(key, MarkStatus.tryParse(status)!, prayedAt: prayedAt);
+
+  Future<MarkEvent> unmark(String key) => markHere(key, MarkStatus.none);
+
+  /// Applies an event from the watch, another device or automation.
+  Future<ApplyResult> applyRemote(MarkEvent event) async {
+    final c = await clock;
+    if (event.device == c.device) return ApplyResult.own;
+    return _db.transaction(() async {
+      final seen = await (_db.select(_db.seenEvents)..where((s) => s.id.equals(event.id))).getSingleOrNull();
+      if (seen != null) return ApplyResult.duplicate;
+      if (!c.receive(event.hlc)) return ApplyResult.future;
+      final now = _physical();
+      await _db.into(_db.seenEvents).insert(SeenEventsCompanion.insert(id: event.id, seenAt: now));
+      await (_db.delete(_db.seenEvents)..where((s) => s.seenAt.isSmallerThanValue(now - seenFor.inMilliseconds)))
+          .go();
+      final current = await (_db.select(_db.changes)
+            ..where((ch) => ch.entity.equals('mark') & ch.id.equals(event.key)))
+          .getSingleOrNull();
+      if (current != null && !(event.hlc > Hlc.parse(current.hlc))) return ApplyResult.stale;
+      await _write(event);
+      return ApplyResult.applied;
+    });
+  }
+
+  Future<void> _write(MarkEvent e) => _db.transaction(() async {
+        final hlc = e.hlc.encoded;
+        if (e.status == MarkStatus.none) {
+          await (_db.delete(_db.marks)..where((m) => m.key.equals(e.key))).go();
+        } else {
+          await _db.into(_db.marks).insertOnConflictUpdate(MarksCompanion.insert(
+                key: e.key,
+                status: e.status.name,
+                prayedAt: Value(e.prayedAt?.toUtc().millisecondsSinceEpoch),
+                hlc: hlc,
+              ));
+        }
+        await _db.into(_db.changes).insertOnConflictUpdate(ChangesCompanion.insert(
+              entity: 'mark',
+              id: e.key,
+              value: jsonEncode({
+                'status': e.status.name,
+                'prayed_at': e.prayedAt?.toUtc().toIso8601String(),
+              }),
+              deleted: Value(e.status == MarkStatus.none),
+              hlc: hlc,
+            ));
+      });
+}

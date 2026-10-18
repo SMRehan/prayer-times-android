@@ -1,0 +1,74 @@
+# Build plan
+
+Flutter app in `app/` (Android first, iOS from the same code once Xcode is installed), Wear OS as a
+separate Kotlin module later. Design sources: `DESIGN.md`, `design/tokens/themes.json`,
+`design/canvas/project/*.dc.html`, `docs/design/*`, `docs/research/*`.
+
+Run from `app/`:
+
+```bash
+flutter test                      # 49 tests: engine, Hijri, jamaat, Today model, sync, marks DB
+flutter test --tags render --update-goldens   # Today renders in test/render/goldens/
+flutter build apk --debug --dart-define=DEMO_NOW=2026-10-09T15:48:00+05:00
+```
+
+`DEMO_NOW` pins the clock to the Today board's moment (Fri 9 Oct 2026, 3:48 PM PKT).
+
+## Layout
+
+| Folder | What |
+| --- | --- |
+| `lib/core/engine` | Prayer times (own solar maths, cross-checked with `adhan` within 1 min for all of 2026 in 4 cities), school rules, phases (preferred, disliked, ending soon, late), jamaat rules, Pakistani Hijri date |
+| `lib/core/sync` | Hybrid logical clock and the mark event (MARK / MARKED payload) |
+| `lib/data` | Drift database (`drift_schemas/` holds the dumps), settings and marks repositories |
+| `lib/features/<today\|…>` | Screens; view models are plain Dart and unit-tested |
+| `lib/ui` | Theme generated from the tokens (`dart run tool/gen_tokens.dart <themes.json>`), type scale (`context.type`, Nastaliq in the Urdu interface), glyphs, icons |
+| `lib/l10n` | English and Urdu strings (gen-l10n) |
+
+## Milestones
+
+| # | Milestone | State | Estimate |
+| --- | --- | --- | --- |
+| 1 | Skeleton, 5 themes light and dark, fonts, five-tab navigation | Done; Qibla, Calendar, Reminders and More are placeholders | |
+| 2 | Engine with tests, Today with real Karachi times | Done in renders (`test/render/goldens/`); emulator run blocked, see below | |
+| 3 | Alerts: adhan (alarm, notification or music), jamaat heads-up, ending soon, auto-silent (DND), notification bar and Android 16 Live Update | Next | 6-8 h |
+| 4 | Tracker (how did you pray sheet), Calendar week/month/year, make-up list | | 6-8 h |
+| 5 | Settings, Locations, Calculation and per-prayer rules, Jamaat editor, Hijri settings, onboarding | | 8-10 h |
+| 6 | Widgets: Android AppWidgetProviders via home_widget; iOS WidgetKit later | | 4-6 h |
+| 7 | Drive sync (drive.appdata, one file per device) and automation hooks (MARK / MARKED / TIMES, app links) | Data model done | 6-8 h |
+| 8a | Wear OS: Kotlin module, Wear Compose app, Tile, complications (DESIGN.md §12, `Watch*.dc.html`), marks to and from the phone over the Data Layer | | 10-14 h |
+| 8b | iOS extras: Live Activity, AlarmKit adhan, App Intents | Needs full Xcode | 8-10 h |
+
+## Marks and sync (done ahead of milestone 7)
+
+Every change, from a tap, the watch or automation, goes through `MarksRepository`:
+
+- `markHere(key, status, prayedAt:)` writes the `marks` row, the `changes` row (entity `mark`, JSON
+  value, `deleted` for an unmark, `hlc`) and returns the `MarkEvent` the platform layer broadcasts as
+  `MARKED`.
+- `applyRemote(event)` returns `applied`, `stale` (a newer change is here), `duplicate` (event id seen in
+  the last 30 days), `own` (looped back) or `future` (sender's clock more than a day ahead).
+- The clock resumes from the highest stamp in `changes` after a restart, so a slow phone clock can't
+  lose a newer mark.
+- Device id: `phone-xxxx`, made once and kept in settings. The watch will use `watch-xxxx`.
+
+Wire format of an event (all strings, for Automate):
+
+| Extra | Example |
+| --- | --- |
+| `id` | `0b5c…-4…` (UUID v4) |
+| `key` | `2026-10-09/asr` |
+| `status` | `jamaat`, `ontime`, `late`, `missed`, `madeup`, `none` |
+| `prayed_at` | `2026-10-09T10:58:00.000Z`, empty for `missed` and `none` |
+| `at` | `2026-10-09T11:00:00.000Z-0000`: UTC with ms, then a 4-digit counter; sorts as text |
+| `device` | `phone-7f3a` |
+
+`defaultPrayedAt` gives the time when the user names none: jamaat (or start) for `jamaat` and
+`ontime`, the end for `late` and `madeup`.
+
+## Blocked or open
+
+- Emulator: `Pixel_Phone` is on its PIN lock screen and stopped answering adb on 18 Oct. It needs a
+  restart and the device PIN, or a separate test AVD without a PIN or Google account for builds.
+- iOS: full Xcode (App Store, an Apple ID, about 15 GB).
+- Nothing is committed: the design files on `main` first, then this worktree.

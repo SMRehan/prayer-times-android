@@ -1,0 +1,183 @@
+import 'package:timezone/timezone.dart' as tz;
+
+import 'day_times.dart';
+import 'prayer.dart';
+
+/// A wall-clock time, e.g. 1:30 PM.
+class ClockTime {
+  const ClockTime(this.hour, this.minute);
+
+  final int hour;
+  final int minute;
+
+  int get minutes => hour * 60 + minute;
+}
+
+/// The base rule for a prayer's jamaat (docs/research/jamaat-times.md).
+sealed class JamaatBase {
+  const JamaatBase();
+}
+
+/// Always at the same clock time.
+class FixedTime extends JamaatBase {
+  const FixedTime(this.time);
+  final ClockTime time;
+}
+
+/// N minutes after the prayer starts (the adhan).
+class AfterStart extends JamaatBase {
+  const AfterStart(this.minutes);
+  final int minutes;
+}
+
+/// N minutes before sunrise (Fajr) or before the prayer's time ends.
+class BeforeEnd extends JamaatBase {
+  const BeforeEnd(this.minutes);
+  final int minutes;
+}
+
+/// Once a week: the latest start that week plus N minutes, so the time only
+/// moves on [weekStartsOn] (DateTime.saturday by default).
+class Weekly extends JamaatBase {
+  const Weekly(this.minutes, {this.weekStartsOn = DateTime.saturday});
+  final int minutes;
+  final int weekStartsOn;
+}
+
+enum RoundingMode { down, nearest, up }
+
+class Rounding {
+  const Rounding(this.step, this.mode);
+
+  /// No rounding.
+  static const none = Rounding(0, RoundingMode.nearest);
+
+  /// 0, 5, 10 or 15 minutes.
+  final int step;
+  final RoundingMode mode;
+
+  int apply(int minutes) {
+    if (step <= 1) return minutes;
+    final r = minutes % step;
+    if (r == 0) return minutes;
+    return switch (mode) {
+      RoundingMode.down => minutes - r,
+      RoundingMode.up => minutes - r + step,
+      RoundingMode.nearest => r * 2 >= step ? minutes - r + step : minutes - r,
+    };
+  }
+}
+
+/// One prayer's jamaat rule: base, rounding and limits.
+class JamaatRule {
+  const JamaatRule(
+    this.base, {
+    this.rounding = Rounding.none,
+    this.notBefore,
+    this.notAfter,
+    this.minAfterStart = 0,
+  });
+
+  final JamaatBase base;
+  final Rounding rounding;
+  final ClockTime? notBefore;
+  final ClockTime? notAfter;
+
+  /// Never less than this many minutes after the adhan. Protects the adhan
+  /// and sunnah when a rule lands too close to the start.
+  final int minAfterStart;
+}
+
+/// Jumu'ah: the khutbah and up to three jamaats.
+class JumuahRule {
+  const JumuahRule({required this.khutbah, required this.jamaats});
+
+  final ClockTime khutbah;
+  final List<ClockTime> jamaats;
+}
+
+/// A masjid's rules for all five prayers plus Jumu'ah.
+class JamaatSchedule {
+  const JamaatSchedule({required this.rules, this.jumuah});
+
+  /// The demo masjid on the Jamaat board.
+  static const demo = JamaatSchedule(
+    rules: {
+      Prayer.fajr: JamaatRule(BeforeEnd(60), rounding: Rounding(5, RoundingMode.down), minAfterStart: 10),
+      Prayer.dhuhr: JamaatRule(FixedTime(ClockTime(13, 30))),
+      Prayer.asr: JamaatRule(AfterStart(15), rounding: Rounding(5, RoundingMode.down)),
+      Prayer.maghrib: JamaatRule(AfterStart(5)),
+      Prayer.isha: JamaatRule(Weekly(10), rounding: Rounding(5, RoundingMode.down)),
+    },
+    jumuah: JumuahRule(khutbah: ClockTime(13, 15), jamaats: [ClockTime(13, 30), ClockTime(14, 15)]),
+  );
+
+  final Map<Prayer, JamaatRule> rules;
+  final JumuahRule? jumuah;
+}
+
+/// Works out jamaat times from a [JamaatSchedule].
+class JamaatResolver {
+  JamaatResolver(this.schedule, this.timesFor);
+
+  final JamaatSchedule schedule;
+
+  /// The engine's times for any date (needed by weekly rules).
+  final DayTimes Function(CivilDate date) timesFor;
+
+  /// The jamaat for [prayer] on [day], or null if the masjid has no rule.
+  /// On Fridays Dhuhr gives Jumu'ah's first jamaat.
+  tz.TZDateTime? jamaat(DayTimes day, Prayer prayer) {
+    final window = day.window(prayer);
+    final zone = window.start.location;
+    tz.TZDateTime at(int minutesOfDay) =>
+        tz.TZDateTime(zone, day.date.year, day.date.month, day.date.day).add(Duration(minutes: minutesOfDay));
+    int minutesOf(tz.TZDateTime t) =>
+        t.difference(tz.TZDateTime(zone, day.date.year, day.date.month, day.date.day)).inMinutes;
+
+    if (prayer == Prayer.dhuhr && day.date.isFriday && schedule.jumuah != null) {
+      return at(schedule.jumuah!.jamaats.first.minutes);
+    }
+    final rule = schedule.rules[prayer];
+    if (rule == null) return null;
+
+    final startMin = minutesOf(window.start);
+    var m = switch (rule.base) {
+      FixedTime(:final time) => time.minutes,
+      AfterStart(:final minutes) => startMin + minutes,
+      BeforeEnd(:final minutes) => minutesOf(window.end) - minutes,
+      Weekly(:final minutes, :final weekStartsOn) => _latestStartThisWeek(day.date, prayer, weekStartsOn) + minutes,
+    };
+    if (rule.base is! FixedTime) m = rule.rounding.apply(m);
+    if (rule.notBefore != null && m < rule.notBefore!.minutes) m = rule.notBefore!.minutes;
+    if (rule.notAfter != null && m > rule.notAfter!.minutes) m = rule.notAfter!.minutes;
+    if (m < startMin + rule.minAfterStart) m = startMin + rule.minAfterStart;
+    return at(m);
+  }
+
+  int _latestStartThisWeek(CivilDate date, Prayer prayer, int weekStartsOn) {
+    final back = (date.weekday - weekStartsOn) % 7;
+    final first = date.addDays(-back);
+    var latest = 0;
+    for (var i = 0; i < 7; i++) {
+      final d = first.addDays(i);
+      final start = timesFor(d).window(prayer).start;
+      final mins = start.hour * 60 + start.minute;
+      if (mins > latest) latest = mins;
+    }
+    return latest;
+  }
+}
+
+/// Auto-silent window: from [before] min before jamaat to [after] min after,
+/// never starting before the adhan (review.md J1).
+({tz.TZDateTime from, tz.TZDateTime to}) silentWindow(
+  tz.TZDateTime start,
+  tz.TZDateTime jamaat, {
+  int before = 2,
+  int after = 15,
+}) {
+  var from = jamaat.subtract(Duration(minutes: before));
+  if (from.isBefore(start)) from = start;
+  return (from: from, to: jamaat.add(Duration(minutes: after)));
+}

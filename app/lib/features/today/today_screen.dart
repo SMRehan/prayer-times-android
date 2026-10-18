@@ -1,0 +1,114 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../app/providers.dart';
+import '../../data/settings_repository.dart';
+import '../../ui/theme/app_theme.dart';
+import 'today_header.dart';
+import 'today_list.dart';
+
+/// Today: the header stays put and the list scrolls under a pinned column
+/// header. Above 130% text the whole screen scrolls as one (DESIGN.md §7).
+class TodayScreen extends ConsumerStatefulWidget {
+  const TodayScreen({super.key});
+
+  @override
+  ConsumerState<TodayScreen> createState() => _TodayScreenState();
+}
+
+class _TodayScreenState extends ConsumerState<TodayScreen> {
+  final _scroll = ScrollController();
+  bool _scrolled = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(() {
+      final s = _scroll.hasClients && _scroll.offset > 0;
+      if (s != _scrolled) setState(() => _scrolled = s);
+    });
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    final model = ref.watch(todayModelProvider);
+    final settings = ref.watch(currentSettingsProvider);
+    final urduUi = Localizations.localeOf(context).languageCode == 'ur';
+    final urduNames = urduUi || settings.names == PrayerNameScript.urdu;
+    final large = MediaQuery.textScalerOf(context).scale(16) / 16 > 1.3;
+    final top = MediaQuery.paddingOf(context).top;
+
+    final header = TodayHeader(model: model, large: large, topInset: large ? 0 : top);
+    final rows = <Widget>[
+      for (final r in model.rows) ...[
+        if (r.tomorrow) const TomorrowDivider(),
+        TodayRowTile(row: r, urduNames: urduNames, showEnglishSub: !urduUi),
+      ],
+      if (model.isToday) ReminderFooter(onTap: () => context.go('/reminders')),
+      const SizedBox(height: 32),
+    ];
+
+    final list = CustomScrollView(
+      controller: _scroll,
+      slivers: [
+        if (large) SliverToBoxAdapter(child: header),
+        PinnedHeaderSliver(child: TodayColumnHeader(showFade: _scrolled && (!large || _headerGone()))),
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          sliver: SliverList.separated(
+            itemCount: rows.length,
+            itemBuilder: (_, i) => rows[i],
+            separatorBuilder: (_, _) => const SizedBox(height: 2),
+          ),
+        ),
+      ],
+    );
+
+    final scrollArea = Stack(
+      children: [
+        Semantics(label: 'Today', container: true, child: list),
+        // 24px fade above the nav: there is more below.
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: 24,
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [c.bg.withValues(alpha: 0), c.bg],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+
+    final body = large
+        ? Column(children: [
+            Container(height: top, color: c.brand),
+            Expanded(child: scrollArea),
+          ])
+        : Column(children: [header, Expanded(child: scrollArea)]);
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: overlayFor(c.brand),
+      child: ColoredBox(color: c.bg, child: body),
+    );
+  }
+
+  bool _headerGone() => _scroll.hasClients && _scroll.offset > 200;
+}

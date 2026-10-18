@@ -1,0 +1,258 @@
+import 'package:timezone/timezone.dart' as tz;
+
+import '../../core/engine/day_times.dart';
+import '../../core/engine/hijri.dart';
+import '../../core/engine/jamaat.dart';
+import '../../core/engine/prayer.dart';
+import '../../core/status.dart';
+
+/// One row on Today's list.
+class TodayRow {
+  const TodayRow({
+    required this.key,
+    required this.friday,
+    required this.start,
+    this.jamaat,
+    this.end,
+    this.preferredUntil,
+    required this.status,
+    this.isNow = false,
+    this.tomorrow = false,
+  });
+
+  final TimeKey key;
+  final bool friday;
+  final tz.TZDateTime start;
+  final tz.TZDateTime? jamaat;
+  final tz.TZDateTime? end;
+  final tz.TZDateTime? preferredUntil;
+  final Status status;
+  final bool isNow;
+
+  /// Tomorrow's Fajr, after the divider.
+  final bool tomorrow;
+
+  bool get isPrayer => key.isPrayer;
+}
+
+/// Where the jamaat countdown stands.
+sealed class JamaatCountdown {
+  const JamaatCountdown();
+}
+
+class JamaatIn extends JamaatCountdown {
+  const JamaatIn(this.minutes);
+  final int minutes;
+}
+
+/// From 0 to +5 min after the jamaat (DESIGN.md §9).
+class JamaatNow extends JamaatCountdown {
+  const JamaatNow();
+}
+
+class JamaatWas extends JamaatCountdown {
+  const JamaatWas(this.at);
+  final tz.TZDateTime at;
+}
+
+/// The prayer the header is about: the current one, or the next when the
+/// time between prayers (after sunrise, after Isha ends) has none.
+class HeroModel {
+  const HeroModel({
+    required this.window,
+    required this.friday,
+    required this.current,
+    required this.jamaat,
+    required this.countdown,
+    required this.silent,
+    required this.status,
+  });
+
+  final PrayerWindow window;
+  final bool friday;
+
+  /// False when the header shows the next prayer.
+  final bool current;
+  final tz.TZDateTime? jamaat;
+  final JamaatCountdown? countdown;
+  final ({tz.TZDateTime from, tz.TZDateTime to})? silent;
+
+  /// The prayer's mark, if any.
+  final Status status;
+
+  Prayer get prayer => window.prayer;
+}
+
+class SunModel {
+  const SunModel({required this.rise, required this.set, required this.now});
+
+  final tz.TZDateTime rise;
+  final tz.TZDateTime set;
+  final DateTime now;
+
+  double fraction(DateTime t) {
+    final total = set.difference(rise).inSeconds;
+    return (t.difference(rise).inSeconds / total).clamp(0.0, 1.0);
+  }
+
+  Duration get toSunset => set.difference(now);
+}
+
+class TodayModel {
+  const TodayModel({
+    required this.place,
+    required this.date,
+    required this.hijri,
+    required this.isToday,
+    required this.daysFromToday,
+    required this.rows,
+    required this.hero,
+    required this.sun,
+    required this.dhuhr,
+    required this.asr,
+    required this.now,
+  });
+
+  final Place place;
+  final CivilDate date;
+  final HijriDate hijri;
+  final bool isToday;
+  final int daysFromToday;
+  final List<TodayRow> rows;
+
+  /// Null on other days.
+  final HeroModel? hero;
+  final SunModel sun;
+  final tz.TZDateTime dhuhr;
+  final tz.TZDateTime asr;
+  final DateTime now;
+}
+
+/// Maps a stored mark to its glyph.
+Status statusFromMark(String? mark) => switch (mark) {
+      'jamaat' => Status.jamaat,
+      'ontime' => Status.onTime,
+      'late' => Status.late,
+      'missed' => Status.missed,
+      'madeup' => Status.madeUp,
+      _ => Status.unmarked,
+    };
+
+/// Builds Today from the engine's output. Pure, so it is unit-tested.
+TodayModel buildToday({
+  required DayTimes yesterday,
+  required DayTimes day,
+  required DayTimes tomorrow,
+  required JamaatResolver jamaat,
+  required Map<String, String> marks,
+  required Map<String, String> yesterdayMarks,
+  required DateTime now,
+  required CivilDate today,
+}) {
+  final isToday = day.date == today;
+  final friday = day.date.isFriday;
+
+  PrayerWindow? current;
+  var currentFromYesterday = false;
+  if (isToday) {
+    for (final w in day.windows.values) {
+      if (w.contains(now)) current = w;
+    }
+    final lastNight = yesterday.window(Prayer.isha);
+    if (current == null && lastNight.contains(now)) {
+      current = lastNight;
+      currentFromYesterday = true;
+    }
+  }
+
+  Status statusFor(Prayer p, PrayerWindow w, Map<String, String> m) {
+    final mark = m[p.name];
+    if (mark != null) return statusFromMark(mark);
+    if (!isToday) return day.date.compareTo(today) > 0 ? Status.later : Status.unmarked;
+    if (w.contains(now)) return Status.now;
+    return now.isBefore(w.start) ? Status.later : Status.unmarked;
+  }
+
+  final rows = <TodayRow>[];
+  for (final key in TimeKey.values) {
+    final prayer = Prayer.fromKey(key);
+    if (prayer == null) {
+      rows.add(TodayRow(key: key, friday: friday, start: day[key], end: day.ends[key], status: Status.extra));
+      continue;
+    }
+    final w = day.window(prayer);
+    final status = statusFor(prayer, w, marks);
+    rows.add(TodayRow(
+      key: key,
+      friday: friday,
+      start: w.start,
+      jamaat: jamaat.jamaat(day, prayer),
+      end: w.end,
+      preferredUntil: w.preferredUntil,
+      status: status,
+      isNow: isToday && !currentFromYesterday && current == w,
+    ));
+  }
+  final fajrTomorrow = tomorrow.window(Prayer.fajr);
+  rows.add(TodayRow(
+    key: TimeKey.fajr,
+    friday: false,
+    start: fajrTomorrow.start,
+    jamaat: jamaat.jamaat(tomorrow, Prayer.fajr),
+    end: fajrTomorrow.end,
+    preferredUntil: fajrTomorrow.preferredUntil,
+    status: Status.later,
+    tomorrow: true,
+  ));
+
+  HeroModel? hero;
+  if (isToday) {
+    var w = current;
+    var source = currentFromYesterday ? yesterday : day;
+    if (w == null) {
+      // Between prayers: show the next one (tomorrow's Fajr after Isha ends).
+      w = day.windows.values.where((x) => now.isBefore(x.start)).firstOrNull;
+      source = day;
+      if (w == null) {
+        w = tomorrow.window(Prayer.fajr);
+        source = tomorrow;
+      }
+    }
+    final j = jamaat.jamaat(source, w.prayer);
+    JamaatCountdown? countdown;
+    if (j != null) {
+      final mins = j.difference(now).inSeconds / 60;
+      if (mins > 0) {
+        countdown = JamaatIn(mins.ceil());
+      } else if (mins > -5) {
+        countdown = const JamaatNow();
+      } else {
+        countdown = JamaatWas(j);
+      }
+    }
+    final m = source == yesterday ? yesterdayMarks : (source == day ? marks : const <String, String>{});
+    hero = HeroModel(
+      window: w,
+      friday: source.date.isFriday,
+      current: current != null,
+      jamaat: j,
+      countdown: countdown,
+      silent: j == null ? null : silentWindow(w.start, j),
+      status: statusFromMark(m[w.prayer.name]),
+    );
+  }
+
+  return TodayModel(
+    place: day.place,
+    date: day.date,
+    hijri: const PakistanHijri().of(day.date),
+    isToday: isToday,
+    daysFromToday: today.daysUntil(day.date),
+    rows: rows,
+    hero: hero,
+    sun: SunModel(rise: day[TimeKey.sunrise], set: day.sunset, now: now),
+    dhuhr: day[TimeKey.dhuhr],
+    asr: day[TimeKey.asr],
+    now: now,
+  );
+}

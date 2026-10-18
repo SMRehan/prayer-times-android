@@ -1,0 +1,354 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../app/providers.dart';
+import '../../core/engine/day_times.dart';
+import '../../core/engine/prayer.dart';
+import '../../data/settings_repository.dart';
+import '../../l10n/app_localizations.dart';
+import '../../ui/format.dart';
+import '../../ui/icons.dart';
+import '../../ui/theme/app_theme.dart';
+import '../../ui/widgets/pressable.dart';
+import '../../ui/widgets/status_glyph.dart';
+import 'phase_strip.dart';
+import 'sun_arc.dart';
+import 'today_model.dart';
+
+/// The one coloured surface on Today: place, date, the current prayer and
+/// its jamaat, the phase strip, the sun arc, alert status and Mark.
+class TodayHeader extends ConsumerStatefulWidget {
+  const TodayHeader({super.key, required this.model, required this.large, required this.topInset});
+
+  final TodayModel model;
+
+  /// Above 130% text (DESIGN.md §7).
+  final bool large;
+  final double topInset;
+
+  @override
+  ConsumerState<TodayHeader> createState() => _TodayHeaderState();
+}
+
+class _TodayHeaderState extends ConsumerState<TodayHeader> {
+  String? _reward;
+  Timer? _rewardTimer;
+
+  @override
+  void dispose() {
+    _rewardTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _mark(HeroModel hero, String name) async {
+    final l = L.of(context);
+    final key = '${widget.model.date.iso}/${hero.prayer.name}';
+    final repo = ref.read(marksRepositoryProvider);
+    if (hero.status != Status.unmarked) {
+      await repo.unmark(key);
+      return;
+    }
+    final now = widget.model.now;
+    final late = !now.isBefore(hero.window.lateAt);
+    markHaptic();
+    await repo.mark(key, late ? 'late' : 'ontime', now);
+    _rewardTimer?.cancel();
+    setState(() => _reward = late ? l.markedLate(name) : l.markedOnTime(name));
+    _rewardTimer = Timer(const Duration(seconds: 2), () {
+      if (mounted) setState(() => _reward = null);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    final l = L.of(context);
+    final m = widget.model;
+    final settings = ref.watch(currentSettingsProvider);
+    final locale = Localizations.localeOf(context).languageCode;
+    final urduUi = locale == 'ur';
+    final urduNames = urduUi || settings.names == PrayerNameScript.urdu;
+    final hero = m.hero;
+
+    final onBrand2 = context.type.secondary.copyWith(color: c.onBrand2);
+
+    final city = Pressable(
+      semanticLabel: l.chooseCity(urduUi ? m.place.nameUr : m.place.name),
+      onTap: () => context.push('/more/locations'),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 6,
+        children: [
+          StrokeIcon(AppIcons.pin, color: c.onBrand, size: 16),
+          Flexible(
+            child: Text(
+              urduUi ? m.place.nameUr : m.place.name,
+              style: context.type.city.copyWith(color: c.onBrand),
+              overflow: TextOverflow.ellipsis,
+              maxLines: 1,
+            ),
+          ),
+          StrokeIcon(AppIcons.chevronDown, color: c.onBrand, size: 14),
+        ],
+      ),
+    );
+
+    final viewed = ref.read(viewedDateProvider.notifier);
+    final hijri = m.hijri.expected ? l.expected(urduUi ? m.hijri.ur : m.hijri.en) : (urduUi ? m.hijri.ur : m.hijri.en);
+    final date = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Pressable(
+          semanticLabel: l.prevDay,
+          minSize: 40,
+          onTap: () => viewed.step(-1),
+          child: SizedBox(
+            width: 40,
+            height: 48,
+            child: Center(child: StrokeIcon(AppIcons.chevronStart, color: c.onBrand2, size: 18, mirror: true)),
+          ),
+        ),
+        Flexible(
+          child: Pressable(
+            semanticLabel: '${l.pickDate}. ${fmtDayShort(m.date, locale)}, $hijri',
+            onTap: () => _pickDate(context),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(fmtDayShort(m.date, locale), style: onBrand2.copyWith(color: c.onBrand, fontWeight: FontWeight.w600)),
+                Text(hijri, style: onBrand2, textAlign: TextAlign.center),
+              ],
+            ),
+          ),
+        ),
+        Pressable(
+          semanticLabel: l.nextDay,
+          minSize: 40,
+          onTap: () => viewed.step(1),
+          child: SizedBox(
+            width: 40,
+            height: 48,
+            child: Center(child: StrokeIcon(AppIcons.chevronEnd, color: c.onBrand2, size: 18, mirror: true)),
+          ),
+        ),
+      ],
+    );
+
+    final children = <Widget>[
+      if (widget.large) ...[city, date] else Row(children: [Expanded(child: Align(alignment: AlignmentDirectional.centerStart, child: city)), date]),
+    ];
+
+    if (hero == null) {
+      children.add(_otherDay(context, m, locale, urduUi));
+    } else {
+      final name = PrayerNames.en(hero.prayer.key, friday: hero.friday);
+      final nameUr = PrayerNames.ur(hero.prayer.key, friday: hero.friday);
+      children.addAll([
+        _heroRow(context, hero, name, nameUr, urduNames),
+        PhaseStrip(window: hero.window, now: m.now, prayerName: urduUi ? nameUr : name),
+        if (!widget.large) SunArc(sun: m.sun, dhuhr: m.dhuhr, asr: m.asr, onTap: () => context.push('/more/sky')),
+        _statusRow(context, hero, settings),
+        if (_reward != null)
+          AnimatedOpacity(
+            opacity: 1,
+            duration: Motion.feedback,
+            child: Text(_reward!, style: onBrand2.copyWith(color: c.onBrand)),
+          ),
+        if (hero.current)
+          Pressable(
+            onTap: () => _mark(hero, urduUi ? nameUr : name),
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 48),
+              width: double.infinity,
+              alignment: Alignment.center,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              decoration: BoxDecoration(color: c.btnBg, borderRadius: BorderRadius.circular(16)),
+              child: Text(
+                hero.status == Status.unmarked ? l.markPrayed(urduUi ? nameUr : name) : l.undoMark(urduUi ? nameUr : name),
+                style: context.type.button.copyWith(color: c.btnInk),
+                textAlign: TextAlign.center,
+              ),
+            ),
+          ),
+      ]);
+    }
+
+    return Semantics(
+      container: true,
+      label: hero?.current == false ? l.nextPrayer : l.currentPrayer,
+      explicitChildNodes: true,
+      child: Container(
+        padding: EdgeInsets.fromLTRB(20, widget.topInset + 8, 20, 20),
+        decoration: BoxDecoration(
+          color: c.brand,
+          borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 12, children: children),
+      ),
+    );
+  }
+
+  Widget _heroRow(BuildContext context, HeroModel hero, String name, String nameUr, bool urdu) {
+    final c = context.c;
+    final l = L.of(context);
+    final scaler = MediaQuery.textScalerOf(context);
+    // A fixed box for the title so the header doesn't jump between scripts.
+    final heroSize = scaler.scale(34);
+    final title = urdu
+        ? Text(nameUr, style: AppText.urduHero.copyWith(color: c.onBrand), textDirection: TextDirection.rtl, locale: const Locale('ur'))
+        : Text(name, style: context.type.display.copyWith(fontSize: 34, height: 1.25, color: c.onBrand));
+    final sub = hero.current ? l.started(ltr(fmtTime(hero.window.start))) : l.starts(ltr(fmtTime(hero.window.start)));
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 4,
+            children: [
+              ConstrainedBox(
+                constraints: BoxConstraints(minHeight: heroSize * (urdu ? 1.9 : 1.25)),
+                child: Align(alignment: AlignmentDirectional.bottomStart, child: title),
+              ),
+              Text(sub, style: context.type.secondary.copyWith(color: c.onBrand2)),
+            ],
+          ),
+        ),
+        if (hero.jamaat != null)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(l.jamaat, style: context.type.label.copyWith(color: c.onBrand2)),
+              Text(
+                fmtTime(hero.jamaat!),
+                textDirection: TextDirection.ltr,
+                softWrap: false,
+                style: context.type.display.copyWith(color: c.onBrand),
+              ),
+            ],
+          ),
+      ],
+    );
+  }
+
+  Widget _statusRow(BuildContext context, HeroModel hero, AppSettings settings) {
+    final c = context.c;
+    final l = L.of(context);
+    final style = context.type.secondary.copyWith(color: c.onBrand);
+    final countdown = switch (hero.countdown) {
+      JamaatIn(:final minutes) => l.jamaatIn(fmtDuration(l, Duration(minutes: minutes))),
+      JamaatNow() => l.jamaatNow,
+      JamaatWas(:final at) => l.jamaatWas(ltr(fmtTime(at))),
+      null => null,
+    };
+    final silent = hero.silent;
+    final adhanOn = settings.adhanOn;
+    final silentOn = settings.autoSilentOn && silent != null;
+    final short = widget.large;
+    return Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 10,
+        children: [
+          if (countdown != null)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(color: c.signal, borderRadius: BorderRadius.circular(999)),
+              child: Text(countdown, style: style.copyWith(color: c.onSignal, fontWeight: FontWeight.w600)),
+            ),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 10,
+            children: [
+              Pressable(
+                minSize: 48,
+                semanticLabel: adhanOn ? l.adhanOnAria : l.adhanOffAria,
+                onTap: () => context.push('/more/notifications'),
+                child: Row(mainAxisSize: MainAxisSize.min, spacing: 4, children: [
+                  Stack(children: [
+                    StrokeIcon(AppIcons.bell, color: adhanOn ? c.onBrand : c.onBrand2, size: 16),
+                    if (!adhanOn) StrokeIcon(AppIcons.slash, color: c.onBrand2, size: 16),
+                  ]),
+                  Text(
+                    short ? (adhanOn ? l.adhanOnShort : l.adhanOffShort) : (adhanOn ? l.adhanOn : l.adhanOff),
+                    style: style.copyWith(color: adhanOn ? c.onBrand : c.onBrand2),
+                  ),
+                ]),
+              ),
+              Pressable(
+                minSize: 48,
+                semanticLabel: silentOn
+                    ? l.silentOnAria(fmtTimeShort(silent.from), fmtTimeShort(silent.to))
+                    : l.silentOffAria,
+                onTap: () => context.push('/more/auto-silent'),
+                child: Row(mainAxisSize: MainAxisSize.min, spacing: 4, children: [
+                  Stack(children: [
+                    StrokeIcon(AppIcons.phone, color: silentOn ? c.onBrand : c.onBrand2, size: 16),
+                    StrokeIcon(silentOn ? AppIcons.phoneSilent : AppIcons.slash, color: silentOn ? c.onBrand : c.onBrand2, size: 16),
+                  ]),
+                  Text(
+                    silentOn
+                        ? (short
+                            ? l.silentWindowShort(ltr(fmtTimeShort(silent.from)), ltr(fmtTimeShort(silent.to)))
+                            : l.silentWindow(ltr(fmtTimeShort(silent.from)), ltr(fmtTimeShort(silent.to))))
+                        : (short ? l.adhanOffShort : l.silentOff),
+                    style: style.copyWith(color: silentOn ? c.onBrand : c.onBrand2),
+                  ),
+                ]),
+              ),
+            ],
+          ),
+        ],
+    );
+  }
+
+  Widget _otherDay(BuildContext context, TodayModel m, String locale, bool urduUi) {
+    final c = context.c;
+    final l = L.of(context);
+    final n = m.daysFromToday;
+    final when = n > 0 ? l.inDays(n) : l.daysAgo(-n);
+    final hijri = urduUi ? m.hijri.ur : m.hijri.en;
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      runSpacing: 8,
+      spacing: 12,
+      alignment: WrapAlignment.spaceBetween,
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 4,
+          children: [
+            Text(fmtDayLong(m.date, locale), style: context.type.title.copyWith(color: c.onBrand)),
+            Text('$hijri, $when', style: context.type.secondary.copyWith(color: c.onBrand2)),
+          ],
+        ),
+        Pressable(
+          onTap: () => ref.read(viewedDateProvider.notifier).show(null),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 48),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: c.btnBg, borderRadius: BorderRadius.circular(16)),
+            child: Text(l.backToday, style: context.type.button.copyWith(color: c.btnInk)),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _pickDate(BuildContext context) async {
+    final m = widget.model;
+    final today = ref.read(todayDateProvider);
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: DateTime(m.date.year, m.date.month, m.date.day),
+      firstDate: DateTime(today.year - 1),
+      lastDate: DateTime(today.year + 2),
+    );
+    if (picked == null) return;
+    final d = CivilDate.of(picked);
+    ref.read(viewedDateProvider.notifier).show(d == today ? null : d);
+  }
+}
