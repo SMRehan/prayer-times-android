@@ -17,12 +17,13 @@ import '../../ui/widgets/settings_rows.dart';
 import '../alerts/alert_controller.dart';
 import '../alerts/alert_settings_screens.dart';
 import '../settings/location_screens.dart';
+import '../settings/jamaat_screens.dart' show importTimetable;
 import '../settings/rules_screens.dart';
 import '../sync/sync_controller.dart';
 import '../sync/sync_service.dart';
 import '../shell/simple_screens.dart';
 
-enum _JamaatPreset { common, self, home }
+enum _JamaatPreset { timetable, common, self, home }
 
 /// First-run setup (OnbWelcome, OnbLocation, OnbMethod, OnbJamaat,
 /// OnbPermissions boards). Every step saves at once, so leaving half way
@@ -75,7 +76,7 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
       case _JamaatPreset.home:
         await repo.set('jamaat', JamaatSchedule(rules: const {}, masjid: s.jamaat.masjid));
         await repo.set('autoSilentOn', false);
-      case _JamaatPreset.self:
+      case _JamaatPreset.self || _JamaatPreset.timetable:
         break;
     }
     await repo.set('onboarded', true);
@@ -263,11 +264,23 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
       _title(context, l.whenIsJamaat, l.whenIsJamaatNote),
       SettingsGroup(title: l.jamaatTimes, children: [
         for (final (p, label, note) in [
+          (_JamaatPreset.timetable, l.presetTimetable, l.presetTimetableNote),
           (_JamaatPreset.common, l.presetCommon, l.presetCommonNote),
           (_JamaatPreset.self, l.presetSelf, l.presetSelfNote),
           (_JamaatPreset.home, l.presetHome, l.presetHomeNote),
         ])
-          ChoiceRow(label: label, sub: note, selected: preset == p, onTap: () => setState(() => preset = p)),
+          ChoiceRow(
+            label: label,
+            sub: note,
+            selected: preset == p,
+            onTap: () async {
+              setState(() => preset = p);
+              // Choosing the timetable asks for the file at once; backing out keeps the usual pattern.
+              if (p == _JamaatPreset.timetable && !await importTimetable(context, ref) && mounted) {
+                setState(() => preset = _JamaatPreset.common);
+              }
+            },
+          ),
       ]),
     ];
   }

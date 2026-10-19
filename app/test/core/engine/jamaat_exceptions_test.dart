@@ -3,6 +3,7 @@ import 'package:prayertimes/core/engine/day_times.dart';
 import 'package:prayertimes/core/engine/jamaat.dart';
 import 'package:prayertimes/core/engine/prayer.dart';
 import 'package:prayertimes/core/engine/rules.dart';
+import 'package:prayertimes/core/jamaat/timetable.dart';
 import 'package:prayertimes/ui/format.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 
@@ -39,5 +40,32 @@ void main() {
     final back = JamaatSchedule.fromJson(json);
     expect(back.exceptions.length, 2);
     expect(back.exceptions.last.time, const ClockTime(20, 15));
+  });
+
+  test('the masjid timetable wins over the rules, exceptions win over the timetable, other days use the rules', () {
+    final table = parseTimetableCsv('date,fajr,asr\n2026-10-09,5:40,4:05\n2026-10-10,5:41,4:04').timetable!;
+    final withTable = JamaatSchedule.demo.withTimetable(table).withExceptions(const [
+      JamaatException(prayer: Prayer.asr, from: CivilDate(2026, 10, 10), to: CivilDate(2026, 10, 10), time: ClockTime(16, 30)),
+    ]);
+    final r = JamaatResolver(withTable, times);
+    expect(fmtTime(r.jamaat(times(const CivilDate(2026, 10, 9)), Prayer.fajr)!), '5:40 AM');
+    expect(fmtTime(r.jamaat(times(const CivilDate(2026, 10, 9)), Prayer.asr)!), '4:05 PM');
+    expect(fmtTime(r.jamaat(times(const CivilDate(2026, 10, 10)), Prayer.asr)!), '4:30 PM'); // exception
+    // A prayer the table lacks, and a day it lacks, fall back to the rules.
+    expect(fmtTime(r.jamaat(times(const CivilDate(2026, 10, 9)), Prayer.isha)!), '7:40 PM');
+    expect(fmtTime(r.jamaat(times(const CivilDate(2026, 11, 2)), Prayer.asr)!), isNot('4:05 PM'));
+    // Survives JSON.
+    final back = JamaatSchedule.fromJson(withTable.toJson());
+    expect(back.timetable!.days.length, 2);
+    expect(back.exceptions.length, 1);
+  });
+
+  test("a Dhuhr exception is for the other days: Friday keeps its Jumu'ah time", () {
+    final winter = JamaatSchedule.demo.withExceptions(const [
+      JamaatException(prayer: Prayer.dhuhr, from: CivilDate(2026, 11, 1), to: CivilDate(2027, 2, 28), time: ClockTime(13, 15)),
+    ]);
+    final r = JamaatResolver(winter, times);
+    expect(fmtTime(r.jamaat(times(const CivilDate(2026, 11, 6)), Prayer.dhuhr)!), '1:30 PM'); // Friday
+    expect(fmtTime(r.jamaat(times(const CivilDate(2026, 11, 5)), Prayer.dhuhr)!), '1:15 PM'); // Thursday
   });
 }

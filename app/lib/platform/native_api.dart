@@ -101,6 +101,13 @@ class NativeApi {
     return (uri: m['uri'] as String, name: m['name'] as String);
   }
 
+  /// Lets the user pick a CSV or text file; returns its name and text.
+  Future<({String name, String text})?> pickText() async {
+    final m = await _call<Map<Object?, Object?>>('pickText');
+    if (m == null) return null;
+    return (name: m['name'] as String, text: m['text'] as String);
+  }
+
   Future<String?> launchRoute() => _call<String>('launchRoute');
 
   /// One location fix with the device's zone and, when the geocoder knows

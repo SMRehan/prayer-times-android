@@ -63,6 +63,21 @@ class MainActivity : FlutterActivity() {
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == NativeBridge.REQ_TEXT) {
+            val result = NativeBridge.textResult ?: return
+            NativeBridge.textResult = null
+            val uri = data?.data
+            if (resultCode != RESULT_OK || uri == null) return result.success(null)
+            // A timetable is a few hundred KB at most; refuse anything that is not.
+            val text = runCatching {
+                contentResolver.openInputStream(uri)?.use { it.readNBytes(2_000_000).toString(Charsets.UTF_8) }
+            }.getOrNull()
+            var name: String? = null
+            contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+                if (c.moveToFirst()) name = c.getString(0)
+            }
+            return result.success(if (text == null) null else mapOf("name" to (name ?: "timetable.csv"), "text" to text))
+        }
         if (requestCode != NativeBridge.REQ_SOUND) return
         val result = NativeBridge.soundResult ?: return
         NativeBridge.soundResult = null

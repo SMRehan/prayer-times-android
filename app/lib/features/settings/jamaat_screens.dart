@@ -6,6 +6,7 @@ import '../../app/providers.dart';
 import '../../core/engine/day_times.dart';
 import '../../core/engine/jamaat.dart';
 import '../../core/engine/prayer.dart';
+import '../../core/jamaat/timetable.dart';
 import '../../core/tracker/tracker.dart';
 import '../../data/settings_repository.dart';
 import '../../l10n/app_localizations.dart';
@@ -13,6 +14,7 @@ import '../../ui/format.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/pressable.dart';
 import '../../ui/widgets/settings_rows.dart';
+import '../alerts/alert_controller.dart';
 import '../shell/simple_screens.dart';
 
 /// `1:30 PM` for a wall-clock time.
@@ -110,6 +112,9 @@ class JamaatScreen extends ConsumerWidget {
               () => context.push('/more/jamaat/jumuah'),
             ),
         ],
+      ]),
+      SettingsGroup(title: l.masjidTimetableTitle, children: [
+        _TimetableRows(schedule: s.jamaat),
       ]),
       SettingsGroup(title: l.exceptionsTitle, children: [
         for (final (i, e) in s.jamaat.exceptions.indexed)
@@ -504,6 +509,7 @@ class _JamaatEditState extends ConsumerState<JamaatEditScreen> {
             }(),
         ]),
       ],
+      if (s.jamaat.timetable != null) Note(l.timetableWins),
       Pressable(
         onTap: () async {
           await ref.read(settingsRepositoryProvider).set('jamaat', s.jamaat.withRule(p, draft));
@@ -634,4 +640,75 @@ class _JumuahEditState extends ConsumerState<JumuahEditScreen> {
       ),
     ]);
   }
+}
+
+/// Import, replace or remove the masjid's timetable (Jamaat board).
+class _TimetableRows extends ConsumerWidget {
+  const _TimetableRows({required this.schedule});
+
+  final JamaatSchedule schedule;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
+    final c = context.c;
+    final locale = Localizations.localeOf(context).languageCode;
+    final t = schedule.timetable;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (t != null && !t.isEmpty)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+          child: Text(
+            l.timetableImported(
+              t.importedAt == null ? '' : fmtDayShort(CivilDate.of(t.importedAt!), locale),
+              fmtDayShort(t.first!, locale),
+              fmtDayShort(t.last!, locale),
+              '${t.days.length}',
+            ),
+            style: context.type.secondary.copyWith(color: c.ink2),
+          ),
+        )
+      else
+        Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 0), child: Text(l.importTimetableNote, style: context.type.secondary.copyWith(color: c.ink2))),
+      LinkRow(label: l.importTimetable, onTap: () => importTimetable(context, ref)),
+      if (t != null)
+        Pressable(
+          onTap: () => ref.read(settingsRepositoryProvider).set('jamaat', schedule.withTimetable(null)),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 48),
+            alignment: AlignmentDirectional.centerStart,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Text(l.timetableRemove, style: context.type.body.copyWith(color: c.danger)),
+          ),
+        ),
+    ]);
+  }
+}
+
+/// Picks a CSV and keeps it as the masjid's timetable, telling the user
+/// what was read. Returns true when a timetable was imported.
+Future<bool> importTimetable(BuildContext context, WidgetRef ref) async {
+  final l = L.of(context);
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  final picked = await ref.read(nativeApiProvider).pickText();
+  if (picked == null) return false;
+  final r = parseTimetableCsv(picked.text, name: picked.name);
+  final t = r.timetable;
+  if (t == null) {
+    messenger?.showSnackBar(SnackBar(
+      content: Text(switch (r.problem) {
+        TimetableProblem.empty => l.timetableEmpty,
+        TimetableProblem.noDateColumn => l.timetableNoDate,
+        TimetableProblem.noPrayerColumns => l.timetableNoPrayers,
+        _ => l.timetableNoRows,
+      }),
+    ));
+    return false;
+  }
+  final s = ref.read(currentSettingsProvider);
+  await ref.read(settingsRepositoryProvider).set('jamaat', s.jamaat.withTimetable(t));
+  messenger?.showSnackBar(SnackBar(
+    content: Text(r.skippedRows == 0 ? l.timetableOk('${t.days.length}') : l.timetableSkipped('${t.days.length}', '${r.skippedRows}')),
+  ));
+  return true;
 }

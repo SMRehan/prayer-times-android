@@ -1843,5 +1843,52 @@
   "hadAppBefore": "Had the app before? Restore from Google Drive",
   "restoringFromDrive": "Restoring from Google Drive…",
   "restoreFailed": "Could not restore from Google Drive. Check your connection and try again.",
-  "restoredDone": "Your record is back."
+  "restoredDone": "Your record is back.",
+  "masjidTimetableTitle": "Masjid timetable",
+  "importTimetable": "Import timetable",
+  "importTimetableNote": "A CSV with a date column and the five prayers, for example date, fajr, dhuhr, asr, maghrib, isha. Where it has a time it is used instead of the rules.",
+  "timetableImported": "Imported {when}, covers {from} to {to}, {n} days",
+  "@timetableImported": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "timetableRemove": "Remove timetable",
+  "timetableOk": "Timetable imported: {n} days.",
+  "@timetableOk": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "timetableSkipped": "Timetable imported: {n} days, {skipped} rows skipped.",
+  "@timetableSkipped": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "skipped": {
+        "type": "String"
+      }
+    }
+  },
+  "timetableEmpty": "That file is empty.",
+  "timetableNoDate": "The first row needs a date column.",
+  "timetableNoPrayers": "No prayer columns found. Name them fajr, dhuhr, asr, maghrib, isha.",
+  "timetableNoRows": "No rows had a date and a time.",
+  "timetableWins": "Where the masjid timetable has a time it is used instead of this rule.",
+  "presetTimetable": "My masjid publishes a timetable",
+  "presetTimetableNote": "Import a CSV; the app follows it and uses your rules for days it doesn’t cover"
 }

@@ -697,5 +697,19 @@
   "hadAppBefore": "پہلے ایپ تھی؟ گوگل ڈرائیو سے بحال کریں",
   "restoringFromDrive": "گوگل ڈرائیو سے بحال ہو رہا ہے…",
   "restoreFailed": "گوگل ڈرائیو سے بحال نہیں ہوا۔ کنکشن دیکھ کر دوبارہ کوشش کریں۔",
-  "restoredDone": "آپ کا ریکارڈ واپس آ گیا۔"
+  "restoredDone": "آپ کا ریکارڈ واپس آ گیا۔",
+  "masjidTimetableTitle": "مسجد کا نقشہ اوقات",
+  "importTimetable": "نقشہ اوقات درآمد کریں",
+  "importTimetableNote": "CSV فائل جس میں تاریخ اور پانچ نمازوں کے خانے ہوں، مثلاً date, fajr, dhuhr, asr, maghrib, isha۔ جہاں وقت ہو وہ اصولوں کی جگہ استعمال ہو گا۔",
+  "timetableImported": "{when} کو درآمد، {from} تا {to}، {n} دن",
+  "timetableRemove": "نقشہ اوقات ہٹائیں",
+  "timetableOk": "نقشہ اوقات درآمد ہوا: {n} دن۔",
+  "timetableSkipped": "نقشہ اوقات درآمد ہوا: {n} دن، {skipped} قطاریں چھوڑی گئیں۔",
+  "timetableEmpty": "یہ فائل خالی ہے۔",
+  "timetableNoDate": "پہلی قطار میں تاریخ کا خانہ چاہیے۔",
+  "timetableNoPrayers": "نماز کے خانے نہیں ملے۔ انہیں fajr, dhuhr, asr, maghrib, isha نام دیں۔",
+  "timetableNoRows": "کسی قطار میں تاریخ اور وقت نہیں تھے۔",
+  "timetableWins": "جہاں مسجد کے نقشے میں وقت ہو وہ اس اصول کی جگہ استعمال ہو گا۔",
+  "presetTimetable": "میری مسجد نقشہ اوقات شائع کرتی ہے",
+  "presetTimetableNote": "CSV درآمد کریں؛ ایپ اسی پر چلے گی، جو دن نہ ہوں ان کے لیے آپ کے اصول"
 }

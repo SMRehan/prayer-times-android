@@ -2521,4 +2521,56 @@ class LEn extends L {
 
   @override
   String get restoredDone => 'Your record is back.';
+
+  @override
+  String get masjidTimetableTitle => 'Masjid timetable';
+
+  @override
+  String get importTimetable => 'Import timetable';
+
+  @override
+  String get importTimetableNote =>
+      'A CSV with a date column and the five prayers, for example date, fajr, dhuhr, asr, maghrib, isha. Where it has a time it is used instead of the rules.';
+
+  @override
+  String timetableImported(String when, String from, String to, String n) {
+    return 'Imported $when, covers $from to $to, $n days';
+  }
+
+  @override
+  String get timetableRemove => 'Remove timetable';
+
+  @override
+  String timetableOk(String n) {
+    return 'Timetable imported: $n days.';
+  }
+
+  @override
+  String timetableSkipped(String n, String skipped) {
+    return 'Timetable imported: $n days, $skipped rows skipped.';
+  }
+
+  @override
+  String get timetableEmpty => 'That file is empty.';
+
+  @override
+  String get timetableNoDate => 'The first row needs a date column.';
+
+  @override
+  String get timetableNoPrayers =>
+      'No prayer columns found. Name them fajr, dhuhr, asr, maghrib, isha.';
+
+  @override
+  String get timetableNoRows => 'No rows had a date and a time.';
+
+  @override
+  String get timetableWins =>
+      'Where the masjid timetable has a time it is used instead of this rule.';
+
+  @override
+  String get presetTimetable => 'My masjid publishes a timetable';
+
+  @override
+  String get presetTimetableNote =>
+      'Import a CSV; the app follows it and uses your rules for days it doesn’t cover';
 }

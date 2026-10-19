@@ -2495,4 +2495,56 @@ class LUr extends L {
 
   @override
   String get restoredDone => 'آپ کا ریکارڈ واپس آ گیا۔';
+
+  @override
+  String get masjidTimetableTitle => 'مسجد کا نقشہ اوقات';
+
+  @override
+  String get importTimetable => 'نقشہ اوقات درآمد کریں';
+
+  @override
+  String get importTimetableNote =>
+      'CSV فائل جس میں تاریخ اور پانچ نمازوں کے خانے ہوں، مثلاً date, fajr, dhuhr, asr, maghrib, isha۔ جہاں وقت ہو وہ اصولوں کی جگہ استعمال ہو گا۔';
+
+  @override
+  String timetableImported(String when, String from, String to, String n) {
+    return '$when کو درآمد، $from تا $to، $n دن';
+  }
+
+  @override
+  String get timetableRemove => 'نقشہ اوقات ہٹائیں';
+
+  @override
+  String timetableOk(String n) {
+    return 'نقشہ اوقات درآمد ہوا: $n دن۔';
+  }
+
+  @override
+  String timetableSkipped(String n, String skipped) {
+    return 'نقشہ اوقات درآمد ہوا: $n دن، $skipped قطاریں چھوڑی گئیں۔';
+  }
+
+  @override
+  String get timetableEmpty => 'یہ فائل خالی ہے۔';
+
+  @override
+  String get timetableNoDate => 'پہلی قطار میں تاریخ کا خانہ چاہیے۔';
+
+  @override
+  String get timetableNoPrayers =>
+      'نماز کے خانے نہیں ملے۔ انہیں fajr, dhuhr, asr, maghrib, isha نام دیں۔';
+
+  @override
+  String get timetableNoRows => 'کسی قطار میں تاریخ اور وقت نہیں تھے۔';
+
+  @override
+  String get timetableWins =>
+      'جہاں مسجد کے نقشے میں وقت ہو وہ اس اصول کی جگہ استعمال ہو گا۔';
+
+  @override
+  String get presetTimetable => 'میری مسجد نقشہ اوقات شائع کرتی ہے';
+
+  @override
+  String get presetTimetableNote =>
+      'CSV درآمد کریں؛ ایپ اسی پر چلے گی، جو دن نہ ہوں ان کے لیے آپ کے اصول';
 }

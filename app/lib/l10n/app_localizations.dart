@@ -4290,6 +4290,90 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Your record is back.'**
   String get restoredDone;
+
+  /// No description provided for @masjidTimetableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Masjid timetable'**
+  String get masjidTimetableTitle;
+
+  /// No description provided for @importTimetable.
+  ///
+  /// In en, this message translates to:
+  /// **'Import timetable'**
+  String get importTimetable;
+
+  /// No description provided for @importTimetableNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A CSV with a date column and the five prayers, for example date, fajr, dhuhr, asr, maghrib, isha. Where it has a time it is used instead of the rules.'**
+  String get importTimetableNote;
+
+  /// No description provided for @timetableImported.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported {when}, covers {from} to {to}, {n} days'**
+  String timetableImported(String when, String from, String to, String n);
+
+  /// No description provided for @timetableRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove timetable'**
+  String get timetableRemove;
+
+  /// No description provided for @timetableOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Timetable imported: {n} days.'**
+  String timetableOk(String n);
+
+  /// No description provided for @timetableSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Timetable imported: {n} days, {skipped} rows skipped.'**
+  String timetableSkipped(String n, String skipped);
+
+  /// No description provided for @timetableEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'That file is empty.'**
+  String get timetableEmpty;
+
+  /// No description provided for @timetableNoDate.
+  ///
+  /// In en, this message translates to:
+  /// **'The first row needs a date column.'**
+  String get timetableNoDate;
+
+  /// No description provided for @timetableNoPrayers.
+  ///
+  /// In en, this message translates to:
+  /// **'No prayer columns found. Name them fajr, dhuhr, asr, maghrib, isha.'**
+  String get timetableNoPrayers;
+
+  /// No description provided for @timetableNoRows.
+  ///
+  /// In en, this message translates to:
+  /// **'No rows had a date and a time.'**
+  String get timetableNoRows;
+
+  /// No description provided for @timetableWins.
+  ///
+  /// In en, this message translates to:
+  /// **'Where the masjid timetable has a time it is used instead of this rule.'**
+  String get timetableWins;
+
+  /// No description provided for @presetTimetable.
+  ///
+  /// In en, this message translates to:
+  /// **'My masjid publishes a timetable'**
+  String get presetTimetable;
+
+  /// No description provided for @presetTimetableNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Import a CSV; the app follows it and uses your rules for days it doesn’t cover'**
+  String get presetTimetableNote;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

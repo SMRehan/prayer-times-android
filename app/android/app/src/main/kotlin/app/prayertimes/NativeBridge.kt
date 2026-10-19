@@ -35,6 +35,8 @@ class NativeBridge(
         var activity: Activity? = null
         var pendingRoute: String? = null
         var soundResult: MethodChannel.Result? = null
+        var textResult: MethodChannel.Result? = null
+        const val REQ_TEXT = 4405
         const val REQ_SOUND = 4401
         const val REQ_NOTIFICATIONS = 4402
     }
@@ -87,6 +89,15 @@ class NativeBridge(
                 AdhanService.stop(c)
                 SilentController.end(c, null)
                 result.success(true)
+            }
+            "pickText" -> {
+                val a = activity ?: return result.success(null)
+                textResult = result
+                a.startActivityForResult(
+                    Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+                        .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("text/csv", "text/comma-separated-values", "text/plain", "application/csv", "application/vnd.ms-excel")),
+                    REQ_TEXT,
+                )
             }
             "pickSound" -> {
                 val a = activity ?: return result.success(null)

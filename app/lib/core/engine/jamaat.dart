@@ -1,5 +1,6 @@
 import 'package:timezone/timezone.dart' as tz;
 
+import '../jamaat/timetable.dart';
 import 'day_times.dart';
 import 'prayer.dart';
 
@@ -184,18 +185,31 @@ class JamaatException {
 
 /// A masjid's rules for all five prayers plus Jumu'ah.
 class JamaatSchedule {
-  const JamaatSchedule({required this.rules, this.jumuah, this.masjid, this.exceptions = const []});
+  const JamaatSchedule({required this.rules, this.jumuah, this.masjid, this.exceptions = const [], this.timetable});
 
   /// Dated changes, newest last; a later one wins where two overlap.
   final List<JamaatException> exceptions;
 
-  JamaatSchedule _copy({Map<Prayer, JamaatRule>? rules, Object? jumuah = _keep, Object? masjid = _keep, List<JamaatException>? exceptions}) =>
+  /// The masjid's published timetable, if imported: wins over the rules on
+  /// the days it covers.
+  final JamaatTimetable? timetable;
+
+  JamaatSchedule _copy({
+    Map<Prayer, JamaatRule>? rules,
+    Object? jumuah = _keep,
+    Object? masjid = _keep,
+    List<JamaatException>? exceptions,
+    Object? timetable = _keep,
+  }) =>
       JamaatSchedule(
         rules: rules ?? this.rules,
         jumuah: identical(jumuah, _keep) ? this.jumuah : jumuah as JumuahRule?,
         masjid: identical(masjid, _keep) ? this.masjid : masjid as String?,
         exceptions: exceptions ?? this.exceptions,
+        timetable: identical(timetable, _keep) ? this.timetable : timetable as JamaatTimetable?,
       );
+
+  JamaatSchedule withTimetable(JamaatTimetable? t) => _copy(timetable: t);
 
   static const _keep = Object();
 
@@ -240,6 +254,7 @@ class JamaatSchedule {
             ? null
             : {'khutbah': jumuah!.khutbah.hm, 'jamaats': [for (final j in jumuah!.jamaats) j.hm]},
         'exceptions': [for (final e in exceptions) e.toJson()],
+        'timetable': timetable?.toJson(),
       };
 
   static JamaatSchedule fromJson(Object? raw, [JamaatSchedule fallback = demo]) {
@@ -266,6 +281,7 @@ class JamaatSchedule {
       exceptions: [for (final e in (raw['exceptions'] as List? ?? const [])) JamaatException.fromJson(e)]
           .whereType<JamaatException>()
           .toList(),
+      timetable: JamaatTimetable.fromJson(raw['timetable']),
     );
   }
 }
@@ -289,11 +305,17 @@ class JamaatResolver {
     int minutesOf(tz.TZDateTime t) =>
         t.difference(tz.TZDateTime(zone, day.date.year, day.date.month, day.date.day)).inMinutes;
 
-    if (prayer == Prayer.dhuhr && day.date.isFriday && schedule.jumuah != null) {
-      return at(schedule.jumuah!.jamaats.first.minutes);
+    // Friday's Dhuhr is Jumu'ah: the timetable's time, else the Jumu'ah rule;
+    // a Dhuhr exception (winter time) is for the other days.
+    // Elsewhere: exceptions win, then the masjid's timetable, then the rules.
+    final jumuah = prayer == Prayer.dhuhr && day.date.isFriday && schedule.jumuah != null;
+    if (!jumuah) {
+      final exception = schedule.exceptions.where((e) => e.prayer == prayer && e.covers(day.date)).lastOrNull;
+      if (exception != null) return at(exception.time.minutes);
     }
-    final exception = schedule.exceptions.where((e) => e.prayer == prayer && e.covers(day.date)).lastOrNull;
-    if (exception != null) return at(exception.time.minutes);
+    final table = schedule.timetable?.at(day.date, prayer);
+    if (table != null) return at(table.minutes);
+    if (jumuah) return at(schedule.jumuah!.jamaats.first.minutes);
     final rule = schedule.rules[prayer];
     if (rule == null) return null;
 
