@@ -2448,4 +2448,31 @@ class LEn extends L {
 
   @override
   String get noDataYet => 'Nothing marked yet this year.';
+
+  @override
+  String get monthlyTimetable => 'Monthly timetable';
+
+  @override
+  String get monthlyTimetableNote =>
+      'Start and jamaat times for every day of a month';
+
+  @override
+  String get startTimes => 'Start times';
+
+  @override
+  String get jamaatTimes2 => 'Jamaat times';
+
+  @override
+  String get timetableNote => 'Fridays show Jumu’ah in the Dhuhr column.';
+
+  @override
+  String get sharePdf => 'Share as PDF';
+
+  @override
+  String placeAndHijri(String place, String range) {
+    return '$place, $range';
+  }
+
+  @override
+  String get timetable => 'Timetable';
 }

@@ -112,6 +112,14 @@ void main() {
     expect(find.text('Fri 16 Oct'), findsOneWidget);
   });
 
+  for (final jamaat in [false, true]) {
+    testWidgets('timetable_${jamaat ? 'jamaat' : 'start'}', (tester) async {
+      await pumpApp(tester, settings: const AppSettings(school: School.shafii), route: '/calendar/timetable', height: 3300);
+      if (jamaat) await tap(tester, 'Jamaat times');
+      await expectLater(find.byType(PrayerApp), matchesGoldenFile('goldens/timetable_${jamaat ? 'jamaat' : 'start'}.png'));
+    });
+  }
+
   testWidgets('make_up_classic', (tester) async {
     await pumpApp(
       tester,

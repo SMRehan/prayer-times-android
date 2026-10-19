@@ -2422,4 +2422,31 @@ class LUr extends L {
 
   @override
   String get noDataYet => 'اس سال ابھی کچھ نشان نہیں لگا۔';
+
+  @override
+  String get monthlyTimetable => 'ماہانہ نقشہ اوقات';
+
+  @override
+  String get monthlyTimetableNote =>
+      'مہینے کے ہر دن کے شروع اور جماعت کے اوقات';
+
+  @override
+  String get startTimes => 'شروع کے اوقات';
+
+  @override
+  String get jamaatTimes2 => 'جماعت کے اوقات';
+
+  @override
+  String get timetableNote => 'جمعہ کو ظہر کے خانے میں جمعہ کی جماعت ہے۔';
+
+  @override
+  String get sharePdf => 'پی ڈی ایف شیئر کریں';
+
+  @override
+  String placeAndHijri(String place, String range) {
+    return '$place، $range';
+  }
+
+  @override
+  String get timetable => 'نقشہ اوقات';
 }

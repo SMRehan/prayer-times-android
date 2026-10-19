@@ -675,5 +675,13 @@
   "withJamaatShare": "{pct} جماعت سے",
   "monthStats": "{month}: {jamaat} جماعت سے، {ontime} وقت پر، {late} تاخیر سے، {missed} چھوٹی",
   "yearNote": "آپ کا چنا ہوا انداز یاد رکھا جاتا ہے۔ ادا کی گئی قضا ہفتہ اور مہینہ میں قضا کے طور پر دکھتی ہے۔",
-  "noDataYet": "اس سال ابھی کچھ نشان نہیں لگا۔"
+  "noDataYet": "اس سال ابھی کچھ نشان نہیں لگا۔",
+  "monthlyTimetable": "ماہانہ نقشہ اوقات",
+  "monthlyTimetableNote": "مہینے کے ہر دن کے شروع اور جماعت کے اوقات",
+  "startTimes": "شروع کے اوقات",
+  "jamaatTimes2": "جماعت کے اوقات",
+  "timetableNote": "جمعہ کو ظہر کے خانے میں جمعہ کی جماعت ہے۔",
+  "sharePdf": "پی ڈی ایف شیئر کریں",
+  "placeAndHijri": "{place}، {range}",
+  "timetable": "نقشہ اوقات"
 }

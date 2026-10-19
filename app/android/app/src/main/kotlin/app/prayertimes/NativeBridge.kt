@@ -108,7 +108,7 @@ class NativeBridge(
             )
             "shareFile" -> {
                 val args = call.arguments as Map<*, *>
-                shareFile(c, args["name"] as String, args["text"] as String, args["mime"] as String)
+                shareFile(c, args["name"] as String, args["text"] as? String, args["bytes"] as? ByteArray, args["mime"] as String)
                 result.success(true)
             }
             "calendarPermission" -> CalendarSync.requestPermission(c, activity, result)
@@ -177,10 +177,10 @@ class NativeBridge(
             .onFailure { c.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
     }
 
-    /** Writes [text] to a cache file and opens the share sheet for it. */
-    private fun shareFile(c: Context, name: String, text: String, mime: String) {
+    /** Writes [text] or [bytes] to a cache file and opens the share sheet for it. */
+    private fun shareFile(c: Context, name: String, text: String?, bytes: ByteArray?, mime: String) {
         val dir = java.io.File(c.cacheDir, "share").apply { mkdirs() }
-        val f = java.io.File(dir, name).apply { writeText(text) }
+        val f = java.io.File(dir, name).apply { if (bytes != null) writeBytes(bytes) else writeText(text ?: "") }
         val uri = androidx.core.content.FileProvider.getUriForFile(c, "${c.packageName}.files", f)
         val send = Intent(Intent.ACTION_SEND).setType(mime).putExtra(Intent.EXTRA_STREAM, uri)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)

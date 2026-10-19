@@ -511,6 +511,7 @@ class _MonthView extends ConsumerWidget {
             style: context.type.secondary.copyWith(color: c.ink2)),
       ),
       _IslamicLink(today: today),
+      const _TimetableLink(),
       _DayPanel(date: sel, day: days.firstWhere((d) => d.date == sel)),
     ]);
   }
@@ -1006,6 +1007,36 @@ class _IslamicLink extends ConsumerWidget {
                 if (white != null)
                   Text(l.nextWhiteDays(islamicWhen(l, white, locale)), style: context.type.body.copyWith(color: c.ink)),
                 Text(l.allDates, style: context.type.secondary.copyWith(color: c.ink2, fontWeight: FontWeight.w600)),
+              ]),
+            ),
+            StrokeIcon(AppIcons.chevronEnd, color: c.ink2, size: 18, mirror: true),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// The monthly timetable (Monthly board).
+class _TimetableLink extends StatelessWidget {
+  const _TimetableLink();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    final c = context.c;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Pressable(
+        onTap: () => context.push('/calendar/timetable'),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: c.line)),
+          child: Row(spacing: 12, children: [
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(l.monthlyTimetable, style: context.type.body.copyWith(color: c.ink)),
+                Text(l.monthlyTimetableNote, style: context.type.secondary.copyWith(color: c.ink2)),
               ]),
             ),
             StrokeIcon(AppIcons.chevronEnd, color: c.ink2, size: 18, mirror: true),

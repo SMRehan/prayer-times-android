@@ -4158,6 +4158,54 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Nothing marked yet this year.'**
   String get noDataYet;
+
+  /// No description provided for @monthlyTimetable.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly timetable'**
+  String get monthlyTimetable;
+
+  /// No description provided for @monthlyTimetableNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Start and jamaat times for every day of a month'**
+  String get monthlyTimetableNote;
+
+  /// No description provided for @startTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Start times'**
+  String get startTimes;
+
+  /// No description provided for @jamaatTimes2.
+  ///
+  /// In en, this message translates to:
+  /// **'Jamaat times'**
+  String get jamaatTimes2;
+
+  /// No description provided for @timetableNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Fridays show Jumu’ah in the Dhuhr column.'**
+  String get timetableNote;
+
+  /// No description provided for @sharePdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Share as PDF'**
+  String get sharePdf;
+
+  /// No description provided for @placeAndHijri.
+  ///
+  /// In en, this message translates to:
+  /// **'{place}, {range}'**
+  String placeAndHijri(String place, String range);
+
+  /// No description provided for @timetable.
+  ///
+  /// In en, this message translates to:
+  /// **'Timetable'**
+  String get timetable;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

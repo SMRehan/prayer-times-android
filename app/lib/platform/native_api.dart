@@ -123,6 +123,10 @@ class NativeApi {
   Future<void> shareFile(String name, String text, String mime) =>
       _call('shareFile', {'name': name, 'text': text, 'mime': mime});
 
+  /// The same for a binary file (the monthly timetable PDF).
+  Future<void> shareBytes(String name, Uint8List bytes, String mime) =>
+      _call('shareFile', {'name': name, 'bytes': bytes, 'mime': mime});
+
   /// Turns the automation hooks on or off.
   Future<void> setAutomation(bool on) => _call('setAutomation', on);
 

@@ -1801,5 +1801,23 @@
     }
   },
   "yearNote": "The view you pick is remembered. Missed prayers you make up move to made up in Week and Month.",
-  "noDataYet": "Nothing marked yet this year."
+  "noDataYet": "Nothing marked yet this year.",
+  "monthlyTimetable": "Monthly timetable",
+  "monthlyTimetableNote": "Start and jamaat times for every day of a month",
+  "startTimes": "Start times",
+  "jamaatTimes2": "Jamaat times",
+  "timetableNote": "Fridays show Jumu’ah in the Dhuhr column.",
+  "sharePdf": "Share as PDF",
+  "placeAndHijri": "{place}, {range}",
+  "@placeAndHijri": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      },
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "timetable": "Timetable"
 }
