@@ -3370,13 +3370,13 @@ abstract class L {
   /// No description provided for @restoreDayNote.
   ///
   /// In en, this message translates to:
-  /// **'A copy of each of the last 30 days'**
+  /// **'Settings, jamaat rules and reminders as they were at the end of a day, from the last 30'**
   String get restoreDayNote;
 
   /// No description provided for @restoreConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Put every mark back as it was on {day}? Marks changed since then go back too.'**
+  /// **'Bring back your settings, jamaat rules and reminders as they were at the end of {day}? Prayers you marked stay as they are. Your other devices switch at their next sync.'**
   String restoreConfirm(String day);
 
   /// No description provided for @restore.
@@ -3388,7 +3388,7 @@ abstract class L {
   /// No description provided for @restoredN.
   ///
   /// In en, this message translates to:
-  /// **'{n} marks put back'**
+  /// **'{n} settings brought back'**
   String restoredN(String n);
 
   /// No description provided for @noCopies.

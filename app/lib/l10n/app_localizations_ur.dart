@@ -1955,11 +1955,12 @@ class LUr extends L {
   String get restoreDay => 'کوئی دن بحال کریں';
 
   @override
-  String get restoreDayNote => 'پچھلے 30 دنوں کی ہر دن کی نقل';
+  String get restoreDayNote =>
+      'کسی دن کے آخر کی ترتیبات، جماعت کے اصول اور یاد دہانیاں، پچھلے 30 دنوں سے';
 
   @override
   String restoreConfirm(String day) {
-    return 'ہر نشان $day جیسا کر دیں؟ اس کے بعد بدلے گئے نشان بھی واپس ہوں گے۔';
+    return '$day کے آخر کی ترتیبات، جماعت کے اصول اور یاد دہانیاں واپس لائیں؟ نشان لگی نمازیں ویسی ہی رہیں گی۔ دوسرے آلات اگلی ہم آہنگی پر بدل جائیں گے۔';
   }
 
   @override
@@ -1967,7 +1968,7 @@ class LUr extends L {
 
   @override
   String restoredN(String n) {
-    return '$n نشان بحال';
+    return '$n ترتیبات بحال';
   }
 
   @override

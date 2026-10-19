@@ -1430,8 +1430,8 @@
     }
   },
   "restoreDay": "Restore a day",
-  "restoreDayNote": "A copy of each of the last 30 days",
-  "restoreConfirm": "Put every mark back as it was on {day}? Marks changed since then go back too.",
+  "restoreDayNote": "Settings, jamaat rules and reminders as they were at the end of a day, from the last 30",
+  "restoreConfirm": "Bring back your settings, jamaat rules and reminders as they were at the end of {day}? Prayers you marked stay as they are. Your other devices switch at their next sync.",
   "@restoreConfirm": {
     "placeholders": {
       "day": {
@@ -1440,7 +1440,7 @@
     }
   },
   "restore": "Restore",
-  "restoredN": "{n} marks put back",
+  "restoredN": "{n} settings brought back",
   "@restoredN": {
     "placeholders": {
       "n": {

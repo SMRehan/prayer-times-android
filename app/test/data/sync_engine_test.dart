@@ -140,19 +140,21 @@ void main() {
     expect(r.skipped, ['sync-tablet-0000.sqlite']);
   });
 
-  test('restore a day brings back that copy and wins on the next sync', () async {
+  test('restore a day brings back that day\'s settings, keeps marks, and wins on the next sync', () async {
     final phone = Device('Phone', store, tmp, wall: clock, seed: 1);
     final tablet = Device('Tablet', store, tmp, wall: clock, seed: 2);
-    await phone.marks.markHere('2026-10-09/asr', MarkStatus.jamaat);
-    await phone.engine.sync(); // history-2026-10-09 holds Asr with jamaat
+    await phone.settings.set('school', School.hanafi);
+    await phone.engine.sync(); // history-2026-10-09: Hanafi
     wall += 60000;
-    await phone.marks.markHere('2026-10-09/asr', MarkStatus.missed);
+    await phone.settings.set('school', School.shafii);
+    await phone.marks.markHere('2026-10-09/asr', MarkStatus.jamaat);
     expect(await phone.engine.historyDates(), ['2026-10-09']);
     expect(await phone.engine.restoreDay('2026-10-09'), 1);
+    expect((await phone.settings.read()).school, School.hanafi);
     expect(await phone.mark('2026-10-09/asr'), 'jamaat');
     await phone.engine.sync();
     await tablet.engine.sync();
-    expect(await tablet.mark('2026-10-09/asr'), 'jamaat');
+    expect((await tablet.settings.read()).school, School.hanafi);
   });
 
   test('CSV export', () {

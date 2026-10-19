@@ -116,21 +116,21 @@ class SyncEngine {
           if (DeviceFile.historyPattern.firstMatch(f.name) case final m?) m[1]!,
       ]..sort((a, b) => b.compareTo(a));
 
-  /// Puts every mark back the way it was in that day's copy. The restored
-  /// marks are new changes on this device, so they win everywhere on the
-  /// next sync. Marks made after the copy for other prayers stay.
+  /// Brings back the settings, jamaat rules and reminders as they were at
+  /// the end of that day (BackupRestore board). Marks stay as they are.
+  /// Restored values are new changes on this device, so they win on every
+  /// device at the next sync.
   Future<int> restoreDay(String isoDate) async {
     final f = (await store.list()).where((f) => f.name == DeviceFile.historyName(isoDate)).firstOrNull;
     if (f == null) return 0;
     final copy = DeviceFile.decode(tmp, await store.download(f.id));
-    final now = await db.select(db.marks).get();
-    final current = {for (final m in now) m.key: m.status};
+    final current = {
+      for (final r in await (db.select(db.changes)..where((c) => c.entity.equals('setting'))).get()) r.id: r.value,
+    };
     var restored = 0;
-    for (final r in copy.rows.where((r) => r.entity == 'mark' && MarkEvent.isValidKey(r.id))) {
-      final v = (jsonDecode(r.value) as Map).cast<String, Object?>();
-      final status = r.deleted ? MarkStatus.none : MarkStatus.tryParse(v['status'] as String?);
-      if (status == null || (current[r.id] ?? 'none') == status.name) continue;
-      await marks.markHere(r.id, status, prayedAt: DateTime.tryParse(v['prayed_at'] as String? ?? ''));
+    for (final r in copy.rows.where((r) => r.entity == 'setting' && !r.deleted)) {
+      if (!SettingsRepository.synced.contains(r.id) || current[r.id] == r.value) continue;
+      await settings.set(r.id, jsonDecode(r.value) as Object);
       restored++;
     }
     return restored;

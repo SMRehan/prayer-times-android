@@ -1978,11 +1978,12 @@ class LEn extends L {
   String get restoreDay => 'Restore a day';
 
   @override
-  String get restoreDayNote => 'A copy of each of the last 30 days';
+  String get restoreDayNote =>
+      'Settings, jamaat rules and reminders as they were at the end of a day, from the last 30';
 
   @override
   String restoreConfirm(String day) {
-    return 'Put every mark back as it was on $day? Marks changed since then go back too.';
+    return 'Bring back your settings, jamaat rules and reminders as they were at the end of $day? Prayers you marked stay as they are. Your other devices switch at their next sync.';
   }
 
   @override
@@ -1990,7 +1991,7 @@ class LEn extends L {
 
   @override
   String restoredN(String n) {
-    return '$n marks put back';
+    return '$n settings brought back';
   }
 
   @override
