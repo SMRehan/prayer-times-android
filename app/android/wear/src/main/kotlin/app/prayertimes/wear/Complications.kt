@@ -1,0 +1,158 @@
+package app.prayertimes.wear
+
+import android.app.PendingIntent
+import android.content.Intent
+import android.graphics.drawable.Icon
+import androidx.wear.watchface.complications.data.ComplicationData
+import androidx.wear.watchface.complications.data.ComplicationText
+import androidx.wear.watchface.complications.data.ComplicationType
+import androidx.wear.watchface.complications.data.CountDownTimeReference
+import androidx.wear.watchface.complications.data.LongTextComplicationData
+import androidx.wear.watchface.complications.data.MonochromaticImage
+import androidx.wear.watchface.complications.data.PlainComplicationText
+import androidx.wear.watchface.complications.data.RangedValueComplicationData
+import androidx.wear.watchface.complications.data.ShortTextComplicationData
+import androidx.wear.watchface.complications.data.TimeDifferenceComplicationText
+import androidx.wear.watchface.complications.data.TimeDifferenceStyle
+import androidx.wear.watchface.complications.datasource.ComplicationDataSourceService
+import androidx.wear.watchface.complications.datasource.ComplicationRequest
+import java.time.Instant
+import java.util.concurrent.TimeUnit
+import kotlin.math.roundToInt
+
+private fun plain(s: String): ComplicationText = PlainComplicationText.Builder(s).build()
+
+/** Minutes until [at], counted down by the watch face itself. */
+private fun countdown(at: Long): ComplicationText =
+    TimeDifferenceComplicationText.Builder(TimeDifferenceStyle.SHORT_SINGLE_UNIT, CountDownTimeReference(Instant.ofEpochMilli(at)))
+        .setMinimumTimeUnit(TimeUnit.MINUTES)
+        .build()
+
+/**
+ * The six sources (DESIGN.md §12): next prayer, jamaat countdown, silent
+ * window, today's prayers, Hijri date and Qibla. Each draws from the feed;
+ * tapping opens the watch app.
+ */
+abstract class PrayerComplication : ComplicationDataSourceService() {
+    abstract fun data(f: Feed, now: Long, type: ComplicationType): ComplicationData?
+
+    override fun onComplicationRequest(request: ComplicationRequest, listener: ComplicationRequestListener) {
+        val f = WatchStore.load(this)
+        listener.onComplicationData(f?.let { data(it, System.currentTimeMillis(), request.complicationType) })
+    }
+
+    override fun getPreviewData(type: ComplicationType): ComplicationData? = when (type) {
+        ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(plain("3:55"), plain("Jamaat")).setTitle(plain("Asr")).build()
+        ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(plain("Asr, jamaat 3:55"), plain("Jamaat")).build()
+        ComplicationType.RANGED_VALUE -> RangedValueComplicationData.Builder(7f, 0f, 60f, plain("Jamaat in 7 min")).setText(plain("7m")).build()
+        else -> null
+    }
+
+    protected fun tap() = PendingIntent.getActivity(
+        this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
+
+    protected fun icon(res: Int) = MonochromaticImage.Builder(Icon.createWithResource(this, res)).build()
+}
+
+class NextPrayerComplication : PrayerComplication() {
+    override fun data(f: Feed, now: Long, type: ComplicationType): ComplicationData? {
+        val p = f.hero(now) ?: return null
+        val name = p.nameEn
+        val time = f.digits(p.jamaatLabel.ifEmpty { p.startLabel })
+        return when (type) {
+            ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(plain(time), plain("$name $time"))
+                .setTitle(plain(name)).setMonochromaticImage(icon(R.drawable.ic_launcher_foreground)).setTapAction(tap()).build()
+            ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(plain("$name, $time"), plain(name))
+                .setTitle(plain(f.digits(p.startLabel))).setTapAction(tap()).build()
+            ComplicationType.RANGED_VALUE -> {
+                val span = (p.end - p.start).coerceAtLeast(1)
+                RangedValueComplicationData.Builder(((now - p.start).coerceIn(0, span)).toFloat(), 0f, span.toFloat(), plain(name))
+                    .setText(plain(time)).setTitle(plain(name)).setTapAction(tap()).build()
+            }
+            else -> null
+        }
+    }
+}
+
+class JamaatCountdownComplication : PrayerComplication() {
+    override fun data(f: Feed, now: Long, type: ComplicationType): ComplicationData? {
+        val p = f.days.flatMap { it.prayers }.firstOrNull { it.jamaat != null && it.jamaat > now } ?: return null
+        val at = p.jamaat!!
+        return when (type) {
+            ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(countdown(at), plain("Jamaat"))
+                .setTitle(plain(f.s("toJamaat"))).setTapAction(tap()).build()
+            ComplicationType.RANGED_VALUE -> {
+                val left = ((at - now) / 60_000f).coerceIn(0f, 60f)
+                RangedValueComplicationData.Builder(left, 0f, 60f, plain("Jamaat"))
+                    .setText(countdown(at)).setTitle(plain(f.s("toJamaat"))).setTapAction(tap()).build()
+            }
+            ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(countdown(at), plain("Jamaat"))
+                .setTitle(plain("${p.nameEn} ${f.digits(p.jamaatLabel)}")).setTapAction(tap()).build()
+            else -> null
+        }
+    }
+}
+
+class SilentComplication : PrayerComplication() {
+    override fun data(f: Feed, now: Long, type: ComplicationType): ComplicationData? {
+        val p = f.days.flatMap { it.prayers }.firstOrNull { it.silentFrom != null && (it.jamaat ?: 0) + 15 * 60_000 > now } ?: return null
+        val from = f.digits(p.silentFromLabel)
+        return when (type) {
+            ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(plain(from), plain("Silent $from")).setTapAction(tap()).build()
+            ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(plain(f.s("silentFrom").replace("{time}", from)), plain("Silent"))
+                .setTitle(plain(p.nameEn)).setTapAction(tap()).build()
+            else -> null
+        }
+    }
+}
+
+class TodayComplication : PrayerComplication() {
+    override fun data(f: Feed, now: Long, type: ComplicationType): ComplicationData? {
+        val done = f.doneCount(now)
+        val text = f.digits("$done/5")
+        return when (type) {
+            ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(plain(text), plain("$done of 5 prayed")).setTapAction(tap()).build()
+            ComplicationType.RANGED_VALUE -> RangedValueComplicationData.Builder(done.toFloat(), 0f, 5f, plain("$done of 5 prayed"))
+                .setText(plain(text)).setTapAction(tap()).build()
+            ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(plain(f.digits("$done of 5")), plain("Today"))
+                .setTitle(plain(f.current(now)?.nameEn ?: "")).setTapAction(tap()).build()
+            else -> null
+        }
+    }
+}
+
+class HijriComplication : PrayerComplication() {
+    override fun data(f: Feed, now: Long, type: ComplicationType): ComplicationData? {
+        val full = f.today(now)?.hijri ?: return null
+        val parts = full.split(' ')
+        val day = parts.firstOrNull() ?: ""
+        val month = parts.drop(1).dropLast(1).joinToString(" ")
+        return when (type) {
+            ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(plain(day), plain(full)).setTitle(plain(month.take(9))).setTapAction(tap()).build()
+            ComplicationType.RANGED_VALUE -> RangedValueComplicationData.Builder((day.toIntOrNull() ?: 1).toFloat(), 1f, 30f, plain(full))
+                .setText(plain(day)).setTitle(plain(month.take(9))).setTapAction(tap()).build()
+            ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(plain(full), plain(full)).setTapAction(tap()).build()
+            else -> null
+        }
+    }
+}
+
+class QiblaComplication : PrayerComplication() {
+    override fun data(f: Feed, now: Long, type: ComplicationType): ComplicationData? {
+        val deg = f.digits("${f.qiblaBearing.roundToInt()}°")
+        return when (type) {
+            ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(plain(deg), plain("Qibla $deg")).setTitle(plain(f.s("qibla"))).setTapAction(tap()).build()
+            ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(plain("${f.s("qibla")} $deg"), plain("Qibla"))
+                .setTitle(plain(f.digits("${f.qiblaKm} km"))).setTapAction(tap()).build()
+            else -> null
+        }
+    }
+}
+
+object Complications {
+    val services = listOf(
+        NextPrayerComplication::class.java, JamaatCountdownComplication::class.java, SilentComplication::class.java,
+        TodayComplication::class.java, HijriComplication::class.java, QiblaComplication::class.java,
+    )
+}

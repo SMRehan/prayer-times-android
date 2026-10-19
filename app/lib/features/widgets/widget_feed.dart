@@ -186,7 +186,13 @@ Map<String, Object?> _watch(
           return {'key': k, 'name': name(p, d.isFriday), 'label': fmtDayShort(d, locale)};
         }(),
     ],
-    'qibla': {'bearing': bearing, 'km': distanceKm(place.latitude, place.longitude, 21.4225, 39.8262).round()},
+    'qibla': {
+      'bearing': bearing,
+      'km': distanceKm(place.latitude, place.longitude, 21.4225, 39.8262).round(),
+      // For the watch to turn its magnetic heading into true north.
+      'lat': place.latitude,
+      'lon': place.longitude,
+    },
     'hijriMonth': {
       'title': settings.urduInterface ? '${month.hijri.monthUr} ${month.hijri.year}' : '${month.hijri.monthEn} ${month.hijri.year}',
       'sub': l.rangeTo(fmtDayShort(month.first, locale), fmtDayShort(month.last, locale)),
