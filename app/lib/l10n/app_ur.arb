@@ -583,5 +583,6 @@
   "watchFacing": "قبلہ رخ",
   "watchNoPhone": "گھڑی پر اوقات بھیجنے کے لیے فون پر ایک بار اوقاتِ نماز کھولیں۔",
   "watchNothingOwed": "کوئی قضا نہیں",
-  "watchDayLetters": "ا,پ,م,ب,ج,ج,ہ"
+  "watchDayLetters": "ا,پ,م,ب,ج,ج,ہ",
+  "watchSavedHere": "گھڑی پر محفوظ؛ جڑنے پر فون کو جائے گا"
 }

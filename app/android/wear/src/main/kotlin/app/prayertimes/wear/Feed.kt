@@ -110,6 +110,9 @@ class Feed(json: JSONObject, private val localMarks: Map<String, String> = empty
 
     fun markOf(p: Prayer): String? = localMarks[p.key]?.takeIf { it != "none" } ?: if (localMarks[p.key] == "none") null else p.mark
 
+    /** True when the mark on [p] was made here and the phone hasn't confirmed it. */
+    fun pending(p: Prayer): Boolean = localMarks.containsKey(p.key) && p.mark != localMarks[p.key]
+
     fun today(now: Long): Day? = days.lastOrNull { it.dayStart <= now } ?: days.firstOrNull()
 
     fun current(now: Long): Prayer? = all.firstOrNull { now >= it.start && now < it.end }

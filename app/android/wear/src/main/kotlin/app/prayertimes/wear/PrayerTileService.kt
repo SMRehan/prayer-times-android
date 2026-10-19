@@ -110,10 +110,11 @@ class PrayerTileService : TileService() {
                 }
             } else {
                 col.addContent(text(f.label(mark), 16, W_JAMAAT, bold = true))
-                col.addContent(text(f.s("synced"), 11, W_INK2))
+                col.addContent(text(if (f.pending(hero)) f.s("savedHere") else f.s("synced"), 11, W_INK2))
                 f.after(hero, 1).firstOrNull()?.let { n ->
                     col.addContent(gap(8f))
-                    col.addContent(text("${f.s("next")} · ${n.name} ${f.digits(n.jamaatLabel.ifEmpty { n.startLabel })}", 13, W_INK))
+                    // First-strong isolates keep an Urdu name from reordering the line.
+                    col.addContent(text("${f.s("next")} · \u2068${n.name}\u2069 ${f.digits(n.jamaatLabel.ifEmpty { n.startLabel })}", 13, W_INK))
                 }
             }
             return LayoutElementBuilders.Box.Builder()

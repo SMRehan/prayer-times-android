@@ -214,6 +214,7 @@ Map<String, Object?> _watch(
       'markMadeUp': l.watchMarkMadeUp,
       'nothingOwed': l.watchNothingOwed,
       'synced': l.watchSynced,
+      'savedHere': l.watchSavedHere,
       'undo': l.watchUndo,
       'next': l.watchNext,
       'today': l.watchToday,

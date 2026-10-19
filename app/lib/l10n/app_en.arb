@@ -1540,5 +1540,6 @@
   "watchFacing": "Facing the Qibla",
   "watchNoPhone": "Open Prayer times on your phone once to send the times to the watch.",
   "watchNothingOwed": "Nothing to make up",
-  "watchDayLetters": "S,M,T,W,T,F,S"
+  "watchDayLetters": "S,M,T,W,T,F,S",
+  "watchSavedHere": "Saved on the watch; goes to the phone when they connect"
 }

@@ -2117,4 +2117,8 @@ class LEn extends L {
 
   @override
   String get watchDayLetters => 'S,M,T,W,T,F,S';
+
+  @override
+  String get watchSavedHere =>
+      'Saved on the watch; goes to the phone when they connect';
 }

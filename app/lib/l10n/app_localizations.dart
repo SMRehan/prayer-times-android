@@ -3600,6 +3600,12 @@ abstract class L {
   /// In en, this message translates to:
   /// **'S,M,T,W,T,F,S'**
   String get watchDayLetters;
+
+  /// No description provided for @watchSavedHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on the watch; goes to the phone when they connect'**
+  String get watchSavedHere;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

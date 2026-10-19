@@ -2093,4 +2093,7 @@ class LUr extends L {
 
   @override
   String get watchDayLetters => 'ا,پ,م,ب,ج,ج,ہ';
+
+  @override
+  String get watchSavedHere => 'گھڑی پر محفوظ؛ جڑنے پر فون کو جائے گا';
 }
