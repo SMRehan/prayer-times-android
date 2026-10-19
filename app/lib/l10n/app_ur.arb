@@ -666,5 +666,14 @@
   "calendarNote": "صرف یہ فون ایونٹس شامل کرتا ہے، تاکہ ٹیبلٹ دوبارہ نہ کرے۔ بند کرنے پر ایپ کے شامل کیے سب ایونٹس ہٹ جاتے ہیں، اور کچھ نہیں۔",
   "calendarDenied": "اس ایپ کے لیے کیلنڈر کی اجازت بند ہے۔ اینڈرائیڈ سیٹنگز میں دیں۔",
   "eventJamaat": "جماعت {time}",
-  "eventSilent": "خاموش {from} تا {to}"
+  "eventSilent": "خاموش {from} تا {to}",
+  "yearSoFar": "{year} اب تک",
+  "yearShare": "{pct} وقت پر یا جماعت سے",
+  "yearViewMonths": "مہینے",
+  "yearViewDays": "ہر دن",
+  "yearViewPrayers": "نمازیں",
+  "withJamaatShare": "{pct} جماعت سے",
+  "monthStats": "{month}: {jamaat} جماعت سے، {ontime} وقت پر، {late} تاخیر سے، {missed} چھوٹی",
+  "yearNote": "آپ کا چنا ہوا انداز یاد رکھا جاتا ہے۔ ادا کی گئی قضا ہفتہ اور مہینہ میں قضا کے طور پر دکھتی ہے۔",
+  "noDataYet": "اس سال ابھی کچھ نشان نہیں لگا۔"
 }

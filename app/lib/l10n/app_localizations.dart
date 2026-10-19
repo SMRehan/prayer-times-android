@@ -4098,6 +4098,66 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Silent {from} to {to}'**
   String eventSilent(String from, String to);
+
+  /// No description provided for @yearSoFar.
+  ///
+  /// In en, this message translates to:
+  /// **'{year} so far'**
+  String yearSoFar(String year);
+
+  /// No description provided for @yearShare.
+  ///
+  /// In en, this message translates to:
+  /// **'{pct} on time or with jamaat'**
+  String yearShare(String pct);
+
+  /// No description provided for @yearViewMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Months'**
+  String get yearViewMonths;
+
+  /// No description provided for @yearViewDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day'**
+  String get yearViewDays;
+
+  /// No description provided for @yearViewPrayers.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayers'**
+  String get yearViewPrayers;
+
+  /// No description provided for @withJamaatShare.
+  ///
+  /// In en, this message translates to:
+  /// **'{pct} with jamaat'**
+  String withJamaatShare(String pct);
+
+  /// No description provided for @monthStats.
+  ///
+  /// In en, this message translates to:
+  /// **'{month}: {jamaat} with jamaat, {ontime} on time, {late} late, {missed} missed'**
+  String monthStats(
+    String month,
+    String jamaat,
+    String ontime,
+    String late,
+    String missed,
+  );
+
+  /// No description provided for @yearNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The view you pick is remembered. Missed prayers you make up move to made up in Week and Month.'**
+  String get yearNote;
+
+  /// No description provided for @noDataYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing marked yet this year.'**
+  String get noDataYet;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

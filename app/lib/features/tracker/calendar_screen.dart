@@ -687,9 +687,228 @@ class _DayPanel extends ConsumerWidget {
   }
 }
 
-/// Twelve months of this Gregorian year, one square per day.
+/// The Year page (TrackerYear board): Months, Every day or Prayers, the
+/// choice remembered. All three show this Gregorian year so far.
 class _YearView extends ConsumerWidget {
   const _YearView();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
+    final c = context.c;
+    final s = ref.watch(currentSettingsProvider);
+    final today = ref.watch(todayDateProvider);
+    final marks = ref.watch(marksRangeProvider(('${today.year}-01-01', '${today.year}-12-31'))).value ?? const {};
+    final stats = yearStats(today.year, marks);
+    final pct = '${(stats.all.share(stats.all.inTime) * 100).round()}%';
+    final views = {YearView.months: l.yearViewMonths, YearView.days: l.yearViewDays, YearView.prayers: l.yearViewPrayers};
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Text(l.yearSoFar('${today.year}'), style: context.type.body.copyWith(color: c.ink, fontWeight: FontWeight.w600), textAlign: TextAlign.center),
+      Text(stats.all.total == 0 ? l.noDataYet : l.yearShare(pct), style: context.type.secondary.copyWith(color: c.ink2), textAlign: TextAlign.center),
+      const SizedBox(height: 12),
+      Row(spacing: 6, children: [
+        for (final MapEntry(key: v, value: label) in views.entries)
+          Expanded(
+            child: Semantics(
+              selected: v == s.yearView,
+              button: true,
+              child: Pressable(
+                onTap: () => ref.read(settingsRepositoryProvider).set('yearView', v),
+                child: Container(
+                  height: 40,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: v == s.yearView ? c.ink : c.surface,
+                    borderRadius: BorderRadius.circular(20),
+                    border: v == s.yearView ? null : Border.all(color: c.line),
+                  ),
+                  child: Text(label, style: context.type.button.copyWith(color: v == s.yearView ? c.bg : c.ink, fontSize: 14)),
+                ),
+              ),
+            ),
+          ),
+      ]),
+      const SizedBox(height: 16),
+      switch (s.yearView) {
+        YearView.months => _MonthsBars(stats: stats.months, year: today.year, today: today),
+        YearView.days => const _YearDays(),
+        YearView.prayers => _PrayerBars(stats: stats.prayers),
+      },
+      Padding(
+        padding: const EdgeInsets.fromLTRB(4, 12, 4, 0),
+        child: Text(l.yearNote, style: context.type.secondary.copyWith(color: c.ink2)),
+      ),
+    ]);
+  }
+}
+
+/// A stacked bar: with jamaat, on time, late, made up, missed.
+class _StackedBar extends StatelessWidget {
+  const _StackedBar({required this.tally});
+
+  final StatusTally tally;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    return SizedBox(
+      height: 10,
+      width: double.infinity,
+      child: CustomPaint(
+        painter: _BarPainter(
+          parts: [
+            (tally.jamaat, c.jamaat),
+            (tally.onTime, c.jamaat.withValues(alpha: 0.5)),
+            (tally.late, c.late),
+            (tally.madeUp, c.madeup),
+            (tally.missed, c.missed),
+          ],
+          track: c.line,
+        ),
+      ),
+    );
+  }
+}
+
+class _BarPainter extends CustomPainter {
+  _BarPainter({required this.parts, required this.track});
+
+  final List<(int, Color)> parts;
+  final Color track;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(5));
+    canvas.save();
+    canvas.clipRRect(r);
+    canvas.drawRect(Offset.zero & size, Paint()..color = track);
+    final total = parts.fold<int>(0, (n, p) => n + p.$1);
+    if (total > 0) {
+      var x = 0.0;
+      for (final (n, color) in parts) {
+        if (n == 0) continue;
+        final w = size.width * n / total;
+        canvas.drawRect(Rect.fromLTWH(x, 0, w, size.height), Paint()..color = color);
+        x += w;
+      }
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_BarPainter old) => old.track != track || old.parts.toString() != parts.toString();
+}
+
+class _MonthsBars extends StatelessWidget {
+  const _MonthsBars({required this.stats, required this.year, required this.today});
+
+  final List<StatusTally> stats;
+  final int year;
+  final CivilDate today;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    final c = context.c;
+    final locale = Localizations.localeOf(context).languageCode;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: c.line)),
+      child: Column(children: [
+        for (var m = 1; m <= today.month; m++)
+          () {
+            final t = stats[m - 1];
+            final name = fmtDayShort(CivilDate(year, m, 1), locale).split(' ').last;
+            return Semantics(
+              label: l.monthStats(name, '${t.jamaat}', '${t.onTime}', '${t.late}', '${t.missed}'),
+              excludeSemantics: true,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Row(spacing: 10, children: [
+                  SizedBox(width: 36, child: Text(name, style: context.type.secondary.copyWith(color: c.ink2))),
+                  Expanded(child: _StackedBar(tally: t)),
+                  SizedBox(
+                    width: 44,
+                    child: Text(t.total == 0 ? '—' : '${(t.share(t.inTime) * 100).round()}%',
+                        textAlign: TextAlign.end, style: context.type.secondary.copyWith(color: c.ink, fontWeight: FontWeight.w600)),
+                  ),
+                ]),
+              ),
+            );
+          }(),
+        const _Legend(),
+      ]),
+    );
+  }
+}
+
+class _PrayerBars extends ConsumerWidget {
+  const _PrayerBars({required this.stats});
+
+  final List<StatusTally> stats;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
+    final c = context.c;
+    final s = ref.watch(currentSettingsProvider);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: c.line)),
+      child: Column(children: [
+        for (final p in Prayer.values)
+          () {
+            final t = stats[p.index];
+            final name = _shortName(p, false, s);
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 6, children: [
+                Row(children: [
+                  Expanded(
+                    child: _urduNames(s)
+                        ? Text(name, locale: const Locale('ur'), style: AppText.urduList.copyWith(fontSize: 18, color: c.ink, height: 1.8))
+                        : Text(name, style: context.type.body.copyWith(color: c.ink, fontWeight: FontWeight.w600)),
+                  ),
+                  Text(t.total == 0 ? '—' : l.withJamaatShare('${(t.share(t.jamaat) * 100).round()}%'),
+                      style: context.type.secondary.copyWith(color: c.ink2)),
+                ]),
+                _StackedBar(tally: t),
+              ]),
+            );
+          }(),
+        const _Legend(),
+      ]),
+    );
+  }
+}
+
+class _Legend extends StatelessWidget {
+  const _Legend();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    final l = L.of(context);
+    Widget item(Color color, String label) => Row(mainAxisSize: MainAxisSize.min, spacing: 4, children: [
+          Container(width: 10, height: 10, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(2))),
+          Text(label, style: context.type.caption.copyWith(color: c.ink2)),
+        ]);
+    return Padding(
+      padding: const EdgeInsets.only(top: 8, bottom: 4),
+      child: Wrap(spacing: 12, runSpacing: 4, children: [
+        item(c.jamaat, l.statusJamaat),
+        item(c.jamaat.withValues(alpha: 0.5), l.statusOnTime),
+        item(c.late, l.statusLate),
+        item(c.missed, l.statusMissed),
+      ]),
+    );
+  }
+}
+
+/// Twelve months of this Gregorian year, one square per day.
+class _YearDays extends ConsumerWidget {
+  const _YearDays();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

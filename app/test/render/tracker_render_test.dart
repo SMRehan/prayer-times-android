@@ -36,13 +36,48 @@ Map<String, String> boardMarks() {
   };
 }
 
+/// A year of plausible marks, Jan to 8 Oct, from a fixed seed.
+Map<String, String> yearMarks() {
+  var seed = 7;
+  double rnd() {
+    seed = (seed * 9301 + 49297) % 233280;
+    return seed / 233280;
+  }
+
+  const prayers = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+  final out = <String, String>{};
+  for (var d = DateTime(2026, 1, 1); d.isBefore(DateTime(2026, 10, 9)); d = d.add(const Duration(days: 1))) {
+    final iso = '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+    for (final p in prayers) {
+      final r = rnd();
+      out['$iso/$p'] = r < 0.45 ? 'jamaat' : r < 0.8 ? 'ontime' : r < 0.9 ? 'late' : r < 0.96 ? 'missed' : 'madeup';
+    }
+  }
+  return out;
+}
+
+Future<void> tap(WidgetTester tester, String text) async {
+  await tester.tap(find.text(text).first);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   setUpAll(setUpRender);
 
-  Future<void> tap(WidgetTester tester, String text) async {
-    await tester.tap(find.text(text).first);
-    await tester.pumpAndSettle();
+  for (final v in YearView.values) {
+    testWidgets('year_${v.name}', (tester) async {
+      await pumpApp(
+        tester,
+        settings: AppSettings(school: School.shafii, yearView: v),
+        route: '/calendar',
+        seedMarks: yearMarks(),
+        height: 3000,
+      );
+      await tap(tester, 'Year');
+      await expectLater(find.byType(PrayerApp), matchesGoldenFile('goldens/year_${v.name}.png'));
+    });
   }
+
 
   for (final theme in [AppThemeName.classic, AppThemeName.night]) {
     for (final (mode, label) in [('week', null), ('month', 'Month'), ('year', 'Year')]) {

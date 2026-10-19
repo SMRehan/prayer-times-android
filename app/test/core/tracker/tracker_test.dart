@@ -52,4 +52,24 @@ void main() {
     expect(m.last, const CivilDate(2026, 10, 12));
     expect(m.hijri.day, 1);
   });
+
+  test('year stats by month and by prayer', () {
+    final y = yearStats(2026, const {
+      '2026-01-03/fajr': 'jamaat',
+      '2026-01-03/dhuhr': 'ontime',
+      '2026-01-04/fajr': 'late',
+      '2026-02-01/isha': 'missed',
+      '2025-12-31/isha': 'jamaat', // another year: ignored
+      '2026-02-01/asr': 'madeup',
+    });
+    expect(y.all.total, 5);
+    expect(y.months[0].jamaat, 1);
+    expect(y.months[0].inTime, 2);
+    expect(y.months[0].total, 3);
+    expect(y.months[1].missed, 1);
+    expect(y.months[1].madeUp, 1);
+    expect(y.prayers[0].total, 2); // fajr
+    expect(y.prayers[0].share(y.prayers[0].jamaat), 0.5);
+    expect(const StatusTally().share(0), 0);
+  });
 }

@@ -2406,4 +2406,46 @@ class LEn extends L {
   String eventSilent(String from, String to) {
     return 'Silent $from to $to';
   }
+
+  @override
+  String yearSoFar(String year) {
+    return '$year so far';
+  }
+
+  @override
+  String yearShare(String pct) {
+    return '$pct on time or with jamaat';
+  }
+
+  @override
+  String get yearViewMonths => 'Months';
+
+  @override
+  String get yearViewDays => 'Every day';
+
+  @override
+  String get yearViewPrayers => 'Prayers';
+
+  @override
+  String withJamaatShare(String pct) {
+    return '$pct with jamaat';
+  }
+
+  @override
+  String monthStats(
+    String month,
+    String jamaat,
+    String ontime,
+    String late,
+    String missed,
+  ) {
+    return '$month: $jamaat with jamaat, $ontime on time, $late late, $missed missed';
+  }
+
+  @override
+  String get yearNote =>
+      'The view you pick is remembered. Missed prayers you make up move to made up in Week and Month.';
+
+  @override
+  String get noDataYet => 'Nothing marked yet this year.';
 }

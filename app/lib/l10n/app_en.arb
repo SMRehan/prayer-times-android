@@ -1752,5 +1752,54 @@
         "type": "String"
       }
     }
-  }
+  },
+  "yearSoFar": "{year} so far",
+  "@yearSoFar": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "yearShare": "{pct} on time or with jamaat",
+  "@yearShare": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "yearViewMonths": "Months",
+  "yearViewDays": "Every day",
+  "yearViewPrayers": "Prayers",
+  "withJamaatShare": "{pct} with jamaat",
+  "@withJamaatShare": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "monthStats": "{month}: {jamaat} with jamaat, {ontime} on time, {late} late, {missed} missed",
+  "@monthStats": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "jamaat": {
+        "type": "String"
+      },
+      "ontime": {
+        "type": "String"
+      },
+      "late": {
+        "type": "String"
+      },
+      "missed": {
+        "type": "String"
+      }
+    }
+  },
+  "yearNote": "The view you pick is remembered. Missed prayers you make up move to made up in Week and Month.",
+  "noDataYet": "Nothing marked yet this year."
 }

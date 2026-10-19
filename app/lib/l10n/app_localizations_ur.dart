@@ -2380,4 +2380,46 @@ class LUr extends L {
   String eventSilent(String from, String to) {
     return 'خاموش $from تا $to';
   }
+
+  @override
+  String yearSoFar(String year) {
+    return '$year اب تک';
+  }
+
+  @override
+  String yearShare(String pct) {
+    return '$pct وقت پر یا جماعت سے';
+  }
+
+  @override
+  String get yearViewMonths => 'مہینے';
+
+  @override
+  String get yearViewDays => 'ہر دن';
+
+  @override
+  String get yearViewPrayers => 'نمازیں';
+
+  @override
+  String withJamaatShare(String pct) {
+    return '$pct جماعت سے';
+  }
+
+  @override
+  String monthStats(
+    String month,
+    String jamaat,
+    String ontime,
+    String late,
+    String missed,
+  ) {
+    return '$month: $jamaat جماعت سے، $ontime وقت پر، $late تاخیر سے، $missed چھوٹی';
+  }
+
+  @override
+  String get yearNote =>
+      'آپ کا چنا ہوا انداز یاد رکھا جاتا ہے۔ ادا کی گئی قضا ہفتہ اور مہینہ میں قضا کے طور پر دکھتی ہے۔';
+
+  @override
+  String get noDataYet => 'اس سال ابھی کچھ نشان نہیں لگا۔';
 }

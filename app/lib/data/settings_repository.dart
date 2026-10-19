@@ -13,6 +13,9 @@ import '../ui/format.dart';
 import '../ui/theme/app_theme.dart';
 import 'db/app_db.dart';
 
+/// The Calendar's Year page (TrackerYear board).
+enum YearView { months, days, prayers }
+
 /// What a calendar event covers (CalendarEvents board).
 enum CalendarSpan { silent, jamaat, whole }
 
@@ -65,6 +68,7 @@ class AppSettings {
     this.calendarId = -1,
     this.calendarSpan = CalendarSpan.silent,
     this.calendarBusy = true,
+    this.yearView = YearView.days,
   });
 
   /// Times that are not prayers, shown on Today by default (TimesShown board).
@@ -141,6 +145,9 @@ class AppSettings {
   final CalendarSpan calendarSpan;
   final bool calendarBusy;
 
+  /// The Calendar's Year page: months, every day or prayers. Remembered here.
+  final YearView yearView;
+
   TimeFormat get timeFormat => TimeFormat(h24: clock24, urduDigits: urduDigits, urduDayParts: urduInterface && !clock24);
 
   HijriCalendar get hijri => switch (hijriSource) {
@@ -193,6 +200,7 @@ class AppSettings {
       calendarId: (m['calendarId'] as num? ?? -1).toInt(),
       calendarSpan: _enum(CalendarSpan.values, m['calendarSpan'], d.calendarSpan),
       calendarBusy: m['calendarBusy'] as bool? ?? d.calendarBusy,
+      yearView: _enum(YearView.values, m['yearView'], d.yearView),
       reminders: [for (final r in (m['reminders'] as List? ?? const [])) Reminder.fromJson(r)].whereType<Reminder>().toList(),
     );
   }
