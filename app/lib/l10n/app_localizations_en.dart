@@ -2595,5 +2595,22 @@ class LEn extends L {
 
   @override
   String get watchSettingsNote =>
-      'Alerts on the watch follow the phone for now: it mirrors the phone’s notifications.';
+      'Playing the adhan on the watch and silencing it at jamaat are not offered: the phone does both.';
+
+  @override
+  String get watchAlertsTitle => 'Alerts on the watch';
+
+  @override
+  String get watchVibrateAdhan => 'Vibrate at the adhan';
+
+  @override
+  String get watchVibrateAdhanNote =>
+      'Three long pulses. Off by default: the watch already mirrors the phone';
+
+  @override
+  String get watchTapBefore => 'Tap before jamaat';
+
+  @override
+  String get watchTapBeforeNote =>
+      'One tap 10 min before, if the prayer is not marked';
 }

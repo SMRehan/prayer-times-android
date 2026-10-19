@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
 import '../../l10n/app_localizations.dart';
+import '../../ui/widgets/settings_rows.dart';
 import '../shell/simple_screens.dart';
 
 /// Watch settings (WatchSettings board): what the Prayed button does.
@@ -28,6 +29,10 @@ class WatchSettingsScreen extends ConsumerWidget {
           selected: s.watchOneTap,
           onTap: () => repo.set('watchOneTap', true),
         ),
+      ]),
+      SettingsGroup(title: l.watchAlertsTitle, children: [
+        SwitchRow(label: l.watchVibrateAdhan, note: l.watchVibrateAdhanNote, value: s.watchVibrate, onChanged: (v) => repo.set('watchVibrate', v)),
+        SwitchRow(label: l.watchTapBefore, note: l.watchTapBeforeNote, value: s.watchTapBefore, onChanged: (v) => repo.set('watchTapBefore', v)),
       ]),
       Note(l.watchSettingsNote),
     ]);

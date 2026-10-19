@@ -45,6 +45,7 @@ object WatchStore {
         val local = localMarks(c).filterKeys { it !in confirmed }
         prefs(c).edit().clear().apply { local.forEach { (k, v) -> putString(k, v) } }.apply()
         state.value = Feed(feed, local)
+        WatchAlerts.arm(c, state.value)
         refreshSurfaces(c)
     }
 

@@ -1897,5 +1897,10 @@
   "watchAskHowNote": "With jamaat, on time or late. One more tap",
   "watchOneTapTitle": "One tap, decide by the time",
   "watchOneTapNote": "During the silent window it counts as jamaat; otherwise on time, or late once the late time has passed",
-  "watchSettingsNote": "Alerts on the watch follow the phone for now: it mirrors the phone’s notifications."
+  "watchSettingsNote": "Playing the adhan on the watch and silencing it at jamaat are not offered: the phone does both.",
+  "watchAlertsTitle": "Alerts on the watch",
+  "watchVibrateAdhan": "Vibrate at the adhan",
+  "watchVibrateAdhanNote": "Three long pulses. Off by default: the watch already mirrors the phone",
+  "watchTapBefore": "Tap before jamaat",
+  "watchTapBeforeNote": "One tap 10 min before, if the prayer is not marked"
 }

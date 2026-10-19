@@ -2569,5 +2569,22 @@ class LUr extends L {
 
   @override
   String get watchSettingsNote =>
-      'گھڑی کے الرٹ ابھی فون کی پیروی کرتے ہیں: فون کی اطلاعات دکھائی جاتی ہیں۔';
+      'گھڑی پر اذان بجانا اور جماعت پر خاموش کرنا نہیں ہے: فون دونوں کرتا ہے۔';
+
+  @override
+  String get watchAlertsTitle => 'گھڑی پر الرٹ';
+
+  @override
+  String get watchVibrateAdhan => 'اذان پر وائبریٹ';
+
+  @override
+  String get watchVibrateAdhanNote =>
+      'تین لمبی دھڑکنیں۔ پہلے سے بند: گھڑی فون کی اطلاعات دکھاتی ہے';
+
+  @override
+  String get watchTapBefore => 'جماعت سے پہلے ٹیپ';
+
+  @override
+  String get watchTapBeforeNote =>
+      'دس منٹ پہلے ایک ٹیپ، اگر نماز نشان زد نہ ہو';
 }

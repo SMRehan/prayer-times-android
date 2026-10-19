@@ -4414,8 +4414,38 @@ abstract class L {
   /// No description provided for @watchSettingsNote.
   ///
   /// In en, this message translates to:
-  /// **'Alerts on the watch follow the phone for now: it mirrors the phone’s notifications.'**
+  /// **'Playing the adhan on the watch and silencing it at jamaat are not offered: the phone does both.'**
   String get watchSettingsNote;
+
+  /// No description provided for @watchAlertsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts on the watch'**
+  String get watchAlertsTitle;
+
+  /// No description provided for @watchVibrateAdhan.
+  ///
+  /// In en, this message translates to:
+  /// **'Vibrate at the adhan'**
+  String get watchVibrateAdhan;
+
+  /// No description provided for @watchVibrateAdhanNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Three long pulses. Off by default: the watch already mirrors the phone'**
+  String get watchVibrateAdhanNote;
+
+  /// No description provided for @watchTapBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap before jamaat'**
+  String get watchTapBefore;
+
+  /// No description provided for @watchTapBeforeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'One tap 10 min before, if the prayer is not marked'**
+  String get watchTapBeforeNote;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

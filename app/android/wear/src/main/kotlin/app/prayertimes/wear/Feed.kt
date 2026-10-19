@@ -136,6 +136,9 @@ class Feed(json: JSONObject, private val localMarks: Map<String, String> = empty
         return today(now)?.prayers?.filter { it.start <= now }?.lastOrNull { markOf(it) == null }
     }
 
+    val vibrateAdhan: Boolean = watch.optJSONObject("prefs")?.optBoolean("vibrateAdhan") ?: false
+    val tapBeforeJamaat: Boolean = watch.optJSONObject("prefs")?.optBoolean("tapBeforeJamaat") ?: false
+
     /** The Prayed button marks at once instead of asking (phone: Watch settings). */
     val oneTap: Boolean = watch.optJSONObject("prefs")?.optBoolean("oneTap") ?: false
 

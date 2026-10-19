@@ -72,6 +72,8 @@ class AppSettings {
     this.yearView = YearView.days,
     this.followSystem = false,
     this.watchOneTap = false,
+    this.watchVibrate = false,
+    this.watchTapBefore = false,
     this.themeLight = AppThemeName.classic,
     this.themeDark = AppThemeName.night,
   });
@@ -159,6 +161,10 @@ class AppSettings {
 
   /// The watch's Prayed button marks at once, chosen by the clock, instead of asking.
   final bool watchOneTap;
+
+  /// Watch-local alerts: vibrate at the adhan, tap ten minutes before jamaat. Off, since the watch mirrors the phone.
+  final bool watchVibrate;
+  final bool watchTapBefore;
   final AppThemeName themeLight;
   final AppThemeName themeDark;
 
@@ -221,6 +227,8 @@ class AppSettings {
       yearView: _enum(YearView.values, m['yearView'], d.yearView),
       followSystem: m['followSystem'] as bool? ?? d.followSystem,
       watchOneTap: m['watchOneTap'] as bool? ?? d.watchOneTap,
+      watchVibrate: m['watchVibrate'] as bool? ?? d.watchVibrate,
+      watchTapBefore: m['watchTapBefore'] as bool? ?? d.watchTapBefore,
       themeLight: _enum(AppThemeName.values, m['themeLight'], d.themeLight),
       themeDark: _enum(AppThemeName.values, m['themeDark'], d.themeDark),
       reminders: [for (final r in (m['reminders'] as List? ?? const [])) Reminder.fromJson(r)].whereType<Reminder>().toList(),
