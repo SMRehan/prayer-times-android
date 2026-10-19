@@ -56,8 +56,11 @@ Future<void> applyMark(WidgetRef ref, CivilDate date, Prayer prayer, MarkStatus 
   final w = day.window(prayer);
   final jamaat = ref.read(jamaatResolverProvider).jamaat(day, prayer);
   final now = ref.read(clockProvider).now();
-  final inWindow = w.contains(now) && (status == MarkStatus.ontime || status == MarkStatus.late);
-  final prayedAt = inWindow ? now : defaultPrayedAt(status, start: w.start, end: w.end, jamaat: jamaat);
+  // A tap inside the prayer's time is the time it was prayed; made up is
+  // prayed now; otherwise the contract's default for the status.
+  final prayedAt = status == MarkStatus.ontime && w.contains(now)
+      ? now
+      : defaultPrayedAt(status, start: w.start, end: w.end, jamaat: jamaat, lateAt: w.lateAt, at: now);
   await ref.read(marksRepositoryProvider).markHere('${date.iso}/${prayer.name}', status, prayedAt: prayedAt);
 }
 

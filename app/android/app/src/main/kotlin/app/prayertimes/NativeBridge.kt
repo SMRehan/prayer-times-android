@@ -132,6 +132,7 @@ class NativeBridge(
             }
             "setWidgetFeed" -> {
                 WidgetFeed.save(c, call.arguments as String)
+                WidgetFeed.load(c)?.let { AutomationReceiver.timesChanged(c, it) }
                 WidgetUpdater.updateAll(c)
                 WearSync.pushFeed(c, call.arguments as String)
                 result.success(true)

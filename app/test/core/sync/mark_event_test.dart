@@ -51,15 +51,26 @@ void main() {
   test('default prayed_at follows the contract', () {
     final start = DateTime.utc(2026, 10, 9, 10, 41);
     final jamaat = DateTime.utc(2026, 10, 9, 10, 55);
+    final lateAt = DateTime.utc(2026, 10, 9, 12, 32);
     final end = DateTime.utc(2026, 10, 9, 13, 11);
-    DateTime? d(MarkStatus s, {DateTime? j}) => defaultPrayedAt(s, start: start, end: end, jamaat: j);
+    final lastMinute = DateTime.utc(2026, 10, 9, 13, 10);
+    DateTime? d(MarkStatus s, {DateTime? j, DateTime? at}) =>
+        defaultPrayedAt(s, start: start, end: end, jamaat: j, lateAt: lateAt, at: at);
     expect(d(MarkStatus.ontime, j: jamaat), jamaat);
     expect(d(MarkStatus.ontime), start);
     expect(d(MarkStatus.jamaat, j: jamaat), jamaat);
-    expect(d(MarkStatus.late), end);
-    expect(d(MarkStatus.madeup), end);
     expect(d(MarkStatus.missed), isNull);
     expect(d(MarkStatus.none), isNull);
+    // Late: no time known is one minute before the end.
+    expect(d(MarkStatus.late), lastMinute);
+    // Late: a time inside [late boundary, end - 1 min] is kept; outside is clamped.
+    final inside = DateTime.utc(2026, 10, 9, 12, 50);
+    expect(d(MarkStatus.late, at: inside), inside);
+    expect(d(MarkStatus.late, at: DateTime.utc(2026, 10, 9, 11, 0)), lateAt);
+    expect(d(MarkStatus.late, at: DateTime.utc(2026, 10, 9, 14, 0)), lastMinute);
+    // Made up is prayed at the time of the tap.
+    final tap = DateTime.utc(2026, 10, 9, 15, 0);
+    expect(d(MarkStatus.madeup, at: tap), tap);
   });
 
   test('event ids are v4 UUIDs', () {

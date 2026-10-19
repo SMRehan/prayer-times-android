@@ -99,19 +99,34 @@ class MarkEvent {
   }
 }
 
-/// When a prayer counts as prayed if the user gave no time: jamaat (or the
-/// start) for `jamaat` and `ontime`, the end for `late` and `madeup`.
+/// When a prayer counts as prayed (the automation contract, 18 and
+/// 19 Oct 2026): jamaat (or the start) for `jamaat` and `ontime`; for
+/// `late`, [at] or the end clamped to [lateAt] through one minute before
+/// the end, one minute before the end when no time is known; for `madeup`,
+/// [at], the time of the tap.
 DateTime? defaultPrayedAt(
   MarkStatus status, {
   required DateTime start,
   required DateTime end,
   DateTime? jamaat,
-}) =>
-    switch (status) {
-      MarkStatus.jamaat || MarkStatus.ontime => jamaat ?? start,
-      MarkStatus.late || MarkStatus.madeup => end,
-      MarkStatus.missed || MarkStatus.none => null,
-    };
+  DateTime? lateAt,
+  DateTime? at,
+}) {
+  final lastMinute = end.subtract(const Duration(minutes: 1));
+  switch (status) {
+    case MarkStatus.jamaat || MarkStatus.ontime:
+      return jamaat ?? start;
+    case MarkStatus.late:
+      final t = at ?? lastMinute;
+      final floor = lateAt ?? start;
+      if (t.isBefore(floor)) return floor.isAfter(lastMinute) ? lastMinute : floor;
+      return t.isAfter(lastMinute) ? lastMinute : t;
+    case MarkStatus.madeup:
+      return at ?? end;
+    case MarkStatus.missed || MarkStatus.none:
+      return null;
+  }
+}
 
 /// A random (version 4) UUID.
 String newEventId([Random? random]) {

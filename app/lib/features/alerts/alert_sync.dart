@@ -101,7 +101,14 @@ class AlertSync {
     final day = times(date);
     final w = day.window(prayer);
     final jamaat = JamaatResolver(scheduleFor(s), times).jamaat(day, prayer);
-    return defaultPrayedAt(status, start: w.start, end: w.end, jamaat: jamaat);
+    return defaultPrayedAt(
+      status,
+      start: w.start,
+      end: w.end,
+      jamaat: jamaat,
+      lateAt: w.lateAt,
+      at: clock?.call() ?? DateTime.now(),
+    );
   }
 
   /// Rebuilds the plan and hands it to Android.
