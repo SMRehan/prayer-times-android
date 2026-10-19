@@ -18,6 +18,8 @@ import '../alerts/alert_controller.dart';
 import '../alerts/alert_settings_screens.dart';
 import '../settings/location_screens.dart';
 import '../settings/rules_screens.dart';
+import '../sync/sync_controller.dart';
+import '../sync/sync_service.dart';
 import '../shell/simple_screens.dart';
 
 enum _JamaatPreset { common, self, home }
@@ -37,7 +39,32 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
   _JamaatPreset preset = _JamaatPreset.common;
   bool placeChosen = false;
   bool _locating = false;
+  bool _restoring = false;
   static const steps = 5;
+
+  /// "Had the app before?": sign in to Google, pull the record and the
+  /// settings from the user's other devices, then skip the rest of setup.
+  Future<void> _restore() async {
+    final l = L.of(context);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    if (!SyncService.configured) {
+      messenger?.showSnackBar(SnackBar(content: Text(l.syncNotConfigured)));
+      return;
+    }
+    setState(() => _restoring = true);
+    final service = ref.read(syncServiceProvider);
+    final email = await service.signIn();
+    final outcome = email == null ? SyncOutcome.failed : await service.run();
+    if (!mounted) return;
+    setState(() => _restoring = false);
+    if (outcome != SyncOutcome.done) {
+      messenger?.showSnackBar(SnackBar(content: Text(l.restoreFailed)));
+      return;
+    }
+    await ref.read(settingsRepositoryProvider).set('onboarded', true);
+    messenger?.showSnackBar(SnackBar(content: Text(l.restoredDone)));
+    if (mounted) context.go('/today');
+  }
 
   Future<void> _finish() async {
     final repo = ref.read(settingsRepositoryProvider);
@@ -135,6 +162,18 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
         ChoiceRow(label: 'English', selected: !s.urduInterface, onTap: () => repo.set('urduInterface', false)),
         ChoiceRow(label: 'اردو', selected: s.urduInterface, onTap: () => repo.set('urduInterface', true)),
       ]),
+      Pressable(
+        onTap: _restoring ? null : _restore,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 48),
+          alignment: AlignmentDirectional.centerStart,
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Text(
+            _restoring ? l.restoringFromDrive : l.hadAppBefore,
+            style: context.type.body.copyWith(color: context.c.ink, fontWeight: FontWeight.w600, decoration: TextDecoration.underline),
+          ),
+        ),
+      ),
     ];
   }
 

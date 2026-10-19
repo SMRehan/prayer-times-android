@@ -1839,5 +1839,9 @@
   "themeNoteDynamic": "From your wallpaper; sample is moss",
   "themeNoteNight": "Dark slate, for evenings",
   "themeNoteBlack": "For OLED screens, never pure black",
-  "appearanceNote": "Widgets use the same theme. The watch always uses Black."
+  "appearanceNote": "Widgets use the same theme. The watch always uses Black.",
+  "hadAppBefore": "Had the app before? Restore from Google Drive",
+  "restoringFromDrive": "Restoring from Google Drive…",
+  "restoreFailed": "Could not restore from Google Drive. Check your connection and try again.",
+  "restoredDone": "Your record is back."
 }

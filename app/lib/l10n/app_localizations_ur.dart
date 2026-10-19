@@ -2482,4 +2482,17 @@ class LUr extends L {
   @override
   String get appearanceNote =>
       'وجٹس یہی تھیم استعمال کرتے ہیں۔ گھڑی ہمیشہ بلیک۔';
+
+  @override
+  String get hadAppBefore => 'پہلے ایپ تھی؟ گوگل ڈرائیو سے بحال کریں';
+
+  @override
+  String get restoringFromDrive => 'گوگل ڈرائیو سے بحال ہو رہا ہے…';
+
+  @override
+  String get restoreFailed =>
+      'گوگل ڈرائیو سے بحال نہیں ہوا۔ کنکشن دیکھ کر دوبارہ کوشش کریں۔';
+
+  @override
+  String get restoredDone => 'آپ کا ریکارڈ واپس آ گیا۔';
 }

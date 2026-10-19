@@ -4266,6 +4266,30 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Widgets use the same theme. The watch always uses Black.'**
   String get appearanceNote;
+
+  /// No description provided for @hadAppBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Had the app before? Restore from Google Drive'**
+  String get hadAppBefore;
+
+  /// No description provided for @restoringFromDrive.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring from Google Drive…'**
+  String get restoringFromDrive;
+
+  /// No description provided for @restoreFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not restore from Google Drive. Check your connection and try again.'**
+  String get restoreFailed;
+
+  /// No description provided for @restoredDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your record is back.'**
+  String get restoredDone;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

@@ -2508,4 +2508,17 @@ class LEn extends L {
   @override
   String get appearanceNote =>
       'Widgets use the same theme. The watch always uses Black.';
+
+  @override
+  String get hadAppBefore => 'Had the app before? Restore from Google Drive';
+
+  @override
+  String get restoringFromDrive => 'Restoring from Google Drive…';
+
+  @override
+  String get restoreFailed =>
+      'Could not restore from Google Drive. Check your connection and try again.';
+
+  @override
+  String get restoredDone => 'Your record is back.';
 }
