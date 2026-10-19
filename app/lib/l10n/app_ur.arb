@@ -642,5 +642,12 @@
   "theNightOf": "{day} کی رات",
   "islamicNote": "اعلان شدہ مہینے کے بعد کی تاریخیں متوقع ہیں، ہر مہینے رویت ہلال کمیٹی کے اعلان پر پکی ہوتی ہیں۔ حج سعودی تاریخوں پر۔",
   "allDates": "تمام اسلامی تاریخیں",
-  "nextWhiteDays": "ایامِ بیض {range}"
+  "nextWhiteDays": "ایامِ بیض {range}",
+  "calGregorian": "عیسوی",
+  "calHijri": "ہجری",
+  "showTimes": "اوقات دکھائیں",
+  "prevMonth": "پچھلا مہینہ",
+  "nextMonth": "اگلا مہینہ",
+  "chosenDay": "{day}، {hijri}، {rel}",
+  "todayWord": "آج"
 }

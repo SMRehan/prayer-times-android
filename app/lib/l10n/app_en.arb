@@ -1698,5 +1698,25 @@
         "type": "String"
       }
     }
-  }
+  },
+  "calGregorian": "Gregorian",
+  "calHijri": "Hijri",
+  "showTimes": "Show times",
+  "prevMonth": "Previous month",
+  "nextMonth": "Next month",
+  "chosenDay": "{day}, {hijri}, {rel}",
+  "@chosenDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "hijri": {
+        "type": "String"
+      },
+      "rel": {
+        "type": "String"
+      }
+    }
+  },
+  "todayWord": "today"
 }

@@ -3954,6 +3954,48 @@ abstract class L {
   /// In en, this message translates to:
   /// **'White-day fasts {range}'**
   String nextWhiteDays(String range);
+
+  /// No description provided for @calGregorian.
+  ///
+  /// In en, this message translates to:
+  /// **'Gregorian'**
+  String get calGregorian;
+
+  /// No description provided for @calHijri.
+  ///
+  /// In en, this message translates to:
+  /// **'Hijri'**
+  String get calHijri;
+
+  /// No description provided for @showTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Show times'**
+  String get showTimes;
+
+  /// No description provided for @prevMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get prevMonth;
+
+  /// No description provided for @nextMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get nextMonth;
+
+  /// No description provided for @chosenDay.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}, {hijri}, {rel}'**
+  String chosenDay(String day, String hijri, String rel);
+
+  /// No description provided for @todayWord.
+  ///
+  /// In en, this message translates to:
+  /// **'today'**
+  String get todayWord;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

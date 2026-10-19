@@ -2322,4 +2322,27 @@ class LEn extends L {
   String nextWhiteDays(String range) {
     return 'White-day fasts $range';
   }
+
+  @override
+  String get calGregorian => 'Gregorian';
+
+  @override
+  String get calHijri => 'Hijri';
+
+  @override
+  String get showTimes => 'Show times';
+
+  @override
+  String get prevMonth => 'Previous month';
+
+  @override
+  String get nextMonth => 'Next month';
+
+  @override
+  String chosenDay(String day, String hijri, String rel) {
+    return '$day, $hijri, $rel';
+  }
+
+  @override
+  String get todayWord => 'today';
 }

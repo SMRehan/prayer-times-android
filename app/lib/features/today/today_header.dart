@@ -16,6 +16,7 @@ import '../../ui/icons.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/pressable.dart';
 import '../../ui/widgets/status_glyph.dart';
+import 'date_picker_sheet.dart';
 import 'phase_strip.dart';
 import 'sun_arc.dart';
 import 'today_model.dart';
@@ -344,14 +345,8 @@ class _TodayHeaderState extends ConsumerState<TodayHeader> {
   Future<void> _pickDate(BuildContext context) async {
     final m = widget.model;
     final today = ref.read(todayDateProvider);
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: DateTime(m.date.year, m.date.month, m.date.day),
-      firstDate: DateTime(today.year - 1),
-      lastDate: DateTime(today.year + 2),
-    );
-    if (picked == null) return;
-    final d = CivilDate.of(picked);
+    final d = await showPrayerDatePicker(context, m.date);
+    if (d == null) return;
     ref.read(viewedDateProvider.notifier).show(d == today ? null : d);
   }
 }

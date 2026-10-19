@@ -66,6 +66,17 @@ void main() {
     await expectLater(find.byType(PrayerApp), matchesGoldenFile('goldens/islamic_dates_classic.png'));
   });
 
+  testWidgets('date_picker', (tester) async {
+    await pumpApp(tester, settings: const AppSettings(school: School.shafii));
+    await tester.tap(find.bySemanticsLabel(RegExp('Choose a date')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel(RegExp('Friday 16 October')));
+    await tester.pumpAndSettle();
+    await expectLater(find.byType(PrayerApp), matchesGoldenFile('goldens/date_picker.png'));
+    await tap(tester, 'Show times');
+    expect(find.text('Fri 16 Oct'), findsOneWidget);
+  });
+
   testWidgets('make_up_classic', (tester) async {
     await pumpApp(
       tester,

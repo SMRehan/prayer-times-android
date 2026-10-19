@@ -2297,4 +2297,27 @@ class LUr extends L {
   String nextWhiteDays(String range) {
     return 'ایامِ بیض $range';
   }
+
+  @override
+  String get calGregorian => 'عیسوی';
+
+  @override
+  String get calHijri => 'ہجری';
+
+  @override
+  String get showTimes => 'اوقات دکھائیں';
+
+  @override
+  String get prevMonth => 'پچھلا مہینہ';
+
+  @override
+  String get nextMonth => 'اگلا مہینہ';
+
+  @override
+  String chosenDay(String day, String hijri, String rel) {
+    return '$day، $hijri، $rel';
+  }
+
+  @override
+  String get todayWord => 'آج';
 }
