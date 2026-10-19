@@ -2039,4 +2039,82 @@ class LEn extends L {
 
   @override
   String get yourRecord => 'Your record';
+
+  @override
+  String get watchPrayed => 'Prayed';
+
+  @override
+  String get watchHowDidYouPray => 'How did you pray';
+
+  @override
+  String get watchSwipeCancel => 'Swipe right to cancel';
+
+  @override
+  String get watchMarkMadeUp => 'Mark made up';
+
+  @override
+  String get watchSynced => 'Saved on the watch and phone';
+
+  @override
+  String get watchUndo => 'Undo';
+
+  @override
+  String get watchNext => 'Next';
+
+  @override
+  String watchAdhanAt(String time) {
+    return 'adhan $time';
+  }
+
+  @override
+  String watchSilentFrom(String time) {
+    return 'Silent from $time';
+  }
+
+  @override
+  String watchJamaatIn(String time, String minutes) {
+    return 'Jamaat $time · $minutes';
+  }
+
+  @override
+  String watchStartsIn(String time, String minutes) {
+    return 'Starts $time · $minutes';
+  }
+
+  @override
+  String watchWeekSummary(String jamaat, String owed) {
+    return '$jamaat with jamaat, $owed to make up';
+  }
+
+  @override
+  String get watchToday => 'Today’s times';
+
+  @override
+  String get watchThisWeek => 'This week';
+
+  @override
+  String get watchQibla => 'Qibla';
+
+  @override
+  String watchTurnLeft(String deg) {
+    return 'Turn $deg° left';
+  }
+
+  @override
+  String watchTurnRight(String deg) {
+    return 'Turn $deg° right';
+  }
+
+  @override
+  String get watchFacing => 'Facing the Qibla';
+
+  @override
+  String get watchNoPhone =>
+      'Open Prayer times on your phone once to send the times to the watch.';
+
+  @override
+  String get watchNothingOwed => 'Nothing to make up';
+
+  @override
+  String get watchDayLetters => 'S,M,T,W,T,F,S';
 }

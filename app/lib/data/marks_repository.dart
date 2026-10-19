@@ -102,6 +102,14 @@ class MarksRepository {
     return q.watch().map((rows) => rows.isEmpty ? null : rows.first.key.split('/').first);
   }
 
+  /// Keys of every prayer marked [status], oldest first.
+  Future<List<String>> withStatus(String status) async {
+    final q = _db.select(_db.marks)
+      ..where((m) => m.status.equals(status))
+      ..orderBy([(m) => OrderingTerm.asc(m.key)]);
+    return [for (final r in await q.get()) r.key];
+  }
+
   /// Keys of every prayer marked [status], oldest first, updated as they change.
   Stream<List<String>> watchWithStatus(String status) {
     final q = _db.select(_db.marks)

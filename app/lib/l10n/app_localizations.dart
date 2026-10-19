@@ -3474,6 +3474,132 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Your record'**
   String get yourRecord;
+
+  /// No description provided for @watchPrayed.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayed'**
+  String get watchPrayed;
+
+  /// No description provided for @watchHowDidYouPray.
+  ///
+  /// In en, this message translates to:
+  /// **'How did you pray'**
+  String get watchHowDidYouPray;
+
+  /// No description provided for @watchSwipeCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe right to cancel'**
+  String get watchSwipeCancel;
+
+  /// No description provided for @watchMarkMadeUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark made up'**
+  String get watchMarkMadeUp;
+
+  /// No description provided for @watchSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on the watch and phone'**
+  String get watchSynced;
+
+  /// No description provided for @watchUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get watchUndo;
+
+  /// No description provided for @watchNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get watchNext;
+
+  /// No description provided for @watchAdhanAt.
+  ///
+  /// In en, this message translates to:
+  /// **'adhan {time}'**
+  String watchAdhanAt(String time);
+
+  /// No description provided for @watchSilentFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Silent from {time}'**
+  String watchSilentFrom(String time);
+
+  /// No description provided for @watchJamaatIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Jamaat {time} · {minutes}'**
+  String watchJamaatIn(String time, String minutes);
+
+  /// No description provided for @watchStartsIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts {time} · {minutes}'**
+  String watchStartsIn(String time, String minutes);
+
+  /// No description provided for @watchWeekSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{jamaat} with jamaat, {owed} to make up'**
+  String watchWeekSummary(String jamaat, String owed);
+
+  /// No description provided for @watchToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today’s times'**
+  String get watchToday;
+
+  /// No description provided for @watchThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get watchThisWeek;
+
+  /// No description provided for @watchQibla.
+  ///
+  /// In en, this message translates to:
+  /// **'Qibla'**
+  String get watchQibla;
+
+  /// No description provided for @watchTurnLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn {deg}° left'**
+  String watchTurnLeft(String deg);
+
+  /// No description provided for @watchTurnRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn {deg}° right'**
+  String watchTurnRight(String deg);
+
+  /// No description provided for @watchFacing.
+  ///
+  /// In en, this message translates to:
+  /// **'Facing the Qibla'**
+  String get watchFacing;
+
+  /// No description provided for @watchNoPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Prayer times on your phone once to send the times to the watch.'**
+  String get watchNoPhone;
+
+  /// No description provided for @watchNothingOwed.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to make up'**
+  String get watchNothingOwed;
+
+  /// No description provided for @watchDayLetters.
+  ///
+  /// In en, this message translates to:
+  /// **'S,M,T,W,T,F,S'**
+  String get watchDayLetters;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

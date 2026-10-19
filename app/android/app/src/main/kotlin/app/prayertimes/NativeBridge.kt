@@ -122,6 +122,7 @@ class NativeBridge(
             "setWidgetFeed" -> {
                 WidgetFeed.save(c, call.arguments as String)
                 WidgetUpdater.updateAll(c)
+                WearSync.pushFeed(c, call.arguments as String)
                 result.success(true)
             }
             "pinWidget" -> result.success(pinWidget(c, call.arguments as String))

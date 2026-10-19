@@ -51,4 +51,6 @@ flutter {
 dependencies {
     // FileProvider, for sharing the CSV export.
     implementation("androidx.core:core-ktx:1.13.1")
+    // The watch link (Wear Data Layer).
+    implementation("com.google.android.gms:play-services-wearable:19.0.0")
 }

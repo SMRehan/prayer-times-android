@@ -1461,5 +1461,84 @@
   "hookLink": "Open a prayer to mark: prayertimes://mark?key=2026-10-09/asr&status=jamaat",
   "copy": "Copy",
   "copied": "Copied",
-  "yourRecord": "Your record"
+  "yourRecord": "Your record",
+  "watchPrayed": "Prayed",
+  "watchHowDidYouPray": "How did you pray",
+  "watchSwipeCancel": "Swipe right to cancel",
+  "watchMarkMadeUp": "Mark made up",
+  "watchSynced": "Saved on the watch and phone",
+  "watchUndo": "Undo",
+  "watchNext": "Next",
+  "watchAdhanAt": "adhan {time}",
+  "@watchAdhanAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "watchSilentFrom": "Silent from {time}",
+  "@watchSilentFrom": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "watchJamaatIn": "Jamaat {time} · {minutes}",
+  "@watchJamaatIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "watchStartsIn": "Starts {time} · {minutes}",
+  "@watchStartsIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "watchWeekSummary": "{jamaat} with jamaat, {owed} to make up",
+  "@watchWeekSummary": {
+    "placeholders": {
+      "jamaat": {
+        "type": "String"
+      },
+      "owed": {
+        "type": "String"
+      }
+    }
+  },
+  "watchToday": "Today’s times",
+  "watchThisWeek": "This week",
+  "watchQibla": "Qibla",
+  "watchTurnLeft": "Turn {deg}° left",
+  "@watchTurnLeft": {
+    "placeholders": {
+      "deg": {
+        "type": "String"
+      }
+    }
+  },
+  "watchTurnRight": "Turn {deg}° right",
+  "@watchTurnRight": {
+    "placeholders": {
+      "deg": {
+        "type": "String"
+      }
+    }
+  },
+  "watchFacing": "Facing the Qibla",
+  "watchNoPhone": "Open Prayer times on your phone once to send the times to the watch.",
+  "watchNothingOwed": "Nothing to make up",
+  "watchDayLetters": "S,M,T,W,T,F,S"
 }

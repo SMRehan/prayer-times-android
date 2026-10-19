@@ -57,4 +57,31 @@ void main() {
     expect(p[2]['markLabel'], 'Mark Asr prayed');
     expect((f['colors'] as Map)['surfaceAlpha'], 0.55);
   });
+
+  test('the watch section: week, owed, Qibla and the Hijri month (WatchDay and WatchMore boards)', () {
+    DayTimes times(CivilDate d) => const PrayerEngine().compute(Place.karachi, d, const AppSettings().rules);
+    final f = buildWidgetFeed(
+      days: [times(const CivilDate(2026, 10, 9))],
+      jamaat: JamaatResolver(JamaatSchedule.demo, times),
+      marks: const {},
+      settings: const AppSettings(),
+      l: lookupL(const Locale('en')),
+      hijri: const PakistanHijri(),
+      now: DateTime.parse('2026-10-09T15:48:00+05:00'),
+      weekMarks: const {'2026-10-08/fajr': 'missed', '2026-10-08/dhuhr': 'jamaat'},
+      owed: const ['2026-10-08/fajr'],
+    );
+    final w = f['watch'] as Map;
+    final week = (w['week'] as List).cast<Map>();
+    expect(week.length, 7);
+    expect(week.last['letter'], 'F');
+    expect(week[5]['statuses'], ['missed', 'jamaat', 'unmarked', 'unmarked', 'unmarked']);
+    expect(w['weekSummary'], '1 with jamaat, 1 to make up');
+    expect(((w['owed'] as List).single as Map)['label'], 'Thu 8 Oct');
+    expect(((w['qibla'] as Map)['bearing'] as double).round(), 268);
+    final m = w['hijriMonth'] as Map;
+    expect(m['title'], 'Rabi al-Thani 1448');
+    expect(m['today'], 26);
+    expect(m['lead'], 1); // 1 Rabi al-Thani is Mon 14 Sep
+  });
 }

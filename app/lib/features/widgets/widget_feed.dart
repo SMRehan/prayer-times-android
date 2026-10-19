@@ -7,6 +7,9 @@ import '../../core/engine/day_times.dart';
 import '../../core/engine/hijri.dart';
 import '../../core/engine/jamaat.dart';
 import '../../core/engine/prayer.dart';
+import '../../core/engine/qibla.dart';
+import '../../core/places/cities.dart';
+import '../../core/tracker/tracker.dart';
 import '../../data/settings_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/format.dart';
@@ -28,6 +31,8 @@ Map<String, Object?> buildWidgetFeed({
   required L l,
   required HijriCalendar hijri,
   required DateTime now,
+  Map<String, String> weekMarks = const {},
+  List<String> owed = const [],
 }) {
   final urduNames = settings.urduInterface || settings.names == PrayerNameScript.urdu;
   final locale = settings.urduInterface ? 'ur' : 'en';
@@ -93,6 +98,7 @@ Map<String, Object?> buildWidgetFeed({
       'statusNow': l.silentNow,
       'statusLater': l.laterToday,
     },
+    'watch': _watch(days, marks: {...weekMarks, ...marks}, owed: owed, settings: settings, l: l, hijri: hijri, now: now),
     'days': [
       for (final d in days)
         {
@@ -136,5 +142,85 @@ Map<String, Object?> buildWidgetFeed({
           ],
         },
     ],
+  };
+}
+
+/// What only the watch needs: this week's glyphs, prayers to make up, the
+/// Qibla, the Hijri month and the watch's own words.
+Map<String, Object?> _watch(
+  List<DayTimes> days, {
+  required Map<String, String> marks,
+  required List<String> owed,
+  required AppSettings settings,
+  required L l,
+  required HijriCalendar hijri,
+  required DateTime now,
+}) {
+  final place = settings.place;
+  final today = CivilDate.of(tz.TZDateTime.from(now, place.location));
+  final locale = settings.urduInterface ? 'ur' : 'en';
+  final urduNames = settings.urduInterface || settings.names == PrayerNameScript.urdu;
+  final letters = l.watchDayLetters.split(',');
+  final bearing = qiblaBearing(place.latitude, place.longitude);
+  final month = hijriMonthOf(today, hijri);
+  var jamaatCount = 0;
+  final week = [
+    for (var i = 6; i >= 0; i--)
+      () {
+        final d = today.addDays(-i);
+        final statuses = [for (final p in Prayer.values) marks['${d.iso}/${p.name}'] ?? (i == 0 ? '' : 'unmarked')];
+        jamaatCount += statuses.where((x) => x == 'jamaat').length;
+        return {'letter': letters[d.weekday % 7], 'date': d.iso, 'statuses': statuses, 'today': i == 0};
+      }(),
+  ];
+  String name(Prayer p, bool friday) =>
+      urduNames ? PrayerNames.ur(p.key, friday: friday) : PrayerNames.en(p.key, friday: friday);
+  return {
+    'week': week,
+    'weekSummary': l.watchWeekSummary('$jamaatCount', '${owed.length}'),
+    'owed': [
+      for (final k in owed)
+        () {
+          final d = CivilDate.parse(k.split('/')[0]);
+          final p = Prayer.values.byName(k.split('/')[1]);
+          return {'key': k, 'name': name(p, d.isFriday), 'label': fmtDayShort(d, locale)};
+        }(),
+    ],
+    'qibla': {'bearing': bearing, 'km': distanceKm(place.latitude, place.longitude, 21.4225, 39.8262).round()},
+    'hijriMonth': {
+      'title': settings.urduInterface ? '${month.hijri.monthUr} ${month.hijri.year}' : '${month.hijri.monthEn} ${month.hijri.year}',
+      'sub': l.rangeTo(fmtDayShort(month.first, locale), fmtDayShort(month.last, locale)),
+      // Sunday-first grid offset of the 1st.
+      'lead': month.first.weekday % 7,
+      'length': month.first.daysUntil(month.last) + 1,
+      'today': month.first.daysUntil(today) + 1,
+      'letters': letters,
+    },
+    'strings': {
+      'prayed': l.watchPrayed,
+      'howDidYouPray': l.watchHowDidYouPray,
+      'withJamaat': l.statusJamaat,
+      'onTime': l.statusOnTime,
+      'late': l.statusLate,
+      'madeUp': l.statusMadeUp,
+      'swipeCancel': l.watchSwipeCancel,
+      'toMakeUp': l.makeUpTitle,
+      'markMadeUp': l.watchMarkMadeUp,
+      'nothingOwed': l.watchNothingOwed,
+      'synced': l.watchSynced,
+      'undo': l.watchUndo,
+      'next': l.watchNext,
+      'today': l.watchToday,
+      'thisWeek': l.watchThisWeek,
+      'qibla': l.watchQibla,
+      'facing': l.watchFacing,
+      'turnLeft': l.watchTurnLeft('{deg}'),
+      'turnRight': l.watchTurnRight('{deg}'),
+      'adhanAt': l.watchAdhanAt('{time}'),
+      'silentFrom': l.watchSilentFrom('{time}'),
+      'jamaatIn': l.watchJamaatIn('{time}', '{minutes}'),
+      'startsIn': l.watchStartsIn('{time}', '{minutes}'),
+      'noPhone': l.watchNoPhone,
+    },
   };
 }

@@ -2015,4 +2015,82 @@ class LUr extends L {
 
   @override
   String get yourRecord => 'آپ کا ریکارڈ';
+
+  @override
+  String get watchPrayed => 'ادا کی';
+
+  @override
+  String get watchHowDidYouPray => 'کیسے پڑھی';
+
+  @override
+  String get watchSwipeCancel => 'منسوخ کرنے کے لیے دائیں سوائپ';
+
+  @override
+  String get watchMarkMadeUp => 'قضا ادا کی';
+
+  @override
+  String get watchSynced => 'گھڑی اور فون پر محفوظ';
+
+  @override
+  String get watchUndo => 'واپس';
+
+  @override
+  String get watchNext => 'اگلی';
+
+  @override
+  String watchAdhanAt(String time) {
+    return 'اذان $time';
+  }
+
+  @override
+  String watchSilentFrom(String time) {
+    return '$time سے خاموش';
+  }
+
+  @override
+  String watchJamaatIn(String time, String minutes) {
+    return 'جماعت $time · $minutes';
+  }
+
+  @override
+  String watchStartsIn(String time, String minutes) {
+    return 'شروع $time · $minutes';
+  }
+
+  @override
+  String watchWeekSummary(String jamaat, String owed) {
+    return '$jamaat جماعت سے، $owed قضا';
+  }
+
+  @override
+  String get watchToday => 'آج کے اوقات';
+
+  @override
+  String get watchThisWeek => 'یہ ہفتہ';
+
+  @override
+  String get watchQibla => 'قبلہ';
+
+  @override
+  String watchTurnLeft(String deg) {
+    return '$deg° بائیں مڑیں';
+  }
+
+  @override
+  String watchTurnRight(String deg) {
+    return '$deg° دائیں مڑیں';
+  }
+
+  @override
+  String get watchFacing => 'قبلہ رخ';
+
+  @override
+  String get watchNoPhone =>
+      'گھڑی پر اوقات بھیجنے کے لیے فون پر ایک بار اوقاتِ نماز کھولیں۔';
+
+  @override
+  String get watchNothingOwed => 'کوئی قضا نہیں';
+
+  @override
+  String get watchDayLetters => 'ا,پ,م,ب,ج,ج,ہ';
 }
