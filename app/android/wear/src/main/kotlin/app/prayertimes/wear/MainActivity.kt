@@ -15,6 +15,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -68,6 +69,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WatchStore.load(this)
+        WatchStore.sendPending(this)
         val start = intent?.getStringExtra("screen") ?: "home"
         setContent { WatchApp(start) }
     }
@@ -125,6 +127,9 @@ private fun RoundList(content: ScalingLazyListScope.() -> Unit) {
     ScalingLazyColumn(
         state = rememberScalingLazyListState(),
         modifier = Modifier.fillMaxSize(),
+        // Start at the top, inside the round screen's safe area.
+        autoCentering = null,
+        contentPadding = PaddingValues(top = 26.dp, bottom = 40.dp, start = 8.dp, end = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
         content = content,
@@ -171,11 +176,19 @@ fun Home(f: Feed, now: Long, go: (String) -> Unit) {
     val hero = f.hero(now) ?: return Message(f.s("noPhone"))
     val target = f.markTarget(now)
     RoundList {
-        item { Spacer(Modifier.height(4.dp)) }
         item {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Name(hero.name, 30)
                 if (hero.name != hero.nameEn) Text(hero.nameEn, style = t(12, W.ink2))
+            }
+        }
+        f.markOf(hero)?.let { m ->
+            item {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Glyph(m, 18.dp)
+                    Spacer(Modifier.width(6.dp))
+                    Text(f.label(m), style = t(13, W.jamaat, FontWeight.SemiBold))
+                }
             }
         }
         item {
@@ -194,7 +207,7 @@ fun Home(f: Feed, now: Long, go: (String) -> Unit) {
         if (target != null) item { Primary(f.s("prayed")) { go("mark") } }
         for (n in f.after(hero)) {
             item {
-                Row(Modifier.fillMaxWidth(0.85f), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth(0.72f), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.weight(1f)) { Name(n.name, 17) }
                     Column(horizontalAlignment = Alignment.End) {
                         Text(f.s("adhanAt").replace("{time}", f.digits(n.startLabel)), style = t(11, W.ink2))
@@ -282,11 +295,13 @@ fun MakeUpScreen(f: Feed) {
     val ctx = LocalContext.current
     RoundList {
         item { Text(f.s("toMakeUp"), style = t(14, W.ink, FontWeight.SemiBold)) }
-        if (f.owed.isEmpty()) item { Text(f.s("nothingOwed"), style = t(12, W.ink2)) }
+        if (f.owed.isEmpty()) {
+            item { Text(f.s("nothingOwed"), style = t(12, W.ink2)) }
+        } else {
+            item { Text(f.s("markMadeUp"), style = t(11, W.ink2)) }
+        }
         for (o in f.owed) {
-            item {
-                Chip(o.name, { WatchStore.mark(ctx, o.key, "madeup") }, leading = { Glyph("missed", 22.dp) }, sub = "${o.label} · ${f.s("markMadeUp")}")
-            }
+            item { Chip(o.name, { WatchStore.mark(ctx, o.key, "madeup") }, leading = { Glyph("missed", 22.dp) }, sub = o.label) }
         }
     }
 }

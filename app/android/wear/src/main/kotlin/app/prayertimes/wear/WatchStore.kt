@@ -57,10 +57,23 @@ object WatchStore {
         val f = file(c)
         if (f.exists()) state.value = Feed(JSONObject(f.readText()), localMarks(c))
         refreshSurfaces(c)
-        val msg = JSONObject().put("key", key).put("status", status).toString().toByteArray()
+        sendPending(c)
+    }
+
+    /**
+     * Sends every mark the phone hasn't confirmed yet. Called after a mark,
+     * when the app opens and when the phone sends data, so a mark made away
+     * from the phone arrives once they reconnect.
+     */
+    fun sendPending(c: Context) {
+        val pending = localMarks(c)
+        if (pending.isEmpty()) return
         Wearable.getNodeClient(c).connectedNodes.addOnSuccessListener { nodes ->
-            if (nodes.isEmpty()) Log.i(TAG, "no phone connected; the mark waits on the watch")
-            for (n in nodes) Wearable.getMessageClient(c).sendMessage(n.id, "/mark", msg)
+            if (nodes.isEmpty()) Log.i(TAG, "no phone connected; ${pending.size} mark(s) wait on the watch")
+            for (n in nodes) for ((key, status) in pending) {
+                val msg = JSONObject().put("key", key).put("status", status).toString().toByteArray()
+                Wearable.getMessageClient(c).sendMessage(n.id, "/mark", msg)
+            }
         }
     }
 
@@ -80,6 +93,7 @@ class WatchListener : WearableListenerService() {
             if (e.type != DataEvent.TYPE_CHANGED || e.dataItem.uri.path != "/feed") continue
             val json = DataMapItem.fromDataItem(e.dataItem).dataMap.getString("json") ?: continue
             WatchStore.save(applicationContext, json)
+            WatchStore.sendPending(applicationContext)
         }
     }
 }
