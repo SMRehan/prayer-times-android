@@ -57,6 +57,7 @@ class MainActivity : FlutterActivity() {
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == LocationHelper.REQ_LOCATION) LocationHelper.onPermissionResult(applicationContext)
+        if (requestCode == CalendarSync.REQ_CALENDAR) CalendarSync.onPermissionResult(applicationContext)
     }
 
     @Deprecated("Deprecated in Java")

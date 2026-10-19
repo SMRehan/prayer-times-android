@@ -13,6 +13,9 @@ import '../ui/format.dart';
 import '../ui/theme/app_theme.dart';
 import 'db/app_db.dart';
 
+/// What a calendar event covers (CalendarEvents board).
+enum CalendarSpan { silent, jamaat, whole }
+
 /// How the home-screen widgets look (Widget setup board).
 enum WidgetLook { app, light, dark, clear }
 
@@ -58,6 +61,10 @@ class AppSettings {
     this.syncDevices = const [],
     this.syncError,
     this.reminders = const [],
+    this.calendarOn = false,
+    this.calendarId = -1,
+    this.calendarSpan = CalendarSpan.silent,
+    this.calendarBusy = true,
   });
 
   /// Times that are not prayers, shown on Today by default (TimesShown board).
@@ -127,6 +134,13 @@ class AppSettings {
   /// The Reminders tab.
   final List<Reminder> reminders;
 
+  /// Add to calendar, on this device only: the calendar (-1 is a local one
+  /// on the phone), what each event covers and whether it shows as busy.
+  final bool calendarOn;
+  final int calendarId;
+  final CalendarSpan calendarSpan;
+  final bool calendarBusy;
+
   TimeFormat get timeFormat => TimeFormat(h24: clock24, urduDigits: urduDigits, urduDayParts: urduInterface && !clock24);
 
   HijriCalendar get hijri => switch (hijriSource) {
@@ -175,6 +189,10 @@ class AppSettings {
       syncLast: m['syncLast'] is num ? DateTime.fromMillisecondsSinceEpoch((m['syncLast'] as num).toInt()) : null,
       syncDevices: (m['syncDevices'] as List?)?.whereType<String>().toList() ?? const [],
       syncError: m['syncError'] as String?,
+      calendarOn: m['calendarOn'] as bool? ?? d.calendarOn,
+      calendarId: (m['calendarId'] as num? ?? -1).toInt(),
+      calendarSpan: _enum(CalendarSpan.values, m['calendarSpan'], d.calendarSpan),
+      calendarBusy: m['calendarBusy'] as bool? ?? d.calendarBusy,
       reminders: [for (final r in (m['reminders'] as List? ?? const [])) Reminder.fromJson(r)].whereType<Reminder>().toList(),
     );
   }

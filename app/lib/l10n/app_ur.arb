@@ -649,5 +649,22 @@
   "prevMonth": "پچھلا مہینہ",
   "nextMonth": "اگلا مہینہ",
   "chosenDay": "{day}، {hijri}، {rel}",
-  "todayWord": "آج"
+  "todayWord": "آج",
+  "addToCalendar": "کیلنڈر میں شامل کریں",
+  "showInCalendar": "میرے کیلنڈر میں نمازیں دکھائیں",
+  "showInCalendarNote": "14 دن آگے تک، اوقات یا اصول بدلنے پر تازہ",
+  "whichCalendar": "کون سا کیلنڈر",
+  "phoneOnlyCalendar": "صرف یہ فون",
+  "phoneOnlyCalendarNote": "ایپ اس فون پر الگ کیلنڈر بناتی ہے۔ کچھ فون سے باہر نہیں جاتا۔",
+  "googleCalendarNote": "ویب اور دوسرے آلات پر دکھے گا۔ مشورہ: پہلے گوگل کیلنڈر میں Prayer نام کا کیلنڈر بنائیں۔",
+  "eventCovers": "ہر ایونٹ میں",
+  "coverSilent": "خاموشی کا وقت",
+  "coverJamaat": "جماعت، 15 منٹ",
+  "coverWhole": "نماز کا پورا وقت",
+  "showAsBusy": "مصروف دکھائیں",
+  "showAsBusyNote": "تاکہ جماعت کے وقت میٹنگ نہ رکھی جائے",
+  "calendarNote": "صرف یہ فون ایونٹس شامل کرتا ہے، تاکہ ٹیبلٹ دوبارہ نہ کرے۔ بند کرنے پر ایپ کے شامل کیے سب ایونٹس ہٹ جاتے ہیں، اور کچھ نہیں۔",
+  "calendarDenied": "اس ایپ کے لیے کیلنڈر کی اجازت بند ہے۔ اینڈرائیڈ سیٹنگز میں دیں۔",
+  "eventJamaat": "جماعت {time}",
+  "eventSilent": "خاموش {from} تا {to}"
 }

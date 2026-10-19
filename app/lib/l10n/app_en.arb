@@ -1718,5 +1718,39 @@
       }
     }
   },
-  "todayWord": "today"
+  "todayWord": "today",
+  "addToCalendar": "Add to calendar",
+  "showInCalendar": "Show prayers in my calendar",
+  "showInCalendarNote": "14 days ahead, updated when times or rules change",
+  "whichCalendar": "Which calendar",
+  "phoneOnlyCalendar": "This phone only",
+  "phoneOnlyCalendarNote": "A separate calendar the app creates on this phone. Nothing leaves the phone.",
+  "googleCalendarNote": "Shows on the web and your other devices. Tip: make a calendar called Prayer in Google Calendar first.",
+  "eventCovers": "Each event covers",
+  "coverSilent": "Silent window",
+  "coverJamaat": "Jamaat, 15 min",
+  "coverWhole": "Whole prayer time",
+  "showAsBusy": "Show as busy",
+  "showAsBusyNote": "So meetings aren’t booked over jamaat",
+  "calendarNote": "Only this phone adds the events, so your tablet won’t add them twice. Turning this off removes every event the app added and nothing else.",
+  "calendarDenied": "Calendar access is off for this app. Allow it in Android settings.",
+  "eventJamaat": "Jamaat {time}",
+  "@eventJamaat": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "eventSilent": "Silent {from} to {to}",
+  "@eventSilent": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  }
 }

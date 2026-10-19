@@ -111,6 +111,17 @@ class NativeBridge(
                 shareFile(c, args["name"] as String, args["text"] as String, args["mime"] as String)
                 result.success(true)
             }
+            "calendarPermission" -> CalendarSync.requestPermission(c, activity, result)
+            "calendars" -> result.success(CalendarSync.calendars(c))
+            "syncCalendar" -> {
+                runCatching { CalendarSync.sync(c, call.arguments as String) }
+                    .onFailure { android.util.Log.w("PrayerCalendar", "sync failed: ${it.message}") }
+                result.success(true)
+            }
+            "clearCalendar" -> {
+                CalendarSync.clear(c)
+                result.success(true)
+            }
             "broadcastMarked" -> {
                 AutomationReceiver.broadcastMarked(c, call.arguments as Map<*, *>)
                 result.success(true)

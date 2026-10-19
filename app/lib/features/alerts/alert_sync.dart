@@ -15,6 +15,7 @@ import '../../data/marks_repository.dart';
 import '../../data/settings_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../platform/native_api.dart';
+import '../calendar_events/calendar_plan.dart';
 import '../reminders/reminder_text.dart';
 import '../widgets/widget_feed.dart';
 import 'alert_texts.dart';
@@ -162,6 +163,16 @@ class AlertSync {
       'look': {'brand': s.theme.palette.brand.toARGB32()},
     });
     await native.setAutomation(s.automation);
+    // Add to calendar: 14 days from today, on this device only.
+    if (s.calendarOn) {
+      await native.syncCalendar({
+        'calendar': s.calendarId,
+        'busy': s.calendarBusy,
+        'events': calendarEvents(days.skip(1).take(14).toList(), jr, s, l),
+      });
+    } else {
+      await native.clearCalendar();
+    }
     await native.setWidgetFeed(buildWidgetFeed(
       // From yesterday, so last night's Isha is there until Fajr.
       days: days.take(widgetDays + 1).toList(),

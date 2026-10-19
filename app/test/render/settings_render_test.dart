@@ -38,6 +38,7 @@ void main() {
     'jamaat_exception': '/more/jamaat/exception',
     'widgets': '/more/widgets',
     'sync': '/more/sync',
+    'calendar_events': '/more/calendar-events',
   };
   for (final MapEntry(key: name, value: route) in screens.entries) {
     for (final theme in [AppThemeName.classic, AppThemeName.night]) {

@@ -3996,6 +3996,108 @@ abstract class L {
   /// In en, this message translates to:
   /// **'today'**
   String get todayWord;
+
+  /// No description provided for @addToCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to calendar'**
+  String get addToCalendar;
+
+  /// No description provided for @showInCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Show prayers in my calendar'**
+  String get showInCalendar;
+
+  /// No description provided for @showInCalendarNote.
+  ///
+  /// In en, this message translates to:
+  /// **'14 days ahead, updated when times or rules change'**
+  String get showInCalendarNote;
+
+  /// No description provided for @whichCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Which calendar'**
+  String get whichCalendar;
+
+  /// No description provided for @phoneOnlyCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone only'**
+  String get phoneOnlyCalendar;
+
+  /// No description provided for @phoneOnlyCalendarNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A separate calendar the app creates on this phone. Nothing leaves the phone.'**
+  String get phoneOnlyCalendarNote;
+
+  /// No description provided for @googleCalendarNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows on the web and your other devices. Tip: make a calendar called Prayer in Google Calendar first.'**
+  String get googleCalendarNote;
+
+  /// No description provided for @eventCovers.
+  ///
+  /// In en, this message translates to:
+  /// **'Each event covers'**
+  String get eventCovers;
+
+  /// No description provided for @coverSilent.
+  ///
+  /// In en, this message translates to:
+  /// **'Silent window'**
+  String get coverSilent;
+
+  /// No description provided for @coverJamaat.
+  ///
+  /// In en, this message translates to:
+  /// **'Jamaat, 15 min'**
+  String get coverJamaat;
+
+  /// No description provided for @coverWhole.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole prayer time'**
+  String get coverWhole;
+
+  /// No description provided for @showAsBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Show as busy'**
+  String get showAsBusy;
+
+  /// No description provided for @showAsBusyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'So meetings aren’t booked over jamaat'**
+  String get showAsBusyNote;
+
+  /// No description provided for @calendarNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Only this phone adds the events, so your tablet won’t add them twice. Turning this off removes every event the app added and nothing else.'**
+  String get calendarNote;
+
+  /// No description provided for @calendarDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar access is off for this app. Allow it in Android settings.'**
+  String get calendarDenied;
+
+  /// No description provided for @eventJamaat.
+  ///
+  /// In en, this message translates to:
+  /// **'Jamaat {time}'**
+  String eventJamaat(String time);
+
+  /// No description provided for @eventSilent.
+  ///
+  /// In en, this message translates to:
+  /// **'Silent {from} to {to}'**
+  String eventSilent(String from, String to);
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

@@ -126,6 +126,20 @@ class NativeApi {
   /// Turns the automation hooks on or off.
   Future<void> setAutomation(bool on) => _call('setAutomation', on);
 
+  /// Asks for calendar access; true when granted.
+  Future<bool> calendarPermission() async => await _call<bool>('calendarPermission') ?? false;
+
+  /// Calendars events can go in: `{id, name, account, local}`.
+  Future<List<Map<String, Object?>>> calendars() async => [
+        for (final m in (await _call<List<Object?>>('calendars') ?? const [])) (m as Map).cast<String, Object?>(),
+      ];
+
+  /// Makes the calendar match these events (CalendarSync.kt).
+  Future<void> syncCalendar(Map<String, Object?> plan) => _call('syncCalendar', jsonEncode(plan));
+
+  /// Removes every event the app added.
+  Future<void> clearCalendar() => _call('clearCalendar');
+
   /// Asks the launcher to add a widget: `next`, `today`, `countdown` or
   /// `tracker`. False when the launcher can't.
   Future<bool> pinWidget(String kind) async => await _call<bool>('pinWidget', kind) ?? false;

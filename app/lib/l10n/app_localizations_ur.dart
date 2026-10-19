@@ -2321,4 +2321,63 @@ class LUr extends L {
 
   @override
   String get todayWord => 'آج';
+
+  @override
+  String get addToCalendar => 'کیلنڈر میں شامل کریں';
+
+  @override
+  String get showInCalendar => 'میرے کیلنڈر میں نمازیں دکھائیں';
+
+  @override
+  String get showInCalendarNote => '14 دن آگے تک، اوقات یا اصول بدلنے پر تازہ';
+
+  @override
+  String get whichCalendar => 'کون سا کیلنڈر';
+
+  @override
+  String get phoneOnlyCalendar => 'صرف یہ فون';
+
+  @override
+  String get phoneOnlyCalendarNote =>
+      'ایپ اس فون پر الگ کیلنڈر بناتی ہے۔ کچھ فون سے باہر نہیں جاتا۔';
+
+  @override
+  String get googleCalendarNote =>
+      'ویب اور دوسرے آلات پر دکھے گا۔ مشورہ: پہلے گوگل کیلنڈر میں Prayer نام کا کیلنڈر بنائیں۔';
+
+  @override
+  String get eventCovers => 'ہر ایونٹ میں';
+
+  @override
+  String get coverSilent => 'خاموشی کا وقت';
+
+  @override
+  String get coverJamaat => 'جماعت، 15 منٹ';
+
+  @override
+  String get coverWhole => 'نماز کا پورا وقت';
+
+  @override
+  String get showAsBusy => 'مصروف دکھائیں';
+
+  @override
+  String get showAsBusyNote => 'تاکہ جماعت کے وقت میٹنگ نہ رکھی جائے';
+
+  @override
+  String get calendarNote =>
+      'صرف یہ فون ایونٹس شامل کرتا ہے، تاکہ ٹیبلٹ دوبارہ نہ کرے۔ بند کرنے پر ایپ کے شامل کیے سب ایونٹس ہٹ جاتے ہیں، اور کچھ نہیں۔';
+
+  @override
+  String get calendarDenied =>
+      'اس ایپ کے لیے کیلنڈر کی اجازت بند ہے۔ اینڈرائیڈ سیٹنگز میں دیں۔';
+
+  @override
+  String eventJamaat(String time) {
+    return 'جماعت $time';
+  }
+
+  @override
+  String eventSilent(String from, String to) {
+    return 'خاموش $from تا $to';
+  }
 }

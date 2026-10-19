@@ -290,6 +290,11 @@ class MoreScreen extends ConsumerWidget {
           value: s.syncOn ? (s.syncEmail ?? l.adhanOnShort) : l.adhanOffShort,
           onTap: () => context.push('/more/sync'),
         ),
+        LinkRow(
+          label: l.addToCalendar,
+          value: s.calendarOn ? l.adhanOnShort : l.adhanOffShort,
+          onTap: () => context.push('/more/calendar-events'),
+        ),
       ]),
       SettingsGroup(title: l.groupWidgets, children: [
         LinkRow(label: l.widgetsTitle, onTap: () => context.push('/more/widgets')),

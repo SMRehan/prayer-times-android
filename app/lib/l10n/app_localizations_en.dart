@@ -2346,4 +2346,64 @@ class LEn extends L {
 
   @override
   String get todayWord => 'today';
+
+  @override
+  String get addToCalendar => 'Add to calendar';
+
+  @override
+  String get showInCalendar => 'Show prayers in my calendar';
+
+  @override
+  String get showInCalendarNote =>
+      '14 days ahead, updated when times or rules change';
+
+  @override
+  String get whichCalendar => 'Which calendar';
+
+  @override
+  String get phoneOnlyCalendar => 'This phone only';
+
+  @override
+  String get phoneOnlyCalendarNote =>
+      'A separate calendar the app creates on this phone. Nothing leaves the phone.';
+
+  @override
+  String get googleCalendarNote =>
+      'Shows on the web and your other devices. Tip: make a calendar called Prayer in Google Calendar first.';
+
+  @override
+  String get eventCovers => 'Each event covers';
+
+  @override
+  String get coverSilent => 'Silent window';
+
+  @override
+  String get coverJamaat => 'Jamaat, 15 min';
+
+  @override
+  String get coverWhole => 'Whole prayer time';
+
+  @override
+  String get showAsBusy => 'Show as busy';
+
+  @override
+  String get showAsBusyNote => 'So meetings aren’t booked over jamaat';
+
+  @override
+  String get calendarNote =>
+      'Only this phone adds the events, so your tablet won’t add them twice. Turning this off removes every event the app added and nothing else.';
+
+  @override
+  String get calendarDenied =>
+      'Calendar access is off for this app. Allow it in Android settings.';
+
+  @override
+  String eventJamaat(String time) {
+    return 'Jamaat $time';
+  }
+
+  @override
+  String eventSilent(String from, String to) {
+    return 'Silent $from to $to';
+  }
 }
