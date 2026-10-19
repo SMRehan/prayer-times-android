@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/providers.dart';
+import '../../l10n/app_localizations.dart';
+import '../reminders/reminders_screen.dart';
 import '../../core/engine/prayer.dart';
 import '../tracker/mark_sheet.dart';
 import 'today_model.dart';
@@ -50,6 +52,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final large = MediaQuery.textScalerOf(context).scale(16) / 16 > 1.3;
     final top = MediaQuery.paddingOf(context).top;
 
+    final nextReminder = ref.watch(nextReminderProvider);
     final header = TodayHeader(model: model, large: large, topInset: large ? 0 : top);
     final rows = <Widget>[
       for (final r in model.rows) ...[
@@ -63,7 +66,16 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           showEnds: settings.endingTimes,
         ),
       ],
-      if (model.isToday) ReminderFooter(onTap: () => context.go('/reminders')),
+      if (model.isToday)
+        ReminderFooter(
+          onTap: () => context.go('/reminders'),
+          next: nextReminder == null
+              ? null
+              : L.of(context).nextReminderFooter(
+                  nextReminder.$1.title,
+                  whenLabel(nextReminder.$2, model.date, Localizations.localeOf(context).languageCode),
+                ),
+        ),
       const SizedBox(height: 32),
     ];
 

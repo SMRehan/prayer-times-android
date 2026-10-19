@@ -72,16 +72,6 @@ class Note extends StatelessWidget {
       );
 }
 
-class RemindersScreen extends StatelessWidget {
-  const RemindersScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final l = L.of(context);
-    return PageScaffold(title: l.tabReminders, children: [Note(l.remindersEmpty)]);
-  }
-}
-
 /// A screen that lands in a later milestone.
 class LaterScreen extends StatelessWidget {
   const LaterScreen({super.key, required this.title, required this.milestone});

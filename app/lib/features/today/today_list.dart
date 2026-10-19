@@ -258,9 +258,12 @@ class TodayRowTile extends StatelessWidget {
 
 /// Link to Reminders at the foot of Today.
 class ReminderFooter extends StatelessWidget {
-  const ReminderFooter({super.key, required this.onTap});
+  const ReminderFooter({super.key, required this.onTap, this.next});
 
   final VoidCallback onTap;
+
+  /// "Leave for the masjid, 3:45 PM"; null shows the empty line.
+  final String? next;
 
   @override
   Widget build(BuildContext context) {
@@ -279,7 +282,7 @@ class ReminderFooter extends StatelessWidget {
           decoration: BoxDecoration(border: Border(top: BorderSide(color: c.line))),
           child: Row(spacing: 12, children: [
             StrokeIcon(AppIcons.alarm, color: c.ink2, size: 18),
-            Expanded(child: Text(l.noReminders, style: style)),
+            Expanded(child: Text(next ?? l.noReminders, style: style, maxLines: 1, overflow: TextOverflow.ellipsis)),
             Text(l.allReminders, style: style.copyWith(color: c.ink, fontWeight: FontWeight.w600)),
           ]),
         ),

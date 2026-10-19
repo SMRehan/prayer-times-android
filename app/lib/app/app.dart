@@ -11,6 +11,7 @@ import '../features/sync/sync_screen.dart';
 import '../core/engine/prayer.dart';
 import '../features/onboarding/onboarding_screen.dart';
 import '../features/qibla/qibla_screen.dart';
+import '../features/reminders/reminders_screen.dart';
 import '../features/settings/display_screens.dart';
 import '../features/settings/hijri_screen.dart';
 import '../features/sky/sky_screen.dart';
@@ -52,7 +53,13 @@ final _router = GoRouter(
             routes: [GoRoute(path: 'make-up', builder: (_, _) => const MakeUpScreen())],
           ),
         ]),
-        StatefulShellBranch(routes: [GoRoute(path: '/reminders', builder: (_, _) => const RemindersScreen())]),
+        StatefulShellBranch(routes: [
+          GoRoute(
+            path: '/reminders',
+            builder: (_, _) => const RemindersScreen(),
+            routes: [GoRoute(path: ':id', builder: (_, state) => ReminderEditScreen(id: state.pathParameters['id'] ?? 'new'))],
+          ),
+        ]),
         StatefulShellBranch(routes: [
           GoRoute(
             path: '/more',

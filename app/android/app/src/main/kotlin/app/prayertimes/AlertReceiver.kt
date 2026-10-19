@@ -44,7 +44,7 @@ class AlertReceiver : BroadcastReceiver() {
                     continue
                 }
                 val late = now - e.optLong("at") > AlertScheduler.STALE_MS
-                if (late && e.optString("kind") in setOf("adhan", "headsUp", "didYouPray")) continue
+                if (late && e.optString("kind") in setOf("adhan", "headsUp", "didYouPray", "reminder")) continue
                 runCatching { handle(c, e, replay = false) }
             }
             val handledTo = due.maxOfOrNull { it.optLong("at") } ?: now
@@ -80,6 +80,8 @@ class AlertReceiver : BroadcastReceiver() {
                     Notifier.post(c, e, Notifier.CH_PROMPTS, Notifier.idFor(e))
                 }
                 "bar" -> Notifier.bar(c, e)
+                // The user's own reminder: an alarm sound, or a notification.
+                "reminder" -> if (data.optBoolean("alarm")) AdhanService.start(c, e) else Notifier.post(c, e, Notifier.CH_REMINDERS, Notifier.idFor(e))
             }
         }
 

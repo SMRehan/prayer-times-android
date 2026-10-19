@@ -1541,5 +1541,96 @@
   "watchNoPhone": "Open Prayer times on your phone once to send the times to the watch.",
   "watchNothingOwed": "Nothing to make up",
   "watchDayLetters": "S,M,T,W,T,F,S",
-  "watchSavedHere": "Saved on the watch; goes to the phone when they connect"
+  "watchSavedHere": "Saved on the watch; goes to the phone when they connect",
+  "remindersIntro": "Your own reminders, timed from a prayer or its jamaat.",
+  "newReminder": "New reminder",
+  "editReminder": "Reminder",
+  "reminderTitle": "Title",
+  "reminderTitleHint": "Leave for the masjid",
+  "timedFrom": "Timed from",
+  "prayerStart": "Prayer start",
+  "minBefore": "{n} min before",
+  "@minBefore": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "minAfter": "{n} min after",
+  "@minAfter": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "atTheTime": "At the time",
+  "repeat": "Repeat",
+  "everyDay": "every day",
+  "alertAs": "Alert as",
+  "asNotification": "Notification",
+  "asAlarm": "Alarm",
+  "firesTodayAt": "Today this fires at {time}.",
+  "@firesTodayAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "firesNextAt": "Next: {when}.",
+  "@firesNextAt": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "notToday": "Not today",
+  "saveReminder": "Save reminder",
+  "deleteReminder": "Delete reminder",
+  "reminderRule": "{offset} {anchor} · {days}",
+  "@reminderRule": {
+    "placeholders": {
+      "offset": {
+        "type": "String"
+      },
+      "anchor": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "anchorJamaat": "{prayer} jamaat",
+  "@anchorJamaat": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
+  "nextReminder": "Next: {when}",
+  "@nextReminder": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderOff": "Off",
+  "nextReminderFooter": "{title}, {time}",
+  "@nextReminderFooter": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "channelReminders": "Reminders"
 }

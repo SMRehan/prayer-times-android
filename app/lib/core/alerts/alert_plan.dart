@@ -31,6 +31,9 @@ enum AlertKind {
 
   /// Recompute the plan in the background.
   refresh,
+
+  /// One of the user's own reminders (Reminders tab).
+  reminder,
 }
 
 /// A button on a notification. [action] is handled natively; `mark:*`

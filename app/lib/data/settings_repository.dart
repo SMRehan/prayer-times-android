@@ -7,6 +7,7 @@ import '../core/engine/day_times.dart';
 import '../core/engine/hijri.dart';
 import '../core/engine/jamaat.dart';
 import '../core/engine/rules.dart';
+import '../core/reminders/reminder.dart';
 import '../core/sync/hlc.dart';
 import '../ui/format.dart';
 import '../ui/theme/app_theme.dart';
@@ -56,6 +57,7 @@ class AppSettings {
     this.syncLast,
     this.syncDevices = const [],
     this.syncError,
+    this.reminders = const [],
   });
 
   /// Times that are not prayers, shown on Today by default (TimesShown board).
@@ -122,6 +124,9 @@ class AppSettings {
   final List<String> syncDevices;
   final String? syncError;
 
+  /// The Reminders tab.
+  final List<Reminder> reminders;
+
   TimeFormat get timeFormat => TimeFormat(h24: clock24, urduDigits: urduDigits, urduDayParts: urduInterface && !clock24);
 
   HijriCalendar get hijri => switch (hijriSource) {
@@ -170,6 +175,7 @@ class AppSettings {
       syncLast: m['syncLast'] is num ? DateTime.fromMillisecondsSinceEpoch((m['syncLast'] as num).toInt()) : null,
       syncDevices: (m['syncDevices'] as List?)?.whereType<String>().toList() ?? const [],
       syncError: m['syncError'] as String?,
+      reminders: [for (final r in (m['reminders'] as List? ?? const [])) Reminder.fromJson(r)].whereType<Reminder>().toList(),
     );
   }
 }
@@ -187,7 +193,7 @@ class SettingsRepository {
   /// automation and the device's own place-following stay on each device.
   static const synced = {
     'school', 'rules', 'jamaat', 'place', 'places', 'names', 'hijriSource', 'hijriAdjust', 'hijriAtMaghrib',
-    'extras', 'jamaatColumn', 'endingTimes', 'tomorrowFajr', 'urduDigits', 'clock24',
+    'extras', 'jamaatColumn', 'endingTimes', 'tomorrowFajr', 'urduDigits', 'clock24', 'reminders',
   };
 
   Future<AppSettings> read() async {
@@ -209,6 +215,7 @@ class SettingsRepository {
       SilentSettings() => value.toJson(),
       Place() => value.toJson(),
       List<Place>() => [for (final p in value) p.toJson()],
+      List<Reminder>() => [for (final r in value) r.toJson()],
       JamaatSchedule() => value.toJson(),
       _ => value,
     };

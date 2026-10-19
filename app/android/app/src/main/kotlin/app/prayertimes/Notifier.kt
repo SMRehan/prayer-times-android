@@ -18,6 +18,7 @@ object Notifier {
     const val CH_PROMPTS = "prompts"
     const val CH_BAR = "bar"
     const val CH_SILENT = "silent"
+    const val CH_REMINDERS = "reminders"
 
     const val ID_ADHAN = 1001
     const val ID_SILENT = 1003
@@ -39,6 +40,7 @@ object Notifier {
         ch(CH_PROMPTS, "Did you pray and ending soon", NotificationManager.IMPORTANCE_DEFAULT, silent = false)
         ch(CH_BAR, "Prayer notification", NotificationManager.IMPORTANCE_LOW, silent = true)
         ch(CH_SILENT, "Auto-silent", NotificationManager.IMPORTANCE_LOW, silent = true)
+        ch(CH_REMINDERS, "Reminders", NotificationManager.IMPORTANCE_HIGH, silent = false)
     }
 
     fun idFor(e: JSONObject): Int = 2000 + (e.optString("id").hashCode() and 0xFFFF)
@@ -86,7 +88,7 @@ object Notifier {
             .setStyle(Notification.BigTextStyle().bigText(e.optString("text")))
             .setContentIntent(openApp(c, "/today"))
             .setAutoCancel(true)
-            .setCategory(if (channel == CH_HEADS_UP) Notification.CATEGORY_REMINDER else Notification.CATEGORY_STATUS)
+            .setCategory(if (channel == CH_HEADS_UP || channel == CH_REMINDERS) Notification.CATEGORY_REMINDER else Notification.CATEGORY_STATUS)
         addActions(c, b, e, id)
         nm(c).notify(id, b.build())
     }

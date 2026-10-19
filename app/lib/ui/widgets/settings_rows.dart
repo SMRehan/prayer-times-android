@@ -72,6 +72,21 @@ class SwitchRow extends StatelessWidget {
   }
 }
 
+/// Just the switch, for rows that lay out their own text.
+class SwitchRowCompact extends StatelessWidget {
+  const SwitchRowCompact({super.key, required this.value, required this.onChanged});
+
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Pressable(
+        button: false,
+        onTap: () => onChanged(!value),
+        child: Center(child: _Switch(on: value, enabled: true)),
+      );
+}
+
 /// The board's switch: filled track and knob when on, outlined when off.
 class _Switch extends StatelessWidget {
   const _Switch({required this.on, required this.enabled});

@@ -2096,4 +2096,99 @@ class LUr extends L {
 
   @override
   String get watchSavedHere => 'گھڑی پر محفوظ؛ جڑنے پر فون کو جائے گا';
+
+  @override
+  String get remindersIntro =>
+      'آپ کی اپنی یاد دہانیاں، کسی نماز یا اس کی جماعت سے۔';
+
+  @override
+  String get newReminder => 'نئی یاد دہانی';
+
+  @override
+  String get editReminder => 'یاد دہانی';
+
+  @override
+  String get reminderTitle => 'عنوان';
+
+  @override
+  String get reminderTitleHint => 'مسجد کے لیے نکلنا';
+
+  @override
+  String get timedFrom => 'کس سے';
+
+  @override
+  String get prayerStart => 'نماز کا آغاز';
+
+  @override
+  String minBefore(String n) {
+    return '$n منٹ پہلے';
+  }
+
+  @override
+  String minAfter(String n) {
+    return '$n منٹ بعد';
+  }
+
+  @override
+  String get atTheTime => 'عین وقت پر';
+
+  @override
+  String get repeat => 'دہرائیں';
+
+  @override
+  String get everyDay => 'ہر روز';
+
+  @override
+  String get alertAs => 'اطلاع بطور';
+
+  @override
+  String get asNotification => 'اطلاع';
+
+  @override
+  String get asAlarm => 'الارم';
+
+  @override
+  String firesTodayAt(String time) {
+    return 'آج یہ $time پر بجے گی۔';
+  }
+
+  @override
+  String firesNextAt(String when) {
+    return 'اگلی: $when۔';
+  }
+
+  @override
+  String get notToday => 'آج نہیں';
+
+  @override
+  String get saveReminder => 'یاد دہانی محفوظ کریں';
+
+  @override
+  String get deleteReminder => 'یاد دہانی حذف کریں';
+
+  @override
+  String reminderRule(String offset, String anchor, String days) {
+    return '$offset $anchor · $days';
+  }
+
+  @override
+  String anchorJamaat(String prayer) {
+    return '$prayer جماعت';
+  }
+
+  @override
+  String nextReminder(String when) {
+    return 'اگلی: $when';
+  }
+
+  @override
+  String get reminderOff => 'بند';
+
+  @override
+  String nextReminderFooter(String title, String time) {
+    return '$title، $time';
+  }
+
+  @override
+  String get channelReminders => 'یاد دہانیاں';
 }

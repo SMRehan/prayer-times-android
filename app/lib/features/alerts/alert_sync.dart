@@ -15,6 +15,7 @@ import '../../data/marks_repository.dart';
 import '../../data/settings_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../platform/native_api.dart';
+import '../reminders/reminder_text.dart';
 import '../widgets/widget_feed.dart';
 import 'alert_texts.dart';
 
@@ -129,6 +130,23 @@ class AlertSync {
       now: now,
       texts: texts,
     ));
+    // The user's own reminders over the same days.
+    final jr = JamaatResolver(schedule, times);
+    for (final r in s.reminders.where((r) => r.on)) {
+      for (final d in days) {
+        final at = r.at(d, jr);
+        if (at == null || !at.isAfter(now)) continue;
+        plan.add(AlertEvent(
+          id: 'reminder/${r.id}/${d.date.iso}',
+          at: at,
+          kind: AlertKind.reminder,
+          title: r.title,
+          text: describeReminder(l, r, urduNames: s.urduInterface || s.names == PrayerNameScript.urdu),
+          data: {'alarm': r.alarm, 'type': 'beep', 'stream': 'alarm', 'fullScreen': false},
+        ));
+      }
+    }
+    plan.sort((a, b) => a.at.compareTo(b.at));
     await native.setPlan({
       'builtAt': now.millisecondsSinceEpoch,
       'events': [for (final e in plan) e.toJson()],
@@ -139,6 +157,7 @@ class AlertSync {
         'prompts': l.channelPrompts,
         'bar': l.channelBar,
         'silent': l.channelSilent,
+        'reminders': l.channelReminders,
       },
       'look': {'brand': s.theme.palette.brand.toARGB32()},
     });

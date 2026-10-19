@@ -3606,6 +3606,162 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Saved on the watch; goes to the phone when they connect'**
   String get watchSavedHere;
+
+  /// No description provided for @remindersIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own reminders, timed from a prayer or its jamaat.'**
+  String get remindersIntro;
+
+  /// No description provided for @newReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'New reminder'**
+  String get newReminder;
+
+  /// No description provided for @editReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get editReminder;
+
+  /// No description provided for @reminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get reminderTitle;
+
+  /// No description provided for @reminderTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave for the masjid'**
+  String get reminderTitleHint;
+
+  /// No description provided for @timedFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Timed from'**
+  String get timedFrom;
+
+  /// No description provided for @prayerStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer start'**
+  String get prayerStart;
+
+  /// No description provided for @minBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} min before'**
+  String minBefore(String n);
+
+  /// No description provided for @minAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} min after'**
+  String minAfter(String n);
+
+  /// No description provided for @atTheTime.
+  ///
+  /// In en, this message translates to:
+  /// **'At the time'**
+  String get atTheTime;
+
+  /// No description provided for @repeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat'**
+  String get repeat;
+
+  /// No description provided for @everyDay.
+  ///
+  /// In en, this message translates to:
+  /// **'every day'**
+  String get everyDay;
+
+  /// No description provided for @alertAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert as'**
+  String get alertAs;
+
+  /// No description provided for @asNotification.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification'**
+  String get asNotification;
+
+  /// No description provided for @asAlarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarm'**
+  String get asAlarm;
+
+  /// No description provided for @firesTodayAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Today this fires at {time}.'**
+  String firesTodayAt(String time);
+
+  /// No description provided for @firesNextAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {when}.'**
+  String firesNextAt(String when);
+
+  /// No description provided for @notToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Not today'**
+  String get notToday;
+
+  /// No description provided for @saveReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Save reminder'**
+  String get saveReminder;
+
+  /// No description provided for @deleteReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete reminder'**
+  String get deleteReminder;
+
+  /// No description provided for @reminderRule.
+  ///
+  /// In en, this message translates to:
+  /// **'{offset} {anchor} · {days}'**
+  String reminderRule(String offset, String anchor, String days);
+
+  /// No description provided for @anchorJamaat.
+  ///
+  /// In en, this message translates to:
+  /// **'{prayer} jamaat'**
+  String anchorJamaat(String prayer);
+
+  /// No description provided for @nextReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {when}'**
+  String nextReminder(String when);
+
+  /// No description provided for @reminderOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get reminderOff;
+
+  /// No description provided for @nextReminderFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}, {time}'**
+  String nextReminderFooter(String title, String time);
+
+  /// No description provided for @channelReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get channelReminders;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

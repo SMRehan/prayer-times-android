@@ -2121,4 +2121,99 @@ class LEn extends L {
   @override
   String get watchSavedHere =>
       'Saved on the watch; goes to the phone when they connect';
+
+  @override
+  String get remindersIntro =>
+      'Your own reminders, timed from a prayer or its jamaat.';
+
+  @override
+  String get newReminder => 'New reminder';
+
+  @override
+  String get editReminder => 'Reminder';
+
+  @override
+  String get reminderTitle => 'Title';
+
+  @override
+  String get reminderTitleHint => 'Leave for the masjid';
+
+  @override
+  String get timedFrom => 'Timed from';
+
+  @override
+  String get prayerStart => 'Prayer start';
+
+  @override
+  String minBefore(String n) {
+    return '$n min before';
+  }
+
+  @override
+  String minAfter(String n) {
+    return '$n min after';
+  }
+
+  @override
+  String get atTheTime => 'At the time';
+
+  @override
+  String get repeat => 'Repeat';
+
+  @override
+  String get everyDay => 'every day';
+
+  @override
+  String get alertAs => 'Alert as';
+
+  @override
+  String get asNotification => 'Notification';
+
+  @override
+  String get asAlarm => 'Alarm';
+
+  @override
+  String firesTodayAt(String time) {
+    return 'Today this fires at $time.';
+  }
+
+  @override
+  String firesNextAt(String when) {
+    return 'Next: $when.';
+  }
+
+  @override
+  String get notToday => 'Not today';
+
+  @override
+  String get saveReminder => 'Save reminder';
+
+  @override
+  String get deleteReminder => 'Delete reminder';
+
+  @override
+  String reminderRule(String offset, String anchor, String days) {
+    return '$offset $anchor · $days';
+  }
+
+  @override
+  String anchorJamaat(String prayer) {
+    return '$prayer jamaat';
+  }
+
+  @override
+  String nextReminder(String when) {
+    return 'Next: $when';
+  }
+
+  @override
+  String get reminderOff => 'Off';
+
+  @override
+  String nextReminderFooter(String title, String time) {
+    return '$title, $time';
+  }
+
+  @override
+  String get channelReminders => 'Reminders';
 }
