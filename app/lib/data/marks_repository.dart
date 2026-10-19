@@ -28,9 +28,12 @@ enum ApplyResult {
 /// through [apply], so every change lands in the marks table, the change
 /// table and the clock the same way.
 class MarksRepository {
-  MarksRepository(this._db, {int Function()? physicalClock, Random? random})
+  MarksRepository(this._db, {int Function()? physicalClock, Random? random, this.onLocal})
       : _physical = physicalClock ?? (() => DateTime.now().millisecondsSinceEpoch),
         _random = random ?? Random.secure();
+
+  /// Told about every mark made on this device, to announce it as `MARKED`.
+  void Function(MarkEvent event)? onLocal;
 
   final AppDatabase _db;
   final int Function() _physical;
@@ -120,6 +123,7 @@ class MarksRepository {
       hlc: c.tick(),
     );
     await _write(event);
+    onLocal?.call(event);
     return event;
   }
 
@@ -127,6 +131,23 @@ class MarksRepository {
       markHere(key, MarkStatus.tryParse(status)!, prayedAt: prayedAt);
 
   Future<MarkEvent> unmark(String key) => markHere(key, MarkStatus.none);
+
+  /// Merges a change row from another device's Drive file: last writer
+  /// wins by clock, with no event-id bookkeeping (a file is read whole on
+  /// every sync, so its rows come again and again).
+  Future<ApplyResult> applyChange(MarkEvent event) async {
+    final c = await clock;
+    if (event.device == c.device) return ApplyResult.own;
+    return _db.transaction(() async {
+      if (!c.receive(event.hlc)) return ApplyResult.future;
+      final current = await (_db.select(_db.changes)
+            ..where((ch) => ch.entity.equals('mark') & ch.id.equals(event.key)))
+          .getSingleOrNull();
+      if (current != null && !(event.hlc > Hlc.parse(current.hlc))) return ApplyResult.stale;
+      await _write(event);
+      return ApplyResult.applied;
+    });
+  }
 
   /// Applies an event from the watch, another device or automation.
   Future<ApplyResult> applyRemote(MarkEvent event) async {

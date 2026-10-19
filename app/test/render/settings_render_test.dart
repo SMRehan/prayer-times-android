@@ -37,6 +37,7 @@ void main() {
     'language': '/more/language',
     'jamaat_exception': '/more/jamaat/exception',
     'widgets': '/more/widgets',
+    'sync': '/more/sync',
   };
   for (final MapEntry(key: name, value: route) in screens.entries) {
     for (final theme in [AppThemeName.classic, AppThemeName.night]) {

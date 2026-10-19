@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 import '../core/alerts/alert_settings.dart';
 import '../features/alerts/alert_controller.dart';
 import '../features/alerts/alert_settings_screens.dart';
+import '../features/sync/sync_controller.dart';
+import '../features/sync/sync_screen.dart';
 import '../core/engine/prayer.dart';
 import '../features/onboarding/onboarding_screen.dart';
 import '../features/qibla/qibla_screen.dart';
@@ -18,6 +20,7 @@ import '../features/settings/rules_screens.dart';
 import '../features/shell/simple_screens.dart';
 import '../features/tracker/calendar_screen.dart';
 import '../features/tracker/make_up_screen.dart';
+import '../features/tracker/mark_link_screen.dart';
 import '../features/today/today_screen.dart';
 import '../features/widgets/widget_settings_screen.dart';
 import '../l10n/app_localizations.dart';
@@ -30,6 +33,13 @@ final _router = GoRouter(
   initialLocation: '/today',
   routes: [
     GoRoute(path: '/welcome', builder: (_, _) => const OnboardingScreen()),
+    GoRoute(
+      path: '/mark',
+      builder: (_, state) => MarkLinkScreen(
+        markKey: state.uri.queryParameters['key'] ?? '',
+        status: state.uri.queryParameters['status'] ?? '',
+      ),
+    ),
     StatefulShellRoute.indexedStack(
       builder: (context, state, shell) => _Shell(shell: shell),
       branches: [
@@ -88,6 +98,7 @@ final _router = GoRouter(
               GoRoute(path: 'sky', builder: (_, _) => const SkyScreen()),
               GoRoute(path: 'hijri', builder: (_, _) => const HijriSettingsScreen()),
               GoRoute(path: 'widgets', builder: (_, _) => const WidgetSettingsScreen()),
+              GoRoute(path: 'sync', builder: (_, _) => const SyncScreen()),
               GoRoute(path: 'times-shown', builder: (_, _) => const TimesShownScreen()),
               GoRoute(path: 'language', builder: (_, _) => const LanguageNumbersScreen()),
             ],
@@ -152,6 +163,7 @@ class PrayerApp extends ConsumerWidget {
     final settings = ref.watch(currentSettingsProvider);
     appTimeFormat = settings.timeFormat;
     ref.watch(alertControllerProvider);
+    ref.watch(syncControllerProvider);
     // A new install starts on Welcome once its settings have loaded.
     ref.listen(settingsProvider, (prev, next) {
       final s = next.value;

@@ -10,7 +10,7 @@ class MainActivity : FlutterActivity() {
     private var bridge: NativeBridge? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        NativeBridge.pendingRoute = intent?.getStringExtra("route")
+        NativeBridge.pendingRoute = routeOf(intent)
         super.onCreate(savedInstanceState)
         NativeBridge.activity = this
     }
@@ -31,7 +31,17 @@ class MainActivity : FlutterActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        intent.getStringExtra("route")?.let { route -> NativeBridge.main?.invokeMethod("openRoute", route) }
+        routeOf(intent)?.let { route -> NativeBridge.main?.invokeMethod("openRoute", route) }
+    }
+
+    /** A notification's route, or the mark link `prayertimes://mark?key=…&status=…`. */
+    private fun routeOf(i: Intent?): String? {
+        i?.getStringExtra("route")?.let { return it }
+        val uri = i?.data ?: return null
+        if (uri.scheme != "prayertimes" || uri.host != "mark") return null
+        val key = uri.getQueryParameter("key") ?: return null
+        val status = uri.getQueryParameter("status") ?: ""
+        return "/mark?key=${android.net.Uri.encode(key)}&status=${android.net.Uri.encode(status)}"
     }
 
     override fun onResume() {

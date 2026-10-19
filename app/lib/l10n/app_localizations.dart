@@ -3252,6 +3252,228 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Widgets and watch'**
   String get groupWidgets;
+
+  /// No description provided for @markLinkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark from a link'**
+  String get markLinkTitle;
+
+  /// No description provided for @markLinkAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Another app asked to mark {prayer}, {day} as {status}.'**
+  String markLinkAsk(String prayer, String day, String status);
+
+  /// No description provided for @markLinkBad.
+  ///
+  /// In en, this message translates to:
+  /// **'This link isn’t a prayer this app knows.'**
+  String get markLinkBad;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @backupSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup and sync'**
+  String get backupSync;
+
+  /// No description provided for @keepInDrive.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep my record in Google Drive'**
+  String get keepInDrive;
+
+  /// No description provided for @keepInDriveOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off: your record is only on this phone, plus Android’s own backup. Turn on to restore it on a new phone and share it with your tablet.'**
+  String get keepInDriveOff;
+
+  /// No description provided for @syncedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced {when}. Your record stays in your own Drive; we never see it.'**
+  String syncedAt(String when);
+
+  /// No description provided for @notSyncedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not synced yet. Your record stays in your own Drive; we never see it.'**
+  String get notSyncedYet;
+
+  /// No description provided for @syncNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get syncNow;
+
+  /// No description provided for @syncing.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing…'**
+  String get syncing;
+
+  /// No description provided for @syncSignedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Google asks you to sign in again.'**
+  String get syncSignedOut;
+
+  /// No description provided for @syncFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The last sync didn’t finish. It tries again on its own.'**
+  String get syncFailed;
+
+  /// No description provided for @signInAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again'**
+  String get signInAgain;
+
+  /// No description provided for @syncNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Drive sync isn’t set up in this build yet: the app needs its Google sign-in client. Export and automation work.'**
+  String get syncNotConfigured;
+
+  /// No description provided for @sharingRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing this record'**
+  String get sharingRecord;
+
+  /// No description provided for @thisPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone'**
+  String get thisPhone;
+
+  /// No description provided for @deviceSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced {when}'**
+  String deviceSynced(String when);
+
+  /// No description provided for @restoreDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore a day'**
+  String get restoreDay;
+
+  /// No description provided for @restoreDayNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A copy of each of the last 30 days'**
+  String get restoreDayNote;
+
+  /// No description provided for @restoreConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Put every mark back as it was on {day}? Marks changed since then go back too.'**
+  String restoreConfirm(String day);
+
+  /// No description provided for @restore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get restore;
+
+  /// No description provided for @restoredN.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} marks put back'**
+  String restoredN(String n);
+
+  /// No description provided for @noCopies.
+  ///
+  /// In en, this message translates to:
+  /// **'No daily copies yet. The first is made at the next sync.'**
+  String get noCopies;
+
+  /// No description provided for @exportCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Export as a spreadsheet'**
+  String get exportCsv;
+
+  /// No description provided for @exportCsvNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Every prayer and how you prayed it, as CSV'**
+  String get exportCsvNote;
+
+  /// No description provided for @advanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get advanced;
+
+  /// No description provided for @automationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect another app'**
+  String get automationTitle;
+
+  /// No description provided for @automationNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Lets apps you trust on this phone, like Tasker or Automate, add marks and hear about yours.'**
+  String get automationNote;
+
+  /// No description provided for @automationHooks.
+  ///
+  /// In en, this message translates to:
+  /// **'Automation'**
+  String get automationHooks;
+
+  /// No description provided for @hookMark.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark a prayer: broadcast app.prayertimes.MARK with key and status'**
+  String get hookMark;
+
+  /// No description provided for @hookMarked.
+  ///
+  /// In en, this message translates to:
+  /// **'A prayer was marked here: app.prayertimes.MARKED'**
+  String get hookMarked;
+
+  /// No description provided for @hookTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Today’s times: send app.prayertimes.TIMES, get app.prayertimes.TIMES_RESULT'**
+  String get hookTimes;
+
+  /// No description provided for @hookLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a prayer to mark: prayertimes://mark?key=2026-10-09/asr&status=jamaat'**
+  String get hookLink;
+
+  /// No description provided for @copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get copy;
+
+  /// No description provided for @copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get copied;
+
+  /// No description provided for @yourRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Your record'**
+  String get yourRecord;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

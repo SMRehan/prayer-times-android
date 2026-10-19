@@ -11,7 +11,12 @@ final nativeApiProvider = Provider<NativeApi>((ref) => NativeApi());
 
 final alertSyncProvider = Provider<AlertSync>((ref) {
   final clock = ref.watch(clockProvider);
-  return AlertSync(ref.watch(databaseProvider), ref.watch(nativeApiProvider), clock: clock.now);
+  return AlertSync(
+    ref.watch(databaseProvider),
+    ref.watch(nativeApiProvider),
+    clock: clock.now,
+    marks: ref.watch(marksRepositoryProvider),
+  );
 });
 
 /// Where a notification asked to go (`/qibla`, `/today`), for the router.

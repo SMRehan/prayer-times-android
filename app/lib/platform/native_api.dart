@@ -113,6 +113,19 @@ class NativeApi {
   /// Hands the home-screen widgets their data and redraws them.
   Future<void> setWidgetFeed(Map<String, Object?> feed) => _call('setWidgetFeed', jsonEncode(feed));
 
+  /// Sends `app.prayertimes.MARKED` if automation is on (native checks).
+  Future<void> broadcastMarked(Map<String, String> extras) => _call('broadcastMarked', extras);
+
+  /// The phone's name ("Pixel 9"), for the list of synced devices.
+  Future<String?> deviceName() => _call<String>('deviceName');
+
+  /// Opens the share sheet with a text file (CSV export).
+  Future<void> shareFile(String name, String text, String mime) =>
+      _call('shareFile', {'name': name, 'text': text, 'mime': mime});
+
+  /// Turns the automation hooks on or off.
+  Future<void> setAutomation(bool on) => _call('setAutomation', on);
+
   /// Asks the launcher to add a widget: `next`, `today`, `countdown` or
   /// `tracker`. False when the launcher can't.
   Future<bool> pinWidget(String kind) async => await _call<bool>('pinWidget', kind) ?? false;

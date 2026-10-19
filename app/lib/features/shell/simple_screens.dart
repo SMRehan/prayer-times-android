@@ -294,6 +294,13 @@ class MoreScreen extends ConsumerWidget {
         LinkRow(label: l.hijriDate, value: h, onTap: () => context.push('/more/hijri')),
         LinkRow(label: l.sunAndMoonRow, onTap: () => context.push('/more/sky')),
       ]),
+      SettingsGroup(title: l.backupSync, children: [
+        LinkRow(
+          label: l.backupSync,
+          value: s.syncOn ? (s.syncEmail ?? l.adhanOnShort) : l.adhanOffShort,
+          onTap: () => context.push('/more/sync'),
+        ),
+      ]),
       SettingsGroup(title: l.groupWidgets, children: [
         LinkRow(label: l.widgetsTitle, onTap: () => context.push('/more/widgets')),
       ]),

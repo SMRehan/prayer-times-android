@@ -1886,4 +1886,133 @@ class LUr extends L {
 
   @override
   String get groupWidgets => 'وجٹس اور گھڑی';
+
+  @override
+  String get markLinkTitle => 'لنک سے نشان';
+
+  @override
+  String markLinkAsk(String prayer, String day, String status) {
+    return 'ایک اور ایپ نے $prayer، $day کو $status نشان کرنے کو کہا۔';
+  }
+
+  @override
+  String get markLinkBad => 'یہ لنک کسی معلوم نماز کا نہیں۔';
+
+  @override
+  String get save => 'محفوظ کریں';
+
+  @override
+  String get backupSync => 'بیک اپ اور ہم آہنگی';
+
+  @override
+  String get keepInDrive => 'میرا ریکارڈ گوگل ڈرائیو میں رکھیں';
+
+  @override
+  String get keepInDriveOff =>
+      'بند: آپ کا ریکارڈ صرف اسی فون پر ہے، اور اینڈرائیڈ کے اپنے بیک اپ میں۔ نئے فون پر واپس لانے اور ٹیبلٹ سے بانٹنے کے لیے آن کریں۔';
+
+  @override
+  String syncedAt(String when) {
+    return '$when ہم آہنگ ہوا۔ آپ کا ریکارڈ آپ کی اپنی ڈرائیو میں رہتا ہے؛ ہم اسے کبھی نہیں دیکھتے۔';
+  }
+
+  @override
+  String get notSyncedYet =>
+      'ابھی ہم آہنگ نہیں ہوا۔ آپ کا ریکارڈ آپ کی اپنی ڈرائیو میں رہتا ہے؛ ہم اسے کبھی نہیں دیکھتے۔';
+
+  @override
+  String get syncNow => 'ابھی ہم آہنگ کریں';
+
+  @override
+  String get syncing => 'ہم آہنگ ہو رہا ہے…';
+
+  @override
+  String get syncSignedOut => 'گوگل دوبارہ سائن اِن مانگ رہا ہے۔';
+
+  @override
+  String get syncFailed =>
+      'پچھلی ہم آہنگی مکمل نہیں ہوئی۔ یہ خود دوبارہ کوشش کرے گا۔';
+
+  @override
+  String get signInAgain => 'دوبارہ سائن اِن';
+
+  @override
+  String get syncNotConfigured =>
+      'اس بلڈ میں ڈرائیو ہم آہنگی ابھی ترتیب نہیں: ایپ کو گوگل سائن اِن کلائنٹ چاہیے۔ ایکسپورٹ اور خودکاری کام کرتے ہیں۔';
+
+  @override
+  String get sharingRecord => 'یہ ریکارڈ بانٹنے والے';
+
+  @override
+  String get thisPhone => 'یہ فون';
+
+  @override
+  String deviceSynced(String when) {
+    return '$when ہم آہنگ';
+  }
+
+  @override
+  String get restoreDay => 'کوئی دن بحال کریں';
+
+  @override
+  String get restoreDayNote => 'پچھلے 30 دنوں کی ہر دن کی نقل';
+
+  @override
+  String restoreConfirm(String day) {
+    return 'ہر نشان $day جیسا کر دیں؟ اس کے بعد بدلے گئے نشان بھی واپس ہوں گے۔';
+  }
+
+  @override
+  String get restore => 'بحال کریں';
+
+  @override
+  String restoredN(String n) {
+    return '$n نشان بحال';
+  }
+
+  @override
+  String get noCopies => 'ابھی کوئی نقل نہیں۔ پہلی اگلی ہم آہنگی پر بنے گی۔';
+
+  @override
+  String get exportCsv => 'اسپریڈشیٹ میں ایکسپورٹ';
+
+  @override
+  String get exportCsvNote => 'ہر نماز اور کیسے پڑھی، CSV میں';
+
+  @override
+  String get advanced => 'مزید';
+
+  @override
+  String get automationTitle => 'کسی اور ایپ سے جوڑیں';
+
+  @override
+  String get automationNote =>
+      'اس فون پر بھروسے کی ایپس، جیسے Tasker یا Automate، کو نشان لگانے اور آپ کے نشانوں کی خبر دینے دیں۔';
+
+  @override
+  String get automationHooks => 'خودکاری';
+
+  @override
+  String get hookMark =>
+      'نماز پر نشان: app.prayertimes.MARK بمع key اور status';
+
+  @override
+  String get hookMarked => 'یہاں نشان لگا: app.prayertimes.MARKED';
+
+  @override
+  String get hookTimes =>
+      'آج کے اوقات: app.prayertimes.TIMES بھیجیں، app.prayertimes.TIMES_RESULT ملے گا';
+
+  @override
+  String get hookLink =>
+      'نشان کے لیے کھولیں: prayertimes://mark?key=2026-10-09/asr&status=jamaat';
+
+  @override
+  String get copy => 'کاپی';
+
+  @override
+  String get copied => 'کاپی ہو گیا';
+
+  @override
+  String get yourRecord => 'آپ کا ریکارڈ';
 }

@@ -32,6 +32,12 @@ class Hlc implements Comparable<Hlc> {
     return Hlc(wall, int.parse(m[2]!), device);
   }
 
+  /// [parse], or null for a malformed stamp (rows from other devices' files).
+  static Hlc? tryParse(String encoded) {
+    final i = encoded.indexOf('|');
+    return i < 0 ? null : tryParseAt(encoded.substring(0, i), encoded.substring(i + 1));
+  }
+
   static Hlc parse(String encoded) {
     final i = encoded.indexOf('|');
     final hlc = i < 0 ? null : tryParseAt(encoded.substring(0, i), encoded.substring(i + 1));

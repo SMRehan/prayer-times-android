@@ -35,7 +35,7 @@ flutter build apk --debug --dart-define=DEMO_NOW=2026-10-09T15:48:00+05:00
 | 4 | Tracker (how did you pray sheet), Calendar week/month/year, make-up list. Offer "with jamaat" on a started prayer with no jamaat time, or once a set jamaat has passed and "made up" only after the prayer's time ends; on time and late always (same rules as Raycast, 18 Oct). Labels everywhere, agreed 18 Oct: With jamaat, On time, Late, Made up (qaza), Missed; toast "{prayer} marked made up (qaza)". Clock rule for a mark without a choice: before the late boundary ontime, late boundary to end late, at or after the end madeup | Done 19 Oct: How did you pray sheet (Today button and rows, Month day panel), Week, Hijri Month with day panel, Year heatmap, To make up, Calendar badge. Red days start from the first marked day | |
 | 5 | Settings, Locations, Calculation and per-prayer rules, Jamaat editor, Hijri settings, onboarding | Done 19 Oct in renders: More, Prayer time rules, Rules for each prayer, Jamaat times with rule, Jumu'ah and exception editors, Locations with offline city search and current location, Times shown, Language and numbers (Urdu digits, 24-hour, Urdu day parts), Hijri date, Qibla compass, Sun and moon, onboarding, launcher icon and splash (a stand-in from the masjid mark until an icon is designed). Not yet run on a device: location, compass, onboarding permissions. Timetable import left for later | |
 | 6 | Widgets: Android AppWidgetProviders via home_widget; iOS WidgetKit later | Done 19 Oct: native AppWidgetProviders (no home_widget): Next jamaat 4×1, Today 4×2, Countdown 2×2, Tracker 2×2 with Mark prayed (clock rule, last night's Isha until Fajr). Dart writes a 15-day feed with the alert plan; native code picks now and the countdown, redraws each minute while a countdown shows (non-waking) and at each boundary. Widgets screen: look, Hijri, Add to home screen. Checked on `Pixel_Dev`. Widgets use system fonts: launchers can't load app fonts | |
-| 7 | Drive sync (drive.appdata, one file per device) and automation hooks (MARK / MARKED / TIMES, app links) | Data model done | 6-8 h |
+| 7 | Drive sync (drive.appdata, one file per device) and automation hooks (MARK / MARKED / TIMES, app links) | Done 19 Oct, Drive untested (needs the Google client below): automation hooks checked on `Pixel_Dev` (MARK short and full form, MARKED, TIMES, mark link); sync engine with per-device SQLite files, last-writer-wins on the clock, shared settings, 30 daily copies, Restore a day and CSV export, tested with two simulated devices | |
 | 8a | Wear OS: Kotlin module, Wear Compose app, Tile, complications (DESIGN.md §12, `Watch*.dc.html`), marks to and from the phone over the Data Layer | | 10-14 h |
 | 8b | iOS extras: Live Activity, AlarmKit adhan, App Intents | Needs full Xcode | 8-10 h |
 
@@ -65,6 +65,34 @@ Wire format of an event (all strings, for Automate):
 
 `defaultPrayedAt` gives the time when the user names none: jamaat (or start) for `jamaat` and
 `ontime`, the end for `late` and `madeup`.
+
+## Drive sign-in setup
+
+Drive sync stays off until the app has a Google sign-in client. In the Google Cloud console, in a
+project of your choice:
+
+1. APIs and services › Enable the **Google Drive API**.
+2. OAuth consent screen: External, app name "Prayer times", scope `.../auth/drive.appdata` only
+   (non-sensitive, so basic verification). Add yourself as a test user while it is in testing.
+3. Credentials › Create an **Android** OAuth client: package `app.prayertimes`, SHA-1 of the signing
+   key (debug for now: `cd app/android && ./gradlew signingReport`, Variant debug).
+4. Credentials › Create a **Web application** OAuth client; copy its client id.
+5. Build with `--dart-define=GOOGLE_SERVER_CLIENT_ID=<web client id>`.
+
+## Automation hooks
+
+Turn on in More › Backup and sync › Advanced › Connect another app. Android 8+ does not deliver
+implicit broadcasts to the app, so Tasker or Automate must set the **package** to `app.prayertimes`:
+
+```bash
+adb shell am broadcast -a app.prayertimes.MARK -p app.prayertimes --es key 2026-10-19/asr --es status jamaat
+adb shell am broadcast -a app.prayertimes.TIMES -p app.prayertimes   # reply: app.prayertimes.TIMES_RESULT
+adb shell am start -a android.intent.action.VIEW -d 'prayertimes://mark?key=2026-10-19/asr&status=jamaat'
+```
+
+MARK with only `key` and `status` is a mark made on the phone (announced as MARKED); with `id`, `at`
+and `device` it merges by clock like another device (the full form). The design's https app link waits
+for a domain; `prayertimes://mark` works now.
 
 ## Blocked or open
 

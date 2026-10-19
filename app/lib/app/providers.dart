@@ -11,6 +11,7 @@ import '../core/engine/prayer.dart';
 import '../core/engine/rules.dart';
 import '../data/db/app_db.dart';
 import '../data/marks_repository.dart';
+import '../platform/native_api.dart';
 import '../data/settings_repository.dart';
 import '../features/today/today_model.dart';
 
@@ -20,9 +21,16 @@ final databaseProvider = Provider<AppDatabase>((ref) {
   return db;
 });
 
-final settingsRepositoryProvider = Provider((ref) => SettingsRepository(ref.watch(databaseProvider)));
+final settingsRepositoryProvider = Provider(
+  (ref) => SettingsRepository(ref.watch(databaseProvider), clock: () => ref.read(marksRepositoryProvider).clock),
+);
 
-final marksRepositoryProvider = Provider((ref) => MarksRepository(ref.watch(databaseProvider)));
+/// One repository (one clock) for the whole app. Local marks are
+/// announced as `MARKED` for automation.
+final marksRepositoryProvider = Provider((ref) {
+  final native = NativeApi();
+  return MarksRepository(ref.watch(databaseProvider), onLocal: (e) => native.broadcastMarked(e.toExtras()));
+});
 
 final settingsProvider = StreamProvider<AppSettings>((ref) => ref.watch(settingsRepositoryProvider).watch());
 

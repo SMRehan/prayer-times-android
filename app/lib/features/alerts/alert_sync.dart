@@ -1,5 +1,7 @@
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart';
+
 import 'package:timezone/timezone.dart' as tz;
 
 import '../../core/alerts/alert_plan.dart';
@@ -28,14 +30,18 @@ PrayerRules rulesFor(AppSettings s) => s.rules;
 
 /// Keeps the native alert plan in step with settings and marks.
 class AlertSync {
-  AlertSync(this.db, this.native, {this.clock});
+  AlertSync(this.db, this.native, {this.clock, MarksRepository? marks}) : marks = marks ?? announcing(db, native);
+
+  /// A repository that announces local marks as `MARKED` (when automation is on).
+  static MarksRepository announcing(AppDatabase db, NativeApi native) =>
+      MarksRepository(db, onLocal: (e) => native.broadcastMarked(e.toExtras()));
 
   final AppDatabase db;
   final NativeApi native;
   final DateTime Function()? clock;
 
   late final settings = SettingsRepository(db);
-  late final marks = MarksRepository(db);
+  final MarksRepository marks;
 
   /// Applies marks queued by notifications and automation.
   Future<int> processQueue() async {
@@ -44,6 +50,10 @@ class AlertSync {
     final s = await settings.read();
     var applied = 0;
     for (final item in queue) {
+      if (item['type'] == 'remote') {
+        if (await applyAutomation(s, (item['extras'] as Map?)?.cast<String, Object?>() ?? const {})) applied++;
+        continue;
+      }
       if (item['type'] != 'mark') continue;
       final key = item['key'] as String?;
       final status = MarkStatus.tryParse(item['status'] as String?);
@@ -52,6 +62,30 @@ class AlertSync {
       applied++;
     }
     return applied;
+  }
+
+  /// A `MARK` broadcast. The full form (id, at, device) merges by clock like
+  /// another device; the short form (key and status, for a quick Tasker
+  /// task) is a mark made here and is announced back as `MARKED`.
+  Future<bool> applyAutomation(AppSettings s, Map<String, Object?> extras) async {
+    final full = extras['at'] != null && extras['device'] != null;
+    if (full) {
+      final (event, error) = MarkEvent.fromExtras(extras);
+      if (event == null) {
+        debugPrint('MARK ignored: $error');
+        return false;
+      }
+      return await marks.applyRemote(event) == ApplyResult.applied;
+    }
+    final key = extras['key'] as String?;
+    final status = MarkStatus.tryParse(extras['status'] as String?);
+    if (key == null || status == null || !MarkEvent.isValidKey(key)) {
+      debugPrint('MARK ignored: bad key or status');
+      return false;
+    }
+    final given = DateTime.tryParse(extras['prayed_at'] as String? ?? '');
+    await marks.markHere(key, status, prayedAt: given ?? prayedAtFor(s, key, status));
+    return true;
   }
 
   /// When a prayer marked without a time counts as prayed (data-and-backup.md).
@@ -108,6 +142,7 @@ class AlertSync {
       },
       'look': {'brand': s.theme.palette.brand.toARGB32()},
     });
+    await native.setAutomation(s.automation);
     await native.setWidgetFeed(buildWidgetFeed(
       // From yesterday, so last night's Isha is there until Fajr.
       days: days.take(widgetDays + 1).toList(),

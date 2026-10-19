@@ -1,0 +1,71 @@
+import 'package:drift/drift.dart' show DatabaseConnection;
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:prayertimes/core/sync/mark_event.dart';
+import 'package:prayertimes/data/db/app_db.dart';
+import 'package:prayertimes/data/marks_repository.dart';
+import 'package:prayertimes/data/settings_repository.dart';
+import 'package:prayertimes/features/alerts/alert_sync.dart';
+import 'package:prayertimes/platform/native_api.dart';
+import 'package:timezone/data/latest_all.dart' as tzdata;
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  tzdata.initializeTimeZones();
+  late AppDatabase db;
+  late AlertSync sync;
+  late List<MarkEvent> announced;
+
+  setUp(() {
+    db = AppDatabase(DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true));
+    announced = [];
+    sync = AlertSync(db, NativeApi(), marks: MarksRepository(db, onLocal: announced.add));
+  });
+  tearDown(() => db.close());
+
+  const s = AppSettings();
+  Future<String?> statusOf(String key) async => (await sync.marks.between(key.split('/')[0], key.split('/')[0]))[key];
+
+  test('full form from another app merges by clock and is not announced back', () async {
+    final extras = {
+      'id': '0b5c1f2e-0000-4000-8000-000000000001',
+      'key': '2026-10-09/asr',
+      'status': 'jamaat',
+      'prayed_at': '2026-10-09T10:55:00.000Z',
+      'at': '2026-10-09T11:00:00.000Z-0000',
+      'device': 'mac',
+    };
+    expect(await sync.applyAutomation(s, extras), isTrue);
+    expect(await statusOf('2026-10-09/asr'), 'jamaat');
+    expect(announced, isEmpty);
+    // A retry with the same id applies once.
+    expect(await sync.applyAutomation(s, extras), isFalse);
+  });
+
+  test('an older event loses to a newer local mark', () async {
+    await sync.marks.markHere('2026-10-09/asr', MarkStatus.ontime);
+    final ok = await sync.applyAutomation(s, {
+      'id': '0b5c1f2e-0000-4000-8000-000000000002',
+      'key': '2026-10-09/asr',
+      'status': 'late',
+      'at': '2020-01-01T00:00:00.000Z-0000',
+      'device': 'google',
+    });
+    expect(ok, isFalse);
+    expect(await statusOf('2026-10-09/asr'), 'ontime');
+  });
+
+  test('short form (key and status) marks here, with a default time, and is announced', () async {
+    expect(await sync.applyAutomation(s, {'key': '2026-10-09/fajr', 'status': 'ontime'}), isTrue);
+    expect(await statusOf('2026-10-09/fajr'), 'ontime');
+    expect(announced.single.key, '2026-10-09/fajr');
+    expect(announced.single.prayedAt, isNotNull);
+    expect(announced.single.toExtras()['device'], startsWith('phone-'));
+  });
+
+  test('bad input is ignored', () async {
+    expect(await sync.applyAutomation(s, {'key': '2026-13-40/asr', 'status': 'ontime'}), isFalse);
+    expect(await sync.applyAutomation(s, {'key': '2026-10-09/asr', 'status': 'prayed'}), isFalse);
+    expect(await sync.applyAutomation(s, {'key': '2026-10-09/asr', 'status': 'ontime', 'at': 'nonsense', 'device': 'mac', 'id': 'x'}), isFalse);
+  });
+}

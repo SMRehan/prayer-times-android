@@ -36,6 +36,13 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- Mark link for automation: opens the app and asks before saving. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="prayertimes" android:host="mark"/>
+            </intent-filter>
         </activity>
         <activity
             android:name=".AdhanActivity"
@@ -61,6 +68,21 @@
         </receiver>
         <receiver android:name=".ActionReceiver" android:exported="false"/>
         <receiver android:name=".WidgetTickReceiver" android:exported="false"/>
+        <!-- CSV export: shared from the cache through a content URI. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths"/>
+        </provider>
+        <!-- Automation hooks: exported so Tasker and Automate can reach them; they do nothing until the user turns automation on. -->
+        <receiver android:name=".AutomationReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="app.prayertimes.MARK"/>
+                <action android:name="app.prayertimes.TIMES"/>
+            </intent-filter>
+        </receiver>
         <receiver android:name=".NextWidget" android:exported="false" android:label="Next jamaat">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>

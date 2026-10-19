@@ -1909,4 +1909,134 @@ class LEn extends L {
 
   @override
   String get groupWidgets => 'Widgets and watch';
+
+  @override
+  String get markLinkTitle => 'Mark from a link';
+
+  @override
+  String markLinkAsk(String prayer, String day, String status) {
+    return 'Another app asked to mark $prayer, $day as $status.';
+  }
+
+  @override
+  String get markLinkBad => 'This link isn’t a prayer this app knows.';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get backupSync => 'Backup and sync';
+
+  @override
+  String get keepInDrive => 'Keep my record in Google Drive';
+
+  @override
+  String get keepInDriveOff =>
+      'Off: your record is only on this phone, plus Android’s own backup. Turn on to restore it on a new phone and share it with your tablet.';
+
+  @override
+  String syncedAt(String when) {
+    return 'Synced $when. Your record stays in your own Drive; we never see it.';
+  }
+
+  @override
+  String get notSyncedYet =>
+      'Not synced yet. Your record stays in your own Drive; we never see it.';
+
+  @override
+  String get syncNow => 'Sync now';
+
+  @override
+  String get syncing => 'Syncing…';
+
+  @override
+  String get syncSignedOut => 'Google asks you to sign in again.';
+
+  @override
+  String get syncFailed =>
+      'The last sync didn’t finish. It tries again on its own.';
+
+  @override
+  String get signInAgain => 'Sign in again';
+
+  @override
+  String get syncNotConfigured =>
+      'Drive sync isn’t set up in this build yet: the app needs its Google sign-in client. Export and automation work.';
+
+  @override
+  String get sharingRecord => 'Sharing this record';
+
+  @override
+  String get thisPhone => 'This phone';
+
+  @override
+  String deviceSynced(String when) {
+    return 'Synced $when';
+  }
+
+  @override
+  String get restoreDay => 'Restore a day';
+
+  @override
+  String get restoreDayNote => 'A copy of each of the last 30 days';
+
+  @override
+  String restoreConfirm(String day) {
+    return 'Put every mark back as it was on $day? Marks changed since then go back too.';
+  }
+
+  @override
+  String get restore => 'Restore';
+
+  @override
+  String restoredN(String n) {
+    return '$n marks put back';
+  }
+
+  @override
+  String get noCopies =>
+      'No daily copies yet. The first is made at the next sync.';
+
+  @override
+  String get exportCsv => 'Export as a spreadsheet';
+
+  @override
+  String get exportCsvNote => 'Every prayer and how you prayed it, as CSV';
+
+  @override
+  String get advanced => 'Advanced';
+
+  @override
+  String get automationTitle => 'Connect another app';
+
+  @override
+  String get automationNote =>
+      'Lets apps you trust on this phone, like Tasker or Automate, add marks and hear about yours.';
+
+  @override
+  String get automationHooks => 'Automation';
+
+  @override
+  String get hookMark =>
+      'Mark a prayer: broadcast app.prayertimes.MARK with key and status';
+
+  @override
+  String get hookMarked => 'A prayer was marked here: app.prayertimes.MARKED';
+
+  @override
+  String get hookTimes =>
+      'Today’s times: send app.prayertimes.TIMES, get app.prayertimes.TIMES_RESULT';
+
+  @override
+  String get hookLink =>
+      'Open a prayer to mark: prayertimes://mark?key=2026-10-09/asr&status=jamaat';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String get copied => 'Copied';
+
+  @override
+  String get yourRecord => 'Your record';
 }

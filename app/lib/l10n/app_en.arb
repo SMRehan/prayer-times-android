@@ -1383,5 +1383,83 @@
   "widgetCountdownNote": "2 by 2: minutes to the next jamaat",
   "widgetTrackerNote": "2 by 2: today’s marks and a Mark prayed button",
   "pinNotSupported": "This launcher can’t add widgets from the app. Long-press the home screen, then Widgets, then Prayer times.",
-  "groupWidgets": "Widgets and watch"
+  "groupWidgets": "Widgets and watch",
+  "markLinkTitle": "Mark from a link",
+  "markLinkAsk": "Another app asked to mark {prayer}, {day} as {status}.",
+  "@markLinkAsk": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "markLinkBad": "This link isn’t a prayer this app knows.",
+  "save": "Save",
+  "backupSync": "Backup and sync",
+  "keepInDrive": "Keep my record in Google Drive",
+  "keepInDriveOff": "Off: your record is only on this phone, plus Android’s own backup. Turn on to restore it on a new phone and share it with your tablet.",
+  "syncedAt": "Synced {when}. Your record stays in your own Drive; we never see it.",
+  "@syncedAt": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "notSyncedYet": "Not synced yet. Your record stays in your own Drive; we never see it.",
+  "syncNow": "Sync now",
+  "syncing": "Syncing…",
+  "syncSignedOut": "Google asks you to sign in again.",
+  "syncFailed": "The last sync didn’t finish. It tries again on its own.",
+  "signInAgain": "Sign in again",
+  "syncNotConfigured": "Drive sync isn’t set up in this build yet: the app needs its Google sign-in client. Export and automation work.",
+  "sharingRecord": "Sharing this record",
+  "thisPhone": "This phone",
+  "deviceSynced": "Synced {when}",
+  "@deviceSynced": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreDay": "Restore a day",
+  "restoreDayNote": "A copy of each of the last 30 days",
+  "restoreConfirm": "Put every mark back as it was on {day}? Marks changed since then go back too.",
+  "@restoreConfirm": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "restore": "Restore",
+  "restoredN": "{n} marks put back",
+  "@restoredN": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "noCopies": "No daily copies yet. The first is made at the next sync.",
+  "exportCsv": "Export as a spreadsheet",
+  "exportCsvNote": "Every prayer and how you prayed it, as CSV",
+  "advanced": "Advanced",
+  "automationTitle": "Connect another app",
+  "automationNote": "Lets apps you trust on this phone, like Tasker or Automate, add marks and hear about yours.",
+  "automationHooks": "Automation",
+  "hookMark": "Mark a prayer: broadcast app.prayertimes.MARK with key and status",
+  "hookMarked": "A prayer was marked here: app.prayertimes.MARKED",
+  "hookTimes": "Today’s times: send app.prayertimes.TIMES, get app.prayertimes.TIMES_RESULT",
+  "hookLink": "Open a prayer to mark: prayertimes://mark?key=2026-10-09/asr&status=jamaat",
+  "copy": "Copy",
+  "copied": "Copied",
+  "yourRecord": "Your record"
 }

@@ -1,10 +1,13 @@
 import 'dart:convert';
 
+import 'package:drift/drift.dart' show BooleanExpressionOperators;
+
 import '../core/alerts/alert_settings.dart';
 import '../core/engine/day_times.dart';
 import '../core/engine/hijri.dart';
 import '../core/engine/jamaat.dart';
 import '../core/engine/rules.dart';
+import '../core/sync/hlc.dart';
 import '../ui/format.dart';
 import '../ui/theme/app_theme.dart';
 import 'db/app_db.dart';
@@ -47,6 +50,12 @@ class AppSettings {
     this.clock24 = false,
     this.widgetLook = WidgetLook.app,
     this.widgetHijri = true,
+    this.automation = false,
+    this.syncOn = false,
+    this.syncEmail,
+    this.syncLast,
+    this.syncDevices = const [],
+    this.syncError,
   });
 
   /// Times that are not prayers, shown on Today by default (TimesShown board).
@@ -101,6 +110,18 @@ class AppSettings {
   final WidgetLook widgetLook;
   final bool widgetHijri;
 
+  /// Automation hooks (MARK, MARKED, TIMES). Off by default, so no other
+  /// app can mark prayers until the user turns it on.
+  final bool automation;
+
+  /// Backup and sync: on, the Google account, the last good sync, the
+  /// other devices seen then (`name|ISO date`), and the last error.
+  final bool syncOn;
+  final String? syncEmail;
+  final DateTime? syncLast;
+  final List<String> syncDevices;
+  final String? syncError;
+
   TimeFormat get timeFormat => TimeFormat(h24: clock24, urduDigits: urduDigits, urduDayParts: urduInterface && !clock24);
 
   HijriCalendar get hijri => switch (hijriSource) {
@@ -143,14 +164,31 @@ class AppSettings {
       clock24: m['clock24'] as bool? ?? d.clock24,
       widgetLook: _enum(WidgetLook.values, m['widgetLook'], d.widgetLook),
       widgetHijri: m['widgetHijri'] as bool? ?? d.widgetHijri,
+      automation: m['automation'] as bool? ?? d.automation,
+      syncOn: m['syncOn'] as bool? ?? d.syncOn,
+      syncEmail: m['syncEmail'] as String?,
+      syncLast: m['syncLast'] is num ? DateTime.fromMillisecondsSinceEpoch((m['syncLast'] as num).toInt()) : null,
+      syncDevices: (m['syncDevices'] as List?)?.whereType<String>().toList() ?? const [],
+      syncError: m['syncError'] as String?,
     );
   }
 }
 
 class SettingsRepository {
-  SettingsRepository(this._db);
+  SettingsRepository(this._db, {this.clock});
 
   final AppDatabase _db;
+
+  /// The device's clock (shared with marks). Without one, changes are not
+  /// recorded for sync (tests, the background isolate before it opens).
+  final Future<HlcClock> Function()? clock;
+
+  /// Settings that follow the user to their other devices. Alerts, widgets,
+  /// automation and the device's own place-following stay on each device.
+  static const synced = {
+    'school', 'rules', 'jamaat', 'place', 'places', 'names', 'hijriSource', 'hijriAdjust', 'hijriAtMaghrib',
+    'extras', 'jamaatColumn', 'endingTimes', 'tomorrowFajr', 'urduDigits', 'clock24',
+  };
 
   Future<AppSettings> read() async {
     final rows = await _db.select(_db.settings).get();
@@ -164,7 +202,7 @@ class SettingsRepository {
     });
   }
 
-  Future<void> set(String key, Object value) {
+  Future<void> set(String key, Object value) async {
     final stored = switch (value) {
       Enum() => value.name,
       AlertSettings() => value.toJson(),
@@ -174,12 +212,35 @@ class SettingsRepository {
       JamaatSchedule() => value.toJson(),
       _ => value,
     };
-    return _db.into(_db.settings).insertOnConflictUpdate(
-          SettingsCompanion.insert(
-            key: key,
-            value: jsonEncode(stored),
-            updatedAt: DateTime.now().millisecondsSinceEpoch,
-          ),
-        );
+    final json = jsonEncode(stored);
+    final c = synced.contains(key) ? await clock?.call() : null;
+    await _db.transaction(() async {
+      await _db.into(_db.settings).insertOnConflictUpdate(
+            SettingsCompanion.insert(key: key, value: json, updatedAt: DateTime.now().millisecondsSinceEpoch),
+          );
+      if (c != null) {
+        await _db.into(_db.changes).insertOnConflictUpdate(
+              ChangesCompanion.insert(entity: 'setting', id: key, value: json, hlc: c.tick().encoded),
+            );
+      }
+    });
+  }
+
+  /// Merges a setting from another device's file: newer clock wins.
+  Future<bool> applyChange(String key, String json, Hlc hlc, HlcClock c) async {
+    if (!synced.contains(key) || hlc.device == c.device) return false;
+    return _db.transaction(() async {
+      if (!c.receive(hlc)) return false;
+      final current =
+          await (_db.select(_db.changes)..where((ch) => ch.entity.equals('setting') & ch.id.equals(key))).getSingleOrNull();
+      if (current != null && !(hlc > Hlc.parse(current.hlc))) return false;
+      await _db.into(_db.settings).insertOnConflictUpdate(
+            SettingsCompanion.insert(key: key, value: json, updatedAt: DateTime.now().millisecondsSinceEpoch),
+          );
+      await _db.into(_db.changes).insertOnConflictUpdate(
+            ChangesCompanion.insert(entity: 'setting', id: key, value: json, hlc: hlc.encoded),
+          );
+      return true;
+    });
   }
 }
