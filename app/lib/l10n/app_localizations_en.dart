@@ -2573,4 +2573,27 @@ class LEn extends L {
   @override
   String get presetTimetableNote =>
       'Import a CSV; the app follows it and uses your rules for days it doesn’t cover';
+
+  @override
+  String get watchSettingsTitle => 'Watch';
+
+  @override
+  String get watchPrayedButton => 'The Prayed button';
+
+  @override
+  String get watchAskHow => 'Ask how I prayed';
+
+  @override
+  String get watchAskHowNote => 'With jamaat, on time or late. One more tap';
+
+  @override
+  String get watchOneTapTitle => 'One tap, decide by the time';
+
+  @override
+  String get watchOneTapNote =>
+      'During the silent window it counts as jamaat; otherwise on time, or late once the late time has passed';
+
+  @override
+  String get watchSettingsNote =>
+      'Alerts on the watch follow the phone for now: it mirrors the phone’s notifications.';
 }

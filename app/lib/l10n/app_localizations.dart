@@ -4374,6 +4374,48 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Import a CSV; the app follows it and uses your rules for days it doesn’t cover'**
   String get presetTimetableNote;
+
+  /// No description provided for @watchSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch'**
+  String get watchSettingsTitle;
+
+  /// No description provided for @watchPrayedButton.
+  ///
+  /// In en, this message translates to:
+  /// **'The Prayed button'**
+  String get watchPrayedButton;
+
+  /// No description provided for @watchAskHow.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask how I prayed'**
+  String get watchAskHow;
+
+  /// No description provided for @watchAskHowNote.
+  ///
+  /// In en, this message translates to:
+  /// **'With jamaat, on time or late. One more tap'**
+  String get watchAskHowNote;
+
+  /// No description provided for @watchOneTapTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'One tap, decide by the time'**
+  String get watchOneTapTitle;
+
+  /// No description provided for @watchOneTapNote.
+  ///
+  /// In en, this message translates to:
+  /// **'During the silent window it counts as jamaat; otherwise on time, or late once the late time has passed'**
+  String get watchOneTapNote;
+
+  /// No description provided for @watchSettingsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts on the watch follow the phone for now: it mirrors the phone’s notifications.'**
+  String get watchSettingsNote;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

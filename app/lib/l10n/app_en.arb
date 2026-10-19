@@ -1890,5 +1890,12 @@
   "timetableNoRows": "No rows had a date and a time.",
   "timetableWins": "Where the masjid timetable has a time it is used instead of this rule.",
   "presetTimetable": "My masjid publishes a timetable",
-  "presetTimetableNote": "Import a CSV; the app follows it and uses your rules for days it doesn’t cover"
+  "presetTimetableNote": "Import a CSV; the app follows it and uses your rules for days it doesn’t cover",
+  "watchSettingsTitle": "Watch",
+  "watchPrayedButton": "The Prayed button",
+  "watchAskHow": "Ask how I prayed",
+  "watchAskHowNote": "With jamaat, on time or late. One more tap",
+  "watchOneTapTitle": "One tap, decide by the time",
+  "watchOneTapNote": "During the silent window it counts as jamaat; otherwise on time, or late once the late time has passed",
+  "watchSettingsNote": "Alerts on the watch follow the phone for now: it mirrors the phone’s notifications."
 }

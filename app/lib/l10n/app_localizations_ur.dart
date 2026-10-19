@@ -2547,4 +2547,27 @@ class LUr extends L {
   @override
   String get presetTimetableNote =>
       'CSV درآمد کریں؛ ایپ اسی پر چلے گی، جو دن نہ ہوں ان کے لیے آپ کے اصول';
+
+  @override
+  String get watchSettingsTitle => 'گھڑی';
+
+  @override
+  String get watchPrayedButton => 'پڑھ لی کا بٹن';
+
+  @override
+  String get watchAskHow => 'پوچھیں کیسے پڑھی';
+
+  @override
+  String get watchAskHowNote => 'جماعت سے، وقت پر یا دیر سے۔ ایک ٹیپ اور';
+
+  @override
+  String get watchOneTapTitle => 'ایک ٹیپ، وقت سے فیصلہ';
+
+  @override
+  String get watchOneTapNote =>
+      'خاموشی کے دوران جماعت؛ ورنہ وقت پر، اور دیر کے وقت کے بعد دیر سے';
+
+  @override
+  String get watchSettingsNote =>
+      'گھڑی کے الرٹ ابھی فون کی پیروی کرتے ہیں: فون کی اطلاعات دکھائی جاتی ہیں۔';
 }

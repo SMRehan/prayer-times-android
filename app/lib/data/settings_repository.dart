@@ -71,6 +71,7 @@ class AppSettings {
     this.calendarBusy = true,
     this.yearView = YearView.days,
     this.followSystem = false,
+    this.watchOneTap = false,
     this.themeLight = AppThemeName.classic,
     this.themeDark = AppThemeName.night,
   });
@@ -155,6 +156,9 @@ class AppSettings {
   /// Follow the phone's dark mode: [themeLight] by day, [themeDark] in dark
   /// mode. Off, [theme] is used always.
   final bool followSystem;
+
+  /// The watch's Prayed button marks at once, chosen by the clock, instead of asking.
+  final bool watchOneTap;
   final AppThemeName themeLight;
   final AppThemeName themeDark;
 
@@ -216,6 +220,7 @@ class AppSettings {
       calendarBusy: m['calendarBusy'] as bool? ?? d.calendarBusy,
       yearView: _enum(YearView.values, m['yearView'], d.yearView),
       followSystem: m['followSystem'] as bool? ?? d.followSystem,
+      watchOneTap: m['watchOneTap'] as bool? ?? d.watchOneTap,
       themeLight: _enum(AppThemeName.values, m['themeLight'], d.themeLight),
       themeDark: _enum(AppThemeName.values, m['themeDark'], d.themeDark),
       reminders: [for (final r in (m['reminders'] as List? ?? const [])) Reminder.fromJson(r)].whereType<Reminder>().toList(),

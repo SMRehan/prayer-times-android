@@ -187,6 +187,7 @@ Map<String, Object?> _watch(
           return {'key': k, 'name': name(p, d.isFriday), 'label': fmtDayShort(d, locale)};
         }(),
     ],
+    'prefs': {'oneTap': settings.watchOneTap},
     'qibla': {
       'bearing': bearing,
       'km': distanceKm(place.latitude, place.longitude, 21.4225, 39.8262).round(),

@@ -173,6 +173,7 @@ private fun Chip(label: String, onClick: () -> Unit, leading: (@Composable () ->
 /** Home (WatchApp board): the prayer now, its jamaat and silence, the next two, Prayed. */
 @Composable
 fun Home(f: Feed, now: Long, go: (String) -> Unit) {
+    val ctx = LocalContext.current
     val hero = f.hero(now) ?: return Message(f.s("noPhone"))
     val target = f.markTarget(now)
     RoundList {
@@ -204,7 +205,7 @@ fun Home(f: Feed, now: Long, go: (String) -> Unit) {
         if (hero.silentFrom != null && hero.silentFrom > now) {
             item { Text(f.s("silentFrom").replace("{time}", f.digits(hero.silentFromLabel)), style = t(12, W.ink2)) }
         }
-        if (target != null) item { Primary(f.s("prayed")) { go("mark") } }
+        if (target != null) item { Primary(f.s("prayed")) { if (f.oneTap) { WatchStore.mark(ctx, target.key, f.decide(target, now)) } else go("mark") } }
         for (n in f.after(hero)) {
             item {
                 Row(Modifier.fillMaxWidth(0.72f), verticalAlignment = Alignment.CenterVertically) {

@@ -40,6 +40,7 @@ void main() {
     'sync': '/more/sync',
     'appearance': '/more/appearance',
     'calendar_events': '/more/calendar-events',
+    'watch_settings': '/more/watch',
   };
   for (final MapEntry(key: name, value: route) in screens.entries) {
     for (final theme in [AppThemeName.classic, AppThemeName.night]) {

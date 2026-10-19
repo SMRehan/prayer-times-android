@@ -136,6 +136,17 @@ class Feed(json: JSONObject, private val localMarks: Map<String, String> = empty
         return today(now)?.prayers?.filter { it.start <= now }?.lastOrNull { markOf(it) == null }
     }
 
+    /** The Prayed button marks at once instead of asking (phone: Watch settings). */
+    val oneTap: Boolean = watch.optJSONObject("prefs")?.optBoolean("oneTap") ?: false
+
+    /** One-tap result: jamaat inside the silent window, else on time, late after the late time, made up once over. */
+    fun decide(p: Prayer, now: Long): String = when {
+        now >= p.end -> "madeup"
+        p.silentFrom != null && now >= p.silentFrom && (p.jamaat == null || now < p.end) -> "jamaat"
+        now >= p.lateAt -> "late"
+        else -> "ontime"
+    }
+
     /** The choices the phone's sheet offers (lib/core/tracker/mark_rules.dart). */
     fun choices(p: Prayer, now: Long): List<String> {
         if (now < p.start) return emptyList()

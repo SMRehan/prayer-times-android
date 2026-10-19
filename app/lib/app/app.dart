@@ -14,6 +14,7 @@ import '../features/onboarding/onboarding_screen.dart';
 import '../features/qibla/qibla_screen.dart';
 import '../features/reminders/reminders_screen.dart';
 import '../features/settings/appearance_screen.dart';
+import '../features/settings/watch_screen.dart';
 import '../features/settings/display_screens.dart';
 import '../features/settings/hijri_screen.dart';
 import '../features/sky/sky_screen.dart';
@@ -74,6 +75,7 @@ final _router = GoRouter(
             builder: (_, _) => const MoreScreen(),
             routes: [
               GoRoute(path: 'appearance', builder: (_, _) => const AppearanceScreen()),
+              GoRoute(path: 'watch', builder: (_, _) => const WatchSettingsScreen()),
               GoRoute(
                 path: 'rules',
                 builder: (_, _) => const PrayerTimeRulesScreen(),
