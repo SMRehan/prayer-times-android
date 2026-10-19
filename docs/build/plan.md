@@ -86,9 +86,15 @@ implicit broadcasts to the app, so Tasker or Automate must set the **package** t
 
 ```bash
 adb shell am broadcast -a app.prayertimes.MARK -p app.prayertimes --es key 2026-10-19/asr --es status jamaat
-adb shell am broadcast -a app.prayertimes.TIMES -p app.prayertimes   # reply: app.prayertimes.TIMES_RESULT
+adb shell am broadcast -a app.prayertimes.TIMES -p app.prayertimes --es days 14   # reply: app.prayertimes.TIMES_RESULT
 adb shell am start -a android.intent.action.VIEW -d 'prayertimes://mark?key=2026-10-19/asr&status=jamaat'
 ```
+
+TIMES_RESULT carries today's `<prayer>_start`, `_end`, `_late` (where it counts as late) and `_jamaat`
+(ISO UTC, jamaat empty when none) and a `json` extra `{"days": [{"date", "prayers": [{"key", "start",
+"jamaat", "end", "late", "status"}]}]}` for `days` (1 to 14) days; Jumu'ah is `YYYY-MM-DD/dhuhr`.
+`app.prayertimes.TIMES_CHANGED` (extras `from`, `to`) is sent when a day's times change, so Tasker can
+forward the new times.
 
 MARK with only `key` and `status` is a mark made on the phone (announced as MARKED); with `id`, `at`
 and `device` it merges by clock like another device (the full form). The design's https app link waits
