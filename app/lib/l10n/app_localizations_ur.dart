@@ -2449,4 +2449,37 @@ class LUr extends L {
 
   @override
   String get timetable => 'نقشہ اوقات';
+
+  @override
+  String get followSystemDark => 'سسٹم کے ڈارک موڈ کے مطابق';
+
+  @override
+  String followSystemDarkNote(String light, String dark) {
+    return 'عام وقت $light، فون ڈارک موڈ میں ہو تو $dark';
+  }
+
+  @override
+  String get lightTheme => 'روشن';
+
+  @override
+  String get darkTheme => 'تاریک';
+
+  @override
+  String get themeNoteClassic => 'سبز نیلا ہیڈر، ڈیفالٹ';
+
+  @override
+  String get themeNoteWhite => 'روشن، بغیر رنگین ہیڈر';
+
+  @override
+  String get themeNoteDynamic => 'آپ کے وال پیپر سے؛ نمونہ کائی کا ہے';
+
+  @override
+  String get themeNoteNight => 'گہرا سلیٹی، شام کے لیے';
+
+  @override
+  String get themeNoteBlack => 'OLED کے لیے، خالص سیاہ نہیں';
+
+  @override
+  String get appearanceNote =>
+      'وجٹس یہی تھیم استعمال کرتے ہیں۔ گھڑی ہمیشہ بلیک۔';
 }

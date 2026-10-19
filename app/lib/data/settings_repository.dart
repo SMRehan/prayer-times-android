@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ui' show Brightness;
 
 import 'package:drift/drift.dart' show BooleanExpressionOperators;
 
@@ -69,6 +70,9 @@ class AppSettings {
     this.calendarSpan = CalendarSpan.silent,
     this.calendarBusy = true,
     this.yearView = YearView.days,
+    this.followSystem = false,
+    this.themeLight = AppThemeName.classic,
+    this.themeDark = AppThemeName.night,
   });
 
   /// Times that are not prayers, shown on Today by default (TimesShown board).
@@ -148,6 +152,16 @@ class AppSettings {
   /// The Calendar's Year page: months, every day or prayers. Remembered here.
   final YearView yearView;
 
+  /// Follow the phone's dark mode: [themeLight] by day, [themeDark] in dark
+  /// mode. Off, [theme] is used always.
+  final bool followSystem;
+  final AppThemeName themeLight;
+  final AppThemeName themeDark;
+
+  /// The theme to draw now, given the phone's brightness.
+  AppThemeName effectiveTheme(Brightness brightness) =>
+      !followSystem ? theme : (brightness == Brightness.dark ? themeDark : themeLight);
+
   TimeFormat get timeFormat => TimeFormat(h24: clock24, urduDigits: urduDigits, urduDayParts: urduInterface && !clock24);
 
   HijriCalendar get hijri => switch (hijriSource) {
@@ -201,6 +215,9 @@ class AppSettings {
       calendarSpan: _enum(CalendarSpan.values, m['calendarSpan'], d.calendarSpan),
       calendarBusy: m['calendarBusy'] as bool? ?? d.calendarBusy,
       yearView: _enum(YearView.values, m['yearView'], d.yearView),
+      followSystem: m['followSystem'] as bool? ?? d.followSystem,
+      themeLight: _enum(AppThemeName.values, m['themeLight'], d.themeLight),
+      themeDark: _enum(AppThemeName.values, m['themeDark'], d.themeDark),
       reminders: [for (final r in (m['reminders'] as List? ?? const [])) Reminder.fromJson(r)].whereType<Reminder>().toList(),
     );
   }

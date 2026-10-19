@@ -31,6 +31,7 @@ Map<String, Object?> buildWidgetFeed({
   required L l,
   required HijriCalendar hijri,
   required DateTime now,
+  Brightness brightness = Brightness.light,
   Map<String, String> weekMarks = const {},
   List<String> owed = const [],
 }) {
@@ -43,7 +44,7 @@ Map<String, Object?> buildWidgetFeed({
   int ms(DateTime t) => t.millisecondsSinceEpoch;
 
   final palette = switch (settings.widgetLook) {
-    WidgetLook.app => settings.theme.palette,
+    WidgetLook.app => settings.effectiveTheme(brightness).palette,
     WidgetLook.light => palettes['classic']!,
     WidgetLook.dark || WidgetLook.clear => palettes['night']!,
   };

@@ -305,20 +305,3 @@ class MoreScreen extends ConsumerWidget {
     ]);
   }
 }
-
-class AppearanceScreen extends ConsumerWidget {
-  const AppearanceScreen({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = L.of(context);
-    final s = ref.watch(currentSettingsProvider);
-    final repo = ref.read(settingsRepositoryProvider);
-    return PageScaffold(title: l.appearance, back: true, children: [
-      SettingsGroup(title: l.theme, children: [
-        for (final t in AppThemeName.values)
-          ChoiceRow(label: themeLabel(l, t), selected: s.theme == t, onTap: () => repo.set('theme', t)),
-      ]),
-    ]);
-  }
-}

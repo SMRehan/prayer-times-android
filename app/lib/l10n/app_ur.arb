@@ -683,5 +683,15 @@
   "timetableNote": "جمعہ کو ظہر کے خانے میں جمعہ کی جماعت ہے۔",
   "sharePdf": "پی ڈی ایف شیئر کریں",
   "placeAndHijri": "{place}، {range}",
-  "timetable": "نقشہ اوقات"
+  "timetable": "نقشہ اوقات",
+  "followSystemDark": "سسٹم کے ڈارک موڈ کے مطابق",
+  "followSystemDarkNote": "عام وقت {light}، فون ڈارک موڈ میں ہو تو {dark}",
+  "lightTheme": "روشن",
+  "darkTheme": "تاریک",
+  "themeNoteClassic": "سبز نیلا ہیڈر، ڈیفالٹ",
+  "themeNoteWhite": "روشن، بغیر رنگین ہیڈر",
+  "themeNoteDynamic": "آپ کے وال پیپر سے؛ نمونہ کائی کا ہے",
+  "themeNoteNight": "گہرا سلیٹی، شام کے لیے",
+  "themeNoteBlack": "OLED کے لیے، خالص سیاہ نہیں",
+  "appearanceNote": "وجٹس یہی تھیم استعمال کرتے ہیں۔ گھڑی ہمیشہ بلیک۔"
 }

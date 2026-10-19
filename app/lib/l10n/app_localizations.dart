@@ -4206,6 +4206,66 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Timetable'**
   String get timetable;
+
+  /// No description provided for @followSystemDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow system dark mode'**
+  String get followSystemDark;
+
+  /// No description provided for @followSystemDarkNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{light} by day, {dark} when the phone is in dark mode'**
+  String followSystemDarkNote(String light, String dark);
+
+  /// No description provided for @lightTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get lightTheme;
+
+  /// No description provided for @darkTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get darkTheme;
+
+  /// No description provided for @themeNoteClassic.
+  ///
+  /// In en, this message translates to:
+  /// **'Green-teal header, the default'**
+  String get themeNoteClassic;
+
+  /// No description provided for @themeNoteWhite.
+  ///
+  /// In en, this message translates to:
+  /// **'Light, no coloured header'**
+  String get themeNoteWhite;
+
+  /// No description provided for @themeNoteDynamic.
+  ///
+  /// In en, this message translates to:
+  /// **'From your wallpaper; sample is moss'**
+  String get themeNoteDynamic;
+
+  /// No description provided for @themeNoteNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark slate, for evenings'**
+  String get themeNoteNight;
+
+  /// No description provided for @themeNoteBlack.
+  ///
+  /// In en, this message translates to:
+  /// **'For OLED screens, never pure black'**
+  String get themeNoteBlack;
+
+  /// No description provided for @appearanceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Widgets use the same theme. The watch always uses Black.'**
+  String get appearanceNote;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

@@ -38,6 +38,7 @@ void main() {
     'jamaat_exception': '/more/jamaat/exception',
     'widgets': '/more/widgets',
     'sync': '/more/sync',
+    'appearance': '/more/appearance',
     'calendar_events': '/more/calendar-events',
   };
   for (final MapEntry(key: name, value: route) in screens.entries) {
@@ -62,6 +63,16 @@ void main() {
       });
     }
   }
+  testWidgets('appearance_follow', (tester) async {
+    await pumpApp(
+      tester,
+      settings: const AppSettings(school: School.shafii, followSystem: true),
+      route: '/more/appearance',
+      height: 3200,
+    );
+    await expectLater(find.byType(PrayerApp), matchesGoldenFile('goldens/appearance_follow.png'));
+  });
+
   testWidgets('more_classic_ur', (tester) async {
     await pumpApp(tester, settings: const AppSettings(school: School.shafii, urduInterface: true), route: '/more', height: 3000);
     await expectLater(find.byType(PrayerApp), matchesGoldenFile('goldens/more_classic_ur.png'));

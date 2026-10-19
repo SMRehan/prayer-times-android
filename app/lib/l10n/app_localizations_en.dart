@@ -2475,4 +2475,37 @@ class LEn extends L {
 
   @override
   String get timetable => 'Timetable';
+
+  @override
+  String get followSystemDark => 'Follow system dark mode';
+
+  @override
+  String followSystemDarkNote(String light, String dark) {
+    return '$light by day, $dark when the phone is in dark mode';
+  }
+
+  @override
+  String get lightTheme => 'Light';
+
+  @override
+  String get darkTheme => 'Dark';
+
+  @override
+  String get themeNoteClassic => 'Green-teal header, the default';
+
+  @override
+  String get themeNoteWhite => 'Light, no coloured header';
+
+  @override
+  String get themeNoteDynamic => 'From your wallpaper; sample is moss';
+
+  @override
+  String get themeNoteNight => 'Dark slate, for evenings';
+
+  @override
+  String get themeNoteBlack => 'For OLED screens, never pure black';
+
+  @override
+  String get appearanceNote =>
+      'Widgets use the same theme. The watch always uses Black.';
 }

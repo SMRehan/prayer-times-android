@@ -1819,5 +1819,25 @@
       }
     }
   },
-  "timetable": "Timetable"
+  "timetable": "Timetable",
+  "followSystemDark": "Follow system dark mode",
+  "followSystemDarkNote": "{light} by day, {dark} when the phone is in dark mode",
+  "@followSystemDarkNote": {
+    "placeholders": {
+      "light": {
+        "type": "String"
+      },
+      "dark": {
+        "type": "String"
+      }
+    }
+  },
+  "lightTheme": "Light",
+  "darkTheme": "Dark",
+  "themeNoteClassic": "Green-teal header, the default",
+  "themeNoteWhite": "Light, no coloured header",
+  "themeNoteDynamic": "From your wallpaper; sample is moss",
+  "themeNoteNight": "Dark slate, for evenings",
+  "themeNoteBlack": "For OLED screens, never pure black",
+  "appearanceNote": "Widgets use the same theme. The watch always uses Black."
 }

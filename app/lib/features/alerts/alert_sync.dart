@@ -189,6 +189,7 @@ class AlertSync {
       l: l,
       hijri: s.hijri,
       now: now,
+      brightness: PlatformDispatcher.instance.platformBrightness,
       weekMarks: await marks.between(today.addDays(-7).iso, today.iso),
       owed: await marks.withStatus('missed'),
     ));

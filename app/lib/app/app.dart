@@ -13,6 +13,7 @@ import '../features/calendar_events/calendar_events_screen.dart';
 import '../features/onboarding/onboarding_screen.dart';
 import '../features/qibla/qibla_screen.dart';
 import '../features/reminders/reminders_screen.dart';
+import '../features/settings/appearance_screen.dart';
 import '../features/settings/display_screens.dart';
 import '../features/settings/hijri_screen.dart';
 import '../features/sky/sky_screen.dart';
@@ -170,12 +171,34 @@ class _ShellState extends ConsumerState<_Shell> {
   }
 }
 
-class PrayerApp extends ConsumerWidget {
+class PrayerApp extends ConsumerStatefulWidget {
   const PrayerApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<PrayerApp> createState() => _PrayerAppState();
+}
+
+class _PrayerAppState extends ConsumerState<PrayerApp> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// The phone's dark mode changed: the theme may follow it.
+  @override
+  void didChangePlatformBrightness() => setState(() {});
+
+  @override
+  Widget build(BuildContext context) {
     final settings = ref.watch(currentSettingsProvider);
+    final brightness = WidgetsBinding.instance.platformDispatcher.platformBrightness;
     appTimeFormat = settings.timeFormat;
     ref.watch(alertControllerProvider);
     ref.watch(syncControllerProvider);
@@ -192,7 +215,7 @@ class PrayerApp extends ConsumerWidget {
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
       onGenerateTitle: (context) => 'Prayer times',
-      theme: buildTheme(settings.theme.palette),
+      theme: buildTheme(settings.effectiveTheme(brightness).palette),
       themeAnimationDuration: Motion.feedback,
       themeAnimationCurve: Curves.linear,
       locale: settings.urduInterface ? const Locale('ur') : const Locale('en'),
