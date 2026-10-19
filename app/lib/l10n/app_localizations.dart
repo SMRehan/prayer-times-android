@@ -3762,6 +3762,198 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Reminders'**
   String get channelReminders;
+
+  /// No description provided for @islamicDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Islamic dates'**
+  String get islamicDates;
+
+  /// No description provided for @islamicSub.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}, {source} dates'**
+  String islamicSub(String from, String to, String source);
+
+  /// No description provided for @filterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get filterAll;
+
+  /// No description provided for @filterFasts.
+  ///
+  /// In en, this message translates to:
+  /// **'Fasts'**
+  String get filterFasts;
+
+  /// No description provided for @filterEids.
+  ///
+  /// In en, this message translates to:
+  /// **'Eids'**
+  String get filterEids;
+
+  /// No description provided for @filterNights.
+  ///
+  /// In en, this message translates to:
+  /// **'Nights'**
+  String get filterNights;
+
+  /// No description provided for @mondaysThursdays.
+  ///
+  /// In en, this message translates to:
+  /// **'Every Monday and Thursday, and the white days, the 13th to 15th of each month'**
+  String get mondaysThursdays;
+
+  /// No description provided for @tagFast.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast'**
+  String get tagFast;
+
+  /// No description provided for @tagHoliday.
+  ///
+  /// In en, this message translates to:
+  /// **'Holiday'**
+  String get tagHoliday;
+
+  /// No description provided for @tagNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Night'**
+  String get tagNight;
+
+  /// No description provided for @tagNoFasting.
+  ///
+  /// In en, this message translates to:
+  /// **'No fasting'**
+  String get tagNoFasting;
+
+  /// No description provided for @tagHajj.
+  ///
+  /// In en, this message translates to:
+  /// **'Hajj'**
+  String get tagHajj;
+
+  /// No description provided for @monthBegins.
+  ///
+  /// In en, this message translates to:
+  /// **'Begins {day}'**
+  String monthBegins(String day);
+
+  /// No description provided for @evWhiteDays.
+  ///
+  /// In en, this message translates to:
+  /// **'White-day fasts'**
+  String get evWhiteDays;
+
+  /// No description provided for @evMiraj.
+  ///
+  /// In en, this message translates to:
+  /// **'Isra and Mi’raj, Shab-e-Miraj'**
+  String get evMiraj;
+
+  /// No description provided for @evBarat.
+  ///
+  /// In en, this message translates to:
+  /// **'Shab-e-Barat'**
+  String get evBarat;
+
+  /// No description provided for @evRamadan.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramadan begins'**
+  String get evRamadan;
+
+  /// No description provided for @evQadr.
+  ///
+  /// In en, this message translates to:
+  /// **'Laylat al-Qadr, the odd nights'**
+  String get evQadr;
+
+  /// No description provided for @evEidFitr.
+  ///
+  /// In en, this message translates to:
+  /// **'Eid al-Fitr'**
+  String get evEidFitr;
+
+  /// No description provided for @evShawwal.
+  ///
+  /// In en, this message translates to:
+  /// **'Six fasts of Shawwal'**
+  String get evShawwal;
+
+  /// No description provided for @evFirstTen.
+  ///
+  /// In en, this message translates to:
+  /// **'First ten days of Dhul Hijjah'**
+  String get evFirstTen;
+
+  /// No description provided for @evHajj.
+  ///
+  /// In en, this message translates to:
+  /// **'Hajj'**
+  String get evHajj;
+
+  /// No description provided for @evArafah.
+  ///
+  /// In en, this message translates to:
+  /// **'Day of Arafah'**
+  String get evArafah;
+
+  /// No description provided for @evEidAdha.
+  ///
+  /// In en, this message translates to:
+  /// **'Eid al-Adha'**
+  String get evEidAdha;
+
+  /// No description provided for @evTashreeq.
+  ///
+  /// In en, this message translates to:
+  /// **'Days of Tashreeq'**
+  String get evTashreeq;
+
+  /// No description provided for @evNewYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Islamic new year'**
+  String get evNewYear;
+
+  /// No description provided for @evAshura.
+  ///
+  /// In en, this message translates to:
+  /// **'Ashura'**
+  String get evAshura;
+
+  /// No description provided for @evMilad.
+  ///
+  /// In en, this message translates to:
+  /// **'Eid Milad-un-Nabi'**
+  String get evMilad;
+
+  /// No description provided for @theNightOf.
+  ///
+  /// In en, this message translates to:
+  /// **'The night of {day}'**
+  String theNightOf(String day);
+
+  /// No description provided for @islamicNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Dates after the announced month are expected and confirmed when the Ruet-e-Hilal Committee announces each month. Hajj follows Saudi dates.'**
+  String get islamicNote;
+
+  /// No description provided for @allDates.
+  ///
+  /// In en, this message translates to:
+  /// **'All Islamic dates'**
+  String get allDates;
+
+  /// No description provided for @nextWhiteDays.
+  ///
+  /// In en, this message translates to:
+  /// **'White-day fasts {range}'**
+  String nextWhiteDays(String range);
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

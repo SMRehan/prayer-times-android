@@ -2216,4 +2216,110 @@ class LEn extends L {
 
   @override
   String get channelReminders => 'Reminders';
+
+  @override
+  String get islamicDates => 'Islamic dates';
+
+  @override
+  String islamicSub(String from, String to, String source) {
+    return '$from to $to, $source dates';
+  }
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get filterFasts => 'Fasts';
+
+  @override
+  String get filterEids => 'Eids';
+
+  @override
+  String get filterNights => 'Nights';
+
+  @override
+  String get mondaysThursdays =>
+      'Every Monday and Thursday, and the white days, the 13th to 15th of each month';
+
+  @override
+  String get tagFast => 'Fast';
+
+  @override
+  String get tagHoliday => 'Holiday';
+
+  @override
+  String get tagNight => 'Night';
+
+  @override
+  String get tagNoFasting => 'No fasting';
+
+  @override
+  String get tagHajj => 'Hajj';
+
+  @override
+  String monthBegins(String day) {
+    return 'Begins $day';
+  }
+
+  @override
+  String get evWhiteDays => 'White-day fasts';
+
+  @override
+  String get evMiraj => 'Isra and Mi’raj, Shab-e-Miraj';
+
+  @override
+  String get evBarat => 'Shab-e-Barat';
+
+  @override
+  String get evRamadan => 'Ramadan begins';
+
+  @override
+  String get evQadr => 'Laylat al-Qadr, the odd nights';
+
+  @override
+  String get evEidFitr => 'Eid al-Fitr';
+
+  @override
+  String get evShawwal => 'Six fasts of Shawwal';
+
+  @override
+  String get evFirstTen => 'First ten days of Dhul Hijjah';
+
+  @override
+  String get evHajj => 'Hajj';
+
+  @override
+  String get evArafah => 'Day of Arafah';
+
+  @override
+  String get evEidAdha => 'Eid al-Adha';
+
+  @override
+  String get evTashreeq => 'Days of Tashreeq';
+
+  @override
+  String get evNewYear => 'Islamic new year';
+
+  @override
+  String get evAshura => 'Ashura';
+
+  @override
+  String get evMilad => 'Eid Milad-un-Nabi';
+
+  @override
+  String theNightOf(String day) {
+    return 'The night of $day';
+  }
+
+  @override
+  String get islamicNote =>
+      'Dates after the announced month are expected and confirmed when the Ruet-e-Hilal Committee announces each month. Hajj follows Saudi dates.';
+
+  @override
+  String get allDates => 'All Islamic dates';
+
+  @override
+  String nextWhiteDays(String range) {
+    return 'White-day fasts $range';
+  }
 }

@@ -1632,5 +1632,71 @@
       }
     }
   },
-  "channelReminders": "Reminders"
+  "channelReminders": "Reminders",
+  "islamicDates": "Islamic dates",
+  "islamicSub": "{from} to {to}, {source} dates",
+  "@islamicSub": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "filterAll": "All",
+  "filterFasts": "Fasts",
+  "filterEids": "Eids",
+  "filterNights": "Nights",
+  "mondaysThursdays": "Every Monday and Thursday, and the white days, the 13th to 15th of each month",
+  "tagFast": "Fast",
+  "tagHoliday": "Holiday",
+  "tagNight": "Night",
+  "tagNoFasting": "No fasting",
+  "tagHajj": "Hajj",
+  "monthBegins": "Begins {day}",
+  "@monthBegins": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "evWhiteDays": "White-day fasts",
+  "evMiraj": "Isra and Mi’raj, Shab-e-Miraj",
+  "evBarat": "Shab-e-Barat",
+  "evRamadan": "Ramadan begins",
+  "evQadr": "Laylat al-Qadr, the odd nights",
+  "evEidFitr": "Eid al-Fitr",
+  "evShawwal": "Six fasts of Shawwal",
+  "evFirstTen": "First ten days of Dhul Hijjah",
+  "evHajj": "Hajj",
+  "evArafah": "Day of Arafah",
+  "evEidAdha": "Eid al-Adha",
+  "evTashreeq": "Days of Tashreeq",
+  "evNewYear": "Islamic new year",
+  "evAshura": "Ashura",
+  "evMilad": "Eid Milad-un-Nabi",
+  "theNightOf": "The night of {day}",
+  "@theNightOf": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "islamicNote": "Dates after the announced month are expected and confirmed when the Ruet-e-Hilal Committee announces each month. Hajj follows Saudi dates.",
+  "allDates": "All Islamic dates",
+  "nextWhiteDays": "White-day fasts {range}",
+  "@nextWhiteDays": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  }
 }

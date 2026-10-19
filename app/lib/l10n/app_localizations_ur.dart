@@ -2191,4 +2191,110 @@ class LUr extends L {
 
   @override
   String get channelReminders => 'یاد دہانیاں';
+
+  @override
+  String get islamicDates => 'اسلامی تاریخیں';
+
+  @override
+  String islamicSub(String from, String to, String source) {
+    return '$from تا $to، $source تاریخیں';
+  }
+
+  @override
+  String get filterAll => 'سب';
+
+  @override
+  String get filterFasts => 'روزے';
+
+  @override
+  String get filterEids => 'عیدیں';
+
+  @override
+  String get filterNights => 'راتیں';
+
+  @override
+  String get mondaysThursdays =>
+      'ہر پیر اور جمعرات، اور ہر مہینے کی 13 سے 15 (ایامِ بیض)';
+
+  @override
+  String get tagFast => 'روزہ';
+
+  @override
+  String get tagHoliday => 'تعطیل';
+
+  @override
+  String get tagNight => 'رات';
+
+  @override
+  String get tagNoFasting => 'روزہ نہیں';
+
+  @override
+  String get tagHajj => 'حج';
+
+  @override
+  String monthBegins(String day) {
+    return 'شروع $day';
+  }
+
+  @override
+  String get evWhiteDays => 'ایامِ بیض کے روزے';
+
+  @override
+  String get evMiraj => 'شبِ معراج';
+
+  @override
+  String get evBarat => 'شبِ برات';
+
+  @override
+  String get evRamadan => 'رمضان کا آغاز';
+
+  @override
+  String get evQadr => 'لیلۃ القدر، طاق راتیں';
+
+  @override
+  String get evEidFitr => 'عید الفطر';
+
+  @override
+  String get evShawwal => 'شوال کے چھ روزے';
+
+  @override
+  String get evFirstTen => 'ذوالحجہ کے پہلے دس دن';
+
+  @override
+  String get evHajj => 'حج';
+
+  @override
+  String get evArafah => 'یومِ عرفہ';
+
+  @override
+  String get evEidAdha => 'عید الاضحیٰ';
+
+  @override
+  String get evTashreeq => 'ایامِ تشریق';
+
+  @override
+  String get evNewYear => 'اسلامی نیا سال';
+
+  @override
+  String get evAshura => 'عاشورہ';
+
+  @override
+  String get evMilad => 'عید میلاد النبی';
+
+  @override
+  String theNightOf(String day) {
+    return '$day کی رات';
+  }
+
+  @override
+  String get islamicNote =>
+      'اعلان شدہ مہینے کے بعد کی تاریخیں متوقع ہیں، ہر مہینے رویت ہلال کمیٹی کے اعلان پر پکی ہوتی ہیں۔ حج سعودی تاریخوں پر۔';
+
+  @override
+  String get allDates => 'تمام اسلامی تاریخیں';
+
+  @override
+  String nextWhiteDays(String range) {
+    return 'ایامِ بیض $range';
+  }
 }

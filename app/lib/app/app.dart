@@ -20,6 +20,7 @@ import '../features/settings/location_screens.dart';
 import '../features/settings/rules_screens.dart';
 import '../features/shell/simple_screens.dart';
 import '../features/tracker/calendar_screen.dart';
+import '../features/tracker/islamic_dates_screen.dart';
 import '../features/tracker/make_up_screen.dart';
 import '../features/tracker/mark_link_screen.dart';
 import '../features/today/today_screen.dart';
@@ -50,7 +51,10 @@ final _router = GoRouter(
           GoRoute(
             path: '/calendar',
             builder: (_, _) => const CalendarScreen(),
-            routes: [GoRoute(path: 'make-up', builder: (_, _) => const MakeUpScreen())],
+            routes: [
+              GoRoute(path: 'make-up', builder: (_, _) => const MakeUpScreen()),
+              GoRoute(path: 'islamic', builder: (_, _) => const IslamicDatesScreen()),
+            ],
           ),
         ]),
         StatefulShellBranch(routes: [

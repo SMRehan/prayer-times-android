@@ -61,6 +61,11 @@ void main() {
     }
   }
 
+  testWidgets('islamic_dates_classic', (tester) async {
+    await pumpApp(tester, settings: const AppSettings(school: School.shafii), route: '/calendar/islamic', height: 6000);
+    await expectLater(find.byType(PrayerApp), matchesGoldenFile('goldens/islamic_dates_classic.png'));
+  });
+
   testWidgets('make_up_classic', (tester) async {
     await pumpApp(
       tester,

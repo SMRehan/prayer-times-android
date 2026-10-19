@@ -8,7 +8,9 @@ import '../../core/engine/day_times.dart';
 import '../../core/engine/hijri.dart';
 import '../../core/engine/prayer.dart';
 import '../../core/sync/mark_event.dart';
+import '../../core/islamic/islamic_dates.dart';
 import '../../core/tracker/tracker.dart';
+import 'islamic_dates_screen.dart';
 import '../../data/settings_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/format.dart';
@@ -508,6 +510,7 @@ class _MonthView extends ConsumerWidget {
         child: Text(l.monthSummary(prayed, past.length * 5, counts[Status.jamaat] ?? 0),
             style: context.type.secondary.copyWith(color: c.ink2)),
       ),
+      _IslamicLink(today: today),
       _DayPanel(date: sel, day: days.firstWhere((d) => d.date == sel)),
     ]);
   }
@@ -755,5 +758,41 @@ class _YearView extends ConsumerWidget {
         child: Text(l.yearHint, style: context.type.secondary.copyWith(color: c.ink2)),
       ),
     ]);
+  }
+}
+
+/// The next white-day fasts and a link to every Islamic date (Calendar board).
+class _IslamicLink extends ConsumerWidget {
+  const _IslamicLink({required this.today});
+
+  final CivilDate today;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
+    final c = context.c;
+    final locale = Localizations.localeOf(context).languageCode;
+    final year = islamicYear(today, ref.watch(hijriProvider), months: 2);
+    final white = [for (final m in year) ...m.events].where((e) => e.kind == IslamicEventKind.whiteDays).firstOrNull;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Pressable(
+        onTap: () => context.push('/calendar/islamic'),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: c.line)),
+          child: Row(spacing: 12, children: [
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                if (white != null)
+                  Text(l.nextWhiteDays(islamicWhen(l, white, locale)), style: context.type.body.copyWith(color: c.ink)),
+                Text(l.allDates, style: context.type.secondary.copyWith(color: c.ink2, fontWeight: FontWeight.w600)),
+              ]),
+            ),
+            StrokeIcon(AppIcons.chevronEnd, color: c.ink2, size: 18, mirror: true),
+          ]),
+        ),
+      ),
+    );
   }
 }
