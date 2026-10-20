@@ -283,7 +283,7 @@ class Component extends DCLogic {
     };
     const g = ur
       ? { jamaat: 'باجماعت', ontime: 'وقت پر', late: 'تاخیر سے', missed: 'چھوٹ گئی', madeup: 'قضا ادا کی', now: 'اب', later: 'ابھی باقی', extra: 'وقت، نماز نہیں' }
-      : { jamaat: 'With jamaat', ontime: 'On time', late: 'Late', missed: 'Missed', madeup: 'Made up', now: 'Now', later: 'Later today', extra: 'Time, not a prayer' };
+      : { jamaat: 'With jamaat', ontime: 'On time', late: 'Late', missed: 'Missed', madeup: 'Made up (qaza)', now: 'Now', later: 'Later today', extra: 'Time, not a prayer' };
 
     const rows = src.rows.map((r) => {
       if (r === 'divider') return { divider: true, row: false, g: {} };

@@ -86,7 +86,7 @@ body{margin:0}
         <span style="display: inline-flex; align-items: center; gap: 6px"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="{{ t.jamaat }}" stroke-width="3"/></svg>On time</span>
         <span style="display: inline-flex; align-items: center; gap: 6px"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="{{ t.lateFill }}" stroke="{{ t.late }}" stroke-width="3"/></svg>Late</span>
         <span style="display: inline-flex; align-items: center; gap: 6px"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="{{ t.missed }}" stroke-width="3" stroke-dasharray="4 3"/></svg>Missed</span>
-        <span style="display: inline-flex; align-items: center; gap: 6px"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="{{ t.madeup }}" stroke-width="2"/><path d="M10 8l-3 3 3 3M7 11h6a3 3 0 0 1 0 6h-2" fill="none" stroke="{{ t.madeup }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Made up</span>
+        <span style="display: inline-flex; align-items: center; gap: 6px"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="{{ t.madeup }}" stroke-width="2"/><path d="M10 8l-3 3 3 3M7 11h6a3 3 0 0 1 0 6h-2" fill="none" stroke="{{ t.madeup }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Made up (qaza)</span>
       </div>
       <span style="font-size: 12px; color: {{ t.ink2 }}">Tap a day for its times. On Fridays the second column is Jumu'ah.</span>
     </div>
@@ -109,7 +109,7 @@ class Component extends DCLogic {
     const t = T[themeName] || T.classic;
     // J jamaat, O on time, L late, M missed, R made up, N now, U later today
     const grid = [['Sat 3', 'JJOJO'], ['Sun 4', 'OJJJJ'], ['Mon 5', 'LOJJO'], ['Tue 6', 'OJJOR'], ['Wed 7', 'JOJJJ'], ['Thu 8', 'MJOJJ'], ['Fri 9', 'OJNUU']];
-    const word = { J: 'with jamaat', O: 'on time', L: 'late', M: 'missed', R: 'made up', N: 'now', U: 'not yet' };
+    const word = { J: 'with jamaat', O: 'on time', L: 'late', M: 'missed', R: 'made up (qaza)', N: 'now', U: 'not yet' };
     const names = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
     const count = (ch) => grid.reduce((n, [, m]) => n + m.split('').filter((x) => x === ch).length, 0);
     const days = grid.map(([label, marks]) => ({
@@ -118,7 +118,7 @@ class Component extends DCLogic {
       aria: `${label}: ` + marks.split('').map((k, i) => `${i === 1 && label.startsWith('Fri') ? "Jumu'ah" : names[i]} ${word[k]}`).join(', '),
       cells: marks.split('').map((k) => ({ jamaat: k === 'J', ontime: k === 'O', late: k === 'L', missed: k === 'M', madeup: k === 'R', now: k === 'N', later: k === 'U' }))
     }));
-    const stats = [['J', 'With jamaat'], ['O', 'On time'], ['L', 'Late'], ['M', 'Missed'], ['R', 'Made up']].map(([k, label]) => ({ n: String(count(k)), label }));
+    const stats = [['J', 'With jamaat'], ['O', 'On time'], ['L', 'Late'], ['M', 'Missed'], ['R', 'Made up (qaza)']].map(([k, label]) => ({ n: String(count(k)), label }));
     return { t, themeName, days, stats, heads: ['فجر', 'ظہر', 'عصر', 'مغرب', 'عشاء'] };
   }
 }

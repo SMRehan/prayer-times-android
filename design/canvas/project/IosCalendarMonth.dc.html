@@ -99,7 +99,7 @@ class Component extends DCLogic {
         aria: `${d} Rabi al-Thani, ${g.getUTCDate()} ${['Sep', 'Oct'][g.getUTCMonth() - 8]}${zero(d) ? ', no prayer marked' : ''}${d >= 13 && d <= 15 ? ', white-day fast' : ''}` });
     }
     while (cells.length < 35) cells.push({ empty: true, day: false, strip: [] });
-    return { t, fs, themeName: b.themeName, cells, summary: 'This month so far: 68 with jamaat, 42 on time, 7 late, 2 missed, 3 made up. 1 day with no prayer marked, ringed in red.' };
+    return { t, fs, themeName: b.themeName, cells, summary: 'This month so far: 68 with jamaat, 42 on time, 7 late, 2 missed, 3 made up (qaza). 1 day with no prayer marked, ringed in red.' };
   }
 }
 </script>

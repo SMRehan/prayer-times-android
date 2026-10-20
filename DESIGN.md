@@ -121,7 +121,7 @@ One set, everywhere (Today, Tracker, widgets, watch, notifications). 20–22px i
 | On time | Ring, check inside | `jamaat` | "On time" |
 | Late | Tinted disc, clock hands | `lateFill` / `late` | "Late" |
 | Missed | Dashed ring, cross | `missed` | "Missed" |
-| Made up | Ring, return arrow | `madeup` | "Made up" |
+| Made up (qaza) | Ring, return arrow | `madeup` | "Made up (qaza)" |
 | Now | Ring with centre dot | `now` | "Now" |
 | Later | Plain ring | `later` | "Later today" |
 | Not a prayer (Sunrise, Midnight…) | 6px dot | `later` | "Time, not a prayer" |

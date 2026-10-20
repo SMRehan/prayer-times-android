@@ -102,13 +102,13 @@ body{margin:0}
             <sc-if value="{{ r.g.ontime }}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" role="img" aria-label="On time"><circle cx="12" cy="12" r="10" fill="none" stroke="{{ t.jamaat }}" stroke-width="2"/><path d="M7.5 12.5l3 3L16.5 9" fill="none" stroke="{{ t.jamaat }}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></sc-if>
             <sc-if value="{{ r.g.late }}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" role="img" aria-label="Late"><circle cx="12" cy="12" r="10" fill="{{ t.lateFill }}" stroke="{{ t.late }}" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="{{ t.late }}" stroke-width="2" stroke-linecap="round"/></svg></sc-if>
             <sc-if value="{{ r.g.missed }}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" role="img" aria-label="Missed"><circle cx="12" cy="12" r="10" fill="none" stroke="{{ t.missed }}" stroke-width="2" stroke-dasharray="3 3"/><path d="M9 9l6 6M15 9l-6 6" stroke="{{ t.missed }}" stroke-width="2" stroke-linecap="round"/></svg></sc-if>
-            <sc-if value="{{ r.g.madeup }}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" role="img" aria-label="Made up"><circle cx="12" cy="12" r="10" fill="none" stroke="{{ t.madeup }}" stroke-width="2"/><path d="M10 8l-3 3 3 3M7 11h6a3 3 0 0 1 0 6h-2" fill="none" stroke="{{ t.madeup }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></sc-if>
+            <sc-if value="{{ r.g.madeup }}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" role="img" aria-label="Made up (qaza)"><circle cx="12" cy="12" r="10" fill="none" stroke="{{ t.madeup }}" stroke-width="2"/><path d="M10 8l-3 3 3 3M7 11h6a3 3 0 0 1 0 6h-2" fill="none" stroke="{{ t.madeup }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></sc-if>
             <sc-if value="{{ r.g.now }}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" role="img" aria-label="Now"><circle cx="12" cy="12" r="10" fill="none" stroke="{{ t.now }}" stroke-width="2"/><circle cx="12" cy="12" r="4.5" fill="{{ t.now }}"/></svg></sc-if>
             <sc-if value="{{ r.g.later }}" hint-placeholder-val="{{ true }}"><svg width="20" height="20" viewBox="0 0 24 24" role="img" aria-label="Not yet"><circle cx="12" cy="12" r="10" fill="none" stroke="{{ t.later }}" stroke-width="2"/></svg></sc-if>
           </span>
           <span lang="ur" dir="rtl" style="flex: 1; font-family: 'Noto Nastaliq Urdu', serif; font-size: 18px; line-height: 2">{{ r.ur }}</span>
           <sc-if value="{{ r.canMakeUp }}" hint-placeholder-val="{{ false }}">
-            <button style="flex-shrink: 0; min-height: 48px; padding: 0 12px; border: 1.5px solid {{ t.ink }}; border-radius: 12px; background: none; color: {{ t.ink }}; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Made up</button>
+            <button style="flex-shrink: 0; min-height: 48px; padding: 0 12px; border: 1.5px solid {{ t.ink }}; border-radius: 12px; background: none; color: {{ t.ink }}; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Made up (qaza)</button>
           </sc-if>
           <span style="flex-shrink: 0; display: flex; gap: 12px; font-size: 14px; font-variant-numeric: tabular-nums">
             <span style="width: 64px; text-align: end; color: {{ t.ink2 }}">{{ r.start }}</span>
@@ -159,7 +159,7 @@ class Component extends DCLogic {
       marks[d] = m;
     }
     const col = { J: t.jamaat, O: t.ontimeBar, L: t.late, M: t.missed, R: t.madeup, N: t.now, U: 'transparent', X: 'transparent' };
-    const word = { J: 'with jamaat', O: 'on time', L: 'late', M: 'missed', R: 'made up', N: 'now', U: 'not yet', X: 'not marked' };
+    const word = { J: 'with jamaat', O: 'on time', L: 'late', M: 'missed', R: 'made up (qaza)', N: 'now', U: 'not yet', X: 'not marked' };
     // A past day with no prayer prayed (all missed or nothing marked) is shown red.
     const zero = (d) => d < TODAY && !/[JOLR]/.test(marks[d]);
     const cells = [];
@@ -188,7 +188,7 @@ class Component extends DCLogic {
 
     const count = (k) => Object.entries(marks).filter(([d]) => +d <= TODAY).reduce((n, [, m]) => n + m.split('').filter((x) => x === k).length, 0);
     const zeroDays = Object.keys(marks).filter((d) => zero(+d)).length;
-    const summary = `This month so far: ${count('J')} with jamaat, ${count('O')} on time, ${count('L')} late, ${count('M')} missed, ${count('R')} made up.${zeroDays ? ` ${zeroDays} ${zeroDays === 1 ? 'day' : 'days'} with no prayer marked, ringed in red.` : ''}`;
+    const summary = `This month so far: ${count('J')} with jamaat, ${count('O')} on time, ${count('L')} late, ${count('M')} missed, ${count('R')} made up (qaza).${zeroDays ? ` ${zeroDays} ${zeroDays === 1 ? 'day' : 'days'} with no prayer marked, ringed in red.` : ''}`;
 
     const g = greg(sel);
     const off = sel - TODAY;

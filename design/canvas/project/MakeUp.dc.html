@@ -33,7 +33,7 @@ body{margin:0}
             <span style="font-size: 15px; font-weight: 500">{{ o.label }}</span>
             <span style="font-size: 12px; color: {{ t.ink2 }}">{{ o.hijri }}</span>
           </span>
-          <button style="flex-shrink: 0; min-height: 48px; padding: 0 16px; border: 1.5px solid {{ t.ink }}; border-radius: 12px; background: none; color: {{ t.ink }}; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Made up</button>
+          <button style="flex-shrink: 0; min-height: 48px; padding: 0 16px; border: 1.5px solid {{ t.ink }}; border-radius: 12px; background: none; color: {{ t.ink }}; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Made up (qaza)</button>
         </div>
       </sc-for>
     </section>
@@ -47,7 +47,7 @@ body{margin:0}
       <h2 style="margin: 0 4px 4px; font-size: 13px; font-weight: 600; color: {{ t.ink2 }}">Made up recently</h2>
       <sc-for list="{{ done }}" as="o" hint-placeholder-count="2">
         <div style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 4px; border-top: 1px solid {{ t.line }}">
-          <svg width="22" height="22" viewBox="0 0 24 24" role="img" aria-label="Made up" style="flex-shrink: 0"><circle cx="12" cy="12" r="10" fill="none" stroke="{{ t.madeup }}" stroke-width="2"/><path d="M10 8l-3 3 3 3M7 11h6a3 3 0 0 1 0 6h-2" fill="none" stroke="{{ t.madeup }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg width="22" height="22" viewBox="0 0 24 24" role="img" aria-label="Made up (qaza)" style="flex-shrink: 0"><circle cx="12" cy="12" r="10" fill="none" stroke="{{ t.madeup }}" stroke-width="2"/><path d="M10 8l-3 3 3 3M7 11h6a3 3 0 0 1 0 6h-2" fill="none" stroke="{{ t.madeup }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <span lang="ur" dir="rtl" style="flex-shrink: 0; width: 44px; text-align: start; font-family: 'Noto Nastaliq Urdu', serif; font-size: 18px; line-height: 2">{{ o.ur }}</span>
           <span style="flex: 1; min-width: 0; font-size: 14px; color: {{ t.ink2 }}">{{ o.label }}</span>
         </div>
