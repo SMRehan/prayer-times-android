@@ -136,6 +136,11 @@ abstract class AlertTexts {
   String actionAlreadyPrayed();
   String actionQibla();
   String actionOpenToday();
+  String actionMadeUp();
+  String liveStartsAt(String prayer, String time);
+  String livePreferredUntil(String prayer, String time);
+  String liveEnded(String prayer);
+  String liveEndedText();
 }
 
 /// Everything the planner needs; plain values so it can be unit-tested.
@@ -242,7 +247,10 @@ List<AlertEvent> buildAlertPlan(PlanInput p) {
     // Silent window and the heads-up that announces it.
     final silent = p.autoSilentOn ? prayerSilentWindow(day, w, jamaat, p.silent, p.jumuah) : null;
 
-    if (jamaat != null && pref.headsUp > 0 && marked == null) {
+    // With the live notification on, its phases stand in for the heads-up, "Did you pray?" and "Ending soon".
+    final perPrayer = p.alerts.live.on;
+
+    if (!perPrayer && jamaat != null && pref.headsUp > 0 && marked == null) {
       final isJumuah = friday && prayer == Prayer.dhuhr && p.jumuah != null;
       DateTime target = jamaat;
       if (isJumuah) {
@@ -287,7 +295,7 @@ List<AlertEvent> buildAlertPlan(PlanInput p) {
     }
 
     // "Did you pray?" when sound comes back (or 15 min after jamaat).
-    if (jamaat != null && p.alerts.didYouPray && marked == null) {
+    if (!perPrayer && jamaat != null && p.alerts.didYouPray && marked == null) {
       final at = silent?.to ?? jamaat.add(const Duration(minutes: 15));
       if (at.isBefore(w.end)) {
         add(AlertEvent(
@@ -307,7 +315,7 @@ List<AlertEvent> buildAlertPlan(PlanInput p) {
       }
     }
 
-    if (p.alerts.endingSoon && marked == null && w.endingSoonFrom.isBefore(w.lateAt)) {
+    if (!perPrayer && p.alerts.endingSoon && marked == null && w.endingSoonFrom.isBefore(w.lateAt)) {
       add(AlertEvent(
         id: 'endingSoon/$id',
         at: w.endingSoonFrom,
@@ -322,7 +330,11 @@ List<AlertEvent> buildAlertPlan(PlanInput p) {
 
     // The ongoing notification's states for this prayer.
     final next = i + 1 < windows.length ? windows[i + 1] : null;
-    _barStates(p, add, day, w, jamaat, silent, marked, next, key, name, friday);
+    if (perPrayer) {
+      if (marked == null) _liveStates(p, add, w, jamaat, silent, key, name, friday);
+    } else {
+      _barStates(p, add, day, w, jamaat, silent, marked, next, key, name, friday);
+    }
   }
 
   // Refresh once a day after midnight, from today on.
@@ -336,10 +348,16 @@ List<AlertEvent> buildAlertPlan(PlanInput p) {
 
   // The bar keeps the latest state that has already begun, so a plan built
   // mid-prayer shows the right notification at once.
-  final pastBar = bar.where((e) => !e.at.isAfter(now)).toList();
+  final pastBar = bar.where((e) => !e.at.isAfter(now)).toList()..sort((a, b) => a.at.compareTo(b.at));
   out.addAll(bar.where((e) => e.at.isAfter(now)));
-  if (pastBar.isNotEmpty) {
-    pastBar.sort((a, b) => a.at.compareTo(b.at));
+  if (p.alerts.live.on) {
+    // One notification per prayer: each prayer's latest phase that has begun.
+    final latest = <String, AlertEvent>{};
+    for (final e in pastBar) {
+      latest[e.key ?? e.id] = e;
+    }
+    out.addAll(latest.values);
+  } else if (pastBar.isNotEmpty) {
     out.add(pastBar.last);
   }
 
@@ -499,3 +517,142 @@ void _barStates(
 
 tz.TZDateTime _local(PrayerWindow w, DayTimes day, ClockTime c) =>
     tz.TZDateTime(w.start.location, day.date.year, day.date.month, day.date.day, c.hour, c.minute);
+
+/// One notification per prayer that changes as the prayer goes on (live = the Android 16 status-bar chip):
+///
+/// - x1 before the start until y1 after it: live, very light green
+/// - x2 before jamaat until y1 after it: live, the app's own colour
+/// - x3 before the preferred time ends: live, yellow
+/// - x4 before the time ends: live, red
+/// - between those: the same notification, not live
+/// - after the time ends: a normal notification, never live
+///
+/// Marking the prayer anywhere ends its flow (the notification goes; nothing more is planned for it).
+void _liveStates(
+  PlanInput p,
+  void Function(AlertEvent) add,
+  PrayerWindow w,
+  DateTime? jamaat,
+  ({DateTime from, DateTime to})? silent,
+  String key,
+  String name,
+  bool friday,
+) {
+  final t = p.texts;
+  final lw = p.alerts.live;
+  Duration mins(int m) => Duration(minutes: m);
+  DateTime atLeast(DateTime a, DateTime b) => a.isBefore(b) ? b : a;
+  final nameUr = t.nameUr(w.prayer, friday: friday);
+  final jam = jamaat != null && jamaat.isAfter(w.start) && jamaat.isBefore(w.end) ? jamaat : null;
+  final pref = w.preferredUntil;
+
+  /// The next moment after [from] worth counting down to: jamaat, the preferred end, the end.
+  DateTime nextMoment(DateTime from) {
+    final moments = [
+      if (jam != null && jam.isAfter(from)) jam,
+      if (pref != null && pref.isAfter(from)) pref,
+      w.end,
+    ]..sort();
+    return moments.first;
+  }
+
+  final strip = {
+    'start': w.start.millisecondsSinceEpoch,
+    'end': w.end.millisecondsSinceEpoch,
+    'preferred': pref?.millisecondsSinceEpoch,
+    'endingSoon': w.end.subtract(mins(lw.endBefore)).millisecondsSinceEpoch,
+    'jamaat': jam?.millisecondsSinceEpoch,
+  };
+  final prayedActions = [AlertAction('mark:ontime', t.actionPrayed()), AlertAction('qibla', t.actionQibla())];
+  final jamaatActions = [
+    AlertAction('mark:jamaat', t.actionWithJamaat()),
+    AlertAction('mark:ontime', t.actionOnTime()),
+    if (silent != null) AlertAction('skipSilence', t.actionSkipSilence()),
+  ];
+  final nowTitle = t.barNowTitle(name);
+  final nowText = t.barNowText(pref == null ? null : t.time(pref), t.time(w.end));
+
+  AlertEvent phase(String id, DateTime at, String tone, String title, String text, DateTime countTo,
+          List<AlertAction> actions, {bool live = false, bool ongoing = true, String chip = ''}) =>
+      AlertEvent(
+        id: 'bar/$key/$id',
+        at: at,
+        kind: AlertKind.bar,
+        key: key,
+        title: title,
+        text: text,
+        actions: actions,
+        data: {
+          'phase': id,
+          'perPrayer': true,
+          'nameUr': nameUr,
+          'chip': chip,
+          'countTo': countTo.millisecondsSinceEpoch,
+          'live': live,
+          'ongoing': ongoing,
+          'tone': tone,
+          'strip': strip,
+        },
+      );
+
+  // The live windows, each with the quiet state that follows it. A later window takes over from an
+  // earlier one it overlaps; the quiet state only shows in the gaps between windows.
+  final windows = <({AlertEvent e, DateTime to, String after})>[];
+  void window(String id, String after, DateTime from, DateTime to, String tone, String title, String text,
+      DateTime countTo, List<AlertAction> actions, String chip) {
+    final at = atLeast(from, w.start.subtract(mins(lw.startBefore)));
+    if (!at.isBefore(w.end) || !to.isAfter(at)) return;
+    windows.add((
+      e: phase(id, at, tone, title, text, countTo, actions, live: true, chip: chip),
+      to: to,
+      after: after,
+    ));
+  }
+
+  window('approach', 'running', w.start.subtract(mins(lw.startBefore)), w.start, 'start',
+      t.liveStartsAt(name, t.time(w.start)), jam == null ? '' : t.jamaatAt(t.time(jam)), w.start,
+      [AlertAction('qibla', t.actionQibla())], t.chipTo(name));
+  window('started', 'running', w.start, w.start.add(mins(lw.startAfter)), 'start', nowTitle, nowText,
+      nextMoment(w.start), prayedActions, t.chipEnds(name));
+  if (jam != null) {
+    window('jamaat', 'afterJamaat', atLeast(jam.subtract(mins(lw.jamaatBefore)), w.start), jam.add(mins(lw.startAfter)),
+        'jamaat', t.barJamaatTitle(name, t.time(jam)),
+        t.barJamaatText(t.time(jam), silent == null ? null : t.timeShort(silent.from), silent == null ? null : t.timeShort(silent.to)),
+        jam, jamaatActions, t.chipToJamaat());
+  }
+  if (pref != null) {
+    window('preferred', 'disliked', atLeast(pref.subtract(mins(lw.preferredBefore)), w.start), pref, 'preferred',
+        t.livePreferredUntil(name, t.time(pref)), nowText, pref, prayedActions, t.chipEnds(name));
+  }
+  window('ending', 'ended', atLeast(w.end.subtract(mins(lw.endBefore)), w.start), w.end, 'ending', t.endingSoonTitle(name),
+      t.barNotMarkedEnds(name, t.time(w.end)), w.end,
+      [AlertAction('mark:ontime', t.actionPrayed()), AlertAction('mark:late', t.actionPrayedLate())], t.chipEnds(name));
+
+  bool covered(DateTime at) => windows.any((x) => !x.e.at.isAfter(at) && x.to.isAfter(at));
+
+  /// Between windows: "Asr now", or once the preferred time is over, "preferred time over".
+  AlertEvent quiet(String id, DateTime at) {
+    final disliked = pref != null && !at.isBefore(pref);
+    return phase(id, at, 'plain', disliked ? t.barDislikedTitle(name) : nowTitle,
+        disliked ? t.barNotMarkedEnds(name, t.time(w.end)) : nowText, nextMoment(at), prayedActions,
+        chip: t.chipEnds(name));
+  }
+
+  final out = <AlertEvent>[for (final x in windows) x.e];
+  for (final x in windows) {
+    if (x.after == 'ended' || !x.to.isBefore(w.end) || covered(x.to)) continue;
+    out.add(quiet(x.after, x.to));
+  }
+  // After the time ends: a normal notification, never live.
+  out.add(phase('ended', w.end, 'plain', t.liveEnded(name), t.liveEndedText(), w.end,
+      [AlertAction('mark:late', t.actionPrayedLate()), AlertAction('mark:madeup', t.actionMadeUp())],
+      ongoing: false));
+
+  // In time order; where two states begin together the later one in the list wins.
+  final byTime = <int, AlertEvent>{};
+  for (final e in out) {
+    byTime[e.at.millisecondsSinceEpoch] = e;
+  }
+  final ordered = byTime.values.toList()..sort((a, b) => a.at.compareTo(b.at));
+  ordered.forEach(add);
+}

@@ -73,8 +73,74 @@ class SlotAlert {
   }
 }
 
+/// The one notification per prayer and when it turns into a live update (the status-bar chip).
+/// The minutes match the Raycast extension's: heads-up 15, "just started" 5, jamaat reminder 10,
+/// ending reminder 30; "before preferred" is new on both sides (15).
+class LiveWindows {
+  const LiveWindows({
+    this.on = true,
+    this.startBefore = 15,
+    this.startAfter = 5,
+    this.jamaatBefore = 10,
+    this.preferredBefore = 15,
+    this.endBefore = 30,
+  });
+
+  /// One changing notification per prayer (replaces the separate heads-up, "Did you pray?" and
+  /// "Ending soon" notifications while on).
+  final bool on;
+
+  /// x1: live from this long before the prayer starts…
+  final int startBefore;
+
+  /// y1: …until this long after it starts; also how long it stays live after jamaat.
+  final int startAfter;
+
+  /// x2: live from this long before jamaat.
+  final int jamaatBefore;
+
+  /// x3: live from this long before the preferred time ends.
+  final int preferredBefore;
+
+  /// x4: live from this long before the prayer's time ends.
+  final int endBefore;
+
+  LiveWindows copyWith({bool? on, int? startBefore, int? startAfter, int? jamaatBefore, int? preferredBefore, int? endBefore}) =>
+      LiveWindows(
+        on: on ?? this.on,
+        startBefore: startBefore ?? this.startBefore,
+        startAfter: startAfter ?? this.startAfter,
+        jamaatBefore: jamaatBefore ?? this.jamaatBefore,
+        preferredBefore: preferredBefore ?? this.preferredBefore,
+        endBefore: endBefore ?? this.endBefore,
+      );
+
+  Map<String, Object?> toJson() => {
+        'on': on,
+        'startBefore': startBefore,
+        'startAfter': startAfter,
+        'jamaatBefore': jamaatBefore,
+        'preferredBefore': preferredBefore,
+        'endBefore': endBefore,
+      };
+
+  factory LiveWindows.fromJson(Object? raw) {
+    const d = LiveWindows();
+    if (raw is! Map) return d;
+    return LiveWindows(
+      on: raw['on'] as bool? ?? d.on,
+      startBefore: _int(raw['startBefore'], d.startBefore, max: 120),
+      startAfter: _int(raw['startAfter'], d.startAfter, max: 120),
+      jamaatBefore: _int(raw['jamaatBefore'], d.jamaatBefore, max: 120),
+      preferredBefore: _int(raw['preferredBefore'], d.preferredBefore, max: 120),
+      endBefore: _int(raw['endBefore'], d.endBefore, max: 180),
+    );
+  }
+}
+
 class AlertSettings {
   const AlertSettings({
+    this.live = const LiveWindows(),
     this.slots = defaultSlots,
     this.stream = AlertStream.alarm,
     this.fajrAsAlarm = true,
@@ -96,6 +162,7 @@ class AlertSettings {
   };
 
   final Map<AlertSlot, SlotAlert> slots;
+  final LiveWindows live;
   final AlertStream stream;
 
   /// "Fajr always as an alarm", so it can wake you.
@@ -122,6 +189,7 @@ class AlertSettings {
   AlertStream streamFor(AlertSlot s) => s == AlertSlot.fajr && fajrAsAlarm ? AlertStream.alarm : stream;
 
   AlertSettings copyWith({
+    LiveWindows? live,
     Map<AlertSlot, SlotAlert>? slots,
     AlertStream? stream,
     bool? fajrAsAlarm,
@@ -132,6 +200,7 @@ class AlertSettings {
     bool? didYouPray,
   }) =>
       AlertSettings(
+        live: live ?? this.live,
         slots: slots ?? this.slots,
         stream: stream ?? this.stream,
         fajrAsAlarm: fajrAsAlarm ?? this.fajrAsAlarm,
@@ -145,6 +214,7 @@ class AlertSettings {
   AlertSettings withSlot(AlertSlot s, SlotAlert a) => copyWith(slots: {...slots, s: a});
 
   Map<String, Object?> toJson() => {
+        'live': live.toJson(),
         'slots': {for (final e in slots.entries) e.key.name: e.value.toJson()},
         'stream': stream.name,
         'fajrAsAlarm': fajrAsAlarm,
@@ -160,6 +230,7 @@ class AlertSettings {
     if (raw is! Map) return d;
     final rawSlots = raw['slots'];
     return AlertSettings(
+      live: LiveWindows.fromJson(raw['live']),
       slots: {
         for (final s in AlertSlot.values)
           s: SlotAlert.fromJson(rawSlots is Map ? rawSlots[s.name] : null, defaultSlots[s]!),

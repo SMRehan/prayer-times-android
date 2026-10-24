@@ -2646,4 +2646,75 @@ class LUr extends L {
   @override
   String get adhanStyleNote =>
       'جب نیچے کوئی آواز فائل منتخب نہ ہو تو یہ استعمال ہوتا ہے۔';
+
+  @override
+  String get actionMadeUp => 'قضا کر لی';
+
+  @override
+  String liveStartsAt(String prayer, String time) {
+    return '$prayer $time پر';
+  }
+
+  @override
+  String livePreferredUntil(String prayer, String time) {
+    return '$prayer: $time تک بہتر';
+  }
+
+  @override
+  String liveEnded(String prayer) {
+    return '$prayer کا وقت ختم';
+  }
+
+  @override
+  String get liveEndedText => 'نشان نہیں لگا۔ دیر سے یا قضا کا نشان لگائیں۔';
+
+  @override
+  String get liveTitle => 'لائیو اطلاع';
+
+  @override
+  String get liveOnLabel => 'ہر نماز کی ایک لائیو اطلاع';
+
+  @override
+  String get liveStartBefore => 'شروع سے پہلے';
+
+  @override
+  String get liveStartAfter => 'شروع اور جماعت کے بعد';
+
+  @override
+  String get liveJamaatBefore => 'جماعت سے پہلے';
+
+  @override
+  String get livePreferredBefore => 'بہتر وقت ختم ہونے سے پہلے';
+
+  @override
+  String get liveEndBefore => 'وقت ختم ہونے سے پہلے';
+
+  @override
+  String get liveOnNote =>
+      'ہر نماز کی ایک اطلاع جو وقت کے ساتھ رنگ بدلتی ہے۔ نشان لگانے پر رک جاتی ہے۔';
+
+  @override
+  String liveStartBeforeNote(String n) {
+    return 'شروع سے $n منٹ پہلے: ہلکا سبز';
+  }
+
+  @override
+  String liveStartAfterNote(String n) {
+    return 'شروع اور جماعت کے $n منٹ بعد تک';
+  }
+
+  @override
+  String liveJamaatBeforeNote(String n) {
+    return 'جماعت سے $n منٹ پہلے: ایپ کا رنگ';
+  }
+
+  @override
+  String livePreferredBeforeNote(String n) {
+    return 'بہتر وقت ختم ہونے سے $n منٹ پہلے: پیلا';
+  }
+
+  @override
+  String liveEndBeforeNote(String n) {
+    return 'وقت ختم ہونے سے $n منٹ پہلے: سرخ';
+  }
 }

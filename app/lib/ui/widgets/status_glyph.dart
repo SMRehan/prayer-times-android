@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/status.dart';
+import '../icons.dart';
 import '../theme/app_theme.dart';
 
 export '../../core/status.dart';
@@ -75,18 +76,13 @@ class _GlyphPainter extends CustomPainter {
     switch (status) {
       case Status.jamaat:
         canvas.drawCircle(centre, 11, fill(p.jamaat));
-        final dome = Path()
-          ..moveTo(8.4, 17.2)
-          ..lineTo(8.4, 13.9)
-          ..arcToPoint(const Offset(15.6, 13.9), radius: const Radius.circular(3.6))
-          ..lineTo(15.6, 17.2)
-          ..close();
-        canvas.drawPath(dome, fill(p.onJamaat));
-        final lines = stroke(p.onJamaat, 1.6);
-        canvas.drawLine(const Offset(12, 6.6), const Offset(12, 8.9), lines);
-        canvas.drawLine(const Offset(6.3, 17.2), const Offset(6.3, 11.8), lines);
-        canvas.drawLine(const Offset(17.7, 17.2), const Offset(17.7, 11.8), lines);
-        canvas.drawLine(const Offset(4.8, 17.4), const Offset(19.2, 17.4), lines);
+        // The app icon's masjid, shrunk into the disc.
+        canvas.save();
+        canvas.translate(12, 12.4);
+        canvas.scale(0.6);
+        canvas.translate(-12, -11.4);
+        canvas.drawPath(masjidPath(), fill(p.onJamaat));
+        canvas.restore();
       case Status.onTime:
         canvas.drawCircle(centre, 10, stroke(p.jamaat));
         canvas.drawPath(

@@ -490,21 +490,22 @@ fun MakeUpScreen(f: Feed, open: (Sheet) -> Unit) {
     }
 }
 
-/** The masjid mark (the phone's MasjidMark): a dome between two minarets. */
+/** The masjid mark (the phone's MasjidMark), from the app icon. */
 @Composable
 fun MasjidMark(size: androidx.compose.ui.unit.Dp, color: Color) {
-    Canvas(Modifier.size(size)) {
-        val u = this.size.width / 24f
-        val dome = Path().apply {
-            moveTo(7.5f * u, 20f * u); lineTo(7.5f * u, 14f * u)
-            arcTo(androidx.compose.ui.geometry.Rect(7.5f * u, 9.5f * u, 16.5f * u, 18.5f * u), 180f, 180f, false)
-            lineTo(16.5f * u, 20f * u); close()
-        }
-        drawPath(dome, color)
-        val stroke = 2.2f * u
-        drawLine(color, Offset(12f * u, 3f * u), Offset(12f * u, 7f * u), stroke, StrokeCap.Round)
-        drawLine(color, Offset(3.5f * u, 20f * u), Offset(3.5f * u, 10f * u), stroke, StrokeCap.Round)
-        drawLine(color, Offset(20.5f * u, 20f * u), Offset(20.5f * u, 10f * u), stroke, StrokeCap.Round)
-        drawLine(color, Offset(2f * u, 21f * u), Offset(22f * u, 21f * u), stroke, StrokeCap.Round)
+    Canvas(Modifier.size(size)) { drawPath(masjidPath(this.size.width / 24f), color) }
+}
+
+/** The masjid mark from the app icon (the Faisal Mosque) on a 24-unit square: hall, two minarets, platform. */
+fun masjidPath(u: Float, dx: Float = 0f, dy: Float = 0f): Path = Path().apply {
+    fun poly(vararg xy: Float) {
+        moveTo(dx + xy[0] * u, dy + xy[1] * u)
+        for (i in 2 until xy.size step 2) lineTo(dx + xy[i] * u, dy + xy[i + 1] * u)
+        close()
     }
+    poly(3f, 20f, 3f, 7.2f, 3.8f, 1.6f, 4.6f, 7.2f, 4.6f, 20f)
+    poly(19.4f, 20f, 19.4f, 7.2f, 20.2f, 1.6f, 21f, 7.2f, 21f, 20f)
+    poly(5.4f, 19.2f, 12f, 11f, 18.6f, 19.2f)
+    poly(11.6f, 11.4f, 11.6f, 9.6f, 12.4f, 9.6f, 12.4f, 11.4f)
+    poly(1.8f, 19.4f, 22.2f, 19.4f, 22.2f, 21.2f, 1.8f, 21.2f)
 }

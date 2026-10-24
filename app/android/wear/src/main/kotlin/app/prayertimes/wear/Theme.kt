@@ -115,17 +115,8 @@ fun Glyph(status: String, size: Dp = 20.dp, modifier: Modifier = Modifier) {
         when (status) {
             "jamaat" -> {
                 drawCircle(W.jamaat, 11f * s, c)
-                val dome = Path().apply {
-                    moveTo(8.4f * s, 17.2f * s); lineTo(8.4f * s, 13.9f * s)
-                    arcTo(Rect(8.4f * s, 10.3f * s, 15.6f * s, 17.5f * s), 180f, 180f, false)
-                    lineTo(15.6f * s, 17.2f * s); close()
-                }
-                drawPath(dome, W.onJamaat)
-                val st = 1.6f * s
-                drawLine(W.onJamaat, o(12f, 6.6f), o(12f, 8.9f), st, StrokeCap.Round)
-                drawLine(W.onJamaat, o(6.3f, 17.2f), o(6.3f, 11.8f), st, StrokeCap.Round)
-                drawLine(W.onJamaat, o(17.7f, 17.2f), o(17.7f, 11.8f), st, StrokeCap.Round)
-                drawLine(W.onJamaat, o(4.8f, 17.4f), o(19.2f, 17.4f), st, StrokeCap.Round)
+                // The app icon's masjid, shrunk into the disc.
+                drawPath(masjidPath(0.6f * s, (12f - 12f * 0.6f) * s, (12.4f - 11.4f * 0.6f) * s), W.onJamaat)
             }
             "ontime" -> {
                 drawCircle(W.jamaat, 10f * s, c, style = stroke())

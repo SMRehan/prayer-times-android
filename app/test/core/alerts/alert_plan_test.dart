@@ -23,13 +23,14 @@ void main() {
     AlertSettings alerts = const AlertSettings(),
     Map<String, String> marks = const {},
     bool autoSilent = true,
+    bool live = false,
   }) {
     final start = const CivilDate(2026, 10, 8);
     return buildAlertPlan(PlanInput(
       days: [for (var i = 0; i < 4; i++) times(start.addDays(i))],
       jamaat: JamaatResolver(JamaatSchedule.demo, times),
       jumuah: JamaatSchedule.demo.jumuah,
-      alerts: alerts,
+      alerts: alerts.copyWith(live: alerts.live.copyWith(on: live)),
       silent: const SilentSettings(),
       adhanOn: true,
       autoSilentOn: autoSilent,
@@ -41,6 +42,57 @@ void main() {
 
   String hm(DateTime t) => const TimeFormat().time(t.toUtc().add(const Duration(hours: 5)));
   AlertEvent byId(List<AlertEvent> p, String id) => p.firstWhere((e) => e.id == id);
+
+  group('one live notification per prayer (live notification on)', () {
+    List<AlertEvent> asr(List<AlertEvent> p) =>
+        p.where((e) => e.kind == AlertKind.bar && e.key == '2026-10-09/asr').toList();
+    String phase(AlertEvent e) => e.data['phase'] as String;
+
+    test('Asr runs through its phases: light green, app colour, yellow, red, then a normal notice', () {
+      final p = asr(plan(now: '2026-10-09T12:00:00+05:00', live: true));
+      expect(p.map(phase), ['approach', 'started', 'jamaat', 'afterJamaat', 'preferred', 'disliked', 'ending', 'ended']);
+      expect(p.map((e) => hm(e.at)), ['3:26 PM', '3:41 PM', '3:45 PM', '4:00 PM', '4:17 PM', '4:32 PM', '5:41 PM', '6:11 PM']);
+      expect(p.map((e) => e.data['tone']), ['start', 'start', 'jamaat', 'plain', 'preferred', 'plain', 'ending', 'plain']);
+      expect(p.map((e) => e.data['live']), [true, true, true, false, true, false, true, false]);
+      expect(p.every((e) => e.data['perPrayer'] == true), isTrue);
+      expect(p.last.data['ongoing'], isFalse, reason: 'after the end it is an ordinary notification');
+      expect(p.last.actions.map((a) => a.action), ['mark:late', 'mark:madeup']);
+      expect(p.first.title, 'Asr at \u20663:41 PM\u2069');
+    });
+
+    test('a quiet state never cuts into a live window that is still open', () {
+      final p = asr(plan(now: '2026-10-09T12:00:00+05:00', live: true));
+      expect(p.map(phase), isNot(contains('running')), reason: '3:46 PM falls inside the jamaat window from 3:45');
+    });
+
+    test('the windows follow the settings', () {
+      const lw = LiveWindows(startBefore: 30, jamaatBefore: 20, preferredBefore: 5, endBefore: 10);
+      final p = asr(plan(now: '2026-10-09T12:00:00+05:00', live: true, alerts: const AlertSettings(live: lw)));
+      String at(String id) => hm(p.firstWhere((e) => phase(e) == id).at);
+      expect(at('approach'), '3:11 PM');
+      expect(at('jamaat'), '3:41 PM', reason: '20 min before 3:55 is before the start, so it begins at the start');
+      expect(at('preferred'), '4:27 PM');
+      expect(at('ending'), '6:01 PM');
+    });
+
+    test('it stands in for heads-up, Did you pray? and Ending soon', () {
+      final p = plan(now: '2026-10-09T12:00:00+05:00', live: true);
+      expect(p.where((e) => const {AlertKind.headsUp, AlertKind.didYouPray, AlertKind.endingSoon}.contains(e.kind)), isEmpty);
+    });
+
+    test('on a rebuild each prayer keeps its own current phase', () {
+      final p = plan(live: true);
+      final current = p.where((e) => e.kind == AlertKind.bar && !e.at.isAfter(DateTime.parse('2026-10-09T15:48:00+05:00')));
+      expect(current.where((e) => e.key == '2026-10-09/asr').map(phase), ['jamaat']);
+      expect(current.where((e) => e.key == '2026-10-09/dhuhr').map(phase), ['ended']);
+    });
+
+    test('marking the prayer ends its flow', () {
+      final p = plan(now: '2026-10-09T12:00:00+05:00', live: true, marks: {'2026-10-09/asr': 'jamaat'});
+      expect(asr(p), isEmpty);
+      expect(p.where((e) => e.kind == AlertKind.bar && e.key == '2026-10-09/maghrib'), isNotEmpty);
+    });
+  });
 
   test('Asr at 3:48 PM: silent 3:53 to 4:10, then did you pray, then ending soon', () {
     final p = plan();

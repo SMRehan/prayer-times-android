@@ -34,11 +34,11 @@ class AlertReceiver : BroadcastReceiver() {
             val now = System.currentTimeMillis()
             val last = AlertStore.lastHandled(c)
             val due = AlertStore.events(c).filter { it.optLong("at") in (last + 1)..(now + 15_000) }
-            // Only the latest bar state matters.
-            val lastBar = due.lastOrNull { it.optString("kind") == "bar" }
+            // Only the latest bar state matters: per prayer with the live notification, else overall.
+            val lastBars = due.filter { it.optString("kind") == "bar" }.associateBy { Notifier.barGroup(it) }.values.toSet()
             var refresh = false
             for (e in due) {
-                if (e.optString("kind") == "bar" && e !== lastBar) continue
+                if (e.optString("kind") == "bar" && e !in lastBars) continue
                 if (e.optString("kind") == "refresh") {
                     refresh = true
                     continue

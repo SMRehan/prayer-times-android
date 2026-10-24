@@ -46,7 +46,8 @@ class StrokeIcon extends StatelessWidget {
   }
 }
 
-/// The small masjid mark used beside jamaat times.
+/// The masjid mark, from the app icon (the Faisal Mosque): a tent-roofed hall between two needle
+/// minarets on a platform. Used beside jamaat times and inside the jamaat status glyph.
 class MasjidMark extends StatelessWidget {
   const MasjidMark({super.key, required this.color, this.size = 12});
 
@@ -55,11 +56,20 @@ class MasjidMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const svg = '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">'
-        '<path d="M7.5 20v-6a4.5 4.5 0 0 1 9 0v6z" fill="#000"/>'
-        '<path d="M12 3v4M3.5 20V10M20.5 20V10M2 21h20" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round"/></svg>';
+    const svg = '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="$masjidPathData" fill="#000"/></svg>';
     return ExcludeSemantics(
       child: SvgPicture.string(svg, width: size, height: size, colorFilter: ColorFilter.mode(color, BlendMode.srcIn)),
     );
   }
 }
+
+/// The masjid mark's outline on a 24-unit square (SVG path data).
+const masjidPathData = 'M3 20V7.2L3.8 1.6L4.6 7.2V20ZM19.4 20V7.2L20.2 1.6L21 7.2V20ZM5.4 19.2L12 11L18.6 19.2ZM11.6 11.4V9.6H12.4V11.4ZM1.8 19.4H22.2V21.2H1.8Z';
+
+/// The masjid mark as a [Path] on a 24-unit square, for painters.
+Path masjidPath() => Path()
+  ..addPolygon(const [Offset(3, 20), Offset(3, 7.2), Offset(3.8, 1.6), Offset(4.6, 7.2), Offset(4.6, 20)], true)
+  ..addPolygon(const [Offset(19.4, 20), Offset(19.4, 7.2), Offset(20.2, 1.6), Offset(21, 7.2), Offset(21, 20)], true)
+  ..addPolygon(const [Offset(5.4, 19.2), Offset(12, 11), Offset(18.6, 19.2)], true)
+  ..addPolygon(const [Offset(11.6, 11.4), Offset(11.6, 9.6), Offset(12.4, 9.6), Offset(12.4, 11.4)], true)
+  ..addPolygon(const [Offset(1.8, 19.4), Offset(22.2, 19.4), Offset(22.2, 21.2), Offset(1.8, 21.2)], true);

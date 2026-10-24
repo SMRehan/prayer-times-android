@@ -2673,4 +2673,75 @@ class LEn extends L {
   @override
   String get adhanStyleNote =>
       'Used when no sound file is chosen below. If the recording has not been added to the app yet, the phone alarm sound plays.';
+
+  @override
+  String get actionMadeUp => 'Made up';
+
+  @override
+  String liveStartsAt(String prayer, String time) {
+    return '$prayer at $time';
+  }
+
+  @override
+  String livePreferredUntil(String prayer, String time) {
+    return '$prayer: preferred until $time';
+  }
+
+  @override
+  String liveEnded(String prayer) {
+    return '$prayer time has ended';
+  }
+
+  @override
+  String get liveEndedText => 'Not marked. Mark it prayed late or made up.';
+
+  @override
+  String get liveTitle => 'Live notification';
+
+  @override
+  String get liveOnLabel => 'One live notification per prayer';
+
+  @override
+  String get liveStartBefore => 'Before the start';
+
+  @override
+  String get liveStartAfter => 'After the start and jamaat';
+
+  @override
+  String get liveJamaatBefore => 'Before jamaat';
+
+  @override
+  String get livePreferredBefore => 'Before the preferred time ends';
+
+  @override
+  String get liveEndBefore => 'Before the time ends';
+
+  @override
+  String get liveOnNote =>
+      'One notification per prayer that changes colour as the time goes on, shown as a live chip in the status bar. It replaces the Ending soon and Did you pray? notifications and stops once the prayer is marked.';
+
+  @override
+  String liveStartBeforeNote(String n) {
+    return '$n min before the start: light green';
+  }
+
+  @override
+  String liveStartAfterNote(String n) {
+    return 'Stays live $n min after the start and after jamaat';
+  }
+
+  @override
+  String liveJamaatBeforeNote(String n) {
+    return '$n min before jamaat: the app colour';
+  }
+
+  @override
+  String livePreferredBeforeNote(String n) {
+    return '$n min before the preferred time ends: yellow';
+  }
+
+  @override
+  String liveEndBeforeNote(String n) {
+    return '$n min before the time ends: red';
+  }
 }

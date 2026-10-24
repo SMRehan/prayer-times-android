@@ -45,6 +45,15 @@ object Notifier {
 
     fun idFor(e: JSONObject): Int = 2000 + (e.optString("id").hashCode() and 0xFFFF)
 
+    private fun perPrayer(e: JSONObject) = e.optJSONObject("data")?.optBoolean("perPrayer") == true
+
+    /** The one notification a prayer keeps through its phases (live notification on); the single bar otherwise. */
+    fun barIdForKey(key: String): Int = 70_000 + (key.hashCode() and 0xFFFF)
+    fun barId(e: JSONObject): Int = if (perPrayer(e)) barIdForKey(e.optString("key")) else ID_BAR
+
+    /** Bar states that replace one another: a prayer's own phases, or every state of the single bar. */
+    fun barGroup(e: JSONObject): String = if (perPrayer(e)) "bar/" + e.optString("key") else "bar"
+
     fun cancel(c: Context, id: Int) = nm(c).cancel(id)
 
     /**
@@ -60,6 +69,7 @@ object Notifier {
                 "headsUp", "didYouPray", "endingSoon" -> cancel(c, idFor(e))
             }
         }
+        cancel(c, barIdForKey(key))
     }
 
     /** Every prayer the plan already counts as marked. */
@@ -126,8 +136,14 @@ object Notifier {
         nm(c).notify(ID_SILENT, b.build())
     }
 
-    /** The chip and accent colour for a phase (dark enough for white text): the Raycast menu bar's tones. */
+    /**
+     * The icon and accent colour for a phase. The live notification's phases, shared with the Raycast menu bar:
+     * start = very light green, jamaat = the app's own colour, preferred = yellow, ending = red.
+     */
     private fun tone(c: Context, name: String): Int = when (name) {
+        "start" -> Color.rgb(0xB4, 0xE0, 0xC6)
+        "preferred" -> Color.rgb(0xE8, 0xB4, 0x20)
+        "ending" -> Color.rgb(0xC6, 0x3B, 0x2B)
         "green" -> Color.rgb(0x2F, 0x6F, 0x58)
         "blue" -> Color.rgb(0x2F, 0x5F, 0x8F)
         "orange" -> Color.rgb(0xB0, 0x62, 0x10)
@@ -135,20 +151,50 @@ object Notifier {
         else -> AlertStore.look(c).optInt("brand", Color.rgb(0x22, 0x3A, 0x34))
     }
 
-    /** Re-shows the latest bar state that has begun (after a new plan or a reboot). */
+    /**
+     * Re-shows the latest bar state that has begun (after a new plan or a reboot): one per prayer with the
+     * live notification on. Bar notifications the plan no longer has a state for (a prayer marked on
+     * another device, the setting turned off) are taken down. A prayer's "time has ended" notice is only
+     * refreshed while it is still on screen, so a rebuild never brings back one the user swiped away.
+     */
     fun applyCurrentBar(c: Context) {
         val now = System.currentTimeMillis()
-        val current = AlertStore.events(c).lastOrNull { it.optString("kind") == "bar" && it.optLong("at") <= now }
-        if (current == null) cancel(c, ID_BAR) else bar(c, current)
+        val bars = AlertStore.events(c).filter { it.optString("kind") == "bar" && it.optLong("at") <= now }
+        val current = bars.associateBy { barGroup(it) }.values
+        val active = nm(c).activeNotifications.filter { it.notification.channelId == CH_BAR || it.id == ID_BAR || it.id in 70_000..135_535 }.map { it.id }.toSet()
+        val shown = mutableSetOf<Int>()
+        for (e in current) {
+            val id = barId(e)
+            val ended = e.optJSONObject("data")?.optString("phase") == "ended"
+            if (ended && id !in active) continue
+            bar(c, e)
+            shown += id
+        }
+        for (id in active - shown) cancel(c, id)
     }
 
     fun bar(c: Context, e: JSONObject) {
         val data = e.optJSONObject("data") ?: JSONObject()
+        val id = barId(e)
         if (data.optBoolean("clear")) {
-            cancel(c, ID_BAR)
+            cancel(c, id)
             return
         }
         ensureChannels(c)
+        if (!data.optBoolean("ongoing", true)) {
+            // After the time ends: an ordinary notification the user can swipe away.
+            val b = builder(c, CH_PROMPTS)
+                .setContentTitle(e.optString("title"))
+                .setContentText(e.optString("text"))
+                .setStyle(Notification.BigTextStyle().bigText(e.optString("text")))
+                .setContentIntent(openApp(c, "/today"))
+                .setAutoCancel(true)
+                .setOnlyAlertOnce(true)
+                .setCategory(Notification.CATEGORY_REMINDER)
+            addActions(c, b, e, id)
+            nm(c).notify(id, b.build())
+            return
+        }
         val countTo = data.optLong("countTo")
         val live = data.optBoolean("live")
         val b = builder(c, CH_BAR)
@@ -164,14 +210,14 @@ object Notifier {
             .setChronometerCountDown(true)
             .setContentIntent(openApp(c, "/today"))
             .setCategory(Notification.CATEGORY_STATUS)
-        addActions(c, b, e, ID_BAR)
+        addActions(c, b, e, id)
         val strip = data.optJSONObject("strip")
         if (live && Build.VERSION.SDK_INT >= 36 && strip != null) {
             liveUpdate(b, strip)
         } else {
             b.setStyle(Notification.BigTextStyle().bigText(e.optString("text")))
         }
-        nm(c).notify(ID_BAR, b.build())
+        nm(c).notify(id, b.build())
     }
 
     /** Android 16 Live Update: the phase strip as a progress bar with the jamaat as a point. */

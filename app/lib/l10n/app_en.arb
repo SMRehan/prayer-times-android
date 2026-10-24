@@ -1953,5 +1953,85 @@
   "adhanFullNote": "The whole call to prayer",
   "adhanTakbeer": "Takbeer only",
   "adhanTakbeerNote": "Just the opening Allahu Akbar",
-  "adhanStyleNote": "Used when no sound file is chosen below. If the recording has not been added to the app yet, the phone alarm sound plays."
+  "adhanStyleNote": "Used when no sound file is chosen below. If the recording has not been added to the app yet, the phone alarm sound plays.",
+  "actionMadeUp": "Made up",
+  "liveStartsAt": "{prayer} at {time}",
+  "@liveStartsAt": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "livePreferredUntil": "{prayer}: preferred until {time}",
+  "@livePreferredUntil": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "liveEnded": "{prayer} time has ended",
+  "@liveEnded": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
+  "liveEndedText": "Not marked. Mark it prayed late or made up.",
+  "liveTitle": "Live notification",
+  "liveOnLabel": "One live notification per prayer",
+  "liveStartBefore": "Before the start",
+  "liveStartAfter": "After the start and jamaat",
+  "liveJamaatBefore": "Before jamaat",
+  "livePreferredBefore": "Before the preferred time ends",
+  "liveEndBefore": "Before the time ends",
+  "liveOnNote": "One notification per prayer that changes colour as the time goes on, shown as a live chip in the status bar. It replaces the Ending soon and Did you pray? notifications and stops once the prayer is marked.",
+  "liveStartBeforeNote": "{n} min before the start: light green",
+  "@liveStartBeforeNote": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "liveStartAfterNote": "Stays live {n} min after the start and after jamaat",
+  "@liveStartAfterNote": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "liveJamaatBeforeNote": "{n} min before jamaat: the app colour",
+  "@liveJamaatBeforeNote": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "livePreferredBeforeNote": "{n} min before the preferred time ends: yellow",
+  "@livePreferredBeforeNote": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "liveEndBeforeNote": "{n} min before the time ends: red",
+  "@liveEndBeforeNote": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  }
 }

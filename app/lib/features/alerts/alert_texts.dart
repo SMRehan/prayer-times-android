@@ -108,6 +108,16 @@ class LocalizedAlertTexts implements AlertTexts {
   String actionQibla() => l.actionQibla;
   @override
   String actionOpenToday() => l.actionOpenToday;
+  @override
+  String actionMadeUp() => l.actionMadeUp;
+  @override
+  String liveStartsAt(String prayer, String time) => l.liveStartsAt(prayer, time);
+  @override
+  String livePreferredUntil(String prayer, String time) => l.livePreferredUntil(prayer, time);
+  @override
+  String liveEnded(String prayer) => l.liveEnded(prayer);
+  @override
+  String liveEndedText() => l.liveEndedText;
 }
 
 /// A stored mark's label: With jamaat, On time, Late, Missed, Made up (qaza).

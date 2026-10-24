@@ -4542,6 +4542,114 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Used when no sound file is chosen below. If the recording has not been added to the app yet, the phone alarm sound plays.'**
   String get adhanStyleNote;
+
+  /// No description provided for @actionMadeUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Made up'**
+  String get actionMadeUp;
+
+  /// No description provided for @liveStartsAt.
+  ///
+  /// In en, this message translates to:
+  /// **'{prayer} at {time}'**
+  String liveStartsAt(String prayer, String time);
+
+  /// No description provided for @livePreferredUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'{prayer}: preferred until {time}'**
+  String livePreferredUntil(String prayer, String time);
+
+  /// No description provided for @liveEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'{prayer} time has ended'**
+  String liveEnded(String prayer);
+
+  /// No description provided for @liveEndedText.
+  ///
+  /// In en, this message translates to:
+  /// **'Not marked. Mark it prayed late or made up.'**
+  String get liveEndedText;
+
+  /// No description provided for @liveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Live notification'**
+  String get liveTitle;
+
+  /// No description provided for @liveOnLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'One live notification per prayer'**
+  String get liveOnLabel;
+
+  /// No description provided for @liveStartBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Before the start'**
+  String get liveStartBefore;
+
+  /// No description provided for @liveStartAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'After the start and jamaat'**
+  String get liveStartAfter;
+
+  /// No description provided for @liveJamaatBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Before jamaat'**
+  String get liveJamaatBefore;
+
+  /// No description provided for @livePreferredBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Before the preferred time ends'**
+  String get livePreferredBefore;
+
+  /// No description provided for @liveEndBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Before the time ends'**
+  String get liveEndBefore;
+
+  /// No description provided for @liveOnNote.
+  ///
+  /// In en, this message translates to:
+  /// **'One notification per prayer that changes colour as the time goes on, shown as a live chip in the status bar. It replaces the Ending soon and Did you pray? notifications and stops once the prayer is marked.'**
+  String get liveOnNote;
+
+  /// No description provided for @liveStartBeforeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} min before the start: light green'**
+  String liveStartBeforeNote(String n);
+
+  /// No description provided for @liveStartAfterNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Stays live {n} min after the start and after jamaat'**
+  String liveStartAfterNote(String n);
+
+  /// No description provided for @liveJamaatBeforeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} min before jamaat: the app colour'**
+  String liveJamaatBeforeNote(String n);
+
+  /// No description provided for @livePreferredBeforeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} min before the preferred time ends: yellow'**
+  String livePreferredBeforeNote(String n);
+
+  /// No description provided for @liveEndBeforeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} min before the time ends: red'**
+  String liveEndBeforeNote(String n);
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {
