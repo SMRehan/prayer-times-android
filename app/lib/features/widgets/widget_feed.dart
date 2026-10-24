@@ -256,6 +256,8 @@ Map<String, Object?> _watch(
       'onTime': l.statusOnTime,
       'late': l.statusLate,
       'madeUp': l.statusMadeUp,
+      'missed': l.statusMissed,
+      'unmark': l.removeMark,
       'swipeCancel': l.watchSwipeCancel,
       'toMakeUp': l.makeUpTitle,
       'markMadeUp': l.watchMarkMadeUp,

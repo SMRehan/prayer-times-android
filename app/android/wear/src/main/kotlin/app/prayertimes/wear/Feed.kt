@@ -180,6 +180,7 @@ class Feed(json: JSONObject, private val localMarks: Map<String, String> = empty
             add("ontime")
             add("late")
             if (ended) add("madeup")
+            if (ended) add("missed")
         }
     }
 
@@ -197,6 +198,9 @@ class Feed(json: JSONObject, private val localMarks: Map<String, String> = empty
         "ontime" -> s("onTime")
         "late" -> s("late")
         "madeup" -> s("madeUp")
+        // An ended prayer with no mark reads as missed, as on the phone and in Raycast.
+        "missed", "unmarked" -> s("missed")
+        "none" -> s("unmark")
         else -> status
     }
 

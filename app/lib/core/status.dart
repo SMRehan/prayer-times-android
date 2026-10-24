@@ -22,7 +22,8 @@ enum Status {
         Status.madeUp => 'Made up (qaza)',
         Status.now => 'Now',
         Status.later => 'Later today',
-        Status.unmarked => 'Not marked',
+        // Its time ended without a mark: shown and read as missed (Raycast alignment).
+        Status.unmarked => 'Missed',
         Status.extra => 'Time, not a prayer',
       };
 }

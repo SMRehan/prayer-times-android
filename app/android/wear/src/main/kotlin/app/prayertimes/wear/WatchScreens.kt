@@ -99,7 +99,7 @@ fun WatchRoot(start: String) {
                         OnBoard {
                             when (open) {
                                 is Sheet.Done -> DoneScreen(f, open, now, { sheet = it }) { sheet = null }
-                                is Sheet.Choose -> ChooseScreen(f, open, now) { sheet = it }
+                                is Sheet.Choose -> ChooseScreen(f, open, now, { sheet = it }) { sheet = null }
                             }
                         }
                     }
@@ -325,25 +325,27 @@ private fun SheetButton(label: String, onClick: () -> Unit) {
 
 /** How did you pray (WatchMark board): up to four large tiles, no scrolling. */
 @Composable
-private fun ChooseScreen(f: Feed, s: Sheet.Choose, now: Long, open: (Sheet) -> Unit) {
+private fun ChooseScreen(f: Feed, s: Sheet.Choose, now: Long, open: (Sheet) -> Unit, close: () -> Unit) {
     val ctx = LocalContext.current
     val p = findPrayer(f, s.key) ?: return Message(f.s("synced"))
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Text(f.s("howDidYouPray"), style = t(14, W.ink2))
         Name(p.name, 20)
         Spacer(Modifier.height(6.dp))
-        for (row in f.choices(p, now).chunked(2)) {
+        // Missed once the time has ended, and Unmark when the prayer already has a mark.
+        val options = f.choices(p, now) + if (f.markOf(p) != null) listOf("none") else emptyList()
+        for (row in options.chunked(2)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 8.dp)) {
                 for (choice in row) {
                     Column(
                         Modifier.width(124.dp).height(84.dp).clip(RoundedCornerShape(24.dp)).background(W.well).clickable {
                             WatchStore.mark(ctx, p.key, choice)
-                            open(Sheet.Done(p.key, choice))
+                            if (choice == "none") close() else open(Sheet.Done(p.key, choice))
                         }.padding(6.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
                     ) {
-                        Glyph(choice, 30.dp)
+                        Glyph(if (choice == "none") "" else choice, 30.dp)
                         Text(f.label(choice), style = t(14, W.ink, FontWeight.SemiBold), textAlign = TextAlign.Center, maxLines = 2)
                     }
                 }
