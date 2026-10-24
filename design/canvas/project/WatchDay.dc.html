@@ -14,36 +14,36 @@
 body{margin:0}
 </style>
 </helmet>
-<div style="width: 800px; height: 440px; box-sizing: border-box; display: flex; align-items: flex-start; justify-content: center; gap: 40px; padding: 24px 40px 0; background: oklch(97.5% 0.006 170); color: oklch(24% 0.02 175); font-family: 'IBM Plex Sans', sans-serif">
+<div style="{{ vars }} width: 800px; height: 440px; box-sizing: border-box; display: flex; align-items: flex-start; justify-content: center; gap: 40px; padding: 24px 40px 0; background: oklch(97.5% 0.006 170); color: oklch(24% 0.02 175); font-family: 'IBM Plex Sans', sans-serif">
 
   <div style="display: flex; flex-direction: column; align-items: center; gap: 12px">
     <span style="font-size: 14px; font-weight: 600">Today: current in green, next in amber; tap a row to mark it</span>
-    <section aria-label="Watch, today's times" style="position: relative; width: 360px; height: 360px; box-sizing: border-box; border-radius: 50%; background: oklch(33% 0.035 175); color: oklch(97% 0.008 170); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; overflow: hidden">
-      <span lang="{{ today.lang }}" style="font-size: {{ today.size }}px; font-family: {{ today.font }}; color: oklch(86% 0.02 170); margin-bottom: 2px">{{ today.date }}</span>
+    <section aria-label="Watch, today's times" style="position: relative; width: 360px; height: 360px; box-sizing: border-box; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--ring); background: var(--bg); color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; overflow: hidden">
+      <span lang="{{ today.lang }}" style="font-size: {{ today.size }}px; font-family: {{ today.font }}; color: var(--ink2); margin-bottom: 2px">{{ today.date }}</span>
       <div role="group" aria-label="Today's times" style="display: flex; flex-direction: column; align-items: center; gap: 2px">
         <sc-for list="{{ rows }}" as="r" hint-placeholder-count="5">
           <button aria-label="{{ r.label }}" style="display: flex; align-items: center; gap: 10px; width: {{ r.w }}px; height: 50px; box-sizing: border-box; padding: 0 16px; border: none; border-radius: 25px; background: {{ r.bg }}; color: inherit; font: inherit; cursor: pointer; text-align: start">
             <span style="display: flex; justify-content: center; width: 28px; flex-shrink: 0">
               <sc-if value="{{ r.jamaat }}" hint-placeholder-val="{{ true }}">
-                <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="oklch(74% 0.09 165)"/><path d="M8.4 17.2v-3.3a3.6 3.6 0 0 1 7.2 0v3.3z" fill="oklch(18% 0.02 175)"/><path d="M12 6.6v2.3M6.3 17.2v-5.4M17.7 17.2v-5.4M4.8 17.4h14.4" fill="none" stroke="oklch(18% 0.02 175)" stroke-width="1.6" stroke-linecap="round"/></svg>
+                <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="var(--jamaat)"/><path d="M8.4 17.2v-3.3a3.6 3.6 0 0 1 7.2 0v3.3z" fill="var(--onJamaat)"/><path d="M12 6.6v2.3M6.3 17.2v-5.4M17.7 17.2v-5.4M4.8 17.4h14.4" fill="none" stroke="var(--onJamaat)" stroke-width="1.6" stroke-linecap="round"/></svg>
               </sc-if>
               <sc-if value="{{ r.ontime }}" hint-placeholder-val="{{ false }}">
-                <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="oklch(74% 0.09 165)" stroke-width="2.4"/><path d="M7.5 12.5l3 3L16.5 9" fill="none" stroke="oklch(74% 0.09 165)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="var(--jamaat)" stroke-width="2.4"/><path d="M7.5 12.5l3 3L16.5 9" fill="none" stroke="var(--jamaat)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </sc-if>
               <sc-if value="{{ r.late }}" hint-placeholder-val="{{ false }}">
-                <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="oklch(42% 0.07 75)" stroke="oklch(80% 0.13 80)" stroke-width="2.4"/><path d="M12 7v5l3 2" fill="none" stroke="oklch(80% 0.13 80)" stroke-width="2.4" stroke-linecap="round"/></svg>
+                <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="var(--lateFill)" stroke="var(--late)" stroke-width="2.4"/><path d="M12 7v5l3 2" fill="none" stroke="var(--late)" stroke-width="2.4" stroke-linecap="round"/></svg>
               </sc-if>
               <sc-if value="{{ r.missed }}" hint-placeholder-val="{{ false }}">
-                <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="oklch(72% 0.14 30)" stroke-width="2.4" stroke-dasharray="3 3"/><path d="M9 9l6 6M15 9l-6 6" stroke="oklch(72% 0.14 30)" stroke-width="2.4" stroke-linecap="round"/></svg>
+                <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="var(--missed)" stroke-width="2.4" stroke-dasharray="3 3"/><path d="M9 9l6 6M15 9l-6 6" stroke="var(--missed)" stroke-width="2.4" stroke-linecap="round"/></svg>
               </sc-if>
               <sc-if value="{{ r.madeup }}" hint-placeholder-val="{{ false }}">
-                <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="oklch(76% 0.015 170)" stroke-width="2.4"/><path d="M10 8l-3 3 3 3M7 11h6a3 3 0 0 1 0 6h-2" fill="none" stroke="oklch(76% 0.015 170)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="var(--madeup)" stroke-width="2.4"/><path d="M10 8l-3 3 3 3M7 11h6a3 3 0 0 1 0 6h-2" fill="none" stroke="var(--madeup)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </sc-if>
               <sc-if value="{{ r.now }}" hint-placeholder-val="{{ false }}">
-                <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="oklch(80% 0.13 80)" stroke-width="2.4"/><circle cx="12" cy="12" r="4.5" fill="oklch(80% 0.13 80)"/></svg>
+                <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="var(--late)" stroke-width="2.4"/><circle cx="12" cy="12" r="4.5" fill="var(--late)"/></svg>
               </sc-if>
               <sc-if value="{{ r.later }}" hint-placeholder-val="{{ false }}">
-                <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="oklch(72% 0.02 175)" stroke-width="2.4"/></svg>
+                <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="var(--later)" stroke-width="2.4"/></svg>
               </sc-if>
             </span>
             <sc-if value="{{ urdu }}" hint-placeholder-val="{{ true }}">
@@ -54,11 +54,11 @@ body{margin:0}
             </sc-if>
             <span style="display: flex; flex-direction: column; align-items: flex-end; line-height: 1.1; font-variant-numeric: tabular-nums" aria-label="{{ r.timesAria }}">
               <span style="display: flex; align-items: center; gap: 5px">
-                <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 20v-6a4.5 4.5 0 0 1 9 0v6z" fill="oklch(86% 0.02 170)"/><path d="M12 3v4M3.5 20V10M20.5 20V10M2 21h20" fill="none" stroke="oklch(86% 0.02 170)" stroke-width="2.2" stroke-linecap="round"/></svg>
+                <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 20v-6a4.5 4.5 0 0 1 9 0v6z" fill="var(--ink2)"/><path d="M12 3v4M3.5 20V10M20.5 20V10M2 21h20" fill="none" stroke="var(--ink2)" stroke-width="2.2" stroke-linecap="round"/></svg>
                 <span style="font-size: 20px; font-weight: 600; color: {{ r.ink }}">{{ r.time }}</span>
               </span>
-              <span style="display: flex; align-items: center; gap: 5px; font-size: 14px; color: oklch(86% 0.02 170)">
-                <span style="width: 8px; height: 8px; border-radius: 2px; background: oklch(82% 0.12 80)"></span>{{ r.pref }}
+              <span style="display: flex; align-items: center; gap: 5px; font-size: 14px; color: var(--ink2)">
+                <span style="width: 8px; height: 8px; border-radius: 2px; background: var(--signal)"></span>{{ r.pref }}
               </span>
             </span>
           </button>
@@ -69,30 +69,30 @@ body{margin:0}
 
   <div style="display: flex; flex-direction: column; align-items: center; gap: 12px">
     <span style="font-size: 14px; font-weight: 600">This week: swipe up again</span>
-    <section aria-label="Watch, this week" style="position: relative; width: 360px; height: 360px; box-sizing: border-box; border-radius: 50%; background: oklch(33% 0.035 175); color: oklch(97% 0.008 170); display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden">
-      <span style="font-size: 14px; color: oklch(86% 0.02 170)">This week</span>
+    <section aria-label="Watch, this week" style="position: relative; width: 360px; height: 360px; box-sizing: border-box; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--ring); background: var(--bg); color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden">
+      <span style="font-size: 14px; color: var(--ink2)">This week</span>
       <div role="list" aria-label="Prayers by day" style="display: flex; gap: 8px; margin-top: 8px">
         <sc-for list="{{ week }}" as="w" hint-placeholder-count="7">
           <div role="listitem" aria-label="{{ w.label }}" style="display: flex; flex-direction: column; align-items: center; gap: 6px; width: 32px; box-sizing: border-box; padding: 8px 0 6px; border-radius: 16px; background: {{ w.bg }}">
             <sc-for list="{{ w.pips }}" as="p" hint-placeholder-count="5">
               <span style="display: flex; width: 14px; height: 14px">
                 <sc-if value="{{ p.jamaat }}" hint-placeholder-val="{{ true }}">
-                  <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6.5" fill="oklch(74% 0.09 165)"/></svg>
+                  <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6.5" fill="var(--jamaat)"/></svg>
                 </sc-if>
                 <sc-if value="{{ p.ontime }}" hint-placeholder-val="{{ false }}">
-                  <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.2" fill="none" stroke="oklch(74% 0.09 165)" stroke-width="2"/></svg>
+                  <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.2" fill="none" stroke="var(--jamaat)" stroke-width="2"/></svg>
                 </sc-if>
                 <sc-if value="{{ p.late }}" hint-placeholder-val="{{ false }}">
-                  <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.2" fill="none" stroke="oklch(80% 0.13 80)" stroke-width="2"/><path d="M7 1.8a5.2 5.2 0 0 1 0 10.4z" fill="oklch(80% 0.13 80)"/></svg>
+                  <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.2" fill="none" stroke="var(--late)" stroke-width="2"/><path d="M7 1.8a5.2 5.2 0 0 1 0 10.4z" fill="var(--late)"/></svg>
                 </sc-if>
                 <sc-if value="{{ p.missed }}" hint-placeholder-val="{{ false }}">
-                  <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" stroke="oklch(72% 0.14 30)" stroke-width="2.4" stroke-linecap="round"/></svg>
+                  <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" stroke="var(--missed)" stroke-width="2.4" stroke-linecap="round"/></svg>
                 </sc-if>
                 <sc-if value="{{ p.madeup }}" hint-placeholder-val="{{ false }}">
-                  <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.2" fill="none" stroke="oklch(76% 0.015 170)" stroke-width="2"/><path d="M4.5 7h5" stroke="oklch(76% 0.015 170)" stroke-width="2" stroke-linecap="round"/></svg>
+                  <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.2" fill="none" stroke="var(--madeup)" stroke-width="2"/><path d="M4.5 7h5" stroke="var(--madeup)" stroke-width="2" stroke-linecap="round"/></svg>
                 </sc-if>
                 <sc-if value="{{ p.later }}" hint-placeholder-val="{{ false }}">
-                  <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="2.5" fill="oklch(72% 0.02 175)"/></svg>
+                  <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="2.5" fill="var(--later)"/></svg>
                 </sc-if>
               </span>
             </sc-for>
@@ -101,21 +101,28 @@ body{margin:0}
         </sc-for>
       </div>
       <div style="display: flex; align-items: baseline; gap: 6px; margin-top: 12px">
-        <span style="font-size: 36px; line-height: 1; font-weight: 600; color: oklch(74% 0.09 165); font-variant-numeric: tabular-nums">{{ sum.jamaat }}</span>
-        <span style="font-size: 15px; color: oklch(86% 0.02 170)">{{ sum.label }}</span>
+        <span style="font-size: 36px; line-height: 1; font-weight: 600; color: var(--jamaat); font-variant-numeric: tabular-nums">{{ sum.jamaat }}</span>
+        <span style="font-size: 15px; color: var(--ink2)">{{ sum.label }}</span>
       </div>
-      <button style="display: flex; align-items: center; justify-content: center; margin-top: 10px; min-height: 48px; padding: 0 22px; border: 1.5px solid oklch(72% 0.02 175); border-radius: 24px; background: none; color: oklch(97% 0.008 170); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer">{{ sum.button }}</button>
+      <button style="display: flex; align-items: center; justify-content: center; margin-top: 10px; min-height: 48px; padding: 0 22px; border: 1.5px solid var(--later); border-radius: 24px; background: none; color: var(--ink); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer">{{ sum.button }}</button>
     </section>
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"names":{"editor":"enum","options":["urdu","english"],"default":"urdu"},"data":{"editor":"enum","options":["demo","worst"],"default":"demo"},"$preview":{"width":800,"height":440}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"names":{"editor":"enum","options":["urdu","english"],"default":"urdu"},"data":{"editor":"enum","options":["demo","worst"],"default":"demo"},"$preview":{"width":800,"height":440}}'>
 class Component extends DCLogic {
   renderVals() {
+    const dark = (this.props.theme ?? 'light') === 'dark';
+    const v = this.base();
+    v.vars = dark ? '--bg: oklch(19% 0.012 175); --well: oklch(26% 0.014 175); --ring: oklch(43% 0.014 173); --dial: oklch(23% 0.014 175); --ink: oklch(93% 0.008 170); --ink2: oklch(76% 0.015 170); --later: oklch(57% 0.015 175); --signal: oklch(82% 0.12 80); --onSignal: oklch(24% 0.03 70); --amberText: oklch(82% 0.11 80); --jamaat: oklch(74% 0.09 165); --onJamaat: oklch(20% 0.02 175); --late: oklch(80% 0.13 80); --lateFill: oklch(34% 0.06 75); --missed: oklch(72% 0.14 30); --madeup: oklch(76% 0.015 170); --btn: oklch(74% 0.09 165); --btnInk: oklch(20% 0.02 175);' : '--bg: oklch(97.5% 0.006 170); --well: oklch(93% 0.012 170); --ring: oklch(77% 0.012 172); --dial: oklch(99.3% 0.003 170); --ink: oklch(24% 0.02 175); --ink2: oklch(43% 0.02 175); --later: oklch(60% 0.015 175); --signal: oklch(82% 0.12 80); --onSignal: oklch(24% 0.03 70); --amberText: oklch(45% 0.1 65); --jamaat: oklch(38% 0.06 165); --onJamaat: oklch(98% 0.005 170); --late: oklch(52% 0.12 65); --lateFill: oklch(93% 0.05 80); --missed: oklch(52% 0.15 30); --madeup: oklch(43% 0.02 175); --btn: oklch(33% 0.035 175); --btnInk: oklch(97% 0.008 170);';
+    return v;
+  }
+
+  base() {
     const worst = (this.props.data ?? 'demo') === 'worst';
     const urdu = (this.props.names ?? 'urdu') === 'urdu';
     const kinds = { j: 'jamaat', o: 'ontime', l: 'late', x: 'missed', m: 'madeup', p: 'later' };
-    const bg = 'oklch(40% 0.035 175)';
+    const bg = 'var(--well)';
     const names = [
       { ur: 'فجر', en: 'Fajr' }, { ur: 'ظهر', en: 'Dhuhr' }, { ur: 'عصر', en: 'Asr' },
       { ur: 'مغرب', en: 'Maghrib' }, { ur: 'عشاء', en: 'Isha' }
@@ -136,7 +143,7 @@ class Component extends DCLogic {
         jamaat: k === 'j', ontime: k === 'o', late: k === 'l', missed: k === 'x', madeup: k === 'm',
         now: k === 'now', later: k === 'p',
         // current in green, next in amber, the rest plain
-        ink: k === 'now' ? 'oklch(74% 0.09 165)' : (k === 'p' && status[i - 1] === 'now' ? 'oklch(82% 0.12 80)' : 'oklch(97% 0.008 170)')
+        ink: k === 'now' ? 'var(--jamaat)' : (k === 'p' && status[i - 1] === 'now' ? 'var(--amberText)' : 'var(--ink)')
       };
     });
     // Tue to Mon, five prayers each; today (Mon) has only Fajr done
@@ -148,7 +155,7 @@ class Component extends DCLogic {
       letter: letters[i], lang: 'en', size: 12,
       font: "'IBM Plex Sans', sans-serif",
       bg: i === 6 ? bg : 'transparent',
-      ink: i === 6 ? 'oklch(97% 0.008 170)' : 'oklch(86% 0.02 170)',
+      ink: i === 6 ? 'var(--ink)' : 'var(--ink2)',
       label: `Day ${i + 1}: ${[...d].filter((c) => c === 'j').length} with jamaat`,
       pips: [...d].map((c) => ({
         jamaat: c === 'j', ontime: c === 'o', late: c === 'l', missed: c === 'x', madeup: c === 'm', later: c === 'p'

@@ -242,11 +242,13 @@ Preferences people disagree about are settings, each previewed live where it is 
 
 - Round 360px boards; content stays inside the inner 80% circle; lists narrow towards the top and bottom
   and show a curved scroll indicator on the right edge.
-- Surfaces (changed 20 Oct to match the phone): the app's brand green `oklch(33% 0.035 175)` (`#213B34`),
-  wells `oklch(40% 0.035 175)`, hairlines and the ring track `oklch(46% 0.03 175)`, text `onBrand`
-  `oklch(97% 0.008 170)` and `onBrand2` `oklch(86% 0.02 170)`, amber `signal` `oklch(82% 0.12 80)` for the
-  thing to act on, status glyphs as on the phone's dark themes. The primary button is the phone's off-white
-  `btnBg` with `btnInk` text. The watch no longer uses the Black set; always-on dimming is left to Wear OS.
+- Surfaces (changed 24 Oct): **the watch follows the phone's theme, light or dark** (it also follows the phone's
+  dark mode). The feed carries the palette in use (`colors`), so the face is the theme's `bg`, wells its `sunken`,
+  text `ink` and `ink2`, rings a neutral mix of the two (`ring`), and the status colours the theme's own. The
+  primary button is the phone's control colour (`controlAccent`: brand in light, jamaat green in dark) with its
+  `onControl` text. Amber text uses `prefText` (the bright amber stays for pills and marks), so it keeps its
+  contrast on a light face. Brand green is never the face. Boards have a `theme` tweak (light = Classic, dark =
+  Night) and use CSS variables for every colour.
 - Screens: home, today's times, this week, the result of a mark (with undo), how did you pray, make up,
   adhan alert (cover to stop), jamaat heads-up, settings, complication picker, Qibla, Hijri month, Tile
   (before and after marking).

@@ -14,41 +14,41 @@
 body{margin:0}
 </style>
 </helmet>
-<div style="width: 1240px; height: 440px; box-sizing: border-box; display: flex; align-items: flex-start; justify-content: center; gap: 40px; padding: 24px 40px 0; background: oklch(97.5% 0.006 170); color: oklch(24% 0.02 175); font-family: 'IBM Plex Sans', sans-serif">
+<div style="{{ vars }} width: 1240px; height: 440px; box-sizing: border-box; display: flex; align-items: flex-start; justify-content: center; gap: 40px; padding: 24px 40px 0; background: oklch(97.5% 0.006 170); color: oklch(24% 0.02 175); font-family: 'IBM Plex Sans', sans-serif">
 
   <div style="display: flex; flex-direction: column; align-items: center; gap: 12px">
     <span style="font-size: 14px; font-weight: 600">1. After Prayed: marked by the clock, 4 s to undo</span>
-    <section aria-label="Watch, marked" style="position: relative; width: 360px; height: 360px; box-sizing: border-box; border-radius: 50%; background: oklch(33% 0.035 175); color: oklch(97% 0.008 170); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; overflow: hidden">
+    <section aria-label="Watch, marked" style="position: relative; width: 360px; height: 360px; box-sizing: border-box; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--ring); background: var(--bg); color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; overflow: hidden">
       <svg width="360" height="360" viewBox="0 0 360 360" aria-hidden="true" style="position: absolute; left: 0; top: 0">
-        <circle cx="180" cy="180" r="170" fill="none" stroke="oklch(40% 0.035 175)" stroke-width="6"/>
-        <circle cx="180" cy="180" r="170" fill="none" stroke="oklch(74% 0.09 165)" stroke-width="6" stroke-linecap="round" transform="rotate(-90 180 180)" style="stroke-dasharray: 801 1068"/>
+        <circle cx="180" cy="180" r="170" fill="none" stroke="var(--well)" stroke-width="6"/>
+        <circle cx="180" cy="180" r="170" fill="none" stroke="var(--jamaat)" stroke-width="6" stroke-linecap="round" transform="rotate(-90 180 180)" style="stroke-dasharray: 801 1068"/>
       </svg>
       <svg width="68" height="68" viewBox="0 0 24 24" role="img" aria-label="{{ m.statusEn }}" style="position: relative">
         <sc-if value="{{ m.jamaat }}" hint-placeholder-val="{{ true }}">
-          <g><circle cx="12" cy="12" r="11" fill="oklch(74% 0.09 165)"/><path d="M8.4 17.2v-3.3a3.6 3.6 0 0 1 7.2 0v3.3z" fill="oklch(18% 0.02 175)"/><path d="M12 6.6v2.3M6.3 17.2v-5.4M17.7 17.2v-5.4M4.8 17.4h14.4" fill="none" stroke="oklch(18% 0.02 175)" stroke-width="1.6" stroke-linecap="round"/></g>
+          <g><circle cx="12" cy="12" r="11" fill="var(--jamaat)"/><path d="M8.4 17.2v-3.3a3.6 3.6 0 0 1 7.2 0v3.3z" fill="var(--onJamaat)"/><path d="M12 6.6v2.3M6.3 17.2v-5.4M17.7 17.2v-5.4M4.8 17.4h14.4" fill="none" stroke="var(--onJamaat)" stroke-width="1.6" stroke-linecap="round"/></g>
         </sc-if>
         <sc-if value="{{ m.late }}" hint-placeholder-val="{{ false }}">
-          <g><circle cx="12" cy="12" r="10" fill="oklch(42% 0.07 75)" stroke="oklch(80% 0.13 80)" stroke-width="2.4"/><path d="M12 7v5l3 2" fill="none" stroke="oklch(80% 0.13 80)" stroke-width="2.4" stroke-linecap="round"/></g>
+          <g><circle cx="12" cy="12" r="10" fill="var(--lateFill)" stroke="var(--late)" stroke-width="2.4"/><path d="M12 7v5l3 2" fill="none" stroke="var(--late)" stroke-width="2.4" stroke-linecap="round"/></g>
         </sc-if>
       </svg>
       <span style="position: relative; font-size: 22px; font-weight: 600; margin-top: 4px; color: {{ m.tone }}">{{ m.status }}</span>
       <sc-if value="{{ urdu }}" hint-placeholder-val="{{ true }}">
-        <span lang="ur" dir="rtl" style="position: relative; font-family: 'Noto Nastaliq Urdu', serif; font-size: 22px; line-height: 1.7; color: oklch(86% 0.02 170)">{{ m.nameUr }}</span>
+        <span lang="ur" dir="rtl" style="position: relative; font-family: 'Noto Nastaliq Urdu', serif; font-size: 22px; line-height: 1.7; color: var(--ink2)">{{ m.nameUr }}</span>
       </sc-if>
       <sc-if value="{{ english }}" hint-placeholder-val="{{ false }}">
-        <span style="position: relative; font-size: 17px; line-height: 1.5; color: oklch(86% 0.02 170)">{{ m.nameEn }}</span>
+        <span style="position: relative; font-size: 17px; line-height: 1.5; color: var(--ink2)">{{ m.nameEn }}</span>
       </sc-if>
       <div style="position: relative; display: flex; gap: 8px; margin-top: 10px">
-        <button style="min-height: 48px; width: 108px; border: none; border-radius: 24px; background: oklch(40% 0.035 175); color: oklch(97% 0.008 170); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer">{{ m.undo }}</button>
-        <button style="min-height: 48px; width: 108px; border: none; border-radius: 24px; background: oklch(40% 0.035 175); color: oklch(97% 0.008 170); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer">{{ m.change }}</button>
+        <button style="min-height: 48px; width: 108px; border: none; border-radius: 24px; background: var(--well); color: var(--ink); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer">{{ m.undo }}</button>
+        <button style="min-height: 48px; width: 108px; border: none; border-radius: 24px; background: var(--well); color: var(--ink); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer">{{ m.change }}</button>
       </div>
     </section>
   </div>
 
   <div style="display: flex; flex-direction: column; align-items: center; gap: 12px">
     <span style="font-size: 14px; font-weight: 600">2. Change: four large choices, no scrolling</span>
-    <section aria-label="Watch, how did you pray" style="position: relative; width: 360px; height: 360px; box-sizing: border-box; border-radius: 50%; background: oklch(33% 0.035 175); color: oklch(97% 0.008 170); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; overflow: hidden">
-      <span style="font-size: 15px; color: oklch(86% 0.02 170)">How did you pray?</span>
+    <section aria-label="Watch, how did you pray" style="position: relative; width: 360px; height: 360px; box-sizing: border-box; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--ring); background: var(--bg); color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; overflow: hidden">
+      <span style="font-size: 15px; color: var(--ink2)">How did you pray?</span>
       <sc-if value="{{ urdu }}" hint-placeholder-val="{{ true }}">
         <span lang="ur" dir="rtl" style="font-family: 'Noto Nastaliq Urdu', serif; font-size: 24px; line-height: 1.7; font-weight: 600">{{ m.nameUr }}</span>
       </sc-if>
@@ -57,19 +57,19 @@ body{margin:0}
       </sc-if>
       <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 256px">
         <sc-for list="{{ choices }}" as="c" hint-placeholder-count="4">
-          <button style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 124px; height: 84px; box-sizing: border-box; padding: 6px; border: none; border-radius: 24px; background: oklch(40% 0.035 175); color: inherit; font: inherit; cursor: pointer">
+          <button style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 124px; height: 84px; box-sizing: border-box; padding: 6px; border: none; border-radius: 24px; background: var(--well); color: inherit; font: inherit; cursor: pointer">
             <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true">
               <sc-if value="{{ c.jamaat }}" hint-placeholder-val="{{ true }}">
-                <g><circle cx="12" cy="12" r="11" fill="oklch(74% 0.09 165)"/><path d="M8.4 17.2v-3.3a3.6 3.6 0 0 1 7.2 0v3.3z" fill="oklch(18% 0.02 175)"/><path d="M12 6.6v2.3M6.3 17.2v-5.4M17.7 17.2v-5.4M4.8 17.4h14.4" fill="none" stroke="oklch(18% 0.02 175)" stroke-width="1.6" stroke-linecap="round"/></g>
+                <g><circle cx="12" cy="12" r="11" fill="var(--jamaat)"/><path d="M8.4 17.2v-3.3a3.6 3.6 0 0 1 7.2 0v3.3z" fill="var(--onJamaat)"/><path d="M12 6.6v2.3M6.3 17.2v-5.4M17.7 17.2v-5.4M4.8 17.4h14.4" fill="none" stroke="var(--onJamaat)" stroke-width="1.6" stroke-linecap="round"/></g>
               </sc-if>
               <sc-if value="{{ c.ontime }}" hint-placeholder-val="{{ false }}">
-                <g><circle cx="12" cy="12" r="10" fill="none" stroke="oklch(74% 0.09 165)" stroke-width="2.4"/><path d="M7.5 12.5l3 3L16.5 9" fill="none" stroke="oklch(74% 0.09 165)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g>
+                <g><circle cx="12" cy="12" r="10" fill="none" stroke="var(--jamaat)" stroke-width="2.4"/><path d="M7.5 12.5l3 3L16.5 9" fill="none" stroke="var(--jamaat)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g>
               </sc-if>
               <sc-if value="{{ c.late }}" hint-placeholder-val="{{ false }}">
-                <g><circle cx="12" cy="12" r="10" fill="oklch(42% 0.07 75)" stroke="oklch(80% 0.13 80)" stroke-width="2.4"/><path d="M12 7v5l3 2" fill="none" stroke="oklch(80% 0.13 80)" stroke-width="2.4" stroke-linecap="round"/></g>
+                <g><circle cx="12" cy="12" r="10" fill="var(--lateFill)" stroke="var(--late)" stroke-width="2.4"/><path d="M12 7v5l3 2" fill="none" stroke="var(--late)" stroke-width="2.4" stroke-linecap="round"/></g>
               </sc-if>
               <sc-if value="{{ c.madeup }}" hint-placeholder-val="{{ false }}">
-                <g><circle cx="12" cy="12" r="10" fill="none" stroke="oklch(76% 0.015 170)" stroke-width="2.4"/><path d="M10 8l-3 3 3 3M7 11h6a3 3 0 0 1 0 6h-2" fill="none" stroke="oklch(76% 0.015 170)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>
+                <g><circle cx="12" cy="12" r="10" fill="none" stroke="var(--madeup)" stroke-width="2.4"/><path d="M10 8l-3 3 3 3M7 11h6a3 3 0 0 1 0 6h-2" fill="none" stroke="var(--madeup)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>
               </sc-if>
             </svg>
             <span style="font-size: 14px; font-weight: 600; line-height: 1.2; text-align: center">{{ c.label }}</span>
@@ -81,14 +81,14 @@ body{margin:0}
 
   <div style="display: flex; flex-direction: column; align-items: center; gap: 12px">
     <span style="font-size: 14px; font-weight: 600">3. Make up: one tap per prayer, then undo</span>
-    <section aria-label="Watch, to make up" style="position: relative; width: 360px; height: 360px; box-sizing: border-box; border-radius: 50%; background: oklch(33% 0.035 175); color: oklch(97% 0.008 170); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; overflow: hidden">
+    <section aria-label="Watch, to make up" style="position: relative; width: 360px; height: 360px; box-sizing: border-box; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--ring); background: var(--bg); color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; overflow: hidden">
       <svg width="360" height="360" viewBox="0 0 360 360" aria-hidden="true" style="position: absolute; left: 0; top: 0">
-        <path d="M 324 118 A 160 160 0 0 1 324 242" fill="none" stroke="oklch(72% 0.02 175)" stroke-width="4" stroke-linecap="round"/>
+        <path d="M 324 118 A 160 160 0 0 1 324 242" fill="none" stroke="var(--later)" stroke-width="4" stroke-linecap="round"/>
       </svg>
-      <span style="position: relative; font-size: 15px; color: oklch(86% 0.02 170)">To make up · {{ owed.count }}</span>
+      <span style="position: relative; font-size: 15px; color: var(--ink2)">To make up · {{ owed.count }}</span>
       <div role="list" aria-label="Prayers to make up" style="position: relative; display: flex; flex-direction: column; gap: 6px">
         <sc-for list="{{ owed.rows }}" as="o" hint-placeholder-count="3">
-          <div role="listitem" style="display: flex; align-items: center; gap: 10px; width: {{ o.w }}px; height: 56px; box-sizing: border-box; padding: 0 6px 0 18px; border-radius: 28px; background: oklch(40% 0.035 175)">
+          <div role="listitem" style="display: flex; align-items: center; gap: 10px; width: {{ o.w }}px; height: 56px; box-sizing: border-box; padding: 0 6px 0 18px; border-radius: 28px; background: var(--well)">
             <div style="flex: 1; display: flex; flex-direction: column; min-width: 0">
               <sc-if value="{{ urdu }}" hint-placeholder-val="{{ true }}">
                 <span lang="ur" dir="rtl" style="text-align: left; font-family: 'Noto Nastaliq Urdu', serif; font-size: 20px; line-height: 1.5; font-weight: 600">{{ o.ur }}</span>
@@ -96,10 +96,10 @@ body{margin:0}
               <sc-if value="{{ english }}" hint-placeholder-val="{{ false }}">
                 <span style="font-size: 17px; line-height: 1.2; font-weight: 600">{{ o.en }}</span>
               </sc-if>
-              <span style="font-size: 12px; color: oklch(86% 0.02 170)">{{ o.when }}</span>
+              <span style="font-size: 12px; color: var(--ink2)">{{ o.when }}</span>
             </div>
-            <button aria-label="{{ o.aria }}" style="display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 48px; height: 48px; padding: 0; border: 1.5px solid oklch(76% 0.015 170); border-radius: 50%; background: none; cursor: pointer">
-              <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 8l-3 3 3 3M7 11h6a3 3 0 0 1 0 6h-2" fill="none" stroke="oklch(76% 0.015 170)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <button aria-label="{{ o.aria }}" style="display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 48px; height: 48px; padding: 0; border: 1.5px solid var(--madeup); border-radius: 50%; background: none; cursor: pointer">
+              <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 8l-3 3 3 3M7 11h6a3 3 0 0 1 0 6h-2" fill="none" stroke="var(--madeup)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
           </div>
         </sc-for>
@@ -108,16 +108,23 @@ body{margin:0}
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"names":{"editor":"enum","options":["urdu","english"],"default":"urdu"},"data":{"editor":"enum","options":["demo","worst"],"default":"demo"},"$preview":{"width":1240,"height":440}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"names":{"editor":"enum","options":["urdu","english"],"default":"urdu"},"data":{"editor":"enum","options":["demo","worst"],"default":"demo"},"$preview":{"width":1240,"height":440}}'>
 class Component extends DCLogic {
   renderVals() {
+    const dark = (this.props.theme ?? 'light') === 'dark';
+    const v = this.base();
+    v.vars = dark ? '--bg: oklch(19% 0.012 175); --well: oklch(26% 0.014 175); --ring: oklch(43% 0.014 173); --dial: oklch(23% 0.014 175); --ink: oklch(93% 0.008 170); --ink2: oklch(76% 0.015 170); --later: oklch(57% 0.015 175); --signal: oklch(82% 0.12 80); --onSignal: oklch(24% 0.03 70); --amberText: oklch(82% 0.11 80); --jamaat: oklch(74% 0.09 165); --onJamaat: oklch(20% 0.02 175); --late: oklch(80% 0.13 80); --lateFill: oklch(34% 0.06 75); --missed: oklch(72% 0.14 30); --madeup: oklch(76% 0.015 170); --btn: oklch(74% 0.09 165); --btnInk: oklch(20% 0.02 175);' : '--bg: oklch(97.5% 0.006 170); --well: oklch(93% 0.012 170); --ring: oklch(77% 0.012 172); --dial: oklch(99.3% 0.003 170); --ink: oklch(24% 0.02 175); --ink2: oklch(43% 0.02 175); --later: oklch(60% 0.015 175); --signal: oklch(82% 0.12 80); --onSignal: oklch(24% 0.03 70); --amberText: oklch(45% 0.1 65); --jamaat: oklch(38% 0.06 165); --onJamaat: oklch(98% 0.005 170); --late: oklch(52% 0.12 65); --lateFill: oklch(93% 0.05 80); --missed: oklch(52% 0.15 30); --madeup: oklch(43% 0.02 175); --btn: oklch(33% 0.035 175); --btnInk: oklch(97% 0.008 170);';
+    return v;
+  }
+
+  base() {
     const worst = (this.props.data ?? 'demo') === 'worst';
     const urdu = (this.props.names ?? 'urdu') === 'urdu';
     const L = (en) => en;
     // Demo: Asr marked with jamaat. Worst: a late Maghrib, jamaat not open (three choices), four owed.
     const m = worst
-      ? { jamaat: false, late: true, tone: 'oklch(80% 0.13 80)', statusEn: 'Late', status: L('Late'), nameUr: 'مغرب', nameEn: 'Maghrib' }
-      : { jamaat: true, late: false, tone: 'oklch(74% 0.09 165)', statusEn: 'With jamaat', status: L('With jamaat'), nameUr: 'عصر', nameEn: 'Asr' };
+      ? { jamaat: false, late: true, tone: 'var(--late)', statusEn: 'Late', status: L('Late'), nameUr: 'مغرب', nameEn: 'Maghrib' }
+      : { jamaat: true, late: false, tone: 'var(--jamaat)', statusEn: 'With jamaat', status: L('With jamaat'), nameUr: 'عصر', nameEn: 'Asr' };
     m.undo = L('Undo');
     m.change = L('Change');
     const all = [

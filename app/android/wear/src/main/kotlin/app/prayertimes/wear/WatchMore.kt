@@ -194,7 +194,7 @@ fun QiblaScreen(f: Feed, goHome: () -> Unit) {
                 val cardinals = listOf("N" to 0f, "E" to 90f, "S" to 180f, "W" to 270f)
                 for ((name, b) in cardinals) {
                     val p = point(b, 92f)
-                    Anchored(p.x, p.y) { Text(name, style = t(20, if (name == "N") W.signal else W.ink, FontWeight.SemiBold)) }
+                    Anchored(p.x, p.y) { Text(name, style = t(20, if (name == "N") W.amberText else W.ink, FontWeight.SemiBold)) }
                 }
                 for ((name, b) in listOf("NE" to 45f, "SE" to 135f, "SW" to 225f, "NW" to 315f)) {
                     val p = point(b, 84f)

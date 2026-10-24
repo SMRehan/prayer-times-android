@@ -250,7 +250,7 @@ fun Home(f: Feed, now: Long, open: (Sheet) -> Unit) {
                 } else {
                     f.s("adhanAt").replace("{time}", f.digits(hero.startLabel))
                 }
-                Text(line, style = t(16, W.signal, FontWeight.SemiBold), textAlign = TextAlign.Center)
+                Text(line, style = t(16, W.amberText, FontWeight.SemiBold), textAlign = TextAlign.Center)
                 if (hero.prefLabel.isNotEmpty() && now < hero.lateAt) {
                     Text(f.s("preferredUntil").replace("{time}", f.digits(hero.prefLabel)), style = t(14, W.ink2), textAlign = TextAlign.Center)
                 }
@@ -381,7 +381,11 @@ fun TodayScreen(f: Feed, now: Long, open: (Sheet) -> Unit) {
                 Spacer(Modifier.width(10.dp))
                 Box(Modifier.weight(1f)) { Name(p.name, 24) }
                 Column(horizontalAlignment = Alignment.End) {
-                    Text(f.digits(if (p.jamaat != null) p.jamaatLabel else p.startLabel), style = t(20, if (isNow) W.jamaat else W.ink, FontWeight.SemiBold))
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        // The masjid mark says this is the jamaat time (as in the phone's table).
+                        if (p.jamaat != null) MasjidMark(14.dp, W.ink2)
+                        Text(f.digits(if (p.jamaat != null) p.jamaatLabel else p.startLabel), style = t(20, if (isNow) W.jamaat else W.ink, FontWeight.SemiBold))
+                    }
                     if (p.prefLabel.isNotEmpty()) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                             Box(Modifier.size(8.dp).clip(RoundedCornerShape(2.dp)).background(W.signal))
@@ -483,5 +487,24 @@ fun MakeUpScreen(f: Feed, open: (Sheet) -> Unit) {
                 }
             }
         }
+    }
+}
+
+/** The masjid mark (the phone's MasjidMark): a dome between two minarets. */
+@Composable
+fun MasjidMark(size: androidx.compose.ui.unit.Dp, color: Color) {
+    Canvas(Modifier.size(size)) {
+        val u = this.size.width / 24f
+        val dome = Path().apply {
+            moveTo(7.5f * u, 20f * u); lineTo(7.5f * u, 14f * u)
+            arcTo(androidx.compose.ui.geometry.Rect(7.5f * u, 9.5f * u, 16.5f * u, 18.5f * u), 180f, 180f, false)
+            lineTo(16.5f * u, 20f * u); close()
+        }
+        drawPath(dome, color)
+        val stroke = 2.2f * u
+        drawLine(color, Offset(12f * u, 3f * u), Offset(12f * u, 7f * u), stroke, StrokeCap.Round)
+        drawLine(color, Offset(3.5f * u, 20f * u), Offset(3.5f * u, 10f * u), stroke, StrokeCap.Round)
+        drawLine(color, Offset(20.5f * u, 20f * u), Offset(20.5f * u, 10f * u), stroke, StrokeCap.Round)
+        drawLine(color, Offset(2f * u, 21f * u), Offset(22f * u, 21f * u), stroke, StrokeCap.Round)
     }
 }

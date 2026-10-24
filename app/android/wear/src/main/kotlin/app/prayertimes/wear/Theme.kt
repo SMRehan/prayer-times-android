@@ -3,6 +3,9 @@ package app.prayertimes.wear
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -16,31 +19,88 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import org.json.JSONObject
 
-/** The watch's own dark set (DESIGN.md §12): Black theme glyphs, watch surfaces. */
+/**
+ * The watch's colours are the phone's: the feed carries the palette of the theme in use (light or dark,
+ * following the phone's dark mode), and [apply] swaps it in. Until a feed arrives these are the Night theme.
+ * Each is state, so what reads it redraws when the theme changes.
+ */
 object W {
-    val bg = Color(0xFF213B34) // the app's brand green, oklch(33% 0.035 175)
-    val well = Color(0xFF334E47) // oklch(40% 0.035 175)
-    val ink = Color(0xFFF0F7F4) // onBrand
-    val ink2 = Color(0xFFC5D5CF) // onBrand2
-    val line = Color(0xFF475E57)
-    val track = Color(0xFF475E57) // oklch(46% 0.03 175)
-    val dial = Color(0xFF182D27) // the compass face, oklch(28% 0.035 175)
-    val btn = Color(0xFFF0F7F4)
-    val btnInk = Color(0xFF142F28)
-    val signal = Color(0xFFEDBB64)
-    val onSignal = Color(0xFF281D0F)
-    val now = Color(0xFFE9B452)
-    val jamaat = Color(0xFF71BD9D)
-    val onJamaat = Color(0xFF081511)
-    val late = Color(0xFFE9B452)
-    val lateFill = Color(0xFF63471C)
-    val missed = Color(0xFFEF806F)
-    val madeup = Color(0xFFC5D5CF)
-    val later = Color(0xFF98A9A4)
+    var isDark by mutableStateOf(true)
+        private set
+    var bg by mutableStateOf(Color(0xFF0E1613))
+        private set
+    var well by mutableStateOf(Color(0xFF1D2624))
+        private set
+    var ink by mutableStateOf(Color(0xFFE3EAE7))
+        private set
+    var ink2 by mutableStateOf(Color(0xFFA8B4AF))
+        private set
+    var line by mutableStateOf(Color(0xFF2A3230))
+        private set
+    var track by mutableStateOf(Color(0xFF374D47))
+        private set
+    var dial by mutableStateOf(Color(0xFF161F1C))
+        private set
+    var btn by mutableStateOf(Color(0xFF71BD9D))
+        private set
+    var btnInk by mutableStateOf(Color(0xFF0C1915))
+        private set
+    var signal by mutableStateOf(Color(0xFFEDBB64))
+        private set
+    /** Amber for text: the bright amber is for fills and marks, this one keeps contrast on a light face. */
+    var amberText by mutableStateOf(Color(0xFFEDBB64))
+        private set
+    var onSignal by mutableStateOf(Color(0xFF281D0F))
+        private set
+    var now by mutableStateOf(Color(0xFFE9B452))
+        private set
+    var jamaat by mutableStateOf(Color(0xFF71BD9D))
+        private set
+    var onJamaat by mutableStateOf(Color(0xFF0C1915))
+        private set
+    var late by mutableStateOf(Color(0xFFE9B452))
+        private set
+    var lateFill by mutableStateOf(Color(0xFF4A330F))
+        private set
+    var missed by mutableStateOf(Color(0xFFEF806F))
+        private set
+    var madeup by mutableStateOf(Color(0xFFA8B4AF))
+        private set
+    var later by mutableStateOf(Color(0xFF6F7A77))
+        private set
 
     val nastaliq = FontFamily(Font(R.font.nastaliq))
     val plex = FontFamily(Font(R.font.plex), Font(R.font.plex_semibold, FontWeight.SemiBold))
+
+    /** Takes the feed's `colors` (hex strings from the phone's palette); anything missing keeps its value. */
+    fun apply(c: JSONObject?) {
+        if (c == null) return
+        fun pick(key: String, current: Color): Color =
+            c.optString(key).takeIf { it.startsWith("#") }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: current
+        isDark = c.optBoolean("isDark", isDark)
+        bg = pick("bg", bg)
+        well = pick("sunken", well)
+        ink = pick("ink", ink)
+        ink2 = pick("ink2", ink2)
+        line = pick("line", line)
+        track = pick("ring", pick("track", track))
+        dial = pick("surface", dial)
+        btn = pick("control", btn)
+        btnInk = pick("onControl", btnInk)
+        signal = pick("signal", signal)
+        amberText = pick("prefText", amberText)
+        onSignal = pick("onSignal", onSignal)
+        now = pick("now", now)
+        jamaat = pick("jamaat", jamaat)
+        onJamaat = pick("onJamaat", onJamaat)
+        late = pick("late", late)
+        lateFill = pick("lateFill", lateFill)
+        missed = pick("missed", missed)
+        madeup = pick("madeup", madeup)
+        later = pick("later", later)
+    }
 }
 
 /** One status glyph, the same shapes as the phone (status_glyph.dart). */

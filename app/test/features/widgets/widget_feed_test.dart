@@ -8,6 +8,7 @@ import 'package:prayertimes/core/engine/rules.dart';
 import 'package:prayertimes/data/settings_repository.dart';
 import 'package:prayertimes/features/widgets/widget_feed.dart';
 import 'package:prayertimes/l10n/app_localizations.dart';
+import 'package:prayertimes/ui/theme/app_theme.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 
 void main() {
@@ -86,6 +87,28 @@ void main() {
     expect(months[1]['length'], inInclusiveRange(29, 30));
     final p = (((f['days'] as List).first as Map)['prayers'] as List).cast<Map>();
     expect(p[0]['prefLabel'], isNotEmpty);
+  });
+
+  test('the watch gets the phone theme: a light face for Classic, a dark one for Night', () {
+    Map colors(AppThemeName t) => (feed(AppSettings(theme: t))['colors'] as Map);
+    final classic = colors(AppThemeName.classic);
+    final night = colors(AppThemeName.night);
+    expect(classic['isDark'], isFalse);
+    expect(night['isDark'], isTrue);
+    // never the brand green as the face
+    expect(classic['bg'], isNot(classic['brand']));
+    for (final key in ['bg', 'sunken', 'ring', 'control', 'onControl', 'prefText', 'ink', 'ink2', 'jamaat']) {
+      expect(classic[key], matches(RegExp(r'^#[0-9A-Fa-f]{8}$')), reason: key);
+      expect(night[key], matches(RegExp(r'^#[0-9A-Fa-f]{8}$')), reason: key);
+    }
+    expect(classic['bg'], isNot(night['bg']));
+    // light face, dark text; dark face, light text
+    int lum(String hex) {
+      final v = int.parse(hex.substring(3), radix: 16); // #AARRGGBB
+      return (((v >> 16) & 255) * 299 + ((v >> 8) & 255) * 587 + (v & 255) * 114) ~/ 1000;
+    }
+    expect(lum(classic['bg'] as String), greaterThan(lum(classic['ink'] as String)));
+    expect(lum(night['bg'] as String), lessThan(lum(night['ink'] as String)));
   });
 
   test('English names everywhere; see-through is translucent', () {

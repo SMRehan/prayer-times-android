@@ -46,6 +46,12 @@ class Feed(json: JSONObject, private val localMarks: Map<String, String> = empty
     private val watch = json.optJSONObject("watch") ?: JSONObject()
     private val wStrings = watch.optJSONObject("strings") ?: JSONObject()
 
+    /** The phone's palette for the theme in use; the watch follows it (see [W.apply]). */
+    val colors: JSONObject? = json.optJSONObject("colors")
+    init {
+        W.apply(colors)
+    }
+
     fun s(name: String): String = wStrings.optString(name).ifEmpty { strings.optString(name) }
 
     val days: List<Day> = json.optJSONArray("days")?.let { arr ->

@@ -15,6 +15,7 @@ import '../../l10n/app_localizations.dart';
 import '../../ui/format.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/theme/tokens.g.dart';
+import '../../ui/widgets/settings_rows.dart' show controlAccent;
 
 /// Days of times handed to the widgets; the feed is rebuilt with the alert
 /// plan (on every change, at app start and nightly).
@@ -59,6 +60,17 @@ Map<String, Object?> buildWidgetFeed({
     'showHijri': settings.widgetHijri,
     'look': settings.widgetLook.name,
     'colors': {
+      'isDark': palette.isDark,
+      'bg': hex(palette.bg),
+      'sunken': hex(palette.sunken),
+      'track': hex(palette.track),
+      // Rings, dividers and outlines on the watch: the text colour faded into the background, either theme.
+      'prefText': hex(palette.prefText),
+      'ring': hex(Color.lerp(palette.bg, palette.ink2, palette.isDark ? 0.42 : 0.38)!),
+      'rowNow': hex(palette.rowNow),
+      // What the watch's primary button uses: the phone's control colour, and the text on it.
+      'control': hex(controlAccent(palette)),
+      'onControl': hex(palette.isDark ? palette.onJamaat : palette.onBrand),
       'surface': hex(palette.surface),
       'surfaceAlpha': settings.widgetLook == WidgetLook.clear ? 0.55 : 1.0,
       'ink': hex(palette.ink),
