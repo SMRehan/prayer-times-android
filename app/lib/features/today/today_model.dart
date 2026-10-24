@@ -203,7 +203,8 @@ TodayModel buildToday({
     ));
   }
   final fajrTomorrow = tomorrow.window(Prayer.fajr);
-  if (tomorrowFajr) {
+  // Tomorrow's Fajr closes today's or a future day's list, never a past day's.
+  if (tomorrowFajr && day.date.compareTo(today) >= 0) {
     rows.add(TodayRow(
       key: TimeKey.fajr,
       friday: false,

@@ -12,6 +12,7 @@ import '../../core/reminders/reminder.dart';
 import '../../data/settings_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/format.dart';
+import '../../ui/icons.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/pressable.dart';
 import '../../ui/widgets/settings_rows.dart';
@@ -69,15 +70,20 @@ class RemindersScreen extends ConsumerWidget {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(4, 12, 4, 4),
-              child: Row(children: [
+              child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
                 Expanded(child: Semantics(header: true, child: Text(l.tabReminders, style: context.type.title.copyWith(color: c.ink)))),
+                // A solid button level with the title (Agenda board).
                 Pressable(
                   semanticLabel: l.newReminder,
                   onTap: () => context.push('/reminders/new'),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                    decoration: BoxDecoration(color: c.btnBg, borderRadius: BorderRadius.circular(20)),
-                    child: Text('+ ${l.editReminder}', style: context.type.button.copyWith(color: c.btnInk, fontSize: 14)),
+                    constraints: const BoxConstraints(minHeight: 48),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    decoration: BoxDecoration(color: controlAccent(c), borderRadius: BorderRadius.circular(16)),
+                    child: Row(mainAxisSize: MainAxisSize.min, spacing: 6, children: [
+                      StrokeIcon(AppIcons.plus, color: onControlAccent(c), size: 16),
+                      Text(l.editReminder, style: context.type.button.copyWith(color: onControlAccent(c), fontSize: 14)),
+                    ]),
                   ),
                 ),
               ]),

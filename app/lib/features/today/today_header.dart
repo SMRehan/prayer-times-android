@@ -161,7 +161,8 @@ class _TodayHeaderState extends ConsumerState<TodayHeader> {
             duration: Motion.feedback,
             child: Text(_reward!, style: onBrand2.copyWith(color: c.onBrand)),
           ),
-        if (hero.current)
+        // Once the current prayer is marked the button goes until the next prayer; undo is on its row.
+        if (hero.current && hero.status == Status.unmarked)
           Pressable(
             onTap: () => _mark(hero, urduUi ? nameUr : name),
             child: Container(
@@ -171,7 +172,7 @@ class _TodayHeaderState extends ConsumerState<TodayHeader> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               decoration: BoxDecoration(color: c.btnBg, borderRadius: BorderRadius.circular(16)),
               child: Text(
-                hero.status == Status.unmarked ? l.markPrayed(urduUi ? nameUr : name) : l.undoMark(urduUi ? nameUr : name),
+                l.markPrayed(urduUi ? nameUr : name),
                 style: context.type.button.copyWith(color: c.btnInk),
                 textAlign: TextAlign.center,
               ),
