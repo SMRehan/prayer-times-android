@@ -102,7 +102,9 @@ class _GlyphPainter extends CustomPainter {
             ..lineTo(15, 14),
           stroke(p.late),
         );
+      // Time ended without a mark: shown as missed.
       case Status.missed:
+      case Status.unmarked:
         _dashedCircle(canvas, centre, 10, stroke(p.missed)..strokeCap = StrokeCap.butt);
         final x = stroke(p.missed);
         canvas.drawLine(const Offset(9, 9), const Offset(15, 15), x);
@@ -125,7 +127,6 @@ class _GlyphPainter extends CustomPainter {
         canvas.drawCircle(centre, 10, stroke(p.now));
         canvas.drawCircle(centre, 4.5, fill(p.now));
       case Status.later:
-      case Status.unmarked:
         canvas.drawCircle(centre, 10, stroke(p.later));
       case Status.extra:
         canvas.drawCircle(centre, 3, fill(p.later));

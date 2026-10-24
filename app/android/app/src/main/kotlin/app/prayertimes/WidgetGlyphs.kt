@@ -48,7 +48,8 @@ object WidgetGlyphs {
                 cv.drawCircle(12f, 12f, 10f, stroke(c))
                 cv.drawPath(Path().apply { moveTo(12f, 7f); lineTo(12f, 12f); lineTo(15f, 14f) }, stroke(c))
             }
-            "missed" -> {
+            // Time ended without a mark: shown as missed.
+            "missed", "unmarked" -> {
                 val c = feed.color("missed")
                 cv.drawCircle(12f, 12f, 10f, stroke(c).apply { strokeCap = Paint.Cap.BUTT; pathEffect = DashPathEffect(floatArrayOf(3f, 3f), 0f) })
                 cv.drawLine(9f, 9f, 15f, 15f, stroke(c))

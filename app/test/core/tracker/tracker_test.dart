@@ -46,6 +46,18 @@ void main() {
     expect(c[Status.missed], 0);
   });
 
+  test('an ended prayer with no mark counts as missed on a tracked day, not before tracking began', () {
+    List<TrackerDay> days(CivilDate? since) => trackerDays(
+          from: today,
+          to: today,
+          today: today.addDays(1),
+          marks: const {'2026-10-09/fajr': 'ontime', '2026-10-09/dhuhr': 'jamaat', '2026-10-09/asr': 'jamaat'},
+          since: since,
+        );
+    expect(statusCounts(days(today))[Status.missed], 2, reason: 'Maghrib and Isha were never marked');
+    expect(statusCounts(days(null))[Status.missed], 0);
+  });
+
   test('Hijri month range: Rabi al-Thani 1448 is 14 Sep to 12 Oct 2026 (Calendar board)', () {
     final m = hijriMonthOf(today, const PakistanHijri());
     expect(m.first, const CivilDate(2026, 9, 14));

@@ -67,11 +67,13 @@ List<TrackerDay> trackerDays({
   return out;
 }
 
-/// Counts of each marked status, for the Week and Month summaries.
+/// Counts of each status, for the Week and Month summaries. A prayer whose time ended without a
+/// mark counts as missed on a tracked day (as the Raycast extension does).
 Map<Status, int> statusCounts(Iterable<TrackerDay> days) {
   final counts = {for (final s in [Status.jamaat, Status.onTime, Status.late, Status.missed, Status.madeUp]) s: 0};
   for (final d in days) {
-    for (final s in d.statuses) {
+    for (var s in d.statuses) {
+      if (s == Status.unmarked && d.tracked) s = Status.missed;
       if (counts.containsKey(s)) counts[s] = counts[s]! + 1;
     }
   }

@@ -130,7 +130,8 @@ fun Glyph(status: String, size: Dp = 20.dp, modifier: Modifier = Modifier) {
                 drawCircle(W.late, 10f * s, c, style = stroke())
                 drawPath(Path().apply { moveTo(12f * s, 7f * s); lineTo(12f * s, 12f * s); lineTo(15f * s, 14f * s) }, W.late, style = stroke())
             }
-            "missed" -> {
+            // Time ended without a mark: shown as missed.
+            "missed", "unmarked" -> {
                 drawCircle(W.missed, 10f * s, c, style = Stroke(2f * s, pathEffect = PathEffect.dashPathEffect(floatArrayOf(3f * s, 3f * s))))
                 drawLine(W.missed, o(9f, 9f), o(15f, 15f), 2f * s, StrokeCap.Round)
                 drawLine(W.missed, o(15f, 9f), o(9f, 15f), 2f * s, StrokeCap.Round)

@@ -121,6 +121,7 @@ One set, everywhere (Today, Tracker, widgets, watch, notifications). 20–22px i
 | On time | Ring, check inside | `jamaat` | "On time" |
 | Late | Light-green disc, clock hands | `lateFill` / `late` (green, hue 150) | "Late" |
 | Missed | Dashed ring, cross | `missed` (red) | "Missed" |
+| Ended, not marked | Same as Missed (counts as missed on tracked days; still offered in "Add the rest to make up") | `missed` | "Missed" |
 | Made up (qaza) | Yellow disc, return arrow | `madeupFill` / `madeup` (yellow, hue 85–95) | "Made up (qaza)" |
 | Now | Ring with centre dot | `now` | "Now" |
 | Later (not started) | Plain ring | `later` (neutral grey, no chroma) | "Later today" |
