@@ -25,15 +25,15 @@ void main() {
         format: f,
       );
 
-  test('start times: 9 Oct is the Monthly board row 5:11, 12:19, 3:41, 6:11, 7:27', () {
+  test('start times: 9 Oct is the Monthly board row 05:11, 12:19, 03:41, 06:11, 07:27', () {
     final r = rows(false).firstWhere((x) => x.date.day == 9);
-    expect(r.times, ['5:11', '12:19', '3:41', '6:11', '7:27']);
+    expect(r.times, ['05:11', '12:19', '03:41', '06:11', '07:27']);
     expect(rows(false).length, 31);
   });
 
   test('jamaat times: Friday Dhuhr is the Jumu\'ah jamaat, others follow the rules', () {
     final fri = rows(true).firstWhere((x) => x.date.day == 9);
-    expect(fri.times, ['5:25', '1:30', '3:55', '6:16', '7:40']);
+    expect(fri.times, ['05:25', '01:30', '03:55', '06:16', '07:40']);
   });
 
   test('no jamaat rule gives an empty cell', () {

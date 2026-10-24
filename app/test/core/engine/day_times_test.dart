@@ -7,7 +7,7 @@ import 'package:timezone/data/latest_all.dart' as tzdata;
 String hm(DateTime? t) {
   if (t == null) return '';
   final h = t.hour % 12 == 0 ? 12 : t.hour % 12;
-  return '$h:${t.minute.toString().padLeft(2, '0')} ${t.hour < 12 ? 'AM' : 'PM'}';
+  return '${h.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')} ${t.hour < 12 ? 'AM' : 'PM'}';
 }
 
 void main() {
@@ -21,13 +21,13 @@ void main() {
     final hanafi = engine.compute(Place.karachi, fri9Oct, PrayerRules.forSchool(School.hanafi));
 
     test('the six reference times', () {
-      expect(hm(shafii[TimeKey.fajr]), '5:11 AM');
-      expect(hm(shafii[TimeKey.sunrise]), '6:27 AM');
+      expect(hm(shafii[TimeKey.fajr]), '05:11 AM');
+      expect(hm(shafii[TimeKey.sunrise]), '06:27 AM');
       expect(hm(shafii[TimeKey.dhuhr]), '12:19 PM');
-      expect(hm(shafii[TimeKey.asr]), '3:41 PM');
-      expect(hm(hanafi[TimeKey.asr]), '4:32 PM');
-      expect(hm(shafii[TimeKey.maghrib]), '6:11 PM');
-      expect(hm(shafii[TimeKey.isha]), '7:27 PM');
+      expect(hm(shafii[TimeKey.asr]), '03:41 PM');
+      expect(hm(hanafi[TimeKey.asr]), '04:32 PM');
+      expect(hm(shafii[TimeKey.maghrib]), '06:11 PM');
+      expect(hm(shafii[TimeKey.isha]), '07:27 PM');
     });
 
     test('times are in Karachi time whatever the device zone', () {
@@ -36,43 +36,43 @@ void main() {
     });
 
     test('the extra times on Today match the board', () {
-      expect(hm(shafii[TimeKey.imsak]), '5:01 AM');
-      expect(hm(shafii[TimeKey.duha]), '6:51 AM');
+      expect(hm(shafii[TimeKey.imsak]), '05:01 AM');
+      expect(hm(shafii[TimeKey.duha]), '06:51 AM');
       expect(hm(shafii.ends[TimeKey.duha]), '12:09 PM');
       expect(hm(shafii[TimeKey.midnight]), '11:41 PM');
-      expect(hm(shafii[TimeKey.qiyam]), '1:32 AM');
-      expect(hm(shafii.ends[TimeKey.qiyam]), '5:12 AM');
+      expect(hm(shafii[TimeKey.qiyam]), '01:32 AM');
+      expect(hm(shafii.ends[TimeKey.qiyam]), '05:12 AM');
     });
 
     test("Shafi'i windows: ends and preferred-until column", () {
       final w = shafii.windows;
-      expect(hm(w[Prayer.fajr]!.end), '6:27 AM');
-      expect(hm(w[Prayer.fajr]!.preferredUntil), '5:57 AM');
-      expect(hm(w[Prayer.dhuhr]!.end), '3:41 PM');
+      expect(hm(w[Prayer.fajr]!.end), '06:27 AM');
+      expect(hm(w[Prayer.fajr]!.preferredUntil), '05:57 AM');
+      expect(hm(w[Prayer.dhuhr]!.end), '03:41 PM');
       expect(w[Prayer.dhuhr]!.preferredUntil, isNull);
-      expect(hm(w[Prayer.asr]!.end), '6:11 PM');
-      expect(hm(w[Prayer.asr]!.preferredUntil), '4:32 PM');
-      expect(hm(w[Prayer.maghrib]!.end), '7:14 PM');
+      expect(hm(w[Prayer.asr]!.end), '06:11 PM');
+      expect(hm(w[Prayer.asr]!.preferredUntil), '04:32 PM');
+      expect(hm(w[Prayer.maghrib]!.end), '07:14 PM');
       expect(w[Prayer.maghrib]!.preferredUntil, isNull);
-      expect(hm(w[Prayer.isha]!.end), '5:12 AM');
-      expect(hm(w[Prayer.isha]!.preferredUntil), '9:51 PM');
+      expect(hm(w[Prayer.isha]!.end), '05:12 AM');
+      expect(hm(w[Prayer.isha]!.preferredUntil), '09:51 PM');
     });
 
     test('Hanafi windows match the Calculation board', () {
       final w = hanafi.windows;
-      expect(hm(w[Prayer.dhuhr]!.end), '4:32 PM');
-      expect(hm(w[Prayer.asr]!.preferredUntil), '5:51 PM');
-      expect(hm(w[Prayer.maghrib]!.preferredUntil), '6:46 PM');
-      expect(hm(w[Prayer.maghrib]!.end), '7:27 PM');
+      expect(hm(w[Prayer.dhuhr]!.end), '04:32 PM');
+      expect(hm(w[Prayer.asr]!.preferredUntil), '05:51 PM');
+      expect(hm(w[Prayer.maghrib]!.preferredUntil), '06:46 PM');
+      expect(hm(w[Prayer.maghrib]!.end), '07:27 PM');
       expect(hm(w[Prayer.isha]!.preferredUntil), '11:41 PM');
     });
 
     test("Ja'fari: Maghrib at the eastern redness, until Islamic midnight", () {
       final j = engine.compute(Place.karachi, fri9Oct, PrayerRules.forSchool(School.jafari));
-      // Leva Institute: sun 4° below. The board says 6:29 PM, which is 5°.
-      expect(hm(j[TimeKey.maghrib]), '6:25 PM');
+      // Leva Institute: sun 4° below. The board says 06:29 PM, which is 5°.
+      expect(hm(j[TimeKey.maghrib]), '06:25 PM');
       expect(hm(j.window(Prayer.maghrib).end), hm(j[TimeKey.midnight]));
-      expect(hm(j.window(Prayer.asr).end), '6:11 PM');
+      expect(hm(j.window(Prayer.asr).end), '06:11 PM');
       // Dhuhr runs to sunset and is preferred until Asr starts; the others have no earlier preferred end.
       expect(hm(j.window(Prayer.dhuhr).end), hm(j.sunset));
       expect(hm(j.window(Prayer.dhuhr).preferredUntil!), hm(j[TimeKey.asr]));
@@ -94,55 +94,55 @@ void main() {
     test('rule options on the Prayer rules board', () {
       PrayerRules r(PrayerRules Function(PrayerRules) f) => f(PrayerRules.forSchool(School.shafii));
       DayTimes d(PrayerRules rules) => engine.compute(Place.karachi, fri9Oct, rules);
-      // The board shows 5:24 and 5:04; the sun reaches 15° at 5:24:38 and
+      // The board shows 05:24 and 05:04; the sun reaches 15° at 5:24:38 and
       // 19.5° at 5:04:47, so both round up.
-      expect(hm(d(r((x) => x.copyWith(fajrStart: FajrStart.dawn15)))[TimeKey.fajr]), '5:25 AM');
-      expect(hm(d(r((x) => x.copyWith(fajrStart: FajrStart.dawn19_5)))[TimeKey.fajr]), '5:05 AM');
+      expect(hm(d(r((x) => x.copyWith(fajrStart: FajrStart.dawn15)))[TimeKey.fajr]), '05:25 AM');
+      expect(hm(d(r((x) => x.copyWith(fajrStart: FajrStart.dawn19_5)))[TimeKey.fajr]), '05:05 AM');
       expect(hm(d(r((x) => x.copyWith(dhuhrStart: DhuhrStart.plus3)))[TimeKey.dhuhr]), '12:22 PM');
       expect(hm(d(r((x) => x.copyWith(dhuhrStart: DhuhrStart.plus5)))[TimeKey.dhuhr]), '12:24 PM');
-      expect(hm(d(r((x) => x.copyWith(maghribEnd: MaghribEnd.redTwilight12))).window(Prayer.maghrib).end), '7:00 PM');
-      expect(hm(d(r((x) => x.copyWith(maghribPreferred: MaghribPreferred.shortWindow))).window(Prayer.maghrib).preferredUntil), '6:36 PM');
+      expect(hm(d(r((x) => x.copyWith(maghribEnd: MaghribEnd.redTwilight12))).window(Prayer.maghrib).end), '07:00 PM');
+      expect(hm(d(r((x) => x.copyWith(maghribPreferred: MaghribPreferred.shortWindow))).window(Prayer.maghrib).preferredUntil), '06:36 PM');
       expect(hm(d(r((x) => x.copyWith(ishaEnd: IshaEnd.islamicMidnight))).window(Prayer.isha).end), '11:41 PM');
     });
 
     test('ending soon is 30 min before the end by default', () {
       final asr = shafii.window(Prayer.asr);
-      expect(hm(asr.lateAt), '6:11 PM');
-      expect(hm(asr.endingSoonFrom), '5:41 PM');
+      expect(hm(asr.lateAt), '06:11 PM');
+      expect(hm(asr.endingSoonFrom), '05:41 PM');
       expect(asr.segments.map((s) => s.kind), [PhaseKind.preferred, PhaseKind.disliked, PhaseKind.endingSoon]);
     });
 
     test('late after the preferred end moves the countdown', () {
       final rules = PrayerRules.forSchool(School.shafii).copyWith(lateAfter: LateAfter.endOfPreferred);
       final asr = engine.compute(Place.karachi, fri9Oct, rules).window(Prayer.asr);
-      expect(hm(asr.lateAt), '4:32 PM');
-      expect(hm(asr.endingSoonFrom), '4:02 PM');
+      expect(hm(asr.lateAt), '04:32 PM');
+      expect(hm(asr.endingSoonFrom), '04:02 PM');
       expect(asr.segments.map((s) => s.kind), [PhaseKind.preferred, PhaseKind.endingSoon, PhaseKind.late]);
     });
 
     test('Hanafi Asr: the ending-soon part covers the late preferred end', () {
       final asr = hanafi.window(Prayer.asr);
-      expect(hm(asr.endingSoonFrom), '5:41 PM');
+      expect(hm(asr.endingSoonFrom), '05:41 PM');
       final segs = asr.segments;
       expect(segs.first.kind, PhaseKind.preferred);
-      expect(hm(segs.first.to), '5:41 PM');
+      expect(hm(segs.first.to), '05:41 PM');
       expect(segs.map((s) => s.kind).contains(PhaseKind.disliked), isFalse);
     });
   });
 
-  // The future-day board's Asr (3:37), midnight (11:39) and Qiyam (1:30)
+  // The future-day board's Asr (03:37), midnight (11:39) and Qiyam (01:30)
   // are a minute off the sun's real position, so only the rest are checked.
   test('Fri 16 Oct 2026 matches the future-day board', () {
     final d = engine.compute(Place.karachi, const CivilDate(2026, 10, 16), PrayerRules.forSchool(School.shafii));
-    expect(hm(d[TimeKey.fajr]), '5:14 AM');
-    expect(hm(d[TimeKey.sunrise]), '6:30 AM');
-    expect(hm(d[TimeKey.duha]), '6:54 AM');
+    expect(hm(d[TimeKey.fajr]), '05:14 AM');
+    expect(hm(d[TimeKey.sunrise]), '06:30 AM');
+    expect(hm(d[TimeKey.duha]), '06:54 AM');
     expect(hm(d[TimeKey.dhuhr]), '12:18 PM');
-    expect(hm(d[TimeKey.asr]), '3:36 PM');
-    expect(hm(d[TimeKey.maghrib]), '6:04 PM');
-    expect(hm(d[TimeKey.isha]), '7:20 PM');
+    expect(hm(d[TimeKey.asr]), '03:36 PM');
+    expect(hm(d[TimeKey.maghrib]), '06:04 PM');
+    expect(hm(d[TimeKey.isha]), '07:20 PM');
     expect(hm(d[TimeKey.midnight]), '11:40 PM');
-    expect(hm(d[TimeKey.qiyam]), '1:31 AM');
+    expect(hm(d[TimeKey.qiyam]), '01:31 AM');
   });
 
   group('Dhuhr preferred time', () {

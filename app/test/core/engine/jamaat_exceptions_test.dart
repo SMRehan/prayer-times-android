@@ -19,19 +19,19 @@ void main() {
   final r = JamaatResolver(schedule, times);
 
   test('an exception wins over the rule on the days it covers', () {
-    expect(fmtTime(r.jamaat(times(const CivilDate(2026, 10, 9)), Prayer.isha)!), '8:00 PM');
+    expect(fmtTime(r.jamaat(times(const CivilDate(2026, 10, 9)), Prayer.isha)!), '08:00 PM');
   });
 
-  test('the later of two overlapping exceptions wins (Isha 8:15 PM on Sat 17 Oct)', () {
-    expect(fmtTime(r.jamaat(times(sat17), Prayer.isha)!), '8:15 PM');
+  test('the later of two overlapping exceptions wins (Isha 08:15 PM on Sat 17 Oct)', () {
+    expect(fmtTime(r.jamaat(times(sat17), Prayer.isha)!), '08:15 PM');
   });
 
   test('outside the dates the rule applies again', () {
-    expect(fmtTime(r.jamaat(times(const CivilDate(2026, 11, 2)), Prayer.isha)!), isNot('8:00 PM'));
+    expect(fmtTime(r.jamaat(times(const CivilDate(2026, 11, 2)), Prayer.isha)!), isNot('08:00 PM'));
   });
 
   test('other prayers are untouched', () {
-    expect(fmtTime(r.jamaat(times(const CivilDate(2026, 10, 9)), Prayer.asr)!), '3:55 PM');
+    expect(fmtTime(r.jamaat(times(const CivilDate(2026, 10, 9)), Prayer.asr)!), '03:55 PM');
   });
 
   test('exceptions survive JSON, and bad entries are dropped', () {
@@ -43,17 +43,17 @@ void main() {
   });
 
   test('the masjid timetable wins over the rules, exceptions win over the timetable, other days use the rules', () {
-    final table = parseTimetableCsv('date,fajr,asr\n2026-10-09,5:40,4:05\n2026-10-10,5:41,4:04').timetable!;
+    final table = parseTimetableCsv('date,fajr,asr\n2026-10-09,05:40,04:05\n2026-10-10,05:41,04:04').timetable!;
     final withTable = JamaatSchedule.demo.withTimetable(table).withExceptions(const [
       JamaatException(prayer: Prayer.asr, from: CivilDate(2026, 10, 10), to: CivilDate(2026, 10, 10), time: ClockTime(16, 30)),
     ]);
     final r = JamaatResolver(withTable, times);
-    expect(fmtTime(r.jamaat(times(const CivilDate(2026, 10, 9)), Prayer.fajr)!), '5:40 AM');
-    expect(fmtTime(r.jamaat(times(const CivilDate(2026, 10, 9)), Prayer.asr)!), '4:05 PM');
-    expect(fmtTime(r.jamaat(times(const CivilDate(2026, 10, 10)), Prayer.asr)!), '4:30 PM'); // exception
+    expect(fmtTime(r.jamaat(times(const CivilDate(2026, 10, 9)), Prayer.fajr)!), '05:40 AM');
+    expect(fmtTime(r.jamaat(times(const CivilDate(2026, 10, 9)), Prayer.asr)!), '04:05 PM');
+    expect(fmtTime(r.jamaat(times(const CivilDate(2026, 10, 10)), Prayer.asr)!), '04:30 PM'); // exception
     // A prayer the table lacks, and a day it lacks, fall back to the rules.
-    expect(fmtTime(r.jamaat(times(const CivilDate(2026, 10, 9)), Prayer.isha)!), '7:40 PM');
-    expect(fmtTime(r.jamaat(times(const CivilDate(2026, 11, 2)), Prayer.asr)!), isNot('4:05 PM'));
+    expect(fmtTime(r.jamaat(times(const CivilDate(2026, 10, 9)), Prayer.isha)!), '07:40 PM');
+    expect(fmtTime(r.jamaat(times(const CivilDate(2026, 11, 2)), Prayer.asr)!), isNot('04:05 PM'));
     // Survives JSON.
     final back = JamaatSchedule.fromJson(withTable.toJson());
     expect(back.timetable!.days.length, 2);
@@ -65,7 +65,7 @@ void main() {
       JamaatException(prayer: Prayer.dhuhr, from: CivilDate(2026, 11, 1), to: CivilDate(2027, 2, 28), time: ClockTime(13, 15)),
     ]);
     final r = JamaatResolver(winter, times);
-    expect(fmtTime(r.jamaat(times(const CivilDate(2026, 11, 6)), Prayer.dhuhr)!), '1:30 PM'); // Friday
-    expect(fmtTime(r.jamaat(times(const CivilDate(2026, 11, 5)), Prayer.dhuhr)!), '1:15 PM'); // Thursday
+    expect(fmtTime(r.jamaat(times(const CivilDate(2026, 11, 6)), Prayer.dhuhr)!), '01:30 PM'); // Friday
+    expect(fmtTime(r.jamaat(times(const CivilDate(2026, 11, 5)), Prayer.dhuhr)!), '01:15 PM'); // Thursday
   });
 }

@@ -2956,4 +2956,9 @@ class LEn extends L {
   String phaseEndsIn(String duration) {
     return 'Ends in $duration';
   }
+
+  @override
+  String goToNextDay(String day) {
+    return 'Next day: $day';
+  }
 }

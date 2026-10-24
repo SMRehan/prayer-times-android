@@ -30,16 +30,16 @@ void main() {
     );
   }
 
-  test('the Widgets board day: Jumu\'ah, Asr jamaat 3:55, silent from 3:53, Fajr marked', () {
+  test('the Widgets board day: Jumu\'ah, Asr jamaat 03:55, silent from 03:53, Fajr marked', () {
     final f = feed(const AppSettings(school: School.shafii));
     final day = (f['days'] as List).first as Map;
     expect(day['label'], 'Fri 9 Oct');
     expect(day['hijri'], '26 Rabi al-Thani 1448');
     final p = (day['prayers'] as List).cast<Map>();
     expect(p[1]['nameEn'], "Jumu'ah");
-    expect(p[2]['jamaatLabel'], '3:55');
-    expect(p[2]['jamaatFull'], 'Jamaat 3:55 PM');
-    expect(p[2]['silentLabel'], 'Silent 3:53');
+    expect(p[2]['jamaatLabel'], '03:55');
+    expect(p[2]['jamaatFull'], 'Jamaat 03:55 PM');
+    expect(p[2]['silentLabel'], 'Silent 03:53');
     expect(p[0]['mark'], 'ontime');
     expect(p[2]['markLabel'], 'Mark Asr prayed'); // the board: English name in the English sentence
     expect(p[2]['name'], 'عصر');

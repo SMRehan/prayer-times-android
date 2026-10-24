@@ -10,6 +10,7 @@ import '../../core/engine/prayer.dart';
 import '../tracker/mark_sheet.dart';
 import 'today_model.dart';
 import '../../data/settings_repository.dart';
+import '../../ui/format.dart';
 import '../../ui/theme/app_theme.dart';
 import 'today_header.dart';
 import 'today_list.dart';
@@ -66,6 +67,11 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           showEnds: settings.endingTimes,
         ),
       ],
+      // After the last row (tomorrow's Fajr): go on to the next day.
+      NextDayLink(
+        label: L.of(context).goToNextDay(fmtDayShort(model.date.addDays(1), Localizations.localeOf(context).languageCode)),
+        onTap: () => ref.read(viewedDateProvider.notifier).step(1),
+      ),
       if (model.isToday)
         ReminderFooter(
           onTap: () => context.go('/reminders'),

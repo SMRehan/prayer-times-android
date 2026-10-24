@@ -30,29 +30,29 @@ void main() {
     );
   }
 
-  group('the Today board, Fri 9 Oct 2026 at 3:48 PM', () {
+  group('the Today board, Fri 9 Oct 2026 at 03:48 PM', () {
     final m = at('2026-10-09T15:48:00+05:00', marks: {'fajr': 'ontime', 'dhuhr': 'jamaat'});
 
-    test('Asr is current, jamaat 3:55 PM in 7 min, silent 3:53 to 4:10', () {
+    test('Asr is current, jamaat 03:55 PM in 7 min, silent 03:53 to 04:10', () {
       final hero = m.hero!;
       expect(hero.prayer, Prayer.asr);
       expect(hero.current, isTrue);
-      expect(fmtTime(hero.jamaat!), '3:55 PM');
+      expect(fmtTime(hero.jamaat!), '03:55 PM');
       expect((hero.countdown! as JamaatIn).minutes, 7);
-      expect(fmtTimeShort(hero.silent!.from), '3:53');
-      expect(fmtTimeShort(hero.silent!.to), '4:10');
+      expect(fmtTimeShort(hero.silent!.from), '03:53');
+      expect(fmtTimeShort(hero.silent!.to), '04:10');
     });
 
     test('rows: eleven times plus tomorrow, jamaat column as on the board', () {
       final rows = m.rows;
       expect(rows.length, 11);
       String? jam(TimeKey k) => rows.firstWhere((r) => r.key == k && !r.tomorrow).jamaat?.let(fmtTime);
-      expect(jam(TimeKey.fajr), '5:25 AM');
-      expect(jam(TimeKey.dhuhr), '1:30 PM');
-      expect(jam(TimeKey.asr), '3:55 PM');
-      expect(jam(TimeKey.maghrib), '6:16 PM');
-      expect(jam(TimeKey.isha), '7:40 PM');
-      expect(fmtTime(rows.last.jamaat!), '5:25 AM');
+      expect(jam(TimeKey.fajr), '05:25 AM');
+      expect(jam(TimeKey.dhuhr), '01:30 PM');
+      expect(jam(TimeKey.asr), '03:55 PM');
+      expect(jam(TimeKey.maghrib), '06:16 PM');
+      expect(jam(TimeKey.isha), '07:40 PM');
+      expect(fmtTime(rows.last.jamaat!), '05:25 AM');
       expect(rows.last.tomorrow, isTrue);
       expect(rows.where((r) => r.isNow).single.key, TimeKey.asr);
     });
@@ -81,7 +81,7 @@ void main() {
     expect(at('2026-10-09T15:57:00+05:00').hero!.countdown, isA<JamaatNow>());
     final was = at('2026-10-09T16:05:00+05:00').hero!.countdown;
     expect(was, isA<JamaatWas>());
-    expect(fmtTime((was! as JamaatWas).at), '3:55 PM');
+    expect(fmtTime((was! as JamaatWas).at), '03:55 PM');
   });
 
   test('between sunrise and Dhuhr the header shows Jumu\'ah next, not marked', () {
@@ -89,7 +89,7 @@ void main() {
     expect(m.hero!.prayer, Prayer.dhuhr);
     expect(m.hero!.current, isFalse);
     expect(m.hero!.friday, isTrue);
-    expect(fmtTime(m.hero!.jamaat!), '1:30 PM');
+    expect(fmtTime(m.hero!.jamaat!), '01:30 PM');
   });
 
   test('after midnight, last night\'s Isha is still current until Fajr', () {
@@ -99,10 +99,10 @@ void main() {
     expect(m.rows.any((r) => r.isNow), isFalse);
   });
 
-  test('Hanafi Asr starts 4:32 PM and its jamaat is 4:45 PM', () {
+  test('Hanafi Asr starts 04:32 PM and its jamaat is 04:45 PM', () {
     final m = at('2026-10-09T16:40:00+05:00', school: School.hanafi);
-    expect(fmtTime(m.hero!.window.start), '4:32 PM');
-    expect(fmtTime(m.hero!.jamaat!), '4:45 PM');
+    expect(fmtTime(m.hero!.window.start), '04:32 PM');
+    expect(fmtTime(m.hero!.jamaat!), '04:45 PM');
   });
 
   group('Pakistani Hijri date', () {

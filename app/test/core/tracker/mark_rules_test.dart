@@ -8,7 +8,7 @@ import 'package:timezone/data/latest_all.dart' as tzdata;
 
 void main() {
   tzdata.initializeTimeZones();
-  // Fri 9 Oct 2026, Karachi, Shafi'i, as on the Today board; Asr ends 6:11 PM.
+  // Fri 9 Oct 2026, Karachi, Shafi'i, as on the Today board; Asr ends 06:11 PM.
   final day = const PrayerEngine().compute(Place.karachi, const CivilDate(2026, 10, 9), PrayerRules.forSchool(School.shafii));
   final asr = day.window(Prayer.asr);
   final jamaat = DateTime.parse('2026-10-09T15:55:00+05:00');

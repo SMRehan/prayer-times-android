@@ -1,4 +1,4 @@
-/// Renders Today at the board's moment (Fri 9 Oct 2026, 3:48 PM PKT,
+/// Renders Today at the board's moment (Fri 9 Oct 2026, 03:48 PM PKT,
 /// Shafi'i, Fajr on time, Dhuhr with jamaat) to PNGs for comparing with
 /// design/canvas/project/Main.dc.html. Regenerate with
 /// `flutter test --update-goldens --tags render`.

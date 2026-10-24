@@ -52,28 +52,28 @@ void main() {
     test('Asr runs through its phases: light green, app colour, yellow, red, then a normal notice', () {
       final p = asr(plan(now: '2026-10-09T12:00:00+05:00', live: true));
       expect(p.map(phase), ['approach', 'started', 'jamaat', 'afterJamaat', 'preferred', 'disliked', 'ending', 'ended']);
-      expect(p.map((e) => hm(e.at)), ['3:26 PM', '3:41 PM', '3:45 PM', '4:00 PM', '4:17 PM', '4:32 PM', '5:41 PM', '6:11 PM']);
+      expect(p.map((e) => hm(e.at)), ['03:26 PM', '03:41 PM', '03:45 PM', '04:00 PM', '04:17 PM', '04:32 PM', '05:41 PM', '06:11 PM']);
       expect(p.map((e) => e.data['tone']), ['start', 'start', 'jamaat', 'plain', 'preferred', 'plain', 'ending', 'plain']);
       expect(p.map((e) => e.data['live']), [true, true, true, false, true, false, true, false]);
       expect(p.every((e) => e.data['perPrayer'] == true), isTrue);
       expect(p.last.data['ongoing'], isFalse, reason: 'after the end it is an ordinary notification');
       expect(p.last.actions.map((a) => a.action), ['mark:late', 'mark:madeup']);
-      expect(p.first.title, 'Asr at \u20663:41 PM\u2069');
+      expect(p.first.title, 'Asr at \u206603:41 PM\u2069');
     });
 
     test('a quiet state never cuts into a live window that is still open', () {
       final p = asr(plan(now: '2026-10-09T12:00:00+05:00', live: true));
-      expect(p.map(phase), isNot(contains('running')), reason: '3:46 PM falls inside the jamaat window from 3:45');
+      expect(p.map(phase), isNot(contains('running')), reason: '03:46 PM falls inside the jamaat window from 03:45');
     });
 
     test('the windows follow the settings', () {
       const lw = LiveWindows(startBefore: 30, jamaatBefore: 20, preferredBefore: 5, endBefore: 10);
       final p = asr(plan(now: '2026-10-09T12:00:00+05:00', live: true, alerts: const AlertSettings(live: lw)));
       String at(String id) => hm(p.firstWhere((e) => phase(e) == id).at);
-      expect(at('approach'), '3:11 PM');
-      expect(at('jamaat'), '3:41 PM', reason: '20 min before 3:55 is before the start, so it begins at the start');
-      expect(at('preferred'), '4:27 PM');
-      expect(at('ending'), '6:01 PM');
+      expect(at('approach'), '03:11 PM');
+      expect(at('jamaat'), '03:41 PM', reason: '20 min before 03:55 is before the start, so it begins at the start');
+      expect(at('preferred'), '04:27 PM');
+      expect(at('ending'), '06:01 PM');
     });
 
     test('it stands in for heads-up, Did you pray? and Ending soon', () {
@@ -116,34 +116,34 @@ void main() {
     expect(back.ruleFor('dhuhr').on, isTrue);
   });
 
-  test('Asr at 3:48 PM: silent 3:53 to 4:10, then did you pray, then ending soon', () {
+  test('Asr at 03:48 PM: silent 03:53 to 04:10, then did you pray, then ending soon', () {
     final p = plan();
     expect(p.first.kind, AlertKind.bar, reason: 'the current bar state comes first');
     expect(p.first.id, 'bar/2026-10-09/asr/beforeJamaat');
     expect(p.first.data['live'], isTrue);
 
     final start = byId(p, 'silentStart/2026-10-09/asr');
-    expect(hm(start.at), '3:53 PM');
-    expect(start.title, 'Silent for Asr jamaat, \u20663:53\u2069 to \u20664:10\u2069');
-    expect(hm(byId(p, 'silentEnd/2026-10-09/asr').at), '4:10 PM');
+    expect(hm(start.at), '03:53 PM');
+    expect(start.title, 'Silent for Asr jamaat, \u206603:53\u2069 to \u206604:10\u2069');
+    expect(hm(byId(p, 'silentEnd/2026-10-09/asr').at), '04:10 PM');
     final ask = byId(p, 'didYouPray/2026-10-09/asr');
-    expect(hm(ask.at), '4:10 PM');
+    expect(hm(ask.at), '04:10 PM');
     expect(ask.title, 'Did you pray Asr?');
     expect(ask.actions.map((a) => a.action), ['mark:jamaat', 'mark:ontime', 'dismiss']);
     final ending = byId(p, 'endingSoon/2026-10-09/asr');
-    expect(hm(ending.at), '5:41 PM');
-    expect(ending.text, 'Not marked yet. Counts as late after \u20666:11 PM\u2069.');
-    expect(p.where((e) => e.id == 'headsUp/2026-10-09/asr'), isEmpty, reason: '3:45 PM is past');
+    expect(hm(ending.at), '05:41 PM');
+    expect(ending.text, 'Not marked yet. Counts as late after \u206606:11 PM\u2069.');
+    expect(p.where((e) => e.id == 'headsUp/2026-10-09/asr'), isEmpty, reason: '03:45 PM is past');
   });
 
-  test('Maghrib: adhan at 6:11 PM (beep by default), heads-up 5 min before jamaat', () {
+  test('Maghrib: adhan at 06:11 PM (beep by default), heads-up 5 min before jamaat', () {
     final p = plan();
     final adhan = byId(p, 'adhan/2026-10-09/maghrib');
-    expect(hm(adhan.at), '6:11 PM');
+    expect(hm(adhan.at), '06:11 PM');
     expect(adhan.data['type'], 'beep');
     expect(adhan.data['fullScreen'], isFalse);
     final heads = byId(p, 'headsUp/2026-10-09/maghrib');
-    expect(hm(heads.at), '6:11 PM');
+    expect(hm(heads.at), '06:11 PM');
     expect(heads.title, 'Maghrib jamaat in 5 min');
   });
 
@@ -169,8 +169,8 @@ void main() {
 
   test('with Keep prayer notification the bar shows the marked state', () {
     final p = plan(marks: {'2026-10-09/asr': 'jamaat'}, alerts: const AlertSettings(keepNotification: true));
-    expect(p.first.title, 'Next: Maghrib \u20666:11 PM\u2069');
-    expect(p.first.text, 'Asr: With jamaat. Jamaat \u20666:16 PM\u2069.');
+    expect(p.first.title, 'Next: Maghrib \u206606:11 PM\u2069');
+    expect(p.first.text, 'Asr: With jamaat. Jamaat \u206606:16 PM\u2069.');
   });
 
   group('the live notification (status-bar chip), as the Raycast menu bar', () {
@@ -205,20 +205,20 @@ void main() {
     });
   });
 
-  test('Jumu\'ah: heads-up 45 min before the khutbah, silent from 1:00 to 2:30 PM', () {
+  test('Jumu\'ah: heads-up 45 min before the khutbah, silent from 01:00 to 02:30 PM', () {
     final p = plan(now: '2026-10-09T09:00:00+05:00');
     final heads = byId(p, 'headsUp/2026-10-09/dhuhr');
     expect(hm(heads.at), '12:30 PM');
     expect(heads.title, "Jumu'ah khutbah in 45 min");
-    expect(hm(byId(p, 'silentStart/2026-10-09/dhuhr').at), '1:00 PM');
-    expect(hm(byId(p, 'silentEnd/2026-10-09/dhuhr').at), '2:30 PM');
+    expect(hm(byId(p, 'silentStart/2026-10-09/dhuhr').at), '01:00 PM');
+    expect(hm(byId(p, 'silentEnd/2026-10-09/dhuhr').at), '02:30 PM');
   });
 
   test('without auto-silent there are no silent events and the prompt comes 15 min after jamaat', () {
     final p = plan(autoSilent: false);
     expect(p.where((e) => e.kind == AlertKind.silentStart), isEmpty);
-    expect(hm(byId(p, 'didYouPray/2026-10-09/asr').at), '4:10 PM');
-    expect(hm(byId(p, 'didYouPray/2026-10-09/maghrib').at), '6:31 PM');
+    expect(hm(byId(p, 'didYouPray/2026-10-09/asr').at), '04:10 PM');
+    expect(hm(byId(p, 'didYouPray/2026-10-09/maghrib').at), '06:31 PM');
   });
 
   test('events are in time order, with a refresh after each midnight', () {

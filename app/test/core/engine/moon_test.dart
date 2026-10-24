@@ -3,12 +3,12 @@ import 'package:prayertimes/core/engine/moon.dart';
 import 'package:prayertimes/core/engine/solar.dart';
 
 void main() {
-  test('next new moon after 9 Oct 2026 is 10 Oct 2026 about 15:50 UTC (Sky board: 8:50 PM PKT)', () {
+  test('next new moon after 9 Oct 2026 is 10 Oct 2026 about 15:50 UTC (Sky board: 08:50 PM PKT)', () {
     final n = nextNewMoon(DateTime.utc(2026, 10, 9, 10));
     expect(n.difference(DateTime.utc(2026, 10, 10, 15, 50)).inMinutes.abs(), lessThan(90));
   });
 
-  test('9 Oct 2026, 3:48 PM PKT: waning crescent about 2% lit', () {
+  test('9 Oct 2026, 03:48 PM PKT: waning crescent about 2% lit', () {
     final p = MoonPhase.at(DateTime.utc(2026, 10, 9, 10, 48));
     expect(p.waxing, isFalse);
     expect(p.illumination, closeTo(0.02, 0.02));

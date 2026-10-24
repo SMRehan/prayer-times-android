@@ -45,6 +45,6 @@ void main() {
       height: 3600,
     );
     // The time is wrapped in direction isolates, so match the parts.
-    expect(find.textContaining(RegExp(r'Leave for the masjid, .3:45 PM')), findsOneWidget);
+    expect(find.textContaining(RegExp(r'Leave for the masjid, .03:45 PM')), findsOneWidget);
   });
 }

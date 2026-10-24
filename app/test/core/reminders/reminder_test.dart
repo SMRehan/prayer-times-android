@@ -13,16 +13,16 @@ void main() {
   final jamaat = JamaatResolver(JamaatSchedule.demo, times);
   const fri = CivilDate(2026, 10, 9);
 
-  test('10 min before Asr jamaat fires at 3:45 PM (AgendaAdd board)', () {
+  test('10 min before Asr jamaat fires at 03:45 PM (AgendaAdd board)', () {
     const r = Reminder(id: 'a', title: 'Leave for the masjid');
-    expect(fmtTime(r.at(times(fri), jamaat)!), '3:45 PM');
+    expect(fmtTime(r.at(times(fri), jamaat)!), '03:45 PM');
   });
 
   test('from the start, and from sunrise', () {
     const fajr = Reminder(id: 'b', title: 'Suhoor', anchor: ReminderAnchor.fajr, fromJamaat: false, offset: -40);
     const adhkar = Reminder(id: 'c', title: 'Adhkar', anchor: ReminderAnchor.sunrise, offset: 15);
-    expect(fmtTime(fajr.at(times(fri), jamaat)!), '4:31 AM');
-    expect(fmtTime(adhkar.at(times(fri), jamaat)!), '6:42 AM');
+    expect(fmtTime(fajr.at(times(fri), jamaat)!), '04:31 AM');
+    expect(fmtTime(adhkar.at(times(fri), jamaat)!), '06:42 AM');
   });
 
   test('weekdays: a Monday and Thursday reminder skips Friday; next finds Monday', () {

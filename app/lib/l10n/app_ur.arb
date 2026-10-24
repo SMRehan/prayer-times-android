@@ -811,5 +811,6 @@
   "optIsha90": "غروب کے 90 منٹ بعد",
   "phaseStartsIn": "{duration} میں شروع",
   "phasePreferredEndsIn": "بہتر وقت {duration} میں ختم",
-  "phaseEndsIn": "{duration} میں ختم"
+  "phaseEndsIn": "{duration} میں ختم",
+  "goToNextDay": "اگلا دن: {day}"
 }

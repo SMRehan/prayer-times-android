@@ -26,19 +26,19 @@ class TimeFormat {
 
   String number(int n) => digits('$n');
 
-  /// `3:55 PM`, `15:55`, or `3:55 سہ پہر`.
+  /// `03:55 PM`, `15:55`, or `03:55 سہ پہر`: hours always two digits.
   String time(DateTime t) {
-    if (h24) return digits('${t.hour}:${t.minute.toString().padLeft(2, '0')}');
+    if (h24) return digits('${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}');
     final hm = short(t);
     if (urduDayParts) return '$hm ${dayPart(t.hour)}';
     return '$hm ${t.hour < 12 ? 'AM' : 'PM'}';
   }
 
-  /// `3:53`, for ranges where the part of day is clear.
+  /// `03:53`, for ranges where the part of day is clear.
   String short(DateTime t) {
-    if (h24) return digits('${t.hour}:${t.minute.toString().padLeft(2, '0')}');
+    if (h24) return digits('${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}');
     final h = t.hour % 12 == 0 ? 12 : t.hour % 12;
-    return digits('$h:${t.minute.toString().padLeft(2, '0')}');
+    return digits('${h.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}');
   }
 
   /// صبح، دوپہر، سہ پہر، شام، رات (LanguageNumbers board).

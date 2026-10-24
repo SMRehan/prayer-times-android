@@ -2218,5 +2218,13 @@
         "type": "String"
       }
     }
+  },
+  "goToNextDay": "Next day: {day}",
+  "@goToNextDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
   }
 }

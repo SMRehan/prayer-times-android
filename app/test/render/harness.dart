@@ -16,7 +16,7 @@ import 'package:prayertimes/data/settings_repository.dart';
 import 'package:prayertimes/features/alerts/alert_controller.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 
-/// The Today board's moment: Fri 9 Oct 2026, 3:48 PM PKT.
+/// The Today board's moment: Fri 9 Oct 2026, 03:48 PM PKT.
 final boardNow = DateTime.parse('2026-10-09T15:48:00+05:00');
 
 class FixedClock implements Clock {

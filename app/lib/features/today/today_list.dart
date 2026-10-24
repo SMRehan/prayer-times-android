@@ -100,6 +100,33 @@ Widget _prefSquare(AppPalette c) => Container(
       decoration: BoxDecoration(color: c.signal, borderRadius: BorderRadius.circular(2)),
     );
 
+/// "Sat 10 Oct" with a chevron, under the last row: opens the next day.
+class NextDayLink extends StatelessWidget {
+  const NextDayLink({super.key, required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    return Pressable(
+      semanticLabel: label,
+      onTap: onTap,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 48),
+        margin: const EdgeInsets.only(top: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        decoration: BoxDecoration(color: c.sunken, borderRadius: BorderRadius.circular(16)),
+        child: Row(children: [
+          Expanded(child: Text(label, style: context.type.body.copyWith(color: c.ink, fontWeight: FontWeight.w600))),
+          StrokeIcon(AppIcons.chevronEnd, color: c.ink2, size: 18, mirror: true),
+        ]),
+      ),
+    );
+  }
+}
+
 /// The "Tomorrow" divider before tomorrow's Fajr.
 class TomorrowDivider extends StatelessWidget {
   const TomorrowDivider({super.key});

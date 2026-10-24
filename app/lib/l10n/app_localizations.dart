@@ -4974,6 +4974,12 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Ends in {duration}'**
   String phaseEndsIn(String duration);
+
+  /// No description provided for @goToNextDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Next day: {day}'**
+  String goToNextDay(String day);
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

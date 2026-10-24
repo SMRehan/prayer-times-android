@@ -2925,4 +2925,9 @@ class LUr extends L {
   String phaseEndsIn(String duration) {
     return '$duration میں ختم';
   }
+
+  @override
+  String goToNextDay(String day) {
+    return 'اگلا دن: $day';
+  }
 }

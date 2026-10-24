@@ -21,24 +21,24 @@ void main() {
     return calendarEvents([times(const CivilDate(2026, 10, 9))], JamaatResolver(s.jamaat, times), s, l);
   }
 
-  test('silent window: Asr 3:53 to 4:10, titled and described (CalendarEvents board)', () {
+  test('silent window: Asr 03:53 to 04:10, titled and described (CalendarEvents board)', () {
     final asr = events(CalendarSpan.silent)[2];
     expect(asr['key'], '2026-10-09/asr');
     expect(asr['title'], 'Asr');
-    expect('${hm(asr['start'])}–${hm(asr['end'])}', '3:53 PM–4:10 PM');
-    expect(asr['description'], 'Jamaat 3:55 PM. Silent 3:53 to 4:10');
+    expect('${hm(asr['start'])}–${hm(asr['end'])}', '03:53 PM–04:10 PM');
+    expect(asr['description'], 'Jamaat 03:55 PM. Silent 03:53 to 04:10');
   });
 
   test("Friday's Jumu'ah runs from before the khutbah to after the last jamaat", () {
     final j = events(CalendarSpan.silent)[1];
     expect(j['title'], "Jumu'ah");
-    expect('${hm(j['start'])}–${hm(j['end'])}', '1:00 PM–2:30 PM');
+    expect('${hm(j['start'])}–${hm(j['end'])}', '01:00 PM–02:30 PM');
   });
 
   test('jamaat, 15 min, and the whole prayer time', () {
     final a = events(CalendarSpan.jamaat)[2];
-    expect('${hm(a['start'])}–${hm(a['end'])}', '3:55 PM–4:10 PM');
+    expect('${hm(a['start'])}–${hm(a['end'])}', '03:55 PM–04:10 PM');
     final w = events(CalendarSpan.whole)[2];
-    expect('${hm(w['start'])}–${hm(w['end'])}', '3:41 PM–6:11 PM');
+    expect('${hm(w['start'])}–${hm(w['end'])}', '03:41 PM–06:11 PM');
   });
 }
