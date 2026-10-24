@@ -7,14 +7,15 @@ import '../../core/engine/solar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/theme/app_theme.dart';
 
-/// The sun's height across the same span as the phase strip above it (the prayer's start to its end),
-/// so the sun (or the moon, once it is down) sits straight above the strip's marker. The dashed line is
-/// the horizon: by day the curve rides above it, at night it dips below (DESIGN.md §18).
+/// The sun's height across the same span as the phase strip above it (a full day, a full night, or half
+/// and half), so the sun (or the moon, once it is down) sits straight above the strip's marker. The
+/// dashed line is the horizon: by day the curve rides above it, at night it dips below (DESIGN.md §18).
 /// Doesn't mirror in RTL: time runs left to right like the strip.
 class SunArc extends StatelessWidget {
-  const SunArc({super.key, required this.window, required this.now, required this.place, this.onTap});
+  const SunArc({super.key, required this.from, required this.to, required this.now, required this.place, this.onTap});
 
-  final PrayerWindow window;
+  final DateTime from;
+  final DateTime to;
   final DateTime now;
   final Place place;
   final VoidCallback? onTap;
@@ -28,12 +29,12 @@ class SunArc extends StatelessWidget {
     final altNow = _alt(now);
     final label = altNow >= 0 ? l.sunUp('${altNow.round()}') : l.sunDown('${(-altNow).round()}');
     final style = context.type.label.copyWith(color: c.onBrand2, fontFeatures: const [FontFeature.tabularFigures()]);
-    final total = window.end.difference(window.start);
+    final total = to.difference(from);
     const samples = 48;
     final alts = [
-      for (var i = 0; i <= samples; i++) _alt(window.start.add(total * (i / samples))),
+      for (var i = 0; i <= samples; i++) _alt(from.add(total * (i / samples))),
     ];
-    final f = (now.difference(window.start).inSeconds / total.inSeconds).clamp(0.0, 1.0);
+    final f = (now.difference(from).inSeconds / total.inSeconds).clamp(0.0, 1.0);
     return Semantics(
       button: onTap != null,
       label: '${l.sunAndMoon}. $label',

@@ -58,4 +58,14 @@ void main() {
     );
     await expectLater(find.byType(PrayerApp), matchesGoldenFile('goldens/today_night_time.png'));
   });
+
+  // Fajr: the strip and the arc show the whole night, Fajr near its end.
+  testWidgets('today_fajr_time', (tester) async {
+    await pumpApp(
+      tester,
+      settings: const AppSettings(school: School.shafii, names: PrayerNameScript.english),
+      now: DateTime.parse('2026-10-09T05:30:00+05:00'),
+    );
+    await expectLater(find.byType(PrayerApp), matchesGoldenFile('goldens/today_fajr_time.png'));
+  });
 }

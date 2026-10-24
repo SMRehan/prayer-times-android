@@ -143,6 +143,18 @@ void main() {
     expect(kind('2026-10-09T17:00:00+05:00'), NextPhaseKind.end);
   });
 
+
+  test('the strip and arc share a full night for Fajr, a full day for Asr, noon to midnight for Maghrib seen at 4 PM', () {
+    Duration len(TodayModel m) => m.hero!.span!.to.difference(m.hero!.span!.from);
+    final fajr = at('2026-10-09T05:30:00+05:00');
+    expect(fajr.hero!.prayer, Prayer.fajr);
+    expect(len(fajr).inHours, greaterThanOrEqualTo(11), reason: 'the night');
+    final asr = at('2026-10-09T15:48:00+05:00');
+    expect(asr.hero!.span!.to, asr.hero!.window.end, reason: 'the day ends at sunset, as Asr does');
+    final maghrib = at('2026-10-09T16:20:00+05:00', marks: {'asr': 'jamaat'});
+    expect(maghrib.hero!.prayer, Prayer.maghrib);
+    expect(maghrib.hero!.span!.from.isBefore(maghrib.hero!.window.start), isTrue);
+  });
 }
 
 extension<T> on T {

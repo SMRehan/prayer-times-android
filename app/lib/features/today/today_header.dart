@@ -155,8 +155,8 @@ class _TodayHeaderState extends ConsumerState<TodayHeader> {
         _heroRow(context, hero, name, nameUr, urduNames),
         // Folded: the name, jamaat and Mark stay; the strip, the arc and the status line go.
         if (!compact) ...[
-          PhaseStrip(window: hero.window, now: m.now, prayerName: urduUi ? nameUr : name),
-          if (!widget.large) SunArc(window: hero.window, now: m.now, place: m.place, onTap: () => context.push('/more/sky')),
+          PhaseStrip(window: hero.window, now: m.now, prayerName: urduUi ? nameUr : name, span: hero.span),
+          if (!widget.large) SunArc(from: hero.span?.from ?? hero.window.start, to: hero.span?.to ?? hero.window.end, now: m.now, place: m.place, onTap: () => context.push('/more/sky')),
           _statusRow(context, hero, settings),
         ],
         if (_reward != null)

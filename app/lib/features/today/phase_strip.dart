@@ -8,9 +8,13 @@ import '../../ui/theme/app_theme.dart';
 /// The prayer's time as a strip: preferred, disliked (amber), ending soon
 /// (red), with a marker at now (DESIGN.md §19).
 class PhaseStrip extends StatelessWidget {
-  const PhaseStrip({super.key, required this.window, required this.now, required this.prayerName});
+  const PhaseStrip({super.key, required this.window, required this.now, required this.prayerName, this.span});
 
   final PrayerWindow window;
+
+  /// The stretch the strip covers (the sun arc's too): the prayer sits inside it, with a muted part
+  /// before its start ("not yet") and after its end ("over"). Null: just the prayer.
+  final ({DateTime from, DateTime to})? span;
   final DateTime now;
   final String prayerName;
 
@@ -19,8 +23,13 @@ class PhaseStrip extends StatelessWidget {
     final c = context.c;
     final l = L.of(context);
     final segs = window.segments;
-    final total = window.end.difference(window.start).inSeconds;
-    final f = (now.difference(window.start).inSeconds / total).clamp(0.0, 1.0);
+    final from = span?.from ?? window.start;
+    final to = span?.to ?? window.end;
+    final total = to.difference(from).inSeconds;
+    final f = (now.difference(from).inSeconds / total).clamp(0.0, 1.0);
+    final before = window.start.difference(from).inSeconds;
+    final after = to.difference(window.end).inSeconds;
+    final outside = c.onBrand2.withValues(alpha: 0.22);
     final pref = window.preferredUntil;
     final label = context.type.label.copyWith(color: c.onBrand2);
 
@@ -54,11 +63,27 @@ class PhaseStrip extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       spacing: 2,
                       children: [
+                        // Not started yet: a muted stretch up to the prayer's start.
+                        if (before > 0)
+                          Expanded(
+                            flex: before,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(color: outside, borderRadius: BorderRadius.circular(3)),
+                            ),
+                          ),
                         for (final s in segs)
                           Expanded(
                             flex: s.length.inSeconds.clamp(1, 1 << 30),
                             child: DecoratedBox(
                               decoration: BoxDecoration(color: colour(s.kind), borderRadius: BorderRadius.circular(3)),
+                            ),
+                          ),
+                        // Over: muted again after the prayer's end.
+                        if (after > 0)
+                          Expanded(
+                            flex: after,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(color: outside, borderRadius: BorderRadius.circular(3)),
                             ),
                           ),
                       ],
