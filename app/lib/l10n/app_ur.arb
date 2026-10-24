@@ -768,5 +768,12 @@
   "disclaimerLocation": "آپ کا مقام صرف نماز کے اوقات اور قبلہ کے لیے استعمال ہوتا ہے۔",
   "disclaimerRuling": "یہ ایپ نمازوں کا حساب رکھنے میں مدد دیتی ہے۔ یہ فتویٰ نہیں ہے۔",
   "credits": "اعتراف",
-  "creditIcon": "ایپ آئیکن: kreatikar کی شاہ فیصل مسجد کی تصویر، Pixabay لائسنس کے تحت۔"
+  "creditIcon": "ایپ آئیکن: kreatikar کی شاہ فیصل مسجد کی تصویر، Pixabay لائسنس کے تحت۔",
+  "silentOn": "خاموش",
+  "silentOffForPrayer": "خاموش نہیں",
+  "silentTimingLine": "جماعت سے {before} منٹ پہلے سے {after} منٹ بعد تک",
+  "silentJumuahLine": "خطبہ سے {before} منٹ پہلے سے آخری جماعت کے {after} منٹ بعد تک",
+  "silenceThisPrayer": "{prayer} کے لیے فون خاموش کریں",
+  "silentOwnTiming": "اپنا وقت",
+  "silentUsesGeneral": "عام وقت: {before} منٹ پہلے، {after} منٹ بعد"
 }

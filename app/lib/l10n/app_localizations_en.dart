@@ -2786,4 +2786,33 @@ class LEn extends L {
   @override
   String get creditIcon =>
       'App icon: “Shah Faisal Masjid” illustration by kreatikar on Pixabay, used under the Pixabay Content License.';
+
+  @override
+  String get silentOn => 'Silenced';
+
+  @override
+  String get silentOffForPrayer => 'Not silenced';
+
+  @override
+  String silentTimingLine(String before, String after) {
+    return '$before min before jamaat to $after min after';
+  }
+
+  @override
+  String silentJumuahLine(String before, String after) {
+    return '$before min before the khutbah to $after min after the last jamaat';
+  }
+
+  @override
+  String silenceThisPrayer(String prayer) {
+    return 'Silence the phone for $prayer';
+  }
+
+  @override
+  String get silentOwnTiming => 'Its own timing';
+
+  @override
+  String silentUsesGeneral(String before, String after) {
+    return 'Uses the general timing: $before min before, $after min after';
+  }
 }

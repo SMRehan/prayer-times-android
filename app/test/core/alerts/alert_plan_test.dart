@@ -24,6 +24,7 @@ void main() {
     Map<String, String> marks = const {},
     bool autoSilent = true,
     bool live = false,
+    SilentSettings silent = const SilentSettings(),
   }) {
     final start = const CivilDate(2026, 10, 8);
     return buildAlertPlan(PlanInput(
@@ -31,7 +32,7 @@ void main() {
       jamaat: JamaatResolver(JamaatSchedule.demo, times),
       jumuah: JamaatSchedule.demo.jumuah,
       alerts: alerts.copyWith(live: alerts.live.copyWith(on: live)),
-      silent: const SilentSettings(),
+      silent: silent,
       adhanOn: true,
       autoSilentOn: autoSilent,
       marks: marks,
@@ -92,6 +93,27 @@ void main() {
       expect(asr(p), isEmpty);
       expect(p.where((e) => e.kind == AlertKind.bar && e.key == '2026-10-09/maghrib'), isNotEmpty);
     });
+  });
+
+  test('auto-silent per prayer: one prayer off, another with its own minutes', () {
+    final sil = const SilentSettings()
+        .withPrayer('maghrib', const PrayerSilent(on: false))
+        .withPrayer('isha', const PrayerSilent(custom: true, before: 10, after: 30));
+    final p = plan(silent: sil);
+    expect(p.where((e) => e.id == 'silentStart/2026-10-09/maghrib'), isEmpty);
+    final isha = byId(p, 'silentStart/2026-10-09/isha');
+    final ishaEnd = byId(p, 'silentEnd/2026-10-09/isha');
+    expect(ishaEnd.at.difference(isha.at).inMinutes, 40, reason: '10 min before jamaat to 30 after');
+    expect(byId(p, 'silentEnd/2026-10-09/asr').at.difference(byId(p, 'silentStart/2026-10-09/asr').at).inMinutes, 17,
+        reason: 'Asr keeps the general 2 + 15');
+  });
+
+  test('a rule survives a save and load', () {
+    final sil = const SilentSettings().withPrayer('fajr', const PrayerSilent(on: false, custom: true, before: 5, after: 20));
+    final back = SilentSettings.fromJson(sil.toJson());
+    expect(back.ruleFor('fajr').on, isFalse);
+    expect(back.ruleFor('fajr').before, 5);
+    expect(back.ruleFor('dhuhr').on, isTrue);
   });
 
   test('Asr at 3:48 PM: silent 3:53 to 4:10, then did you pray, then ending soon', () {

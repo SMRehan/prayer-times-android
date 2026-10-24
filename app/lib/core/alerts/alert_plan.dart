@@ -508,13 +508,16 @@ void _barStates(
   JumuahRule? jumuah,
 ) {
   if (jamaat == null) return null;
-  if (day.date.isFriday && w.prayer == Prayer.dhuhr && jumuah != null) {
+  final jumuahDay = day.date.isFriday && w.prayer == Prayer.dhuhr && jumuah != null;
+  final rule = silent.ruleFor(jumuahDay ? 'jumuah' : w.prayer.name);
+  if (!rule.on) return null;
+  if (jumuahDay) {
     DateTime at(ClockTime c) => _local(w, day, c);
     var from = at(jumuah.khutbah).subtract(Duration(minutes: silent.jumuahBeforeKhutbah));
     if (from.isBefore(w.start)) from = w.start;
     return (from: from, to: at(jumuah.jamaats.last).add(Duration(minutes: silent.jumuahAfterLast)));
   }
-  final s = silentWindow(w.start, tz.TZDateTime.from(jamaat, w.start.location), before: silent.before, after: silent.after);
+  final s = silentWindow(w.start, tz.TZDateTime.from(jamaat, w.start.location), before: rule.before, after: rule.after);
   return (from: s.from, to: s.to);
 }
 

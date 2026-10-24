@@ -111,7 +111,17 @@ final _router = GoRouter(
                   ),
                 ],
               ),
-              GoRoute(path: 'auto-silent', builder: (_, _) => const AutoSilentScreen()),
+              GoRoute(
+                path: 'auto-silent',
+                builder: (_, _) => const AutoSilentScreen(),
+                routes: [
+                  GoRoute(
+                    path: ':slot',
+                    builder: (_, state) =>
+                        AutoSilentPrayerScreen(slot: AlertSlot.tryParse(state.pathParameters['slot']) ?? AlertSlot.fajr),
+                  ),
+                ],
+              ),
               GoRoute(path: 'sky', builder: (_, _) => const SkyScreen()),
               GoRoute(path: 'hijri', builder: (_, _) => const HijriSettingsScreen()),
               GoRoute(path: 'widgets', builder: (_, _) => const WidgetSettingsScreen()),

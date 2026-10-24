@@ -2759,4 +2759,33 @@ class LUr extends L {
   @override
   String get creditIcon =>
       'ایپ آئیکن: kreatikar کی شاہ فیصل مسجد کی تصویر، Pixabay لائسنس کے تحت۔';
+
+  @override
+  String get silentOn => 'خاموش';
+
+  @override
+  String get silentOffForPrayer => 'خاموش نہیں';
+
+  @override
+  String silentTimingLine(String before, String after) {
+    return 'جماعت سے $before منٹ پہلے سے $after منٹ بعد تک';
+  }
+
+  @override
+  String silentJumuahLine(String before, String after) {
+    return 'خطبہ سے $before منٹ پہلے سے آخری جماعت کے $after منٹ بعد تک';
+  }
+
+  @override
+  String silenceThisPrayer(String prayer) {
+    return '$prayer کے لیے فون خاموش کریں';
+  }
+
+  @override
+  String get silentOwnTiming => 'اپنا وقت';
+
+  @override
+  String silentUsesGeneral(String before, String after) {
+    return 'عام وقت: $before منٹ پہلے، $after منٹ بعد';
+  }
 }

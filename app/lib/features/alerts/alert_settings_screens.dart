@@ -253,7 +253,7 @@ class _SlotRow extends StatelessWidget {
       onTap: onTap,
       semanticLabel: '$name. $alert. $extra',
       child: Row(spacing: 12, children: [
-        SizedBox(width: 64, child: PrayerNameLabel(name, urdu: urdu)),
+        SizedBox(width: 84, child: PrayerNameLabel(name, urdu: urdu)),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(alert, style: context.type.body.copyWith(color: c.ink)),
@@ -412,6 +412,25 @@ class AutoSilentScreen extends ConsumerWidget {
           ),
         ]),
         if (s.autoSilentOn) const _TodayWindows(),
+        if (s.autoSilentOn)
+          SettingsGroup(title: l.eachPrayer, children: [
+            for (final slot in AlertSlot.values)
+              () {
+                final rule = sil.ruleFor(slot.name);
+                final jumuah = slot == AlertSlot.jumuah;
+                return _SlotRow(
+                  name: slotName(slot, s),
+                  urdu: urduNames(s),
+                  alert: rule.on ? l.silentOn : l.silentOffForPrayer,
+                  extra: !rule.on
+                      ? ''
+                      : jumuah
+                          ? l.silentJumuahLine('${sil.jumuahBeforeKhutbah}', '${sil.jumuahAfterLast}')
+                          : l.silentTimingLine('${rule.before}', '${rule.after}'),
+                  onTap: () => context.push('/more/auto-silent/${slot.name}'),
+                );
+              }(),
+          ]),
         SettingsGroup(title: l.timing, children: [
           StepperRow(
             label: l.silentStart,
@@ -526,7 +545,7 @@ class _TodayWindows extends ConsumerWidget {
       rows.add(Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         child: Row(spacing: 12, children: [
-          SizedBox(width: 64, child: PrayerNameLabel(name, urdu: urdu, muted: done)),
+          SizedBox(width: 84, child: PrayerNameLabel(name, urdu: urdu, muted: done)),
           Expanded(
             child: Text(l.silentWindowShort(ltr(fmtTimeShort(win.from)), ltr(fmtTime(win.to))),
                 style: context.type.body.copyWith(color: done ? c.ink2 : c.ink)),
@@ -552,4 +571,69 @@ CivilDate _civil(DateTime t) => CivilDate(t.year, t.month, t.day);
 CivilDate _civilKey(String key) {
   final d = key.split('/').first.split('-').map(int.parse).toList();
   return CivilDate(d[0], d[1], d[2]);
+}
+
+/// One prayer's auto-silent rule: on or off, and its own minutes or the general timing.
+class AutoSilentPrayerScreen extends ConsumerWidget {
+  const AutoSilentPrayerScreen({super.key, required this.slot});
+
+  final AlertSlot slot;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
+    final s = ref.watch(currentSettingsProvider);
+    final sil = s.silent;
+    final repo = ref.read(settingsRepositoryProvider);
+    final stored = sil.prayers[slot.name] ?? PrayerSilent(before: sil.before, after: sil.after);
+    final rule = sil.ruleFor(slot.name);
+    void save(PrayerSilent next) => repo.set('silent', sil.withPrayer(slot.name, next));
+    final name = slotName(slot, s);
+    final jumuah = slot == AlertSlot.jumuah;
+
+    return PageScaffold(title: name, back: true, children: [
+      SettingsGroup(title: l.autoSilent, children: [
+        SwitchRow(
+          label: l.silenceThisPrayer(name),
+          note: jumuah
+              ? l.silentJumuahLine('${sil.jumuahBeforeKhutbah}', '${sil.jumuahAfterLast}')
+              : l.silentTimingLine('${rule.before}', '${rule.after}'),
+          value: rule.on,
+          onChanged: (v) => save(stored.copyWith(on: v)),
+        ),
+      ]),
+      if (rule.on && !jumuah)
+        SettingsGroup(title: l.timing, children: [
+          SwitchRow(
+            label: l.silentOwnTiming,
+            note: stored.custom ? null : l.silentUsesGeneral('${sil.before}', '${sil.after}'),
+            value: stored.custom,
+            onChanged: (v) => save(stored.copyWith(custom: v, before: rule.before, after: rule.after)),
+          ),
+          if (stored.custom) ...[
+            StepperRow(
+              label: l.silentStart,
+              note: l.silentStartNote('${stored.before}'),
+              value: stored.before,
+              min: 0,
+              max: 30,
+              lessLabel: l.decrease,
+              moreLabel: l.increase,
+              onChanged: (v) => save(stored.copyWith(before: v)),
+            ),
+            StepperRow(
+              label: l.silentStay,
+              note: l.silentStayNote('${stored.after}'),
+              value: stored.after,
+              min: 5,
+              max: 60,
+              step: 5,
+              lessLabel: l.decrease,
+              moreLabel: l.increase,
+              onChanged: (v) => save(stored.copyWith(after: v)),
+            ),
+          ],
+        ]),
+    ]);
+  }
 }

@@ -2051,5 +2051,49 @@
   "disclaimerLocation": "Your location is used only to work out prayer times and the Qibla.",
   "disclaimerRuling": "This app helps you keep track of your prayers. It is not a religious ruling (fatwa).",
   "credits": "Credits",
-  "creditIcon": "App icon: “Shah Faisal Masjid” illustration by kreatikar on Pixabay, used under the Pixabay Content License."
+  "creditIcon": "App icon: “Shah Faisal Masjid” illustration by kreatikar on Pixabay, used under the Pixabay Content License.",
+  "silentOn": "Silenced",
+  "silentOffForPrayer": "Not silenced",
+  "silentTimingLine": "{before} min before jamaat to {after} min after",
+  "@silentTimingLine": {
+    "placeholders": {
+      "before": {
+        "type": "String"
+      },
+      "after": {
+        "type": "String"
+      }
+    }
+  },
+  "silentJumuahLine": "{before} min before the khutbah to {after} min after the last jamaat",
+  "@silentJumuahLine": {
+    "placeholders": {
+      "before": {
+        "type": "String"
+      },
+      "after": {
+        "type": "String"
+      }
+    }
+  },
+  "silenceThisPrayer": "Silence the phone for {prayer}",
+  "@silenceThisPrayer": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
+  "silentOwnTiming": "Its own timing",
+  "silentUsesGeneral": "Uses the general timing: {before} min before, {after} min after",
+  "@silentUsesGeneral": {
+    "placeholders": {
+      "before": {
+        "type": "String"
+      },
+      "after": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -4716,6 +4716,48 @@ abstract class L {
   /// In en, this message translates to:
   /// **'App icon: “Shah Faisal Masjid” illustration by kreatikar on Pixabay, used under the Pixabay Content License.'**
   String get creditIcon;
+
+  /// No description provided for @silentOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Silenced'**
+  String get silentOn;
+
+  /// No description provided for @silentOffForPrayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Not silenced'**
+  String get silentOffForPrayer;
+
+  /// No description provided for @silentTimingLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{before} min before jamaat to {after} min after'**
+  String silentTimingLine(String before, String after);
+
+  /// No description provided for @silentJumuahLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{before} min before the khutbah to {after} min after the last jamaat'**
+  String silentJumuahLine(String before, String after);
+
+  /// No description provided for @silenceThisPrayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Silence the phone for {prayer}'**
+  String silenceThisPrayer(String prayer);
+
+  /// No description provided for @silentOwnTiming.
+  ///
+  /// In en, this message translates to:
+  /// **'Its own timing'**
+  String get silentOwnTiming;
+
+  /// No description provided for @silentUsesGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses the general timing: {before} min before, {after} min after'**
+  String silentUsesGeneral(String before, String after);
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

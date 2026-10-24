@@ -247,8 +247,41 @@ class AlertSettings {
 }
 
 /// Auto-silent (AutoSilent board).
+/// One prayer's own auto-silent rule: on or off, and its own minutes or the general ones.
+class PrayerSilent {
+  const PrayerSilent({this.on = true, this.custom = false, this.before = 2, this.after = 15});
+
+  final bool on;
+
+  /// Uses [before] and [after] instead of the general timing.
+  final bool custom;
+  final int before;
+  final int after;
+
+  PrayerSilent copyWith({bool? on, bool? custom, int? before, int? after}) => PrayerSilent(
+        on: on ?? this.on,
+        custom: custom ?? this.custom,
+        before: (before ?? this.before).clamp(0, 30),
+        after: (after ?? this.after).clamp(5, 60),
+      );
+
+  Map<String, Object?> toJson() => {'on': on, 'custom': custom, 'before': before, 'after': after};
+
+  factory PrayerSilent.fromJson(Object? raw) {
+    const d = PrayerSilent();
+    if (raw is! Map) return d;
+    return PrayerSilent(
+      on: raw['on'] as bool? ?? d.on,
+      custom: raw['custom'] as bool? ?? d.custom,
+      before: _int(raw['before'], d.before, max: 30),
+      after: _int(raw['after'], d.after, min: 5, max: 60),
+    );
+  }
+}
+
 class SilentSettings {
   const SilentSettings({
+    this.prayers = const {},
     this.before = 2,
     this.after = 15,
     this.jumuahBeforeKhutbah = 15,
@@ -273,6 +306,25 @@ class SilentSettings {
   /// Skip it when you are not near your masjid.
   final bool onlyAtMasjid;
 
+  /// Rules for single prayers, by key: fajr, dhuhr, asr, maghrib, isha, jumuah. A prayer not listed
+  /// is silenced with the general timing.
+  final Map<String, PrayerSilent> prayers;
+
+  PrayerSilent ruleFor(String key) {
+    final r = prayers[key] ?? PrayerSilent(before: before, after: after);
+    return r.custom ? r : PrayerSilent(on: r.on, before: before, after: after);
+  }
+
+  SilentSettings withPrayer(String key, PrayerSilent rule) => SilentSettings(
+        prayers: {...prayers, key: rule},
+        before: before,
+        after: after,
+        jumuahBeforeKhutbah: jumuahBeforeKhutbah,
+        jumuahAfterLast: jumuahAfterLast,
+        mode: mode,
+        onlyAtMasjid: onlyAtMasjid,
+      );
+
   SilentSettings copyWith({
     int? before,
     int? after,
@@ -282,6 +334,7 @@ class SilentSettings {
     bool? onlyAtMasjid,
   }) =>
       SilentSettings(
+        prayers: prayers,
         before: (before ?? this.before).clamp(0, 30),
         after: (after ?? this.after).clamp(5, 60),
         jumuahBeforeKhutbah: (jumuahBeforeKhutbah ?? this.jumuahBeforeKhutbah).clamp(0, 60),
@@ -297,6 +350,7 @@ class SilentSettings {
         'jumuahAfterLast': jumuahAfterLast,
         'mode': mode.name,
         'onlyAtMasjid': onlyAtMasjid,
+        'prayers': {for (final e in prayers.entries) e.key: e.value.toJson()},
       };
 
   factory SilentSettings.fromJson(Object? raw) {
@@ -309,6 +363,10 @@ class SilentSettings {
       jumuahAfterLast: _int(raw['jumuahAfterLast'], d.jumuahAfterLast, min: 5, max: 60),
       mode: _enum(SilentMode.values, raw['mode'], d.mode),
       onlyAtMasjid: raw['onlyAtMasjid'] as bool? ?? d.onlyAtMasjid,
+      prayers: {
+        if (raw['prayers'] is Map)
+          for (final e in (raw['prayers'] as Map).entries) '${e.key}': PrayerSilent.fromJson(e.value),
+      },
     );
   }
 }
