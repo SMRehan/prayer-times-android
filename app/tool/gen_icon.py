@@ -124,6 +124,10 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     store = fit(art, 512, 512 * 0.5 * 0.84)
     with_ground(store, 512, "square").save(out / "icon-512.png", optimize=True)
+    # The icon exactly as the phone's launcher shows it (Pixel: circle mask over the middle 72 of 108 dp),
+    # for other surfaces that must match it (the Raycast extension).
+    visible = fg.crop((round(432 * 18 / 108), round(432 * 18 / 108), round(432 * 90 / 108), round(432 * 90 / 108)))
+    with_ground(visible, 512, "round").save(out / "icon-launcher-512.png", optimize=True)
     sheet = Image.new("RGBA", (1100, 400), "#E9EEEC")
     for i, shape in enumerate(("square", "round", "rounded")):
         # the adaptive foreground as the launcher shows it: through the mask over the ground
