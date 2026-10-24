@@ -4506,6 +4506,42 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Until an hour before Asr'**
   String get optDhuhrHourBeforeAsr;
+
+  /// No description provided for @adhanStyleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Adhan style'**
+  String get adhanStyleTitle;
+
+  /// No description provided for @adhanFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Full adhan'**
+  String get adhanFull;
+
+  /// No description provided for @adhanFullNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The whole call to prayer'**
+  String get adhanFullNote;
+
+  /// No description provided for @adhanTakbeer.
+  ///
+  /// In en, this message translates to:
+  /// **'Takbeer only'**
+  String get adhanTakbeer;
+
+  /// No description provided for @adhanTakbeerNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Just the opening Allahu Akbar'**
+  String get adhanTakbeerNote;
+
+  /// No description provided for @adhanStyleNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Used when no sound file is chosen below. If the recording has not been added to the app yet, the phone alarm sound plays.'**
+  String get adhanStyleNote;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

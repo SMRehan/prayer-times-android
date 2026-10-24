@@ -2654,4 +2654,23 @@ class LEn extends L {
 
   @override
   String get optDhuhrHourBeforeAsr => 'Until an hour before Asr';
+
+  @override
+  String get adhanStyleTitle => 'Adhan style';
+
+  @override
+  String get adhanFull => 'Full adhan';
+
+  @override
+  String get adhanFullNote => 'The whole call to prayer';
+
+  @override
+  String get adhanTakbeer => 'Takbeer only';
+
+  @override
+  String get adhanTakbeerNote => 'Just the opening Allahu Akbar';
+
+  @override
+  String get adhanStyleNote =>
+      'Used when no sound file is chosen below. If the recording has not been added to the app yet, the phone alarm sound plays.';
 }

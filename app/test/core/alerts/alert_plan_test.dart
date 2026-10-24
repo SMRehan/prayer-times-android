@@ -73,6 +73,11 @@ void main() {
     expect(heads.title, 'Maghrib jamaat in 5 min');
   });
 
+  test('the adhan event carries the chosen style for the native player', () {
+    final p = plan();
+    expect(byId(p, 'adhan/2026-10-09/maghrib').data['style'], 'full');
+  });
+
   test('Fajr plays on the alarm stream even when alerts use notifications', () {
     final p = plan(alerts: const AlertSettings(stream: AlertStream.notification));
     expect(byId(p, 'adhan/2026-10-10/fajr').data['stream'], 'alarm');

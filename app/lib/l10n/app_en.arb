@@ -1947,5 +1947,11 @@
   "namesArabic": "Arabic",
   "optDhuhrThird": "First third of its time",
   "optDhuhrHalf": "First half of its time",
-  "optDhuhrHourBeforeAsr": "Until an hour before Asr"
+  "optDhuhrHourBeforeAsr": "Until an hour before Asr",
+  "adhanStyleTitle": "Adhan style",
+  "adhanFull": "Full adhan",
+  "adhanFullNote": "The whole call to prayer",
+  "adhanTakbeer": "Takbeer only",
+  "adhanTakbeerNote": "Just the opening Allahu Akbar",
+  "adhanStyleNote": "Used when no sound file is chosen below. If the recording has not been added to the app yet, the phone alarm sound plays."
 }

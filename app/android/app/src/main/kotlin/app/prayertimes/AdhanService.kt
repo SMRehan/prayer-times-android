@@ -114,6 +114,12 @@ class AdhanService : Service(), SensorEventListener {
     private fun canFullScreen(): Boolean =
         Build.VERSION.SDK_INT < 34 || getSystemService(NotificationManager::class.java).canUseFullScreenIntent()
 
+    /** The bundled recording for [style] ("full" or "takbeer"), or null when it was not added to the app. */
+    private fun bundledAdhan(style: String): Uri? {
+        val id = resources.getIdentifier(if (style == "takbeer") "adhan_takbeer" else "adhan_full", "raw", packageName)
+        return if (id != 0) Uri.parse("android.resource://$packageName/$id") else null
+    }
+
     private fun play(data: JSONObject, beep: Boolean) {
         val stream = data.optString("stream", "alarm")
         val am = getSystemService(AudioManager::class.java)!!
@@ -132,7 +138,11 @@ class AdhanService : Service(), SensorEventListener {
             .setContentType(if (beep) AudioAttributes.CONTENT_TYPE_SONIFICATION else AudioAttributes.CONTENT_TYPE_SPEECH)
             .build()
         val picked = data.optString("sound").takeIf { it.isNotEmpty() && it != "null" && !beep }
+        // With no file picked, a recording bundled in res/raw plays: adhan_full, or adhan_takbeer for
+        // "Takbeer only" (docs/build/adhan-audio.md). Without one the phone's alarm sound plays, as before.
+        val bundled = if (picked == null && !beep) bundledAdhan(data.optString("style", "full")) else null
         val uri: Uri = picked?.let(Uri::parse)
+            ?: bundled
             ?: if (beep) RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
             else RingtoneManager.getActualDefaultRingtoneUri(this, RingtoneManager.TYPE_ALARM)
                 ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
@@ -145,7 +155,8 @@ class AdhanService : Service(), SensorEventListener {
             mp.setAudioAttributes(attrs)
             mp.setWakeMode(this, PowerManager.PARTIAL_WAKE_LOCK)
             mp.setDataSource(this, uri)
-            mp.isLooping = picked == null && !beep
+            // Only the phone's own alarm sound loops; a recording plays once and ends the alert.
+            mp.isLooping = picked == null && bundled == null && !beep
             mp.setOnCompletionListener { finishAlert(keepNotification = !beep) }
             mp.setOnErrorListener { _, _, _ -> finishAlert(keepNotification = true); true }
             mp.prepare()

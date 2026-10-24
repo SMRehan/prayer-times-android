@@ -733,5 +733,11 @@
   "namesArabic": "عربی",
   "optDhuhrThird": "وقت کا پہلا تہائی",
   "optDhuhrHalf": "وقت کا پہلا نصف",
-  "optDhuhrHourBeforeAsr": "عصر سے ایک گھنٹہ پہلے تک"
+  "optDhuhrHourBeforeAsr": "عصر سے ایک گھنٹہ پہلے تک",
+  "adhanStyleTitle": "اذان کا انداز",
+  "adhanFull": "مکمل اذان",
+  "adhanFullNote": "پوری اذان",
+  "adhanTakbeer": "صرف تکبیر",
+  "adhanTakbeerNote": "صرف ابتدائی اللہ اکبر",
+  "adhanStyleNote": "جب نیچے کوئی آواز فائل منتخب نہ ہو تو یہ استعمال ہوتا ہے۔"
 }

@@ -255,6 +255,22 @@ class SlotSoundScreen extends ConsumerWidget {
         for (final t in AlertType.values)
           ChoiceRow(label: alertTypeLabel(l, t), selected: p.type == t, onTap: () => save(p.copyWith(type: t))),
       ]),
+      if (p.type == AlertType.adhan)
+        SettingsGroup(title: l.adhanStyleTitle, children: [
+          ChoiceRow(
+            label: l.adhanFull,
+            sub: l.adhanFullNote,
+            selected: p.style == AdhanStyle.full,
+            onTap: () => save(p.copyWith(style: AdhanStyle.full)),
+          ),
+          ChoiceRow(
+            label: l.adhanTakbeer,
+            sub: l.adhanTakbeerNote,
+            selected: p.style == AdhanStyle.takbeer,
+            onTap: () => save(p.copyWith(style: AdhanStyle.takbeer)),
+          ),
+          Note(l.adhanStyleNote),
+        ]),
       if (p.type == AlertType.adhan || p.type == AlertType.beep)
         SettingsGroup(title: l.typeAdhan, children: [
           ChoiceRow(

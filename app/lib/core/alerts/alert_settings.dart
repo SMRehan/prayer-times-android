@@ -32,11 +32,16 @@ int _int(Object? raw, int fallback, {int min = 0, int max = 1 << 20}) {
   return v.clamp(min, max);
 }
 
+/// What plays for an adhan alert when no sound file is chosen: the whole call
+/// to prayer, or only the takbeer (the opening Allahu Akbar).
+enum AdhanStyle { full, takbeer }
+
 /// One prayer's alert.
 class SlotAlert {
-  const SlotAlert({this.type = AlertType.adhan, this.sound, this.soundName, this.headsUp = 10});
+  const SlotAlert({this.type = AlertType.adhan, this.style = AdhanStyle.full, this.sound, this.soundName, this.headsUp = 10});
 
   final AlertType type;
+  final AdhanStyle style;
 
   /// A `content://` sound the user picked, or null for the phone's alarm sound.
   final String? sound;
@@ -45,20 +50,22 @@ class SlotAlert {
   /// Minutes before jamaat (before the khutbah on Friday); 0 is off.
   final int headsUp;
 
-  SlotAlert copyWith({AlertType? type, String? sound, String? soundName, int? headsUp, bool clearSound = false}) =>
+  SlotAlert copyWith({AlertType? type, AdhanStyle? style, String? sound, String? soundName, int? headsUp, bool clearSound = false}) =>
       SlotAlert(
         type: type ?? this.type,
+        style: style ?? this.style,
         sound: clearSound ? null : sound ?? this.sound,
         soundName: clearSound ? null : soundName ?? this.soundName,
         headsUp: headsUp ?? this.headsUp,
       );
 
-  Map<String, Object?> toJson() => {'type': type.name, 'sound': sound, 'soundName': soundName, 'headsUp': headsUp};
+  Map<String, Object?> toJson() => {'type': type.name, 'style': style.name, 'sound': sound, 'soundName': soundName, 'headsUp': headsUp};
 
   factory SlotAlert.fromJson(Object? raw, SlotAlert fallback) {
     if (raw is! Map) return fallback;
     return SlotAlert(
       type: _enum(AlertType.values, raw['type'], fallback.type),
+      style: _enum(AdhanStyle.values, raw['style'], fallback.style),
       sound: raw['sound'] as String?,
       soundName: raw['soundName'] as String?,
       headsUp: _int(raw['headsUp'], fallback.headsUp, max: 120),

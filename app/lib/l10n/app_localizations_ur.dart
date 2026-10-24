@@ -2627,4 +2627,23 @@ class LUr extends L {
 
   @override
   String get optDhuhrHourBeforeAsr => 'عصر سے ایک گھنٹہ پہلے تک';
+
+  @override
+  String get adhanStyleTitle => 'اذان کا انداز';
+
+  @override
+  String get adhanFull => 'مکمل اذان';
+
+  @override
+  String get adhanFullNote => 'پوری اذان';
+
+  @override
+  String get adhanTakbeer => 'صرف تکبیر';
+
+  @override
+  String get adhanTakbeerNote => 'صرف ابتدائی اللہ اکبر';
+
+  @override
+  String get adhanStyleNote =>
+      'جب نیچے کوئی آواز فائل منتخب نہ ہو تو یہ استعمال ہوتا ہے۔';
 }

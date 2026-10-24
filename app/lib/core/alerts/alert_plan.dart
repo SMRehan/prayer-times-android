@@ -223,6 +223,7 @@ List<AlertEvent> buildAlertPlan(PlanInput p) {
             : const [],
         data: {
           'type': pref.type.name,
+          'style': pref.style.name,
           'stream': stream.name,
           'sound': pref.sound,
           'soundName': pref.soundName,
