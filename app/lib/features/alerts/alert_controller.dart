@@ -1,10 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
+import '../../core/location/location_update.dart';
+import '../../l10n/app_localizations.dart';
 import '../../platform/native_api.dart';
+import '../settings/location_screens.dart' show cityIndexProvider;
 import 'alert_sync.dart';
 
 final nativeApiProvider = Provider<NativeApi>((ref) => NativeApi());
@@ -54,6 +58,7 @@ class AlertController {
     native.listen((method, args) async {
       switch (method) {
         case 'background':
+          if (args == 'location') await _checkLocation();
           await refresh();
         case 'openRoute':
           if (args is String) ref.read(routeRequestProvider.notifier).request(args);
@@ -70,6 +75,18 @@ class AlertController {
         .skip(1)
         .listen((_) => schedule());
     refresh();
+  }
+
+  /// "Update automatically" while the app is open: the same check the background run makes.
+  Future<void> _checkLocation() async {
+    final s = ref.read(currentSettingsProvider);
+    if (!s.autoLocation) return;
+    final fix = await ref.read(nativeApiProvider).currentLocation();
+    final next = movedTo(fix, s.place, await ref.read(cityIndexProvider.future), lookupL(const Locale('en')).myLocation);
+    if (next == null) return;
+    final repo = ref.read(settingsRepositoryProvider);
+    await repo.set('places', placesAfterSwitch(s.place, s.savedPlaces, next));
+    await repo.set('place', next);
   }
 
   /// Rebuilds soon; several changes in a row cost one rebuild.

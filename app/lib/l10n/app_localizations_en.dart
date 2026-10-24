@@ -1295,7 +1295,7 @@ class LEn extends L {
 
   @override
   String get updateAutomaticallyNote =>
-      'Checks your location when the app opens and moves the times if you travel';
+      'Checks your location 30 min before each prayer';
 
   @override
   String get saved => 'Saved';

@@ -7,6 +7,8 @@ import 'package:timezone/timezone.dart' as tz;
 import '../../app/providers.dart';
 import '../../core/engine/day_times.dart';
 import '../../core/engine/prayer.dart';
+import '../../core/location/location_update.dart' as core;
+import '../../core/location/location_update.dart' show placesAfterSwitch;
 import '../../core/places/cities.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/format.dart';
@@ -33,36 +35,16 @@ String _coords(Place p) =>
     '${p.latitude.abs().toStringAsFixed(2)}° ${p.latitude >= 0 ? 'N' : 'S'}, '
     '${p.longitude.abs().toStringAsFixed(2)}° ${p.longitude >= 0 ? 'E' : 'W'}';
 
-bool _same(Place a, Place b) => (a.latitude - b.latitude).abs() < 0.01 && (a.longitude - b.longitude).abs() < 0.01;
 
 /// Makes [next] the current place and keeps the old one under Saved.
 Future<void> switchPlace(WidgetRef ref, Place next) async {
   final s = ref.read(currentSettingsProvider);
   final repo = ref.read(settingsRepositoryProvider);
-  final saved = [
-    if (!_same(s.place, next)) s.place,
-    ...s.savedPlaces.where((p) => !_same(p, next) && !_same(p, s.place)),
-  ];
-  await repo.set('places', saved.take(10).toList());
+  await repo.set('places', placesAfterSwitch(s.place, s.savedPlaces, next));
   await repo.set('place', next);
 }
 
-/// Names a fix from the device: the geocoder's city, else the nearest
-/// bundled city within 30 km, else "My location".
-Place placeFromFix(Map<String, Object?> fix, CityIndex index, L l) {
-  final lat = (fix['lat'] as num).toDouble();
-  final lon = (fix['lon'] as num).toDouble();
-  final near = index.nearest(lat, lon);
-  final city = near != null && near.$2 < 30 ? near.$1 : null;
-  final name = fix['name'] as String? ?? city?.name ?? l.myLocation;
-  return Place(
-    name: name,
-    nameUr: city != null && city.name == name ? city.nameUr : name,
-    latitude: lat,
-    longitude: lon,
-    timeZone: fix['zone'] as String? ?? city?.zone ?? 'Asia/Karachi',
-  );
-}
+Place placeFromFix(Map<String, Object?> fix, CityIndex index, L l) => core.placeFromFix(fix, index, l.myLocation);
 
 /// Asks Android for one fix. Returns null and shows why when it fails.
 Future<Place?> locateHere(BuildContext context, WidgetRef ref) async {
@@ -125,7 +107,10 @@ class LocationsScreen extends ConsumerWidget {
           label: l.updateAutomatically,
           note: l.updateAutomaticallyNote,
           value: s.autoLocation,
-          onChanged: (v) => repo.set('autoLocation', v),
+          onChanged: (v) async {
+            await repo.set('autoLocation', v);
+            if (v) await ref.read(nativeApiProvider).backgroundLocation();
+          },
         ),
       ]),
       if (s.savedPlaces.isNotEmpty)
@@ -146,7 +131,7 @@ class LocationsScreen extends ConsumerWidget {
                   ),
                   Pressable(
                     semanticLabel: l.removePlace(name(p)),
-                    onTap: () => repo.set('places', s.savedPlaces.where((x) => !_same(x, p)).toList()),
+                    onTap: () => repo.set('places', s.savedPlaces.where((x) => !core.samePlace(x, p)).toList()),
                     child: SizedBox(
                       width: 44,
                       height: 44,
@@ -301,15 +286,13 @@ class _LocationSearchState extends ConsumerState<LocationSearchScreen> {
   }
 }
 
-/// With "Update automatically" on, moves the times to where the phone is
-/// whenever the app opens, if that is more than 25 km from the current place.
+/// With "Update automatically" on, moves the times to where the phone is when the app opens, if that
+/// is [core.moveAfterKm] or more from the current place. The background checks before each phase do the
+/// same (platform/background.dart).
 Future<void> autoUpdateLocation(WidgetRef ref, L l) async {
   final s = ref.read(currentSettingsProvider);
   if (!s.autoLocation) return;
   final fix = await ref.read(nativeApiProvider).currentLocation();
-  if (fix == null || fix['error'] != null) return;
-  final index = await ref.read(cityIndexProvider.future);
-  final next = placeFromFix(fix, index, l);
-  if (distanceKm(s.place.latitude, s.place.longitude, next.latitude, next.longitude) < 25) return;
-  await switchPlace(ref, next);
+  final next = core.movedTo(fix, s.place, await ref.read(cityIndexProvider.future), l.myLocation);
+  if (next != null) await switchPlace(ref, next);
 }

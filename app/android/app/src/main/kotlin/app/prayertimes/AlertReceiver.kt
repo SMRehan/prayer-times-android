@@ -80,6 +80,8 @@ class AlertReceiver : BroadcastReceiver() {
                     Notifier.post(c, e, Notifier.CH_PROMPTS, Notifier.idFor(e))
                 }
                 "bar" -> Notifier.bar(c, e)
+                // "Update automatically": check where the phone is before the next phase.
+                "locationCheck" -> if (!replay) BackgroundRunner.run(c, null, "location")
                 // The user's own reminder: an alarm sound, or a notification.
                 "reminder" -> if (data.optBoolean("alarm")) AdhanService.start(c, e) else Notifier.post(c, e, Notifier.CH_REMINDERS, Notifier.idFor(e))
             }

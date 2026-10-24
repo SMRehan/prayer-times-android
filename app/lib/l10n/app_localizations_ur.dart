@@ -1279,7 +1279,7 @@ class LUr extends L {
 
   @override
   String get updateAutomaticallyNote =>
-      'ایپ کھلنے پر مقام دیکھے اور سفر میں اوقات بدلے';
+      'ہر نماز سے 30 منٹ پہلے آپ کا مقام دیکھتی ہے';
 
   @override
   String get saved => 'محفوظ';

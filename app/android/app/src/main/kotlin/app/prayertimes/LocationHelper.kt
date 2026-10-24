@@ -19,10 +19,12 @@ import java.util.concurrent.Executors
 /**
  * "Use my current location": asks for coarse location once, takes one fix
  * and names it with the platform geocoder. Times only need the city, so
- * coarse is enough and nothing runs in the background.
+ * coarse is enough. "Update automatically" also takes a fix with the app
+ * closed (30 min before each prayer phase), which needs "Allow all the time".
  */
 object LocationHelper {
     const val REQ_LOCATION = 4403
+    const val REQ_BACKGROUND = 4404
     private var pending: (() -> Unit)? = null
     private var denied: (() -> Unit)? = null
     private val io = Executors.newSingleThreadExecutor()
@@ -38,6 +40,30 @@ object LocationHelper {
         pending = null
         denied = null
         if (granted(c)) ok?.invoke() else no?.invoke()
+    }
+
+    fun backgroundGranted(c: Context) = Build.VERSION.SDK_INT < 29 ||
+        c.checkSelfPermission(Manifest.permission.ACCESS_BACKGROUND_LOCATION) == PackageManager.PERMISSION_GRANTED
+
+    /**
+     * For "Update automatically": coarse location first, then "Allow all the time" (Android shows its
+     * own settings page for that). Answers whether the background check can run.
+     */
+    fun requestBackground(c: Context, activity: Activity?, result: MethodChannel.Result) {
+        if (granted(c) && backgroundGranted(c)) return result.success(true)
+        if (activity == null) return result.success(false)
+        if (!granted(c)) {
+            pending = { askBackground(activity) }
+            denied = {}
+            activity.requestPermissions(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION), REQ_LOCATION)
+        } else {
+            askBackground(activity)
+        }
+        result.success(false)
+    }
+
+    private fun askBackground(activity: Activity) {
+        if (Build.VERSION.SDK_INT >= 29) activity.requestPermissions(arrayOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION), REQ_BACKGROUND)
     }
 
     fun current(c: Context, activity: Activity?, result: MethodChannel.Result) {

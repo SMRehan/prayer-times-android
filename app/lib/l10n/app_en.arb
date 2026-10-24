@@ -960,7 +960,7 @@
     }
   },
   "updateAutomatically": "Update automatically",
-  "updateAutomaticallyNote": "Checks your location when the app opens and moves the times if you travel",
+  "updateAutomaticallyNote": "Checks your location 30 min before each prayer",
   "saved": "Saved",
   "addPlace": "Add a place",
   "searchCity": "Search a city",

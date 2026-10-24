@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import '../../core/alerts/alert_plan.dart';
+import '../../core/alerts/location_checks.dart';
 import '../../core/engine/day_times.dart';
 import '../../core/engine/jamaat.dart';
 import '../../core/engine/prayer.dart';
@@ -154,6 +155,7 @@ class AlertSync {
         ));
       }
     }
+    if (s.autoLocation) plan.addAll(locationChecks(days, jr, now));
     plan.sort((a, b) => a.at.compareTo(b.at));
     await native.setPlan({
       'builtAt': now.millisecondsSinceEpoch,
@@ -169,7 +171,8 @@ class AlertSync {
       },
       'look': {'brand': s.theme.palette.brand.toARGB32()},
     });
-    await native.setAutomation(s.automation);
+    // Connect another app is always on.
+    await native.setAutomation(true);
     // Add to calendar: 14 days from today, on this device only.
     if (s.calendarOn) {
       await native.syncCalendar({

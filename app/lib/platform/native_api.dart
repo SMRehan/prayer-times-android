@@ -112,6 +112,9 @@ class NativeApi {
 
   /// One location fix with the device's zone and, when the geocoder knows
   /// it, the city. `error` is `permission` or `unavailable` on failure.
+  /// Asks for location "all the time" for the background checks; true when they can run.
+  Future<bool> backgroundLocation() async => await _call<bool>('backgroundLocation') ?? false;
+
   Future<Map<String, Object?>?> currentLocation() async =>
       (await _call<Map<Object?, Object?>>('currentLocation'))?.cast<String, Object?>();
 

@@ -2194,7 +2194,7 @@ abstract class L {
   /// No description provided for @updateAutomaticallyNote.
   ///
   /// In en, this message translates to:
-  /// **'Checks your location when the app opens and moves the times if you travel'**
+  /// **'Checks your location 30 min before each prayer'**
   String get updateAutomaticallyNote;
 
   /// No description provided for @saved.

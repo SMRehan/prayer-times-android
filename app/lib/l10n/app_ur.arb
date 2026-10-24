@@ -349,7 +349,7 @@
   "currentPlace": "موجودہ مقام",
   "coordsZone": "{lat}، {lon}، {zone}",
   "updateAutomatically": "خود بخود اپ ڈیٹ",
-  "updateAutomaticallyNote": "ایپ کھلنے پر مقام دیکھے اور سفر میں اوقات بدلے",
+  "updateAutomaticallyNote": "ہر نماز سے 30 منٹ پہلے آپ کا مقام دیکھتی ہے",
   "saved": "محفوظ",
   "addPlace": "مقام شامل کریں",
   "searchCity": "شہر تلاش کریں",

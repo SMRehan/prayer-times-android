@@ -114,6 +114,7 @@ class NativeBridge(
             }
             "silentActive" -> result.success(SilentController.active(c))
             "currentLocation" -> LocationHelper.current(c, activity, result)
+            "backgroundLocation" -> LocationHelper.requestBackground(c, activity, result)
             "deviceName" -> result.success(
                 android.provider.Settings.Global.getString(c.contentResolver, android.provider.Settings.Global.DEVICE_NAME)
                     ?: Build.MODEL,

@@ -34,6 +34,9 @@ enum AlertKind {
 
   /// One of the user's own reminders (Reminders tab).
   reminder,
+
+  /// Check where the phone is ("Update automatically"), 30 min before each phase.
+  locationCheck,
 }
 
 /// A button on a notification. [action] is handled natively; `mark:*`
