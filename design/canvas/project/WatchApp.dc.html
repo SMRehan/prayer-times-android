@@ -93,8 +93,8 @@ class Component extends DCLogic {
       return { x: +(180 + 170 * Math.cos(a)).toFixed(1), y: +(180 + 170 * Math.sin(a)).toFixed(1) };
     };
     // progress through the prayer's window, and where jamaat sits on it
-    const demo = { pref: '3:54', nameUr: 'ظہر', nameEn: 'Dhuhr', jam: '1:30', mins: 7, p: 66 / 247, j: 73 / 247, nextUr: 'عصر', nextEn: 'Asr', nextJam: '4:35' };
-    const bad = { pref: '3:54', nameUr: 'جمعہ', nameEn: "Jumu'ah", jam: '12:45', mins: 59, p: 0.02, j: 65 / 245, nextUr: 'عصر', nextEn: 'Asr', nextJam: '4:30' };
+    const demo = { pref: '3:54', nameUr: 'ظهر', nameEn: 'Dhuhr', jam: '1:30', mins: 7, p: 66 / 247, j: 73 / 247, nextUr: 'عصر', nextEn: 'Asr', nextJam: '4:35' };
+    const bad = { pref: '3:54', nameUr: 'جمعة', nameEn: "Jumu'ah", jam: '12:45', mins: 59, p: 0.02, j: 65 / 245, nextUr: 'عصر', nextEn: 'Asr', nextJam: '4:30' };
     const s = worst ? bad : demo;
     const t = pt(s.j);
     return {

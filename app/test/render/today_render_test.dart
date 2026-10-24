@@ -17,12 +17,12 @@ void main() {
   setUpAll(setUpRender);
 
   for (final theme in [AppThemeName.classic, AppThemeName.night]) {
-    for (final urdu in [false, true]) {
-      final name = 'today_${theme.name}${urdu ? '_ur' : ''}';
+    for (final english in [false, true]) {
+      final name = 'today_${theme.name}${english ? '_en' : ''}';
       testWidgets(name, (tester) async {
         await pumpApp(
           tester,
-          settings: AppSettings(theme: theme, school: School.shafii, urduInterface: urdu),
+          settings: AppSettings(theme: theme, school: School.shafii, names: english ? PrayerNameScript.english : PrayerNameScript.arabic),
           marks: const {
             '2026-10-09': {'fajr': 'ontime', 'dhuhr': 'jamaat'},
           },

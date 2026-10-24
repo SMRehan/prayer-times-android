@@ -474,8 +474,8 @@
   "showTomorrowFajrNote": "عشاء کے بعد",
   "showEndingTimes": "اختتامی اوقات",
   "showEndingTimesNote": "ختم کا خانہ، ہر نماز کے پسندیدہ وقت کے ساتھ",
-  "languageNumbers": "زبان اور اعداد",
-  "languageNote": "آج، وجٹس اور گھڑی یہی انتخاب استعمال کرتے ہیں۔",
+  "languageNumbers": "ناموں اور ہندسے",
+  "languageNote": "آج، ویجٹس اور گھڑی یہی انتخاب استعمال کرتے ہیں۔",
   "digits": "اعداد",
   "digitsWestern": "مغربی",
   "digitsUrdu": "اردو",
@@ -729,5 +729,6 @@
   "watchStartsInShort": "شروع ہونے میں {minutes}",
   "watchDayJamaat": "جماعت {time}",
   "watchDayPreferred": "افضل {time}",
-  "watchDayStarts": "شروع {time}"
+  "watchDayStarts": "شروع {time}",
+  "namesArabic": "عربی"
 }

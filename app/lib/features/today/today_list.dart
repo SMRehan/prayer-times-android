@@ -150,7 +150,7 @@ class TodayRowTile extends StatelessWidget {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final nameInk = extra ? c.ink2 : c.ink;
     final en = PrayerNames.en(row.key, friday: row.friday);
-    final ur = PrayerNames.ur(row.key, friday: row.friday);
+    final ur = PrayerNames.ar(row.key, friday: row.friday);
     final timeStyle = context.type.time.copyWith(fontSize: extra ? 13 : 15, color: c.ink2);
 
     final name = urduNames

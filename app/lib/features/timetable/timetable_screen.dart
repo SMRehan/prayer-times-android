@@ -48,7 +48,7 @@ class _TimetableState extends ConsumerState<TimetableScreen> {
       resolver: ref.watch(jamaatResolverProvider),
       format: s.timeFormat,
     );
-    final urduNames = s.urduInterface || s.names == PrayerNameScript.urdu;
+    final urduNames = s.urduInterface || s.names == PrayerNameScript.arabic;
     final weekdays = [for (var i = 0; i < 7; i++) fmtDayShort(const CivilDate(2026, 10, 4).addDays(i), locale).split(' ').first];
     final h1 = cal.of(first);
     final h2 = cal.of(last);
@@ -140,7 +140,7 @@ class _TimetableState extends ConsumerState<TimetableScreen> {
                     Expanded(
                       child: Center(
                         child: urduNames
-                            ? Text(PrayerNames.ur(p.key, friday: false),
+                            ? Text(PrayerNames.ar(p.key, friday: false),
                                 locale: const Locale('ur'), style: AppText.urduList.copyWith(fontSize: 15, height: 1.6, color: c.ink))
                             : Text(PrayerNames.en(p.key, friday: false), style: context.type.caption.copyWith(color: c.ink, fontWeight: FontWeight.w600)),
                       ),

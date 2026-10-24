@@ -8,6 +8,7 @@ import '../../core/engine/day_times.dart';
 import '../../core/engine/jamaat.dart';
 import '../../core/engine/prayer.dart';
 import '../../core/engine/rules.dart';
+import '../../data/settings_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/format.dart';
 import '../../ui/icons.dart';
@@ -159,9 +160,9 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
         child: Center(child: MasjidMark(color: context.c.ink, size: 56)),
       ),
       _title(context, l.appName, l.welcomeLine),
-      SettingsGroup(title: l.languageLabel, children: [
-        ChoiceRow(label: 'English', selected: !s.urduInterface, onTap: () => repo.set('urduInterface', false)),
-        ChoiceRow(label: 'اردو', selected: s.urduInterface, onTap: () => repo.set('urduInterface', true)),
+      SettingsGroup(title: l.prayerNames, children: [
+        ChoiceRow(label: l.namesArabic, sub: 'عصر', selected: s.names == PrayerNameScript.arabic, onTap: () => repo.set('names', PrayerNameScript.arabic)),
+        ChoiceRow(label: l.namesEnglish, sub: 'Asr', selected: s.names == PrayerNameScript.english, onTap: () => repo.set('names', PrayerNameScript.english)),
       ]),
       Pressable(
         onTap: _restoring ? null : _restore,

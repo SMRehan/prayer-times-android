@@ -10,7 +10,7 @@ import '../../ui/format.dart';
 /// keyed like marks so an edit replaces the same event. Each covers the
 /// silent window, the jamaat's 15 minutes, or the whole prayer time.
 List<Map<String, Object?>> calendarEvents(List<DayTimes> days, JamaatResolver jamaat, AppSettings s, L l) {
-  final urdu = s.urduInterface || s.names == PrayerNameScript.urdu;
+  final urdu = s.urduInterface || s.names == PrayerNameScript.arabic;
   final out = <Map<String, Object?>>[];
   for (final d in days) {
     for (final p in Prayer.values) {
@@ -26,7 +26,7 @@ List<Map<String, Object?>> calendarEvents(List<DayTimes> days, JamaatResolver ja
       final friday = d.date.isFriday;
       out.add({
         'key': '${d.date.iso}/${p.name}',
-        'title': urdu ? PrayerNames.ur(p.key, friday: friday) : PrayerNames.en(p.key, friday: friday),
+        'title': urdu ? PrayerNames.ar(p.key, friday: friday) : PrayerNames.en(p.key, friday: friday),
         'description': [
           if (j != null) l.eventJamaat(fmtTime(j)),
           if (silent != null) l.eventSilent(fmtTimeShort(silent.from), fmtTimeShort(silent.to)),

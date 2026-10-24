@@ -48,7 +48,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final model = ref.watch(todayModelProvider);
     final settings = ref.watch(currentSettingsProvider);
     final urduUi = Localizations.localeOf(context).languageCode == 'ur';
-    final urduNames = urduUi || settings.names == PrayerNameScript.urdu;
+    final urduNames = urduUi || settings.names == PrayerNameScript.arabic;
     final large = MediaQuery.textScalerOf(context).scale(16) / 16 > 1.3;
     final top = MediaQuery.paddingOf(context).top;
 

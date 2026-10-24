@@ -75,7 +75,7 @@ class Component extends DCLogic {
       const a = pt(h1), b = pt(h2);
       return `M ${a.x} ${a.y} A ${R} ${R} 0 ${h2 - h1 > 12 ? 1 : 0} 1 ${b.x} ${b.y}`;
     };
-    const names = { Fajr: 'فجر', Dhuhr: 'ظہر', Asr: 'عصر', Maghrib: 'مغرب', Isha: 'عشاء' };
+    const names = { Fajr: 'فجر', Dhuhr: 'ظهر', Asr: 'عصر', Maghrib: 'مغرب', Isha: 'عشاء' };
     const day = { sr: 6.53, ss: 18.03, starts: [5.27, 12.28, 16.4, 18.03, 19.3] };
     const parts = (h, m) => {
       const out = [];

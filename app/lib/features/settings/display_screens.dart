@@ -20,7 +20,7 @@ class TimesShownScreen extends ConsumerWidget {
     final l = L.of(context);
     final s = ref.watch(currentSettingsProvider);
     final repo = ref.read(settingsRepositoryProvider);
-    final urdu = s.urduInterface || s.names == PrayerNameScript.urdu;
+    final urdu = s.urduInterface || s.names == PrayerNameScript.arabic;
 
     void toggle(TimeKey k, bool on) {
       final next = [
@@ -63,7 +63,7 @@ class TimesShownScreen extends ConsumerWidget {
       SettingsGroup(title: l.timesShown, children: [
         for (final (k, note) in extras)
           SwitchRow(
-            label: urdu ? '${PrayerNames.ur(k, friday: false)} · ${PrayerNames.en(k, friday: false)}' : PrayerNames.en(k, friday: false),
+            label: urdu ? '${PrayerNames.ar(k, friday: false)} · ${PrayerNames.en(k, friday: false)}' : PrayerNames.en(k, friday: false),
             note: note,
             value: s.extras.contains(k.name),
             onChanged: (v) => toggle(k, v),
@@ -86,7 +86,7 @@ class LanguageNumbersScreen extends ConsumerWidget {
     final day = ref.watch(dayTimesProvider(ref.watch(todayDateProvider)));
     final jamaat = ref.watch(jamaatResolverProvider);
     final format = s.timeFormat;
-    final urduNames = s.urduInterface || s.names == PrayerNameScript.urdu;
+    final urduNames = s.urduInterface || s.names == PrayerNameScript.arabic;
 
     return PageScaffold(title: l.languageNumbers, back: true, children: [
       Container(
@@ -100,7 +100,7 @@ class LanguageNumbersScreen extends ConsumerWidget {
               child: Row(children: [
                 Expanded(
                   child: PrayerNameLabel(
-                    urduNames ? PrayerNames.ur(p.key, friday: false) : PrayerNames.en(p.key, friday: false),
+                    urduNames ? PrayerNames.ar(p.key, friday: false) : PrayerNames.en(p.key, friday: false),
                     urdu: urduNames,
                   ),
                 ),
@@ -119,12 +119,8 @@ class LanguageNumbersScreen extends ConsumerWidget {
         ]),
       ),
       Note(l.languageNote),
-      SettingsGroup(title: l.interface, children: [
-        ChoiceRow(label: 'English', selected: !s.urduInterface, onTap: () => repo.set('urduInterface', false)),
-        ChoiceRow(label: 'اردو', selected: s.urduInterface, onTap: () => repo.set('urduInterface', true)),
-      ]),
       SettingsGroup(title: l.prayerNames, children: [
-        ChoiceRow(label: l.namesUrdu, sub: 'عصر', selected: s.names == PrayerNameScript.urdu, onTap: () => repo.set('names', PrayerNameScript.urdu)),
+        ChoiceRow(label: l.namesArabic, sub: 'عصر', selected: s.names == PrayerNameScript.arabic, onTap: () => repo.set('names', PrayerNameScript.arabic)),
         ChoiceRow(
           label: l.namesEnglish,
           sub: 'Asr',
@@ -137,9 +133,8 @@ class LanguageNumbersScreen extends ConsumerWidget {
         ChoiceRow(label: '${l.digitsUrdu} · ۳:۵۵', selected: s.urduDigits, onTap: () => repo.set('urduDigits', true)),
       ]),
       SettingsGroup(title: l.clock, children: [
-        ChoiceRow(label: '${l.clock12} · ${ltr(s.urduInterface ? '3:55 سہ پہر' : '3:55 PM')}', selected: !s.clock24, onTap: () => repo.set('clock24', false)),
+        ChoiceRow(label: '${l.clock12} · ${ltr('3:55 PM')}', selected: !s.clock24, onTap: () => repo.set('clock24', false)),
         ChoiceRow(label: '${l.clock24} · 15:55', selected: s.clock24, onTap: () => repo.set('clock24', true)),
-        Note(l.clockUrduNote),
       ]),
     ]);
   }

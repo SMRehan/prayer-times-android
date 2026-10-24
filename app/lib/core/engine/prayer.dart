@@ -51,24 +51,24 @@ enum Prayer {
 class PrayerNames {
   const PrayerNames._();
 
-  static const Map<TimeKey, (String en, String ur)> _names = {
-    TimeKey.imsak: ('Imsak', 'امساک'),
+  static const Map<TimeKey, (String en, String ar)> _names = {
+    TimeKey.imsak: ('Imsak', 'إمساك'),
     TimeKey.fajr: ('Fajr', 'فجر'),
-    TimeKey.sunrise: ('Sunrise', 'طلوع'),
-    TimeKey.duha: ('Duha', 'چاشت'),
-    TimeKey.dhuhr: ('Dhuhr', 'ظہر'),
+    TimeKey.sunrise: ('Sunrise', 'شروق'),
+    TimeKey.duha: ('Duha', 'ضحى'),
+    TimeKey.dhuhr: ('Dhuhr', 'ظهر'),
     TimeKey.asr: ('Asr', 'عصر'),
     TimeKey.maghrib: ('Maghrib', 'مغرب'),
     TimeKey.isha: ('Isha', 'عشاء'),
-    TimeKey.midnight: ('Midnight', 'نصف شب'),
-    TimeKey.qiyam: ('Qiyam', 'تہجد'),
+    TimeKey.midnight: ('Midnight', 'منتصف الليل'),
+    TimeKey.qiyam: ('Qiyam', 'قيام الليل'),
   };
 
   /// English name; Dhuhr reads "Jumu'ah" on Fridays.
   static String en(TimeKey key, {bool friday = false}) =>
       key == TimeKey.dhuhr && friday ? "Jumu'ah" : _names[key]!.$1;
 
-  /// Urdu name; Dhuhr reads جمعہ on Fridays.
-  static String ur(TimeKey key, {bool friday = false}) =>
-      key == TimeKey.dhuhr && friday ? 'جمعہ' : _names[key]!.$2;
+  /// Arabic name; Dhuhr reads جمعة on Fridays.
+  static String ar(TimeKey key, {bool friday = false}) =>
+      key == TimeKey.dhuhr && friday ? 'جمعة' : _names[key]!.$2;
 }

@@ -125,7 +125,7 @@ class AlertSync {
     final schedule = scheduleFor(s);
     final marked = await marks.between(today.addDays(-1).iso, today.addDays(planDays).iso);
     final l = lookupL(Locale(s.urduInterface ? 'ur' : 'en'));
-    final texts = LocalizedAlertTexts(l, urduNames: s.urduInterface || s.names == PrayerNameScript.urdu);
+    final texts = LocalizedAlertTexts(l, urduNames: s.urduInterface || s.names == PrayerNameScript.arabic);
     final plan = buildAlertPlan(PlanInput(
       days: days,
       jamaat: JamaatResolver(schedule, times),
@@ -149,7 +149,7 @@ class AlertSync {
           at: at,
           kind: AlertKind.reminder,
           title: r.title,
-          text: describeReminder(l, r, urduNames: s.urduInterface || s.names == PrayerNameScript.urdu),
+          text: describeReminder(l, r, urduNames: s.urduInterface || s.names == PrayerNameScript.arabic),
           data: {'alarm': r.alarm, 'type': 'beep', 'stream': 'alarm', 'fullScreen': false},
         ));
       }

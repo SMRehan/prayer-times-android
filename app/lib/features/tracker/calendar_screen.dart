@@ -71,10 +71,10 @@ class _CalendarController extends Notifier<_CalendarState> {
 
 final _calendarProvider = NotifierProvider<_CalendarController, _CalendarState>(_CalendarController.new);
 
-bool _urduNames(AppSettings s) => s.urduInterface || s.names == PrayerNameScript.urdu;
+bool _urduNames(AppSettings s) => s.urduInterface || s.names == PrayerNameScript.arabic;
 
 String _shortName(Prayer p, bool friday, AppSettings s) =>
-    _urduNames(s) ? PrayerNames.ur(p.key, friday: friday) : PrayerNames.en(p.key, friday: friday);
+    _urduNames(s) ? PrayerNames.ar(p.key, friday: friday) : PrayerNames.en(p.key, friday: friday);
 
 /// Colour of one prayer in the Month strips and the legend.
 Color statusColor(AppPalette c, Status s) => switch (s) {
@@ -139,7 +139,7 @@ class _OwedLine extends StatelessWidget {
     final names = <String>{};
     for (final k in owed) {
       final p = Prayer.values.byName(k.split('/').last);
-      names.add(_urduNames(settings) ? PrayerNames.ur(p.key, friday: false) : PrayerNames.en(p.key, friday: false));
+      names.add(_urduNames(settings) ? PrayerNames.ar(p.key, friday: false) : PrayerNames.en(p.key, friday: false));
     }
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),

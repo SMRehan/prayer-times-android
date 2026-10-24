@@ -1727,10 +1727,11 @@ class LEn extends L {
       'The Ends column with each prayer’s preferred time';
 
   @override
-  String get languageNumbers => 'Language and numbers';
+  String get languageNumbers => 'Names and numbers';
 
   @override
-  String get languageNote => 'Today, widgets and the watch use these choices.';
+  String get languageNote =>
+      'Today, widgets and the watch use these choices. The app itself stays in English.';
 
   @override
   String get digits => 'Digits';
@@ -2641,4 +2642,7 @@ class LEn extends L {
   String watchDayStarts(String time) {
     return 'Starts $time';
   }
+
+  @override
+  String get namesArabic => 'Arabic';
 }

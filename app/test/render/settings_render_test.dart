@@ -74,8 +74,8 @@ void main() {
     await expectLater(find.byType(PrayerApp), matchesGoldenFile('goldens/appearance_follow.png'));
   });
 
-  testWidgets('more_classic_ur', (tester) async {
-    await pumpApp(tester, settings: const AppSettings(school: School.shafii, urduInterface: true), route: '/more', height: 3000);
-    await expectLater(find.byType(PrayerApp), matchesGoldenFile('goldens/more_classic_ur.png'));
+  testWidgets('more_classic_en', (tester) async {
+    await pumpApp(tester, settings: const AppSettings(school: School.shafii, names: PrayerNameScript.english), route: '/more', height: 3000);
+    await expectLater(find.byType(PrayerApp), matchesGoldenFile('goldens/more_classic_en.png'));
   });
 }

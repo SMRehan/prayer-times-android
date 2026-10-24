@@ -74,7 +74,7 @@ class _TodayHeaderState extends ConsumerState<TodayHeader> {
     final settings = ref.watch(currentSettingsProvider);
     final locale = Localizations.localeOf(context).languageCode;
     final urduUi = locale == 'ur';
-    final urduNames = urduUi || settings.names == PrayerNameScript.urdu;
+    final urduNames = urduUi || settings.names == PrayerNameScript.arabic;
     final hero = m.hero;
 
     final onBrand2 = context.type.secondary.copyWith(color: c.onBrand2);
@@ -149,7 +149,7 @@ class _TodayHeaderState extends ConsumerState<TodayHeader> {
       children.add(_otherDay(context, m, locale, urduUi));
     } else {
       final name = PrayerNames.en(hero.prayer.key, friday: hero.friday);
-      final nameUr = PrayerNames.ur(hero.prayer.key, friday: hero.friday);
+      final nameUr = PrayerNames.ar(hero.prayer.key, friday: hero.friday);
       children.addAll([
         _heroRow(context, hero, name, nameUr, urduNames),
         PhaseStrip(window: hero.window, now: m.now, prayerName: urduUi ? nameUr : name),

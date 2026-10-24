@@ -117,11 +117,11 @@ class Component extends DCLogic {
     const kinds = { j: 'jamaat', o: 'ontime', l: 'late', x: 'missed', m: 'madeup', p: 'later' };
     const bg = 'oklch(40% 0.035 175)';
     const names = [
-      { ur: 'فجر', en: 'Fajr' }, { ur: 'ظہر', en: 'Dhuhr' }, { ur: 'عصر', en: 'Asr' },
+      { ur: 'فجر', en: 'Fajr' }, { ur: 'ظهر', en: 'Dhuhr' }, { ur: 'عصر', en: 'Asr' },
       { ur: 'مغرب', en: 'Maghrib' }, { ur: 'عشاء', en: 'Isha' }
     ];
     // Friday: Dhuhr becomes Jumu'ah
-    if (worst) names[1] = { ur: 'جمعہ', en: "Jumu'ah" };
+    if (worst) names[1] = { ur: 'جمعة', en: "Jumu'ah" };
     const times = worst ? ['5:30', '12:45', '4:30', '6:07', '12:05'] : ['5:30', '1:30', '4:35', '6:07', '8:00'];
     const status = worst ? ['m', 'now', 'p', 'p', 'p'] : ['j', 'now', 'p', 'p', 'p'];
     const prefs = ['6:02', '3:54', '5:42', '6:37', '9:30'];

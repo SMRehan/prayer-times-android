@@ -45,8 +45,8 @@ String markedMessage(L l, MarkStatus s, String prayer) => switch (s) {
 
 /// The prayer's name as the user reads names, Jumu'ah on Fridays.
 String prayerDisplayName(Prayer p, CivilDate date, AppSettings s) {
-  final urdu = s.urduInterface || s.names == PrayerNameScript.urdu;
-  return urdu ? PrayerNames.ur(p.key, friday: date.isFriday) : PrayerNames.en(p.key, friday: date.isFriday);
+  final urdu = s.urduInterface || s.names == PrayerNameScript.arabic;
+  return urdu ? PrayerNames.ar(p.key, friday: date.isFriday) : PrayerNames.en(p.key, friday: date.isFriday);
 }
 
 /// Marks a prayer, with the time it was prayed: now when it is within the

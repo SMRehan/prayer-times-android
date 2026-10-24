@@ -27,7 +27,9 @@ enum WidgetLook { app, light, dark, clear }
 enum HijriSource { pakistan, calculated }
 
 /// How prayer names are written.
-enum PrayerNameScript { urdu, english }
+/// How prayer names are written. The app's own text is always English (an app
+/// language choice is a future feature); only the names change.
+enum PrayerNameScript { arabic, english }
 
 /// The settings milestones 1 and 2 use. Unknown or missing keys fall back
 /// to the defaults, so older databases keep working.
@@ -35,7 +37,7 @@ class AppSettings {
   const AppSettings({
     this.theme = AppThemeName.classic,
     this.school = School.hanafi,
-    this.names = PrayerNameScript.urdu,
+    this.names = PrayerNameScript.arabic,
     this.urduInterface = false,
     this.adhanOn = true,
     this.autoSilentOn = true,
@@ -190,7 +192,8 @@ class AppSettings {
       theme: _enum(AppThemeName.values, m['theme'], d.theme),
       school: _enum(School.values, m['school'], d.school),
       names: _enum(PrayerNameScript.values, m['names'], d.names),
-      urduInterface: m['urduInterface'] as bool? ?? d.urduInterface,
+      // Reserved for an app-language setting later; the app's text is English for now.
+      urduInterface: false,
       adhanOn: m['adhanOn'] as bool? ?? d.adhanOn,
       autoSilentOn: m['autoSilentOn'] as bool? ?? d.autoSilentOn,
       alerts: AlertSettings.fromJson(m['alerts']),

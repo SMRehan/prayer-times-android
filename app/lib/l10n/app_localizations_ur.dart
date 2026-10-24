@@ -1707,10 +1707,10 @@ class LUr extends L {
       'ختم کا خانہ، ہر نماز کے پسندیدہ وقت کے ساتھ';
 
   @override
-  String get languageNumbers => 'زبان اور اعداد';
+  String get languageNumbers => 'ناموں اور ہندسے';
 
   @override
-  String get languageNote => 'آج، وجٹس اور گھڑی یہی انتخاب استعمال کرتے ہیں۔';
+  String get languageNote => 'آج، ویجٹس اور گھڑی یہی انتخاب استعمال کرتے ہیں۔';
 
   @override
   String get digits => 'اعداد';
@@ -2615,4 +2615,7 @@ class LUr extends L {
   String watchDayStarts(String time) {
     return 'شروع $time';
   }
+
+  @override
+  String get namesArabic => 'عربی';
 }

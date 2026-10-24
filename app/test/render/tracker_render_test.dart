@@ -143,14 +143,14 @@ void main() {
     expect(find.text('Asr with jamaat. 27 times the reward'), findsOneWidget);
   });
 
-  testWidgets('calendar_week_classic_ur', (tester) async {
+  testWidgets('calendar_week_classic_en', (tester) async {
     await pumpApp(
       tester,
-      settings: const AppSettings(school: School.shafii, urduInterface: true),
+      settings: const AppSettings(school: School.shafii, names: PrayerNameScript.english),
       route: '/calendar',
       seedMarks: boardMarks(),
       height: 3400,
     );
-    await expectLater(find.byType(PrayerApp), matchesGoldenFile('goldens/calendar_week_classic_ur.png'));
+    await expectLater(find.byType(PrayerApp), matchesGoldenFile('goldens/calendar_week_classic_en.png'));
   });
 }

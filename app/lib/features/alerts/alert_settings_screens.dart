@@ -23,7 +23,7 @@ import 'alert_controller.dart';
 final nativeStatusProvider = FutureProvider.autoDispose<NativeStatus>((ref) => ref.read(nativeApiProvider).status());
 
 /// Whether prayer names are written in Urdu.
-bool urduNames(AppSettings s) => s.urduInterface || s.names == PrayerNameScript.urdu;
+bool urduNames(AppSettings s) => s.urduInterface || s.names == PrayerNameScript.arabic;
 
 /// The slot's prayer name as the user reads names.
 String slotName(AlertSlot s, AppSettings settings) {
@@ -36,7 +36,7 @@ String slotName(AlertSlot s, AppSettings settings) {
     AlertSlot.maghrib => (TimeKey.maghrib, false),
     AlertSlot.isha => (TimeKey.isha, false),
   };
-  return urdu ? PrayerNames.ur(key, friday: friday) : PrayerNames.en(key, friday: friday);
+  return urdu ? PrayerNames.ar(key, friday: friday) : PrayerNames.en(key, friday: friday);
 }
 
 String alertTypeLabel(L l, AlertType t) => switch (t) {
@@ -428,7 +428,7 @@ class _TodayWindows extends ConsumerWidget {
       if (win == null) continue;
       final friday = date.isFriday && prayer == Prayer.dhuhr;
       final urdu = urduNames(s);
-      final name = urdu ? PrayerNames.ur(prayer.key, friday: friday) : PrayerNames.en(prayer.key, friday: friday);
+      final name = urdu ? PrayerNames.ar(prayer.key, friday: friday) : PrayerNames.en(prayer.key, friday: friday);
       final String tag;
       final bool soon;
       if (!now.isBefore(win.to)) {

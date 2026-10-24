@@ -48,10 +48,10 @@ String describeLimits(L l, JamaatRule? r) {
   return parts.join('; ');
 }
 
-bool _urdu(AppSettings s) => s.urduInterface || s.names == PrayerNameScript.urdu;
+bool _urdu(AppSettings s) => s.urduInterface || s.names == PrayerNameScript.arabic;
 
 String _name(Prayer p, AppSettings s, {bool friday = false}) =>
-    _urdu(s) ? PrayerNames.ur(p.key, friday: friday) : PrayerNames.en(p.key, friday: friday);
+    _urdu(s) ? PrayerNames.ar(p.key, friday: friday) : PrayerNames.en(p.key, friday: friday);
 
 /// Jamaat times (Jamaat board): the masjid, each prayer's rule and today's time.
 class JamaatScreen extends ConsumerWidget {

@@ -1249,8 +1249,8 @@
   "showTomorrowFajrNote": "After Isha",
   "showEndingTimes": "Ending times",
   "showEndingTimesNote": "The Ends column with each prayer’s preferred time",
-  "languageNumbers": "Language and numbers",
-  "languageNote": "Today, widgets and the watch use these choices.",
+  "languageNumbers": "Names and numbers",
+  "languageNote": "Today, widgets and the watch use these choices. The app itself stays in English.",
   "digits": "Digits",
   "digitsWestern": "Western",
   "digitsUrdu": "Urdu",
@@ -1943,5 +1943,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "namesArabic": "Arabic"
 }

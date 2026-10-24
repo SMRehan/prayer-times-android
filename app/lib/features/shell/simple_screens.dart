@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/providers.dart';
 import '../../core/engine/rules.dart';
+import '../../data/settings_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/icons.dart';
 import '../../ui/theme/app_theme.dart';
@@ -278,7 +279,7 @@ class MoreScreen extends ConsumerWidget {
         LinkRow(label: l.appearance, value: themeLabel(l, s.theme), onTap: () => context.push('/more/appearance')),
         LinkRow(
           label: l.languageNumbers,
-          value: s.urduInterface ? 'اردو' : 'English',
+          value: s.names == PrayerNameScript.arabic ? l.namesArabic : l.namesEnglish,
           onTap: () => context.push('/more/language'),
         ),
         LinkRow(label: l.hijriDate, value: h, onTap: () => context.push('/more/hijri')),

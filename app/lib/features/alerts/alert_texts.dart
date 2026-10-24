@@ -16,9 +16,9 @@ class LocalizedAlertTexts implements AlertTexts {
 
   @override
   String name(Prayer p, {required bool friday}) =>
-      urduNames ? PrayerNames.ur(p.key, friday: friday) : PrayerNames.en(p.key, friday: friday);
+      urduNames ? PrayerNames.ar(p.key, friday: friday) : PrayerNames.en(p.key, friday: friday);
   @override
-  String nameUr(Prayer p, {required bool friday}) => PrayerNames.ur(p.key, friday: friday);
+  String nameUr(Prayer p, {required bool friday}) => PrayerNames.ar(p.key, friday: friday);
   @override
   String time(DateTime t) => ltr(format.time(t));
   @override

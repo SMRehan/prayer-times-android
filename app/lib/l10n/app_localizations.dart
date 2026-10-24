@@ -2944,13 +2944,13 @@ abstract class L {
   /// No description provided for @languageNumbers.
   ///
   /// In en, this message translates to:
-  /// **'Language and numbers'**
+  /// **'Names and numbers'**
   String get languageNumbers;
 
   /// No description provided for @languageNote.
   ///
   /// In en, this message translates to:
-  /// **'Today, widgets and the watch use these choices.'**
+  /// **'Today, widgets and the watch use these choices. The app itself stays in English.'**
   String get languageNote;
 
   /// No description provided for @digits.
@@ -4482,6 +4482,12 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Starts {time}'**
   String watchDayStarts(String time);
+
+  /// No description provided for @namesArabic.
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic'**
+  String get namesArabic;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

@@ -77,7 +77,7 @@ class _OwedRow extends ConsumerWidget {
     final today = ref.watch(todayDateProvider);
     final ago = date.daysUntil(today);
     final h = ref.watch(hijriProvider).of(date);
-    final urdu = settings.urduInterface || settings.names == PrayerNameScript.urdu;
+    final urdu = settings.urduInterface || settings.names == PrayerNameScript.arabic;
     final name = prayerDisplayName(prayer, date, settings);
     final enName = PrayerNames.en(prayer.key, friday: date.isFriday);
     final line = l.prayerOnDay(urdu ? enName : name, fmtDayShort(date, locale));

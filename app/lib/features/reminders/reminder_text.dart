@@ -12,7 +12,7 @@ String describeReminder(L l, Reminder r, {required bool urduNames, List<String>?
     ReminderAnchor.maghrib => TimeKey.maghrib,
     ReminderAnchor.isha => TimeKey.isha,
   };
-  final name = urduNames ? PrayerNames.ur(key, friday: false) : PrayerNames.en(key, friday: false);
+  final name = urduNames ? PrayerNames.ar(key, friday: false) : PrayerNames.en(key, friday: false);
   final anchor = r.fromJamaat && r.anchor.prayer != null ? l.anchorJamaat(name) : name;
   final offset = r.offset == 0
       ? l.atTheTime

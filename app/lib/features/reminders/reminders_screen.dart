@@ -18,7 +18,7 @@ import '../../ui/widgets/settings_rows.dart';
 import '../shell/simple_screens.dart';
 import 'reminder_text.dart';
 
-bool _urdu(AppSettings s) => s.urduInterface || s.names == PrayerNameScript.urdu;
+bool _urdu(AppSettings s) => s.urduInterface || s.names == PrayerNameScript.arabic;
 
 List<String> _weekdays(String locale) => [
       for (var i = 0; i < 7; i++) fmtDayShort(const CivilDate(2026, 10, 5).addDays(i), locale).split(' ').first,
@@ -242,7 +242,7 @@ class _ReminderEditState extends ConsumerState<ReminderEditScreen> {
             child: Row(spacing: 8, children: [
               for (final MapEntry(key: a, value: k) in row)
                 Expanded(
-                  child: chip(_urdu(s) ? PrayerNames.ur(k, friday: false) : PrayerNames.en(k, friday: false), r.anchor == a,
+                  child: chip(_urdu(s) ? PrayerNames.ar(k, friday: false) : PrayerNames.en(k, friday: false), r.anchor == a,
                       () => setState(() => r = r.copyWith(anchor: a)),
                       urdu: _urdu(s)),
                 ),

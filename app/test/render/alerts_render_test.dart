@@ -33,13 +33,13 @@ void main() {
       });
     }
   }
-  testWidgets('auto_silent_classic_ur', (tester) async {
+  testWidgets('auto_silent_classic_en', (tester) async {
     await pumpApp(
       tester,
-      settings: const AppSettings(school: School.shafii, urduInterface: true),
+      settings: const AppSettings(school: School.shafii, names: PrayerNameScript.english),
       route: '/more/auto-silent',
       height: 4200,
     );
-    await expectLater(find.byType(PrayerApp), matchesGoldenFile('goldens/auto_silent_classic_ur.png'));
+    await expectLater(find.byType(PrayerApp), matchesGoldenFile('goldens/auto_silent_classic_en.png'));
   });
 }

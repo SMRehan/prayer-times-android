@@ -222,13 +222,13 @@ class PrayerRulesScreen extends ConsumerWidget {
     final s = ref.watch(currentSettingsProvider);
     final today = ref.watch(dayTimesProvider(ref.watch(todayDateProvider)));
     final rules = s.rules;
-    final urdu = s.urduInterface || s.names == PrayerNameScript.urdu;
+    final urdu = s.urduInterface || s.names == PrayerNameScript.arabic;
 
     return PageScaffold(title: l.rulesEachPrayer, back: true, children: [
       Note(l.rulesIntro(schoolLabel(l, s.school))),
       for (final p in Prayer.values)
         SettingsGroup(
-          title: urdu ? PrayerNames.ur(p.key, friday: false) : PrayerNames.en(p.key, friday: false),
+          title: urdu ? PrayerNames.ar(p.key, friday: false) : PrayerNames.en(p.key, friday: false),
           children: [
             for (final r in ruleSpecs.where((r) => r.prayer == p))
               _RuleRow(

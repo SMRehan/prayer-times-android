@@ -35,11 +35,11 @@ Map<String, Object?> buildWidgetFeed({
   Map<String, String> weekMarks = const {},
   List<String> owed = const [],
 }) {
-  final urduNames = settings.urduInterface || settings.names == PrayerNameScript.urdu;
+  final urduNames = settings.urduInterface || settings.names == PrayerNameScript.arabic;
   final locale = settings.urduInterface ? 'ur' : 'en';
   final f = settings.timeFormat;
   String name(Prayer p, bool friday) =>
-      urduNames ? PrayerNames.ur(p.key, friday: friday) : PrayerNames.en(p.key, friday: friday);
+      urduNames ? PrayerNames.ar(p.key, friday: friday) : PrayerNames.en(p.key, friday: friday);
   String nameEn(Prayer p, bool friday) => PrayerNames.en(p.key, friday: friday);
   int ms(DateTime t) => t.millisecondsSinceEpoch;
 
@@ -169,7 +169,7 @@ Map<String, Object?> _watch(
   final place = settings.place;
   final today = CivilDate.of(tz.TZDateTime.from(now, place.location));
   const locale = 'en';
-  final urduNames = settings.urduInterface || settings.names == PrayerNameScript.urdu;
+  final urduNames = settings.urduInterface || settings.names == PrayerNameScript.arabic;
   final letters = l.watchDayLetters.split(',');
   final bearing = qiblaBearing(place.latitude, place.longitude);
   final month = hijriMonthOf(today, hijri);
@@ -184,7 +184,7 @@ Map<String, Object?> _watch(
       }(),
   ];
   String name(Prayer p, bool friday) =>
-      urduNames ? PrayerNames.ur(p.key, friday: friday) : PrayerNames.en(p.key, friday: friday);
+      urduNames ? PrayerNames.ar(p.key, friday: friday) : PrayerNames.en(p.key, friday: friday);
   return {
     'week': week,
     'weekSummary': l.watchWeekSummary('$jamaatCount', '${owed.length}'),
