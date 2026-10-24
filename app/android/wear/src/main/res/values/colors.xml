@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Classic theme brand, oklch(33% 0.035 175) (design/tokens/themes.json). -->
-    <color name="ic_launcher_background">#213B34</color>
-    <color name="splash_background">#213B34</color>
+    <!-- The Faisal Mosque illustration's own ground (tool/gen_icon.py). -->
+    <color name="ic_launcher_background">#082C30</color>
+    <color name="splash_background">#082C30</color>
 </resources>
