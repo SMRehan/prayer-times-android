@@ -781,5 +781,8 @@
   "toFajr": "فجر میں {duration}",
   "toSunrise": "طلوع میں {duration}",
   "thisMonthsMoon": "اس مہینے کا چاند · {month}",
-  "whiteDaysNote": "سایہ دار: ایام بیض، 13 سے 15 تاریخ۔"
+  "whiteDaysNote": "سایہ دار: ایام بیض، 13 سے 15 تاریخ۔",
+  "kindCombined": "پچھلی نماز کی جماعت کے بعد",
+  "kindCombinedNote": "جمع: {prayer} کی جماعت کے بعد مقررہ وقت",
+  "ruleAfterJamaatOf": "{prayer} کی جماعت کے {minutes} منٹ بعد"
 }

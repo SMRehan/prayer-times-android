@@ -2122,5 +2122,25 @@
       }
     }
   },
-  "whiteDaysNote": "Shaded: the white days, the 13th to 15th, when many fast."
+  "whiteDaysNote": "Shaded: the white days, the 13th to 15th, when many fast.",
+  "kindCombined": "After the earlier prayer’s jamaat",
+  "kindCombinedNote": "Combined prayers: a set time after {prayer} jamaat",
+  "@kindCombinedNote": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleAfterJamaatOf": "{minutes} min after {prayer} jamaat",
+  "@ruleAfterJamaatOf": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      },
+      "prayer": {
+        "type": "String"
+      }
+    }
+  }
 }

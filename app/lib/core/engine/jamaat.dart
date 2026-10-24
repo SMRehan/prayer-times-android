@@ -63,6 +63,20 @@ class Weekly extends JamaatBase {
   final int weekStartsOn;
 }
 
+/// Combined prayers, as most Shia masjids pray them: N minutes after the earlier prayer's jamaat
+/// (Asr after Dhuhr's, Isha after Maghrib's).
+class AfterJamaatOf extends JamaatBase {
+  const AfterJamaatOf(this.minutes);
+  final int minutes;
+
+  /// The prayer this one follows, or null for a prayer that cannot be combined.
+  static Prayer? earlier(Prayer p) => switch (p) {
+        Prayer.asr => Prayer.dhuhr,
+        Prayer.isha => Prayer.maghrib,
+        _ => null,
+      };
+}
+
 enum RoundingMode { down, nearest, up }
 
 class Rounding {
@@ -112,6 +126,7 @@ class JamaatRule {
           AfterStart(:final minutes) => {'kind': 'afterStart', 'minutes': minutes},
           BeforeEnd(:final minutes) => {'kind': 'beforeEnd', 'minutes': minutes},
           Weekly(:final minutes, :final weekStartsOn) => {'kind': 'weekly', 'minutes': minutes, 'weekStartsOn': weekStartsOn},
+          AfterJamaatOf(:final minutes) => {'kind': 'afterJamaat', 'minutes': minutes},
         },
         'round': rounding.step,
         'roundMode': rounding.mode.name,
@@ -130,6 +145,7 @@ class JamaatRule {
       'afterStart' => AfterStart(n(b['minutes'], 10).clamp(0, 180)),
       'beforeEnd' => BeforeEnd(n(b['minutes'], 30).clamp(0, 180)),
       'weekly' => Weekly(n(b['minutes'], 10).clamp(0, 180), weekStartsOn: n(b['weekStartsOn'], DateTime.saturday).clamp(1, 7)),
+      'afterJamaat' => AfterJamaatOf(n(b['minutes'], 10).clamp(0, 180)),
       _ => null,
     };
     if (base == null) return null;
@@ -320,13 +336,27 @@ class JamaatResolver {
     if (rule == null) return null;
 
     final startMin = minutesOf(window.start);
+    // Round the base time first, then add (Raycast's floor5+15: 5:01 rounds to 5:00, then 5:15).
     var m = switch (rule.base) {
       FixedTime(:final time) => time.minutes,
-      AfterStart(:final minutes) => startMin + minutes,
-      BeforeEnd(:final minutes) => minutesOf(window.end) - minutes,
-      Weekly(:final minutes, :final weekStartsOn) => _latestStartThisWeek(day.date, prayer, weekStartsOn) + minutes,
+      AfterStart(:final minutes) => rule.rounding.apply(startMin) + minutes,
+      BeforeEnd(:final minutes) => rule.rounding.apply(minutesOf(window.end) - minutes),
+      Weekly(:final minutes, :final weekStartsOn) =>
+        rule.rounding.apply(_latestStartThisWeek(day.date, prayer, weekStartsOn)) + minutes,
+      AfterJamaatOf(:final minutes) => () {
+          final earlier = AfterJamaatOf.earlier(prayer);
+          final e = earlier == null ? null : jamaat(day, earlier);
+          return e == null ? -1 : minutesOf(e) + minutes;
+        }(),
     };
-    if (rule.base is! FixedTime) m = rule.rounding.apply(m);
+    if (rule.base is AfterJamaatOf) {
+      if (m < 0) return null;
+      // Before this prayer's own start: kept only where the two share their time, i.e. the earlier
+      // prayer's time runs into this one (Ja'fari: Dhuhr until sunset, Maghrib until midnight).
+      final shared = day.window(AfterJamaatOf.earlier(prayer)!).end.isAfter(window.start);
+      if (m < startMin && !shared) return null;
+      return at(m);
+    }
     if (rule.notBefore != null && m < rule.notBefore!.minutes) m = rule.notBefore!.minutes;
     if (rule.notAfter != null && m > rule.notAfter!.minutes) m = rule.notAfter!.minutes;
     if (m < startMin + rule.minAfterStart) m = startMin + rule.minAfterStart;

@@ -4794,6 +4794,24 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Shaded: the white days, the 13th to 15th, when many fast.'**
   String get whiteDaysNote;
+
+  /// No description provided for @kindCombined.
+  ///
+  /// In en, this message translates to:
+  /// **'After the earlier prayer’s jamaat'**
+  String get kindCombined;
+
+  /// No description provided for @kindCombinedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Combined prayers: a set time after {prayer} jamaat'**
+  String kindCombinedNote(String prayer);
+
+  /// No description provided for @ruleAfterJamaatOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min after {prayer} jamaat'**
+  String ruleAfterJamaatOf(String minutes, String prayer);
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

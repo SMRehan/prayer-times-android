@@ -28,6 +28,7 @@ String describeRule(L l, Prayer p, JamaatRule? r) {
     AfterStart(:final minutes) => l.ruleAfterStart('$minutes'),
     BeforeEnd(:final minutes) => p == Prayer.fajr ? l.ruleBeforeSunrise('$minutes') : l.ruleBeforeEnd('$minutes'),
     Weekly(:final minutes) => l.ruleWeekly('$minutes'),
+    AfterJamaatOf(:final minutes) => l.ruleAfterJamaatOf('$minutes', p == Prayer.asr ? PrayerNames.en(TimeKey.dhuhr) : PrayerNames.en(TimeKey.maghrib)),
   };
 }
 
@@ -312,7 +313,7 @@ class _MasjidFieldState extends State<_MasjidField> {
   }
 }
 
-enum _Kind { fixed, after, before, weekly, none }
+enum _Kind { fixed, after, before, weekly, none, combined }
 
 /// One prayer's jamaat rule (JamaatEdit board), with the next 14 days.
 class JamaatEditScreen extends ConsumerStatefulWidget {
@@ -342,11 +343,12 @@ class _JamaatEditState extends ConsumerState<JamaatEditScreen> {
       AfterStart() => _Kind.after,
       BeforeEnd() => _Kind.before,
       Weekly() => _Kind.weekly,
+      AfterJamaatOf() => _Kind.combined,
       null => _Kind.none,
     };
     fixed = switch (r?.base) { FixedTime(:final time) => time, _ => const ClockTime(13, 30) };
     minutes = switch (r?.base) {
-      AfterStart(:final minutes) || BeforeEnd(:final minutes) || Weekly(:final minutes) => minutes,
+      AfterStart(:final minutes) || BeforeEnd(:final minutes) || Weekly(:final minutes) || AfterJamaatOf(:final minutes) => minutes,
       _ => 15,
     };
     rounding = r?.rounding ?? Rounding.none;
@@ -368,6 +370,8 @@ class _JamaatEditState extends ConsumerState<JamaatEditScreen> {
         base = BeforeEnd(minutes);
       case _Kind.weekly:
         base = Weekly(minutes);
+      case _Kind.combined:
+        base = AfterJamaatOf(minutes);
     }
     return JamaatRule(base, rounding: rounding, notBefore: notBefore, notAfter: notAfter, minAfterStart: minAfter);
   }
@@ -389,11 +393,14 @@ class _JamaatEditState extends ConsumerState<JamaatEditScreen> {
     final schedule = s.jamaat.withRule(p, draft).withJumuah(null);
     final resolver = JamaatResolver(schedule, (d) => ref.read(dayTimesProvider(d)));
 
+    final earlierName = AfterJamaatOf.earlier(p) == null ? '' : _name(AfterJamaatOf.earlier(p)!, s);
     final kinds = [
       (_Kind.fixed, l.kindFixed, l.kindFixedNote),
       (_Kind.after, l.kindAfter, l.kindAfterNote),
       (_Kind.before, l.kindBefore, l.kindBeforeNote),
       (_Kind.weekly, l.kindWeekly, l.kindWeeklyNote),
+      // Combined prayers: Asr after Dhuhr's jamaat, Isha after Maghrib's.
+      if (AfterJamaatOf.earlier(p) != null) (_Kind.combined, l.kindCombined, l.kindCombinedNote(earlierName)),
       (_Kind.none, l.kindNone, l.kindNoneNote),
     ];
     final rounds = [
@@ -426,6 +433,20 @@ class _JamaatEditState extends ConsumerState<JamaatEditScreen> {
               final t = await _pickTime(fixed);
               if (t != null) setState(() => fixed = t);
             },
+          ),
+        ]),
+      if (kind == _Kind.combined)
+        SettingsGroup(title: l.minutesLabel, children: [
+          StepperRow(
+            label: l.minutesLabel,
+            note: l.ruleAfterJamaatOf('$minutes', earlierName),
+            value: minutes,
+            min: 0,
+            max: 120,
+            step: 5,
+            lessLabel: l.decrease,
+            moreLabel: l.increase,
+            onChanged: (v) => setState(() => minutes = v),
           ),
         ]),
       if (kind == _Kind.after || kind == _Kind.before || kind == _Kind.weekly) ...[

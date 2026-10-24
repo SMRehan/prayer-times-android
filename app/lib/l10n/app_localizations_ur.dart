@@ -2812,4 +2812,17 @@ class LUr extends L {
 
   @override
   String get whiteDaysNote => 'سایہ دار: ایام بیض، 13 سے 15 تاریخ۔';
+
+  @override
+  String get kindCombined => 'پچھلی نماز کی جماعت کے بعد';
+
+  @override
+  String kindCombinedNote(String prayer) {
+    return 'جمع: $prayer کی جماعت کے بعد مقررہ وقت';
+  }
+
+  @override
+  String ruleAfterJamaatOf(String minutes, String prayer) {
+    return '$prayer کی جماعت کے $minutes منٹ بعد';
+  }
 }

@@ -2840,4 +2840,17 @@ class LEn extends L {
   @override
   String get whiteDaysNote =>
       'Shaded: the white days, the 13th to 15th, when many fast.';
+
+  @override
+  String get kindCombined => 'After the earlier prayer’s jamaat';
+
+  @override
+  String kindCombinedNote(String prayer) {
+    return 'Combined prayers: a set time after $prayer jamaat';
+  }
+
+  @override
+  String ruleAfterJamaatOf(String minutes, String prayer) {
+    return '$minutes min after $prayer jamaat';
+  }
 }
