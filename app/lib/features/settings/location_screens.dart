@@ -94,7 +94,7 @@ class LocationsScreen extends ConsumerWidget {
     String name(Place p) => urduUi ? p.nameUr : p.name;
 
     String fiveTimes(Place p) {
-      final d = const PrayerEngine().compute(p, CivilDate.of(tz.TZDateTime.now(p.location)), s.rules);
+      final d = const PrayerEngine().compute(p, CivilDate.of(tz.TZDateTime.from(ref.read(clockProvider).now(), p.location)), s.rules);
       return [
         for (final pr in [Prayer.fajr, Prayer.asr, Prayer.maghrib, Prayer.isha])
           '${PrayerNames.en(pr.key, friday: false)} ${fmtTimeShort(d.window(pr).start)}',
