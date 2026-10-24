@@ -2095,5 +2095,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "headerShowLess": "Show less",
+  "headerShowMore": "Show more"
 }

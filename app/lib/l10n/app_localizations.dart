@@ -4758,6 +4758,18 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Uses the general timing: {before} min before, {after} min after'**
   String silentUsesGeneral(String before, String after);
+
+  /// No description provided for @headerShowLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get headerShowLess;
+
+  /// No description provided for @headerShowMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get headerShowMore;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

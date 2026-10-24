@@ -775,5 +775,7 @@
   "silentJumuahLine": "خطبہ سے {before} منٹ پہلے سے آخری جماعت کے {after} منٹ بعد تک",
   "silenceThisPrayer": "{prayer} کے لیے فون خاموش کریں",
   "silentOwnTiming": "اپنا وقت",
-  "silentUsesGeneral": "عام وقت: {before} منٹ پہلے، {after} منٹ بعد"
+  "silentUsesGeneral": "عام وقت: {before} منٹ پہلے، {after} منٹ بعد",
+  "headerShowLess": "کم دکھائیں",
+  "headerShowMore": "مزید دکھائیں"
 }

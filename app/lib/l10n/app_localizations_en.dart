@@ -2815,4 +2815,10 @@ class LEn extends L {
   String silentUsesGeneral(String before, String after) {
     return 'Uses the general timing: $before min before, $after min after';
   }
+
+  @override
+  String get headerShowLess => 'Show less';
+
+  @override
+  String get headerShowMore => 'Show more';
 }

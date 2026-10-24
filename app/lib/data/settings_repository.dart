@@ -56,6 +56,7 @@ class AppSettings {
     this.jamaatColumn = true,
     this.endingTimes = true,
     this.tomorrowFajr = true,
+    this.todayCompact = false,
     this.urduDigits = false,
     this.clock24 = false,
     this.widgetLook = WidgetLook.app,
@@ -123,6 +124,9 @@ class AppSettings {
   final bool jamaatColumn;
   final bool endingTimes;
   final bool tomorrowFajr;
+
+  /// Today's header folded to one line, so every prayer fits without scrolling.
+  final bool todayCompact;
 
   /// Language and numbers: Urdu digits (۳:۵۵) and the 24-hour clock.
   final bool urduDigits;
@@ -213,6 +217,7 @@ class AppSettings {
       jamaatColumn: m['jamaatColumn'] as bool? ?? d.jamaatColumn,
       endingTimes: m['endingTimes'] as bool? ?? d.endingTimes,
       tomorrowFajr: m['tomorrowFajr'] as bool? ?? d.tomorrowFajr,
+      todayCompact: m['todayCompact'] as bool? ?? d.todayCompact,
       urduDigits: m['urduDigits'] as bool? ?? d.urduDigits,
       clock24: m['clock24'] as bool? ?? d.clock24,
       widgetLook: _enum(WidgetLook.values, m['widgetLook'], d.widgetLook),

@@ -150,11 +150,15 @@ class _TodayHeaderState extends ConsumerState<TodayHeader> {
     } else {
       final name = PrayerNames.en(hero.prayer.key, friday: hero.friday);
       final nameUr = PrayerNames.ar(hero.prayer.key, friday: hero.friday);
+      final compact = settings.todayCompact;
       children.addAll([
         _heroRow(context, hero, name, nameUr, urduNames),
-        PhaseStrip(window: hero.window, now: m.now, prayerName: urduUi ? nameUr : name),
-        if (!widget.large) SunArc(sun: m.sun, dhuhr: m.dhuhr, asr: m.asr, onTap: () => context.push('/more/sky')),
-        _statusRow(context, hero, settings),
+        // Folded: the name, jamaat and Mark stay; the strip, the arc and the status line go.
+        if (!compact) ...[
+          PhaseStrip(window: hero.window, now: m.now, prayerName: urduUi ? nameUr : name),
+          if (!widget.large) SunArc(sun: m.sun, dhuhr: m.dhuhr, asr: m.asr, onTap: () => context.push('/more/sky')),
+          _statusRow(context, hero, settings),
+        ],
         if (_reward != null)
           AnimatedOpacity(
             opacity: 1,
@@ -178,6 +182,7 @@ class _TodayHeaderState extends ConsumerState<TodayHeader> {
               ),
             ),
           ),
+        _foldHandle(context, compact),
       ]);
     }
 
@@ -185,16 +190,42 @@ class _TodayHeaderState extends ConsumerState<TodayHeader> {
       container: true,
       label: hero?.current == false ? l.nextPrayer : l.currentPrayer,
       explicitChildNodes: true,
-      child: Container(
-        padding: EdgeInsets.fromLTRB(20, widget.topInset + 8, 20, 20),
+      child: GestureDetector(
+        onVerticalDragEnd: hero == null
+            ? null
+            : (d) {
+                final v = d.primaryVelocity ?? 0;
+                if (v < -200) _setCompact(true);
+                if (v > 200) _setCompact(false);
+              },
+        child: Container(
+        padding: EdgeInsets.fromLTRB(20, widget.topInset + 8, 20, hero == null ? 20 : 8),
         decoration: BoxDecoration(
           color: c.brand,
           borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 12, children: children),
       ),
+      ),
     );
   }
+
+  /// Folds the header to one line or opens it again (also a swipe up or down on the header).
+  Widget _foldHandle(BuildContext context, bool compact) {
+    final c = context.c;
+    final l = L.of(context);
+    return Pressable(
+      semanticLabel: compact ? l.headerShowMore : l.headerShowLess,
+      minSize: 44,
+      onTap: () => _setCompact(!compact),
+      child: SizedBox(
+        height: 28,
+        child: Center(child: StrokeIcon(compact ? AppIcons.chevronDown : AppIcons.chevronUp, color: c.onBrand2, size: 20)),
+      ),
+    );
+  }
+
+  void _setCompact(bool v) => ref.read(settingsRepositoryProvider).set('todayCompact', v);
 
   Widget _heroRow(BuildContext context, HeroModel hero, String name, String nameUr, bool urdu) {
     final c = context.c;

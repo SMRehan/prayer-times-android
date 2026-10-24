@@ -2788,4 +2788,10 @@ class LUr extends L {
   String silentUsesGeneral(String before, String after) {
     return 'عام وقت: $before منٹ پہلے، $after منٹ بعد';
   }
+
+  @override
+  String get headerShowLess => 'کم دکھائیں';
+
+  @override
+  String get headerShowMore => 'مزید دکھائیں';
 }

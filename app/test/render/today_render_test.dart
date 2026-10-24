@@ -31,4 +31,18 @@ void main() {
       });
     }
   }
+
+  for (final theme in [AppThemeName.classic, AppThemeName.night]) {
+    final name = 'today_compact_${theme.name}';
+    testWidgets(name, (tester) async {
+      await pumpApp(
+        tester,
+        settings: AppSettings(theme: theme, school: School.shafii, names: PrayerNameScript.english, todayCompact: true),
+        marks: const {
+          '2026-10-09': {'fajr': 'ontime', 'dhuhr': 'jamaat'},
+        },
+      );
+      await expectLater(find.byType(PrayerApp), matchesGoldenFile('goldens/$name.png'));
+    });
+  }
 }

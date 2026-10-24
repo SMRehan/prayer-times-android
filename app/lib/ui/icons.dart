@@ -10,6 +10,7 @@ abstract final class AppIcons {
   static const more = 'M5 10.5a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3M12 10.5a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3M19 10.5a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3';
   static const pin = 'M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zM12 7a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5';
   static const chevronDown = 'M6 9l6 6 6-6';
+  static const chevronUp = 'M6 15l6-6 6 6';
   static const chevronStart = 'M15 6l-6 6 6 6';
   static const chevronEnd = 'M9 6l6 6-6 6';
   static const phone = 'M7 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2';
