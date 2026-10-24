@@ -19,21 +19,25 @@ import androidx.compose.ui.unit.dp
 
 /** The watch's own dark set (DESIGN.md §12): Black theme glyphs, watch surfaces. */
 object W {
-    val bg = Color(0xFF0A0F0D) // oklch(15% 0.01 175)
-    val well = Color(0xFF1A201E) // oklch(24% 0.012 175)
-    val ink = Color(0xFFE3EAE7)
-    val ink2 = Color(0xFFA8B4AF)
-    val line = Color(0xFF202524)
+    val bg = Color(0xFF213B34) // the app's brand green, oklch(33% 0.035 175)
+    val well = Color(0xFF334E47) // oklch(40% 0.035 175)
+    val ink = Color(0xFFF0F7F4) // onBrand
+    val ink2 = Color(0xFFC5D5CF) // onBrand2
+    val line = Color(0xFF475E57)
+    val track = Color(0xFF475E57) // oklch(46% 0.03 175)
+    val dial = Color(0xFF182D27) // the compass face, oklch(28% 0.035 175)
+    val btn = Color(0xFFF0F7F4)
+    val btnInk = Color(0xFF142F28)
     val signal = Color(0xFFEDBB64)
     val onSignal = Color(0xFF281D0F)
     val now = Color(0xFFE9B452)
     val jamaat = Color(0xFF71BD9D)
-    val onJamaat = Color(0xFF0C1915)
+    val onJamaat = Color(0xFF081511)
     val late = Color(0xFFE9B452)
-    val lateFill = Color(0xFF442E09)
+    val lateFill = Color(0xFF63471C)
     val missed = Color(0xFFEF806F)
-    val madeup = Color(0xFFA8B4AF)
-    val later = Color(0xFF6B7471)
+    val madeup = Color(0xFFC5D5CF)
+    val later = Color(0xFF98A9A4)
 
     val nastaliq = FontFamily(Font(R.font.nastaliq))
     val plex = FontFamily(Font(R.font.plex), Font(R.font.plex_semibold, FontWeight.SemiBold))

@@ -12,6 +12,7 @@ data class Prayer(
     val lateAt: Long,
     val jamaat: Long?,
     val startLabel: String,
+    val prefLabel: String,
     val jamaatLabel: String,
     val silentFrom: Long?,
     val silentFromLabel: String,
@@ -25,6 +26,9 @@ data class Day(val date: String, val dayStart: Long, val label: String, val hijr
 data class WeekDay(val letter: String, val statuses: List<String>, val today: Boolean)
 
 data class Owed(val key: String, val name: String, val label: String)
+
+/** One month of the Hijri page: [first] is the Gregorian date of the 1st (ISO); [today] is 0 when today is not in it. */
+data class HijriPage(val title: String, val abbr: String, val sub: String, val first: String, val lead: Int, val length: Int, val today: Int)
 
 data class HijriMonth(val title: String, val sub: String, val lead: Int, val length: Int, val today: Int, val letters: List<String>)
 
@@ -51,8 +55,9 @@ class Feed(json: JSONObject, private val localMarks: Map<String, String> = empty
             Day(
                 date = d.optString("date"),
                 dayStart = d.optLong("dayStart"),
-                label = d.optString("label"),
-                hijri = d.optString("hijri"),
+                // The watch's words are English whatever the phone's language.
+                label = watch.optJSONObject("dayLabels")?.optString(d.optString("date"))?.ifEmpty { null } ?: d.optString("label"),
+                hijri = watch.optJSONObject("dayHijri")?.optString(d.optString("date"))?.ifEmpty { null } ?: d.optString("hijri"),
                 prayers = (0 until ps.length()).map { j ->
                     val p = ps.getJSONObject(j)
                     fun ms(k: String): Long? = if (p.isNull(k)) null else p.optLong(k)
@@ -65,6 +70,7 @@ class Feed(json: JSONObject, private val localMarks: Map<String, String> = empty
                         lateAt = p.optLong("lateAt"),
                         jamaat = ms("jamaat"),
                         startLabel = p.optString("startLabel"),
+                        prefLabel = p.optString("prefLabel"),
                         jamaatLabel = p.optString("jamaatLabel"),
                         silentFrom = ms("silentFrom"),
                         silentFromLabel = p.optString("silentLabel").substringAfterLast(' '),
@@ -97,6 +103,14 @@ class Feed(json: JSONObject, private val localMarks: Map<String, String> = empty
     val qiblaKm: Int = watch.optJSONObject("qibla")?.optInt("km") ?: 0
     val lat: Double = watch.optJSONObject("qibla")?.optDouble("lat", 0.0) ?: 0.0
     val lon: Double = watch.optJSONObject("qibla")?.optDouble("lon", 0.0) ?: 0.0
+
+    /** Last month, this month and next (the middle one is current). */
+    val hijriPages: List<HijriPage> = watch.optJSONArray("hijriMonths")?.let { arr ->
+        (0 until arr.length()).map { i ->
+            val o = arr.getJSONObject(i)
+            HijriPage(o.optString("title"), o.optString("abbr"), o.optString("sub"), o.optString("first"), o.optInt("lead"), o.optInt("length"), o.optInt("today"))
+        }
+    } ?: emptyList()
 
     val hijriMonth: HijriMonth? = watch.optJSONObject("hijriMonth")?.let { o ->
         val l = o.optJSONArray("letters")
@@ -140,7 +154,7 @@ class Feed(json: JSONObject, private val localMarks: Map<String, String> = empty
     val tapBeforeJamaat: Boolean = watch.optJSONObject("prefs")?.optBoolean("tapBeforeJamaat") ?: false
 
     /** The Prayed button marks at once instead of asking (phone: Watch settings). */
-    val oneTap: Boolean = watch.optJSONObject("prefs")?.optBoolean("oneTap") ?: false
+    val oneTap: Boolean = watch.optJSONObject("prefs")?.optBoolean("oneTap", true) ?: true
 
     /** One-tap result: jamaat inside the silent window, else on time, late after the late time, made up once over. */
     fun decide(p: Prayer, now: Long): String = when {

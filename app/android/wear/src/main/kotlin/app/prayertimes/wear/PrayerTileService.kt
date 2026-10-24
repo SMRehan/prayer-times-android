@@ -98,7 +98,7 @@ class PrayerTileService : TileService() {
                 val at = if (hero.jamaat != null && hero.jamaat > now) hero.jamaat else hero.start.takeIf { it > now }
                 if (at != null) {
                     col.addContent(text(f.minutes(at - now), 28, W_SIGNAL, bold = true))
-                    val sub = if (at == hero.jamaat) f.s("toJamaat") else hero.toStart
+                    val sub = if (at == hero.jamaat) f.s("toJamaat") else f.s("toStart").ifEmpty { null }?.replace("{name}", hero.name) ?: hero.toStart
                     col.addContent(text(sub, 12, W_INK2))
                 }
                 if (hero.silentFrom != null && hero.silentFrom > now) {
