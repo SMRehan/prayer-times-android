@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>About</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: {{ c.bg }}; color: {{ c.ink }}; font-family: 'IBM Plex Sans', sans-serif; overflow: hidden">
+  <header style="display: flex; align-items: center; gap: 4px; height: 60px; padding: 0 8px">
+    <a href="Settings.dc.html" aria-label="Back" style="display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; color: {{ c.ink }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+    <h1 style="margin: 0; font-size: 20px; font-weight: 600">About</h1>
+  </header>
+  <p style="margin: 0; padding: 0 20px 8px; font-size: 15px; color: {{ c.ink2 }}">Prayer Times 1.0.0</p>
+  <h2 style="margin: 0; padding: 10px 20px 6px; font-size: 13px; font-weight: 600; color: {{ c.ink2 }}">Disclaimers</h2>
+  <section aria-label="Disclaimers" style="display: flex; flex-direction: column; margin: 0 16px; border-radius: 18px; background: {{ c.surface }}; border: 1px solid {{ c.line }}; overflow: hidden">
+    <p style="margin: 0; padding: 12px 14px; font-size: 14px; line-height: 1.45">Prayer times are calculated from your location and the rules you choose. They are estimates and can differ by a few minutes from your masjid. When in doubt, follow your local masjid or scholars.</p>
+    <p style="margin: 0; padding: 12px 14px; border-top: 1px solid {{ c.line }}; font-size: 14px; line-height: 1.45">Jamaat times are the ones you enter or your masjid’s timetable. The app cannot confirm them.</p>
+    <p style="margin: 0; padding: 12px 14px; border-top: 1px solid {{ c.line }}; font-size: 14px; line-height: 1.45">Hijri dates are calculated, or follow Pakistan’s announcements, and can be a day off until the moon is sighted.</p>
+    <p style="margin: 0; padding: 12px 14px; border-top: 1px solid {{ c.line }}; font-size: 14px; line-height: 1.45">The Qibla direction relies on your phone’s compass. Keep the phone away from metal and magnets, and calibrate the compass if it drifts.</p>
+    <p style="margin: 0; padding: 12px 14px; border-top: 1px solid {{ c.line }}; font-size: 14px; line-height: 1.45">Your location is used only to work out prayer times and the Qibla.</p>
+    <p style="margin: 0; padding: 12px 14px; border-top: 1px solid {{ c.line }}; font-size: 14px; line-height: 1.45">This app helps you keep track of your prayers. It is not a religious ruling (fatwa).</p>
+  </section>
+  <h2 style="margin: 0; padding: 16px 20px 6px; font-size: 13px; font-weight: 600; color: {{ c.ink2 }}">Credits</h2>
+  <section aria-label="Credits" style="margin: 0 16px; border-radius: 18px; background: {{ c.surface }}; border: 1px solid {{ c.line }}">
+    <p style="margin: 0; padding: 12px 14px; font-size: 14px; line-height: 1.45">App icon: “Shah Faisal Masjid” illustration by kreatikar on Pixabay, used under the Pixabay Content License.</p>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const dark = (this.props.theme ?? 'light') === 'dark';
+    const c = dark
+      ? { bg: 'oklch(19% 0.012 175)', surface: 'oklch(23% 0.014 175)', line: 'oklch(31% 0.012 175)', ink: 'oklch(93% 0.008 170)', ink2: 'oklch(76% 0.015 170)' }
+      : { bg: 'oklch(97.5% 0.006 170)', surface: 'oklch(99.3% 0.003 170)', line: 'oklch(90% 0.01 170)', ink: 'oklch(24% 0.02 175)', ink2: 'oklch(43% 0.02 175)' };
+    return { c };
+  }
+}
+</script>
+</body>
+</html>

@@ -73,19 +73,22 @@ class Component extends DCLogic {
         { label: 'Auto-silent', value: 'At jamaat', href: 'AutoSilent.dc.html', d: icon.mute },
         { label: 'Alerts not arriving?', value: '1 to fix', href: 'Reliability.dc.html', d: icon.shield }
       ] },
-      { title: 'Tracking', items: [
-        { label: 'Backup and sync', value: 'Google Drive', href: 'Sync.dc.html', d: icon.sync },
+      { title: 'Your record', items: [
+        { label: 'Export as a spreadsheet', value: 'CSV', href: '#export', d: icon.chart },
         { label: 'Add to calendar', value: 'Google: Prayer', href: 'CalendarEvents.dc.html', d: icon.cal },
         { label: 'Calendar year view', value: 'Months', href: 'TrackerYear.dc.html', d: icon.chart }
       ] },
       { title: 'Look and language', items: [
         { label: 'Appearance', value: 'Classic', href: 'Appearance.dc.html', d: icon.palette },
-        { label: 'Language and numbers', value: 'Urdu names', href: 'LanguageNumbers.dc.html', d: icon.lang },
+        { label: 'Language and numbers', value: 'Arabic names', href: 'LanguageNumbers.dc.html', d: icon.lang },
         { label: 'Hijri date', value: 'Pakistan', href: 'HijriSettings.dc.html', d: icon.moon }
       ] },
       { title: 'Widgets and watch', items: [
         { label: 'Widgets', value: '4 on home screen', href: 'WidgetSettings.dc.html', d: icon.widget },
         { label: 'Watch', value: 'Connected', href: 'WatchSettings.dc.html', d: icon.watch }
+      ] },
+      { title: 'About', items: [
+        { label: 'About', value: '1.0.0', href: 'About.dc.html', d: icon.shield }
       ] }
     ];
     const groups = raw.map((g) => ({

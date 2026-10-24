@@ -88,7 +88,7 @@ class Component extends DCLogic {
     const wBg = dark ? 'oklch(23% 0.014 175)' : 'oklch(98.5% 0.004 170)';
     const wInk = dark ? t.ink : 'oklch(24% 0.02 175)';
     const wInk2 = dark ? t.ink2 : 'oklch(43% 0.02 175)';
-    const day = [['فجر', '5:11', '5:25', 'ontime'], ['جمعہ', '12:19', '1:30', 'jamaat'], ['عصر', '3:41', '3:55', 'now'], ['مغرب', '6:11', '6:16', 'later'], ['عشاء', '7:27', '7:40', 'later']].map(([u, s, j, st]) => ({
+    const day = [['فجر', '5:11', '5:25', 'ontime'], ['جمعة', '12:19', '1:30', 'jamaat'], ['عصر', '3:41', '3:55', 'now'], ['مغرب', '6:11', '6:16', 'later'], ['عشاء', '7:27', '7:40', 'later']].map(([u, s, j, st]) => ({
       ur: u, start: s, jam: j, state: { ontime: 'On time', jamaat: 'With jamaat', now: 'Now', later: 'Later' }[st],
       bg: st === 'now' ? (dark ? t.rowNow : 'oklch(92.5% 0.022 175)') : 'transparent',
       dot: st === 'jamaat' ? t.jamaat : st === 'now' ? t.now : 'transparent',

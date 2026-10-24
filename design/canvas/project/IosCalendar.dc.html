@@ -80,7 +80,7 @@ class Component extends DCLogic {
     const all = M.map((x) => x[1]).join('');
     const n = (c) => String(all.split('').filter((x) => x === c).length);
     const stats = [[n('J'), 'With jamaat'], [n('O'), 'On time'], [n('L'), 'Late'], [n('M'), 'Missed'], [n('R'), 'Made up (qaza)']].map(([nn, label]) => ({ n: nn, label }));
-    return { t, fs, themeName: b.themeName, days, stats, heads: ['فجر', 'ظہر', 'عصر', 'مغرب', 'عشاء'] };
+    return { t, fs, themeName: b.themeName, days, stats, heads: ['فجر', 'ظهر', 'عصر', 'مغرب', 'عشاء'] };
   }
 }
 </script>

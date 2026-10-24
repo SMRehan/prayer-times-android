@@ -52,7 +52,7 @@ body{margin:0}
     </div>
 
     <div aria-hidden="true" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding: 4px 12px 0; text-align: center; font-size: 12px; color: {{ t.ink2 }}">
-      <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span style="font-weight: 600; color: {{ t.ink }}">Fri</span><span>Sat</span>
+      <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span style="font-weight: 600; color: {{ t.ink }}">Fri</span><span>Sat</span><span>Sun</span>
     </div>
     <div role="grid" aria-label="Rabi al-Thani 1448" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; padding: 4px 12px 0">
       <sc-for list="{{ cells }}" as="c" hint-placeholder-count="35">
@@ -163,7 +163,8 @@ class Component extends DCLogic {
     // A past day with no prayer prayed (all missed or nothing marked) is shown red.
     const zero = (d) => d < TODAY && !/[JOLR]/.test(marks[d]);
     const cells = [];
-    for (let i = 0; i < 1; i++) cells.push({ empty: true, day: false, strip: [] });
+    // Weeks start on Monday; 1 Rabi al-Thani is a Monday, so no blank first.
+    for (let i = 0; i < 0; i++) cells.push({ empty: true, day: false, strip: [] });
     for (let d = 1; d <= DAYS; d++) {
       const g = greg(d);
       const isSel = d === sel;
@@ -197,7 +198,7 @@ class Component extends DCLogic {
     const fri = g.getUTCDay() === 5;
     const start = { fajr: 311 + off * 0.35, dhuhr: 739 - off * 0.15, asr: 941 - off * 0.6, maghrib: 1091 - off * 1.0, isha: 1167 - off * 0.95 };
     const rows = [
-      ['فجر', start.fajr, 325], [fri ? 'جمعہ' : 'ظہر', start.dhuhr, 810], ['عصر', start.asr, down5(start.asr) + 15],
+      ['فجر', start.fajr, 325], [fri ? 'جمعة' : 'ظهر', start.dhuhr, 810], ['عصر', start.asr, down5(start.asr) + 15],
       ['مغرب', start.maghrib, start.maghrib + 5], ['عشاء', start.isha, down5(start.isha) + 15]
     ].map(([ur, s, j], p) => {
       const k = marks[sel][p];

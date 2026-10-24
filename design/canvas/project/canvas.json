@@ -1,14 +1,854 @@
 {
   "v": 3,
+  "attachments": {},
+  "boards": {
+    "AdhanSounds.dc.html": {
+      "h": 844,
+      "page": "settings",
+      "title": "Adhan sounds",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    },
+    "Agenda.dc.html": {
+      "h": 844,
+      "page": "settings",
+      "title": "Reminders",
+      "w": 390,
+      "x": 0,
+      "y": 4092
+    },
+    "AgendaAdd.dc.html": {
+      "h": 844,
+      "page": "settings",
+      "title": "New reminder",
+      "w": 390,
+      "x": 470,
+      "y": 4092
+    },
+    "Alerts.dc.html": {
+      "h": 844,
+      "page": "today",
+      "title": "Alerts: before jamaat and after",
+      "w": 820,
+      "x": 2350,
+      "y": 0
+    },
+    "Appearance.dc.html": {
+      "h": 844,
+      "page": "settings",
+      "title": "Appearance",
+      "w": 390,
+      "x": 1410,
+      "y": 1264
+    },
+    "AutoSilent.dc.html": {
+      "h": 1180,
+      "page": "settings",
+      "title": "Auto-silent (jamaat-based, per prayer)",
+      "w": 390,
+      "x": 0,
+      "y": 1264
+    },
+    "Calculation.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "settings",
+      "title": "Prayer time rules (school)",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "Calendar.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "explore",
+      "title": "Calendar, month",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "CalendarEvents.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "settings",
+      "title": "Add to calendar",
+      "w": 390,
+      "x": 1410,
+      "y": 4092
+    },
+    "CalendarWeek.dc.html": {
+      "h": 844,
+      "page": "explore",
+      "title": "Calendar, week (opens here): last 7 days and today",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "DarkAlerts.dc.html": {
+      "h": 1004,
+      "page": "dark",
+      "title": "Alerts",
+      "w": 2190,
+      "x": 0,
+      "y": 1124
+    },
+    "DarkCalendar.dc.html": {
+      "h": 1004,
+      "page": "dark",
+      "title": "Qibla and calendar",
+      "w": 2190,
+      "x": 0,
+      "y": 2248
+    },
+    "DarkFirstRun.dc.html": {
+      "h": 1004,
+      "page": "dark",
+      "title": "First run",
+      "w": 2190,
+      "x": 0,
+      "y": 9332
+    },
+    "DarkLists.dc.html": {
+      "h": 1004,
+      "page": "dark",
+      "title": "Dates, timetable, reminders, places",
+      "w": 2190,
+      "x": 0,
+      "y": 3372
+    },
+    "DarkSettings.dc.html": {
+      "h": 1004,
+      "page": "dark",
+      "title": "Settings: prayer times",
+      "w": 2190,
+      "x": 0,
+      "y": 4496
+    },
+    "DarkSettings2.dc.html": {
+      "h": 1340,
+      "page": "dark",
+      "title": "Settings: sound, silence, jamaat, about",
+      "w": 2190,
+      "x": 0,
+      "y": 5620
+    },
+    "DarkSettings3.dc.html": {
+      "h": 1004,
+      "page": "dark",
+      "title": "Settings: look, widgets, watch",
+      "w": 2190,
+      "x": 0,
+      "y": 7084
+    },
+    "DarkSettings4.dc.html": {
+      "h": 1004,
+      "page": "dark",
+      "title": "Settings: Hijri, settings, calendar, search",
+      "w": 2190,
+      "x": 0,
+      "y": 8208
+    },
+    "DarkToday.dc.html": {
+      "h": 1004,
+      "page": "dark",
+      "title": "Today",
+      "w": 2190,
+      "x": 0,
+      "y": 0
+    },
+    "FullAlert.dc.html": {
+      "h": 844,
+      "page": "today",
+      "title": "Full-screen adhan alert",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    },
+    "HijriSettings.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "settings",
+      "title": "Hijri date",
+      "w": 390,
+      "x": 1410,
+      "y": 2828
+    },
+    "IosAlerts.dc.html": {
+      "h": 874,
+      "page": "ios-settings",
+      "title": "Adhan and alerts",
+      "w": 402,
+      "x": 964,
+      "y": 0
+    },
+    "IosAppearance.dc.html": {
+      "h": 874,
+      "page": "ios-settings",
+      "title": "Appearance",
+      "w": 402,
+      "x": 1446,
+      "y": 1034
+    },
+    "IosCalendar.dc.html": {
+      "h": 874,
+      "page": "ios-explore",
+      "title": "Calendar, week",
+      "w": 402,
+      "x": 482,
+      "y": 0
+    },
+    "IosCalendarMonth.dc.html": {
+      "h": 874,
+      "page": "ios-explore",
+      "title": "Calendar, month",
+      "w": 402,
+      "x": 964,
+      "y": 0
+    },
+    "IosDatePicker.dc.html": {
+      "h": 874,
+      "page": "ios-today",
+      "title": "Choose a date",
+      "w": 402,
+      "x": 482,
+      "y": 0
+    },
+    "IosHijri.dc.html": {
+      "h": 874,
+      "page": "ios-settings",
+      "title": "Hijri date",
+      "w": 402,
+      "x": 482,
+      "y": 1034
+    },
+    "IosIslamicDates.dc.html": {
+      "h": 874,
+      "page": "ios-explore",
+      "title": "Islamic dates",
+      "w": 402,
+      "x": 1446,
+      "y": 0
+    },
+    "IosIsland.dc.html": {
+      "h": 820,
+      "page": "ios-today",
+      "title": "Dynamic Island",
+      "w": 402,
+      "x": 1888,
+      "y": 0
+    },
+    "IosJamaat.dc.html": {
+      "h": 874,
+      "page": "ios-settings",
+      "title": "Jamaat times",
+      "w": 402,
+      "x": 0,
+      "y": 1034
+    },
+    "IosLockScreen.dc.html": {
+      "h": 874,
+      "page": "ios-today",
+      "title": "Lock Screen: Live Activity and adhan alarm",
+      "w": 844,
+      "x": 964,
+      "y": 0
+    },
+    "IosMore.dc.html": {
+      "h": 874,
+      "page": "ios-settings",
+      "title": "More",
+      "w": 402,
+      "x": 0,
+      "y": 0
+    },
+    "IosOnboarding.dc.html": {
+      "h": 874,
+      "page": "ios-widgets",
+      "title": "First run",
+      "w": 1286,
+      "x": 482,
+      "y": 0
+    },
+    "IosQibla.dc.html": {
+      "h": 874,
+      "page": "ios-explore",
+      "title": "Qibla",
+      "w": 402,
+      "x": 0,
+      "y": 0
+    },
+    "IosReminders.dc.html": {
+      "h": 874,
+      "page": "ios-explore",
+      "title": "Reminders",
+      "w": 402,
+      "x": 1928,
+      "y": 0
+    },
+    "IosRules.dc.html": {
+      "h": 874,
+      "page": "ios-settings",
+      "title": "Prayer time rules",
+      "w": 402,
+      "x": 482,
+      "y": 0
+    },
+    "IosSilence.dc.html": {
+      "h": 874,
+      "page": "ios-settings",
+      "title": "Silence for jamaat",
+      "w": 402,
+      "x": 1446,
+      "y": 0
+    },
+    "IosSync.dc.html": {
+      "h": 874,
+      "page": "ios-settings",
+      "title": "Backup and sync",
+      "w": 402,
+      "x": 964,
+      "y": 1034
+    },
+    "IosTabBar.dc.html": {
+      "h": 83,
+      "page": "ios-components",
+      "title": "Tab bar",
+      "w": 402,
+      "x": 0,
+      "y": 0
+    },
+    "IosToday.dc.html": {
+      "h": 874,
+      "page": "ios-today",
+      "title": "Today",
+      "w": 402,
+      "x": 0,
+      "y": 0
+    },
+    "IosWidgets.dc.html": {
+      "h": 874,
+      "page": "ios-widgets",
+      "title": "Widgets",
+      "w": 402,
+      "x": 0,
+      "y": 0
+    },
+    "IslamicDates.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "explore",
+      "title": "Islamic dates",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "Jamaat.dc.html": {
+      "h": 844,
+      "page": "settings",
+      "title": "Jamaat times",
+      "w": 390,
+      "x": 470,
+      "y": 1264
+    },
+    "JamaatEdit.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "settings",
+      "title": "Jamaat rule for one prayer",
+      "w": 390,
+      "x": 1880,
+      "y": 2828
+    },
+    "LanguageNumbers.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "settings",
+      "title": "Language and numbers",
+      "w": 390,
+      "x": 0,
+      "y": 2828
+    },
+    "LocationSearch.dc.html": {
+      "h": 844,
+      "page": "places",
+      "title": "Search a city",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "Locations.dc.html": {
+      "h": 844,
+      "page": "places",
+      "title": "Locations",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "Main.dc.html": {
+      "h": 844,
+      "page": "today",
+      "title": "Today",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "MakeUp.dc.html": {
+      "h": 844,
+      "page": "explore",
+      "title": "To make up",
+      "w": 390,
+      "x": 2350,
+      "y": 0
+    },
+    "Monthly.dc.html": {
+      "h": 844,
+      "page": "explore",
+      "title": "Monthly timetable",
+      "w": 390,
+      "x": 2820,
+      "y": 0
+    },
+    "Nav.dc.html": {
+      "h": 72,
+      "page": "components",
+      "title": "Bottom navigation",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "NotifBar.dc.html": {
+      "h": 844,
+      "page": "today",
+      "title": "Notification bar: collapsed, expanded, Live Update",
+      "w": 1250,
+      "x": 940,
+      "y": 1124
+    },
+    "Notifications.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "settings",
+      "title": "Notifications",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "OnbJamaat.dc.html": {
+      "h": 844,
+      "page": "onboarding",
+      "title": "4 \u00b7 Jamaat",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "OnbLocation.dc.html": {
+      "h": 844,
+      "page": "onboarding",
+      "title": "2 \u00b7 Location",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "OnbMethod.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "onboarding",
+      "title": "3 \u00b7 School",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "OnbPermissions.dc.html": {
+      "h": 844,
+      "page": "onboarding",
+      "title": "5 \u00b7 Permissions",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    },
+    "OnbWelcome.dc.html": {
+      "h": 844,
+      "page": "onboarding",
+      "title": "1 \u00b7 Welcome",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "PrayerRules.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "settings",
+      "title": "Rules for each prayer",
+      "w": 390,
+      "x": 2350,
+      "y": 0
+    },
+    "Qibla.dc.html": {
+      "h": 844,
+      "page": "explore",
+      "title": "Qibla compass",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "Reliability.dc.html": {
+      "h": 844,
+      "page": "settings",
+      "title": "Alerts not arriving?",
+      "w": 390,
+      "x": 1880,
+      "y": 1264
+    },
+    "Settings.dc.html": {
+      "h": 844,
+      "page": "settings",
+      "title": "Settings",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "Sky.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "today",
+      "title": "Sun and moon",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "StressMore.dc.html": {
+      "h": 1004,
+      "page": "stress",
+      "title": "Stress test: tracker, widgets, watch",
+      "w": 1730,
+      "x": 0,
+      "y": 1124
+    },
+    "StressToday.dc.html": {
+      "h": 1004,
+      "page": "stress",
+      "title": "Stress test: Today",
+      "w": 1760,
+      "x": 0,
+      "y": 0
+    },
+    "Themes.dc.html": {
+      "h": 1004,
+      "page": "themes",
+      "title": "Today in each theme",
+      "w": 2190,
+      "x": 0,
+      "y": 0
+    },
+    "TimesShown.dc.html": {
+      "h": 844,
+      "page": "settings",
+      "title": "Times shown",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "TodayDatePicker.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "today",
+      "title": "Choose a date",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "TodayDisliked.dc.html": {
+      "h": 844,
+      "page": "today",
+      "title": "Today at 5:20 PM, Asr disliked",
+      "w": 390,
+      "x": 470,
+      "y": 1124
+    },
+    "TodayFuture.dc.html": {
+      "h": 844,
+      "page": "today",
+      "title": "Today, another day (arrows or date)",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "TrackerYear.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "explore",
+      "title": "Calendar, year",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    },
+    "WatchApp.dc.html": {
+      "h": 440,
+      "page": "stress",
+      "title": "Watch home (used by the stress test)",
+      "w": 800,
+      "x": 1810,
+      "y": 1124
+    },
+    "WatchSettings.dc.html": {
+      "h": 844,
+      "page": "settings",
+      "title": "Watch settings (phone)",
+      "w": 390,
+      "x": 940,
+      "y": 2828
+    },
+    "WidgetSettings.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "settings",
+      "title": "Widget setup",
+      "w": 390,
+      "x": 470,
+      "y": 2828
+    },
+    "Widgets.dc.html": {
+      "h": 844,
+      "page": "watch",
+      "title": "Home-screen widgets",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "About.dc.html": {
+      "x": 940,
+      "y": 1264,
+      "w": 390,
+      "h": 844,
+      "page": "settings",
+      "title": "About: disclaimers and credits"
+    },
+    "TodayFolded.dc.html": {
+      "x": 0,
+      "y": 1124,
+      "w": 390,
+      "h": 844,
+      "page": "today",
+      "title": "Today, header folded"
+    },
+    "TodayNight.dc.html": {
+      "x": 2270,
+      "y": 1124,
+      "w": 390,
+      "h": 844,
+      "page": "today",
+      "title": "Today at 10:30 PM: the night arc"
+    }
+  },
   "createdOnFiles": {
-    "v": 1,
-    "at": "2026-10-10T09:10:00Z"
+    "at": "2026-10-24T20:15:06Z",
+    "v": 1
   },
-  "title": "Prayer App Design",
+  "designSystems": [],
   "launch": {
-    "view": "canvas",
-    "page": "today"
+    "page": "today",
+    "view": "canvas"
   },
+  "notes": {
+    "tComp": {
+      "kind": "title1",
+      "maxW": 800,
+      "page": "components",
+      "text": "Shared parts",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "tDark": {
+      "kind": "title1",
+      "maxW": 2190,
+      "page": "dark",
+      "text": "Dark theme",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "tExplore": {
+      "kind": "title1",
+      "maxW": 3210,
+      "page": "explore",
+      "text": "Qibla and calendar",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "tLook": {
+      "kind": "title1",
+      "maxW": 2270,
+      "page": "settings",
+      "text": "Language, Hijri date, widgets, watch, jamaat rule",
+      "w": 240,
+      "x": 0,
+      "y": 2528
+    },
+    "tOnb": {
+      "kind": "title1",
+      "maxW": 2270,
+      "page": "onboarding",
+      "text": "First run",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "tOurs": {
+      "kind": "title1",
+      "maxW": 2270,
+      "page": "settings",
+      "text": "Our additions: jamaat, silence, sync, themes",
+      "w": 240,
+      "x": 0,
+      "y": 964
+    },
+    "tPlaces": {
+      "kind": "title1",
+      "maxW": 860,
+      "page": "places",
+      "text": "Locations",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "tReminders": {
+      "kind": "title1",
+      "maxW": 1800,
+      "page": "settings",
+      "text": "Reminders, restore and calendar",
+      "w": 240,
+      "x": 0,
+      "y": 3792
+    },
+    "tSettings": {
+      "kind": "title1",
+      "maxW": 2740,
+      "page": "settings",
+      "text": "Settings",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "tStress": {
+      "kind": "title1",
+      "maxW": 1760,
+      "page": "stress",
+      "text": "Worst-case data",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "tThemes": {
+      "kind": "title1",
+      "maxW": 2190,
+      "page": "themes",
+      "text": "Themes",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "tToday": {
+      "kind": "title1",
+      "maxW": 3170,
+      "page": "today",
+      "text": "Today and alerts",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "tWatch": {
+      "kind": "title1",
+      "maxW": 860,
+      "page": "watch",
+      "text": "Home-screen widgets",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "TodayFuture.dc.html",
+    "TodayDisliked.dc.html",
+    "TodayDatePicker.dc.html",
+    "Sky.dc.html",
+    "FullAlert.dc.html",
+    "Alerts.dc.html",
+    "NotifBar.dc.html",
+    "Qibla.dc.html",
+    "CalendarWeek.dc.html",
+    "Calendar.dc.html",
+    "IslamicDates.dc.html",
+    "TrackerYear.dc.html",
+    "MakeUp.dc.html",
+    "Monthly.dc.html",
+    "Locations.dc.html",
+    "LocationSearch.dc.html",
+    "Settings.dc.html",
+    "Calculation.dc.html",
+    "PrayerRules.dc.html",
+    "TimesShown.dc.html",
+    "Notifications.dc.html",
+    "AdhanSounds.dc.html",
+    "AutoSilent.dc.html",
+    "Jamaat.dc.html",
+    "Appearance.dc.html",
+    "Reliability.dc.html",
+    "LanguageNumbers.dc.html",
+    "WidgetSettings.dc.html",
+    "WatchSettings.dc.html",
+    "HijriSettings.dc.html",
+    "JamaatEdit.dc.html",
+    "Agenda.dc.html",
+    "AgendaAdd.dc.html",
+    "CalendarEvents.dc.html",
+    "OnbWelcome.dc.html",
+    "OnbLocation.dc.html",
+    "OnbMethod.dc.html",
+    "OnbJamaat.dc.html",
+    "OnbPermissions.dc.html",
+    "Widgets.dc.html",
+    "Themes.dc.html",
+    "DarkToday.dc.html",
+    "DarkAlerts.dc.html",
+    "DarkCalendar.dc.html",
+    "DarkLists.dc.html",
+    "DarkSettings.dc.html",
+    "DarkSettings2.dc.html",
+    "DarkSettings3.dc.html",
+    "DarkSettings4.dc.html",
+    "DarkFirstRun.dc.html",
+    "StressToday.dc.html",
+    "StressMore.dc.html",
+    "Nav.dc.html",
+    "IosToday.dc.html",
+    "IosDatePicker.dc.html",
+    "IosLockScreen.dc.html",
+    "IosIsland.dc.html",
+    "IosQibla.dc.html",
+    "IosCalendar.dc.html",
+    "IosCalendarMonth.dc.html",
+    "IosIslamicDates.dc.html",
+    "IosReminders.dc.html",
+    "IosMore.dc.html",
+    "IosRules.dc.html",
+    "IosAlerts.dc.html",
+    "IosSilence.dc.html",
+    "IosJamaat.dc.html",
+    "IosHijri.dc.html",
+    "IosSync.dc.html",
+    "IosAppearance.dc.html",
+    "IosWidgets.dc.html",
+    "IosOnboarding.dc.html",
+    "IosTabBar.dc.html",
+    "WatchApp.dc.html",
+    "About.dc.html",
+    "TodayFolded.dc.html",
+    "TodayNight.dc.html"
+  ],
   "pages": [
     {
       "id": "today",
@@ -32,7 +872,7 @@
     },
     {
       "id": "watch",
-      "name": "Widgets and watch"
+      "name": "Widgets"
     },
     {
       "id": "themes",
@@ -71,895 +911,5 @@
       "name": "iOS: Shared parts"
     }
   ],
-  "boards": {
-    "Main.dc.html": {
-      "x": 0,
-      "y": 0,
-      "w": 390,
-      "h": 844,
-      "title": "Today",
-      "page": "today"
-    },
-    "FullAlert.dc.html": {
-      "x": 1880,
-      "y": 0,
-      "w": 390,
-      "h": 844,
-      "title": "Full-screen adhan alert",
-      "page": "today"
-    },
-    "Alerts.dc.html": {
-      "x": 2350,
-      "y": 0,
-      "w": 820,
-      "h": 844,
-      "title": "Alerts: before jamaat and after",
-      "page": "today"
-    },
-    "Qibla.dc.html": {
-      "x": 0,
-      "y": 0,
-      "w": 390,
-      "h": 844,
-      "title": "Qibla compass",
-      "page": "explore"
-    },
-    "Calendar.dc.html": {
-      "x": 940,
-      "y": 0,
-      "w": 390,
-      "h": 844,
-      "title": "Calendar, month",
-      "page": "explore",
-      "is_interactive": true
-    },
-    "Monthly.dc.html": {
-      "x": 2820,
-      "y": 0,
-      "w": 390,
-      "h": 844,
-      "title": "Monthly timetable",
-      "page": "explore"
-    },
-    "Agenda.dc.html": {
-      "x": 0,
-      "y": 3792,
-      "w": 390,
-      "h": 844,
-      "title": "Reminders",
-      "page": "settings"
-    },
-    "AgendaAdd.dc.html": {
-      "x": 470,
-      "y": 3792,
-      "w": 390,
-      "h": 844,
-      "title": "New reminder",
-      "page": "settings"
-    },
-    "Locations.dc.html": {
-      "x": 0,
-      "y": 0,
-      "w": 390,
-      "h": 844,
-      "title": "Locations",
-      "page": "places"
-    },
-    "LocationSearch.dc.html": {
-      "x": 470,
-      "y": 0,
-      "w": 390,
-      "h": 844,
-      "title": "Search a city",
-      "page": "places"
-    },
-    "Settings.dc.html": {
-      "x": 0,
-      "y": 0,
-      "w": 390,
-      "h": 844,
-      "title": "Settings",
-      "page": "settings"
-    },
-    "Calculation.dc.html": {
-      "x": 470,
-      "y": 0,
-      "w": 390,
-      "h": 844,
-      "title": "Prayer time rules (school)",
-      "page": "settings",
-      "is_interactive": true
-    },
-    "TimesShown.dc.html": {
-      "x": 940,
-      "y": 0,
-      "w": 390,
-      "h": 844,
-      "title": "Times shown",
-      "page": "settings"
-    },
-    "Notifications.dc.html": {
-      "x": 1410,
-      "y": 0,
-      "w": 390,
-      "h": 844,
-      "title": "Notifications",
-      "page": "settings",
-      "is_interactive": true
-    },
-    "AdhanSounds.dc.html": {
-      "x": 1880,
-      "y": 0,
-      "w": 390,
-      "h": 844,
-      "title": "Adhan sounds",
-      "page": "settings"
-    },
-    "AutoSilent.dc.html": {
-      "x": 0,
-      "y": 1264,
-      "w": 390,
-      "h": 844,
-      "title": "Auto-silent (jamaat-based)",
-      "page": "settings"
-    },
-    "Jamaat.dc.html": {
-      "x": 470,
-      "y": 1264,
-      "w": 390,
-      "h": 844,
-      "title": "Jamaat times",
-      "page": "settings"
-    },
-    "Sync.dc.html": {
-      "x": 940,
-      "y": 1264,
-      "w": 390,
-      "h": 844,
-      "title": "Backup and sync",
-      "page": "settings",
-      "is_interactive": true
-    },
-    "Appearance.dc.html": {
-      "x": 1410,
-      "y": 1264,
-      "w": 390,
-      "h": 844,
-      "title": "Appearance",
-      "page": "settings"
-    },
-    "Reliability.dc.html": {
-      "x": 1880,
-      "y": 1264,
-      "w": 390,
-      "h": 844,
-      "title": "Alerts not arriving?",
-      "page": "settings"
-    },
-    "OnbWelcome.dc.html": {
-      "x": 0,
-      "y": 0,
-      "w": 390,
-      "h": 844,
-      "title": "1 · Welcome",
-      "page": "onboarding"
-    },
-    "OnbLocation.dc.html": {
-      "x": 470,
-      "y": 0,
-      "w": 390,
-      "h": 844,
-      "title": "2 · Location",
-      "page": "onboarding"
-    },
-    "OnbMethod.dc.html": {
-      "x": 940,
-      "y": 0,
-      "w": 390,
-      "h": 844,
-      "title": "3 · School",
-      "page": "onboarding",
-      "is_interactive": true
-    },
-    "OnbJamaat.dc.html": {
-      "x": 1410,
-      "y": 0,
-      "w": 390,
-      "h": 844,
-      "title": "4 · Jamaat",
-      "page": "onboarding"
-    },
-    "OnbPermissions.dc.html": {
-      "x": 1880,
-      "y": 0,
-      "w": 390,
-      "h": 844,
-      "title": "5 · Permissions",
-      "page": "onboarding"
-    },
-    "Widgets.dc.html": {
-      "x": 0,
-      "y": 0,
-      "w": 390,
-      "h": 844,
-      "title": "Home-screen widgets",
-      "page": "watch"
-    },
-    "WatchApp.dc.html": {
-      "x": 470,
-      "y": 0,
-      "w": 360,
-      "h": 360,
-      "title": "Watch app",
-      "page": "watch"
-    },
-    "WatchTile.dc.html": {
-      "x": 910,
-      "y": 0,
-      "w": 1240,
-      "h": 440,
-      "title": "Watch Tile and complications",
-      "page": "watch"
-    },
-    "WatchMore.dc.html": {
-      "x": 470,
-      "y": 600,
-      "w": 800,
-      "h": 400,
-      "title": "Watch Qibla and Hijri calendar",
-      "page": "watch"
-    },
-    "Themes.dc.html": {
-      "x": 0,
-      "y": 0,
-      "w": 2190,
-      "h": 1004,
-      "title": "Today in each theme",
-      "page": "themes"
-    },
-    "Nav.dc.html": {
-      "x": 0,
-      "y": 0,
-      "w": 390,
-      "h": 72,
-      "title": "Bottom navigation",
-      "page": "components"
-    },
-    "StressToday.dc.html": {
-      "x": 0,
-      "y": 0,
-      "w": 1760,
-      "h": 1004,
-      "title": "Stress test: Today",
-      "page": "stress"
-    },
-    "StressMore.dc.html": {
-      "x": 0,
-      "y": 1124,
-      "w": 1730,
-      "h": 1004,
-      "title": "Stress test: tracker, widgets, watch",
-      "page": "stress"
-    },
-    "TrackerYear.dc.html": {
-      "x": 1880,
-      "y": 0,
-      "w": 390,
-      "h": 844,
-      "title": "Calendar, year",
-      "page": "explore",
-      "is_interactive": true
-    },
-    "LanguageNumbers.dc.html": {
-      "x": 0,
-      "y": 2528,
-      "w": 390,
-      "h": 844,
-      "title": "Language and numbers",
-      "page": "settings",
-      "is_interactive": true
-    },
-    "WidgetSettings.dc.html": {
-      "x": 470,
-      "y": 2528,
-      "w": 390,
-      "h": 844,
-      "title": "Widget setup",
-      "page": "settings",
-      "is_interactive": true
-    },
-    "WatchSettings.dc.html": {
-      "x": 940,
-      "y": 2528,
-      "w": 390,
-      "h": 844,
-      "title": "Watch settings (phone)",
-      "page": "settings"
-    },
-    "WatchDay.dc.html": {
-      "x": 1350,
-      "y": 600,
-      "w": 800,
-      "h": 440,
-      "title": "Watch: today and this week",
-      "page": "watch"
-    },
-    "WatchMark.dc.html": {
-      "x": 470,
-      "y": 1160,
-      "w": 800,
-      "h": 440,
-      "title": "Watch: marking and making up",
-      "page": "watch"
-    },
-    "WatchAlert.dc.html": {
-      "x": 1350,
-      "y": 1160,
-      "w": 800,
-      "h": 440,
-      "title": "Watch: adhan and jamaat alerts",
-      "page": "watch"
-    },
-    "WatchPrefs.dc.html": {
-      "x": 470,
-      "y": 1720,
-      "w": 800,
-      "h": 440,
-      "title": "Watch: settings and complication picker",
-      "page": "watch"
-    },
-    "Complications.dc.html": {
-      "x": 0,
-      "y": 2480,
-      "w": 1480,
-      "h": 960,
-      "title": "Watch complications",
-      "page": "watch"
-    },
-    "TodayFuture.dc.html": {
-      "x": 470,
-      "y": 0,
-      "w": 390,
-      "h": 844,
-      "title": "Today, another day (arrows or date)",
-      "page": "today"
-    },
-    "TodayDatePicker.dc.html": {
-      "x": 940,
-      "y": 0,
-      "w": 390,
-      "h": 844,
-      "title": "Choose a date",
-      "page": "today",
-      "is_interactive": true
-    },
-    "HijriSettings.dc.html": {
-      "x": 1410,
-      "y": 2528,
-      "w": 390,
-      "h": 844,
-      "title": "Hijri date",
-      "page": "settings",
-      "is_interactive": true
-    },
-    "JamaatEdit.dc.html": {
-      "x": 1880,
-      "y": 2528,
-      "w": 390,
-      "h": 844,
-      "title": "Jamaat rule for one prayer",
-      "page": "settings",
-      "is_interactive": true
-    },
-    "CalendarWeek.dc.html": {
-      "x": 470,
-      "y": 0,
-      "w": 390,
-      "h": 844,
-      "title": "Calendar, week (opens here)",
-      "page": "explore"
-    },
-    "MakeUp.dc.html": {
-      "x": 2350,
-      "y": 0,
-      "w": 390,
-      "h": 844,
-      "title": "To make up",
-      "page": "explore"
-    },
-    "BackupRestore.dc.html": {
-      "x": 940,
-      "y": 3792,
-      "w": 390,
-      "h": 844,
-      "title": "Restore a day",
-      "page": "settings",
-      "is_interactive": true
-    },
-    "CalendarEvents.dc.html": {
-      "x": 1410,
-      "y": 3792,
-      "w": 390,
-      "h": 844,
-      "title": "Add to calendar",
-      "page": "settings",
-      "is_interactive": true
-    },
-    "Sky.dc.html": {
-      "x": 1410,
-      "y": 0,
-      "w": 390,
-      "h": 844,
-      "title": "Sun and moon",
-      "page": "today",
-      "is_interactive": true
-    },
-    "PrayerRules.dc.html": {
-      "x": 2350,
-      "y": 0,
-      "w": 390,
-      "h": 844,
-      "title": "Rules for each prayer",
-      "page": "settings",
-      "is_interactive": true
-    },
-    "TodayDisliked.dc.html": {
-      "x": 470,
-      "y": 1124,
-      "w": 390,
-      "h": 844,
-      "title": "Today at 5:20 PM, Asr disliked",
-      "page": "today"
-    },
-    "NotifBar.dc.html": {
-      "x": 940,
-      "y": 1124,
-      "w": 1250,
-      "h": 844,
-      "title": "Notification bar: collapsed, expanded, Live Update",
-      "page": "today"
-    },
-    "DarkToday.dc.html": {
-      "x": 0,
-      "y": 0,
-      "w": 2190,
-      "h": 1004,
-      "title": "Today",
-      "page": "dark"
-    },
-    "DarkAlerts.dc.html": {
-      "x": 0,
-      "y": 1124,
-      "w": 2190,
-      "h": 1004,
-      "title": "Alerts",
-      "page": "dark"
-    },
-    "DarkCalendar.dc.html": {
-      "x": 0,
-      "y": 2248,
-      "w": 2190,
-      "h": 1004,
-      "title": "Qibla and calendar",
-      "page": "dark"
-    },
-    "DarkLists.dc.html": {
-      "x": 0,
-      "y": 3372,
-      "w": 2190,
-      "h": 1004,
-      "title": "Dates, timetable, reminders, places",
-      "page": "dark"
-    },
-    "DarkSettings.dc.html": {
-      "x": 0,
-      "y": 4496,
-      "w": 2190,
-      "h": 1004,
-      "title": "Settings: prayer times",
-      "page": "dark"
-    },
-    "DarkSettings2.dc.html": {
-      "x": 0,
-      "y": 5620,
-      "w": 2190,
-      "h": 1004,
-      "title": "Settings: sound, silence, jamaat, sync",
-      "page": "dark"
-    },
-    "DarkSettings3.dc.html": {
-      "x": 0,
-      "y": 6744,
-      "w": 2190,
-      "h": 1004,
-      "title": "Settings: look, widgets, watch",
-      "page": "dark"
-    },
-    "DarkSettings4.dc.html": {
-      "x": 0,
-      "y": 7868,
-      "w": 2190,
-      "h": 1004,
-      "title": "Settings: Hijri, restore, calendar, search",
-      "page": "dark"
-    },
-    "DarkFirstRun.dc.html": {
-      "x": 0,
-      "y": 8992,
-      "w": 2190,
-      "h": 1004,
-      "title": "First run",
-      "page": "dark"
-    },
-    "IslamicDates.dc.html": {
-      "x": 1410,
-      "y": 0,
-      "w": 390,
-      "h": 844,
-      "title": "Islamic dates",
-      "page": "explore",
-      "is_interactive": true
-    },
-    "IosToday.dc.html": {
-      "x": 0,
-      "y": 0,
-      "w": 402,
-      "h": 874,
-      "title": "Today",
-      "page": "ios-today"
-    },
-    "IosDatePicker.dc.html": {
-      "x": 482,
-      "y": 0,
-      "w": 402,
-      "h": 874,
-      "title": "Choose a date",
-      "page": "ios-today"
-    },
-    "IosLockScreen.dc.html": {
-      "x": 964,
-      "y": 0,
-      "w": 844,
-      "h": 874,
-      "title": "Lock Screen: Live Activity and adhan alarm",
-      "page": "ios-today"
-    },
-    "IosIsland.dc.html": {
-      "x": 1888,
-      "y": 0,
-      "w": 402,
-      "h": 820,
-      "title": "Dynamic Island",
-      "page": "ios-today"
-    },
-    "IosQibla.dc.html": {
-      "x": 0,
-      "y": 0,
-      "w": 402,
-      "h": 874,
-      "title": "Qibla",
-      "page": "ios-explore"
-    },
-    "IosCalendar.dc.html": {
-      "x": 482,
-      "y": 0,
-      "w": 402,
-      "h": 874,
-      "title": "Calendar, week",
-      "page": "ios-explore"
-    },
-    "IosCalendarMonth.dc.html": {
-      "x": 964,
-      "y": 0,
-      "w": 402,
-      "h": 874,
-      "title": "Calendar, month",
-      "page": "ios-explore"
-    },
-    "IosIslamicDates.dc.html": {
-      "x": 1446,
-      "y": 0,
-      "w": 402,
-      "h": 874,
-      "title": "Islamic dates",
-      "page": "ios-explore"
-    },
-    "IosReminders.dc.html": {
-      "x": 1928,
-      "y": 0,
-      "w": 402,
-      "h": 874,
-      "title": "Reminders",
-      "page": "ios-explore"
-    },
-    "IosMore.dc.html": {
-      "x": 0,
-      "y": 0,
-      "w": 402,
-      "h": 874,
-      "title": "More",
-      "page": "ios-settings"
-    },
-    "IosRules.dc.html": {
-      "x": 482,
-      "y": 0,
-      "w": 402,
-      "h": 874,
-      "title": "Prayer time rules",
-      "page": "ios-settings"
-    },
-    "IosAlerts.dc.html": {
-      "x": 964,
-      "y": 0,
-      "w": 402,
-      "h": 874,
-      "title": "Adhan and alerts",
-      "page": "ios-settings"
-    },
-    "IosSilence.dc.html": {
-      "x": 1446,
-      "y": 0,
-      "w": 402,
-      "h": 874,
-      "title": "Silence for jamaat",
-      "page": "ios-settings"
-    },
-    "IosJamaat.dc.html": {
-      "x": 0,
-      "y": 1034,
-      "w": 402,
-      "h": 874,
-      "title": "Jamaat times",
-      "page": "ios-settings"
-    },
-    "IosHijri.dc.html": {
-      "x": 482,
-      "y": 1034,
-      "w": 402,
-      "h": 874,
-      "title": "Hijri date",
-      "page": "ios-settings"
-    },
-    "IosSync.dc.html": {
-      "x": 964,
-      "y": 1034,
-      "w": 402,
-      "h": 874,
-      "title": "Backup and sync",
-      "page": "ios-settings"
-    },
-    "IosAppearance.dc.html": {
-      "x": 1446,
-      "y": 1034,
-      "w": 402,
-      "h": 874,
-      "title": "Appearance",
-      "page": "ios-settings"
-    },
-    "IosWidgets.dc.html": {
-      "x": 0,
-      "y": 0,
-      "w": 402,
-      "h": 874,
-      "title": "Widgets",
-      "page": "ios-widgets"
-    },
-    "IosOnboarding.dc.html": {
-      "x": 482,
-      "y": 0,
-      "w": 1286,
-      "h": 874,
-      "title": "First run",
-      "page": "ios-widgets"
-    },
-    "IosTabBar.dc.html": {
-      "x": 0,
-      "y": 0,
-      "w": 402,
-      "h": 83,
-      "title": "Tab bar",
-      "page": "ios-components"
-    }
-  },
-  "order": [
-    "Main.dc.html",
-    "TodayFuture.dc.html",
-    "TodayDisliked.dc.html",
-    "TodayDatePicker.dc.html",
-    "Sky.dc.html",
-    "FullAlert.dc.html",
-    "Alerts.dc.html",
-    "NotifBar.dc.html",
-    "Qibla.dc.html",
-    "CalendarWeek.dc.html",
-    "Calendar.dc.html",
-    "IslamicDates.dc.html",
-    "TrackerYear.dc.html",
-    "MakeUp.dc.html",
-    "Monthly.dc.html",
-    "Locations.dc.html",
-    "LocationSearch.dc.html",
-    "Settings.dc.html",
-    "Calculation.dc.html",
-    "PrayerRules.dc.html",
-    "TimesShown.dc.html",
-    "Notifications.dc.html",
-    "AdhanSounds.dc.html",
-    "AutoSilent.dc.html",
-    "Jamaat.dc.html",
-    "Sync.dc.html",
-    "Appearance.dc.html",
-    "Reliability.dc.html",
-    "LanguageNumbers.dc.html",
-    "WidgetSettings.dc.html",
-    "WatchSettings.dc.html",
-    "HijriSettings.dc.html",
-    "JamaatEdit.dc.html",
-    "Agenda.dc.html",
-    "AgendaAdd.dc.html",
-    "BackupRestore.dc.html",
-    "CalendarEvents.dc.html",
-    "OnbWelcome.dc.html",
-    "OnbLocation.dc.html",
-    "OnbMethod.dc.html",
-    "OnbJamaat.dc.html",
-    "OnbPermissions.dc.html",
-    "Widgets.dc.html",
-    "WatchApp.dc.html",
-    "WatchTile.dc.html",
-    "WatchMore.dc.html",
-    "WatchDay.dc.html",
-    "WatchMark.dc.html",
-    "WatchAlert.dc.html",
-    "WatchPrefs.dc.html",
-    "Complications.dc.html",
-    "Themes.dc.html",
-    "DarkToday.dc.html",
-    "DarkAlerts.dc.html",
-    "DarkCalendar.dc.html",
-    "DarkLists.dc.html",
-    "DarkSettings.dc.html",
-    "DarkSettings2.dc.html",
-    "DarkSettings3.dc.html",
-    "DarkSettings4.dc.html",
-    "DarkFirstRun.dc.html",
-    "StressToday.dc.html",
-    "StressMore.dc.html",
-    "Nav.dc.html",
-    "IosToday.dc.html",
-    "IosDatePicker.dc.html",
-    "IosLockScreen.dc.html",
-    "IosIsland.dc.html",
-    "IosQibla.dc.html",
-    "IosCalendar.dc.html",
-    "IosCalendarMonth.dc.html",
-    "IosIslamicDates.dc.html",
-    "IosReminders.dc.html",
-    "IosMore.dc.html",
-    "IosRules.dc.html",
-    "IosAlerts.dc.html",
-    "IosSilence.dc.html",
-    "IosJamaat.dc.html",
-    "IosHijri.dc.html",
-    "IosSync.dc.html",
-    "IosAppearance.dc.html",
-    "IosWidgets.dc.html",
-    "IosOnboarding.dc.html",
-    "IosTabBar.dc.html"
-  ],
-  "notes": {
-    "tToday": {
-      "x": 0,
-      "y": -300,
-      "text": "Today and alerts",
-      "kind": "title1",
-      "maxW": 3170,
-      "page": "today"
-    },
-    "tExplore": {
-      "x": 0,
-      "y": -300,
-      "text": "Qibla and calendar",
-      "kind": "title1",
-      "maxW": 3210,
-      "page": "explore"
-    },
-    "tPlaces": {
-      "x": 0,
-      "y": -300,
-      "text": "Locations",
-      "kind": "title1",
-      "maxW": 860,
-      "page": "places"
-    },
-    "tSettings": {
-      "x": 0,
-      "y": -300,
-      "text": "Settings",
-      "kind": "title1",
-      "maxW": 2740,
-      "page": "settings"
-    },
-    "tOurs": {
-      "x": 0,
-      "y": 964,
-      "text": "Our additions: jamaat, silence, sync, themes",
-      "kind": "title1",
-      "maxW": 2270,
-      "page": "settings"
-    },
-    "tOnb": {
-      "x": 0,
-      "y": -300,
-      "text": "First run",
-      "kind": "title1",
-      "maxW": 2270,
-      "page": "onboarding"
-    },
-    "tWatch": {
-      "x": 0,
-      "y": -300,
-      "text": "Widgets and watch",
-      "kind": "title1",
-      "maxW": 2150,
-      "page": "watch"
-    },
-    "tThemes": {
-      "x": 0,
-      "y": -300,
-      "text": "Themes",
-      "kind": "title1",
-      "maxW": 2190,
-      "page": "themes"
-    },
-    "tStress": {
-      "x": 0,
-      "y": -300,
-      "text": "Worst-case data",
-      "kind": "title1",
-      "maxW": 1760,
-      "page": "stress"
-    },
-    "tLook": {
-      "x": 0,
-      "y": 2228,
-      "text": "Language, Hijri date, widgets, watch, jamaat rule",
-      "kind": "title1",
-      "maxW": 2270,
-      "page": "settings"
-    },
-    "tWatchComp": {
-      "x": 0,
-      "y": 2200,
-      "text": "Complications",
-      "kind": "title1",
-      "maxW": 1480,
-      "page": "watch"
-    },
-    "tComp": {
-      "x": 0,
-      "y": -300,
-      "text": "Shared parts",
-      "kind": "title1",
-      "maxW": 800,
-      "page": "components"
-    },
-    "tDark": {
-      "x": 0,
-      "y": -300,
-      "text": "Dark theme",
-      "kind": "title1",
-      "maxW": 2190,
-      "page": "dark"
-    },
-    "tReminders": {
-      "x": 0,
-      "y": 3492,
-      "text": "Reminders, restore and calendar",
-      "kind": "title1",
-      "maxW": 1800,
-      "page": "settings"
-    }
-  },
-  "designSystems": []
+  "title": "Prayer Times Phone"
 }

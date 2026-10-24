@@ -40,8 +40,8 @@ body{margin:0}
     <div style="display: flex; align-items: center; gap: 4px; padding: 0 8px">
       <button aria-label="Previous week" style="width: 48px; height: 48px; border: none; background: none; color: inherit; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
       <div style="flex: 1; display: flex; flex-direction: column; align-items: center">
-        <span style="font-size: 16px; font-weight: 600">Sat 3 to Fri 9 Oct</span>
-        <span style="font-size: 12px; color: {{ t.ink2 }}">20 to 26 Rabi al-Thani 1448</span>
+        <span style="font-size: 16px; font-weight: 600">Fri 2 to Fri 9 Oct</span>
+        <span style="font-size: 12px; color: {{ t.ink2 }}">19 to 26 Rabi al-Thani 1448</span>
       </div>
       <button aria-label="Next week" disabled style="width: 48px; height: 48px; border: none; background: none; color: {{ t.later }}; cursor: default"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
     </div>
@@ -54,8 +54,9 @@ body{margin:0}
         </div>
       </sc-for>
     </section>
+    <p style="margin: 0; padding: 0 20px; font-size: 13px; color: {{ t.ink2 }}">The 7 days before today, plus today once all five are prayed. Full-day streak: 0 days.</p>
 
-    <section aria-label="Sat 3 to Fri 9 October" style="margin: 0 16px; padding: 4px 8px 8px; border-radius: 16px; background: {{ t.surface }}; border: 1px solid {{ t.line }}">
+    <section aria-label="Fri 2 to Fri 9 October" style="margin: 0 16px; padding: 4px 8px 8px; border-radius: 16px; background: {{ t.surface }}; border: 1px solid {{ t.line }}">
       <div style="display: grid; grid-template-columns: 64px repeat(5, minmax(0, 1fr)); align-items: center; min-height: 44px">
         <span></span>
         <sc-for list="{{ heads }}" as="h" hint-placeholder-count="5">
@@ -108,7 +109,7 @@ class Component extends DCLogic {
     const themeName = this.props.theme ?? 'classic';
     const t = T[themeName] || T.classic;
     // J jamaat, O on time, L late, M missed, R made up, N now, U later today
-    const grid = [['Sat 3', 'JJOJO'], ['Sun 4', 'OJJJJ'], ['Mon 5', 'LOJJO'], ['Tue 6', 'OJJOR'], ['Wed 7', 'JOJJJ'], ['Thu 8', 'MJOJJ'], ['Fri 9', 'OJNUU']];
+    const grid = [['Fri 2', 'MMMMM'], ['Sat 3', 'JJOJO'], ['Sun 4', 'OJJJJ'], ['Mon 5', 'LOJJO'], ['Tue 6', 'OJJOR'], ['Wed 7', 'JOJJJ'], ['Thu 8', 'MJOJJ'], ['Fri 9', 'OJNUU']];
     const word = { J: 'with jamaat', O: 'on time', L: 'late', M: 'missed', R: 'made up (qaza)', N: 'now', U: 'not yet' };
     const names = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
     const count = (ch) => grid.reduce((n, [, m]) => n + m.split('').filter((x) => x === ch).length, 0);
@@ -119,7 +120,7 @@ class Component extends DCLogic {
       cells: marks.split('').map((k) => ({ jamaat: k === 'J', ontime: k === 'O', late: k === 'L', missed: k === 'M', madeup: k === 'R', now: k === 'N', later: k === 'U' }))
     }));
     const stats = [['J', 'With jamaat'], ['O', 'On time'], ['L', 'Late'], ['M', 'Missed'], ['R', 'Made up (qaza)']].map(([k, label]) => ({ n: String(count(k)), label }));
-    return { t, themeName, days, stats, heads: ['فجر', 'ظہر', 'عصر', 'مغرب', 'عشاء'] };
+    return { t, themeName, days, stats, heads: ['فجر', 'ظهر', 'عصر', 'مغرب', 'عشاء'] };
   }
 }
 </script>

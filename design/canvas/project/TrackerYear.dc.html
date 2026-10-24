@@ -150,7 +150,7 @@ class Component extends DCLogic {
       }
       return { name, cells, aria: `${name}: on average ${Math.round((sum / days[i]) * 10) / 10} of 5 prayers prayed a day; days with none are red` };
     });
-    const P = [['فجر', 'Fajr', 120, 98, 38, 26], ['ظہر', "Dhuhr and Jumu'ah", 160, 90, 20, 12], ['عصر', 'Asr', 150, 95, 25, 12], ['مغرب', 'Maghrib', 190, 75, 8, 9], ['عشاء', 'Isha', 123, 127, 22, 10]];
+    const P = [['فجر', 'Fajr', 120, 98, 38, 26], ['ظهر', "Dhuhr and Jumu'ah", 160, 90, 20, 12], ['عصر', 'Asr', 150, 95, 25, 12], ['مغرب', 'Maghrib', 190, 75, 8, 9], ['عشاء', 'Isha', 123, 127, 22, 10]];
     const prayers = P.map(([ur, en, j, o, l, x]) => {
       const t = j + o + l + x;
       return { ur, en, j: pct(j, t), o: pct(o, t), l: pct(l, t), x: pct(x, t), jamShare: share(j, t), aria: `${en}: ${j} with jamaat, ${o} on time, ${l} late, ${x} missed` };

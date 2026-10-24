@@ -127,11 +127,11 @@ class Component extends DCLogic {
     const src = worst ? {
       city: 'Dera Ismail Khan Cantonment', day: 'Tue 8 Dec', hijri: '29 Jumada al-Akhirah 1448',
       masjid: 'Jamia Masjid Example Long Name, Sample Town Block 12-B', curUr: 'مغرب', curEn: 'Maghrib', jam: '5:09 PM', mins: 1, silentFrom: '5:08', frac: 0.02,
-      day5: [['فجر', 'Fajr', '5:51', '6:05', 'madeup'], ['ظہر', 'Dhuhr', '12:10', '12:30', 'late'], ['عصر', 'Asr', '3:38', '3:50', 'missed'], ['مغرب', 'Maghrib', '5:08', '5:09', 'now'], ['عشاء', 'Isha', '6:30', '6:45', 'later']]
+      day5: [['فجر', 'Fajr', '5:51', '6:05', 'madeup'], ['ظهر', 'Dhuhr', '12:10', '12:30', 'late'], ['عصر', 'Asr', '3:38', '3:50', 'missed'], ['مغرب', 'Maghrib', '5:08', '5:09', 'now'], ['عشاء', 'Isha', '6:30', '6:45', 'later']]
     } : {
       city: 'Karachi', day: 'Fri 9 Oct', hijri: '26 Rabi al-Thani 1448',
       masjid: 'the masjid', curUr: 'عصر', curEn: 'Asr', jam: '3:55 PM', mins: 7, silentFrom: '3:53', frac: 0.5,
-      day5: [['فجر', 'Fajr', '5:11', '5:25', 'ontime'], ['جمعہ', "Jumu'ah", '12:19', '1:30', 'jamaat'], ['عصر', 'Asr', '3:41', '3:55', 'now'], ['مغرب', 'Maghrib', '6:11', '6:16', 'later'], ['عشاء', 'Isha', '7:27', '7:40', 'later']]
+      day5: [['فجر', 'Fajr', '5:11', '5:25', 'ontime'], ['جمعة', "Jumu'ah", '12:19', '1:30', 'jamaat'], ['عصر', 'Asr', '3:41', '3:55', 'now'], ['مغرب', 'Maghrib', '6:11', '6:16', 'later'], ['عشاء', 'Isha', '7:27', '7:40', 'later']]
     };
     const day = src.day5.map(([ur, en, start, jam, st]) => {
       const now = st === 'now';

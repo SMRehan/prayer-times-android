@@ -66,6 +66,7 @@ body{margin:0}
       </div>
     </div>
 
+    <sc-if value="{{ open }}" hint-placeholder-val="{{ true }}">
     <div role="img" aria-label="{{ ph.aria }}" style="display: flex; flex-direction: column; gap: 4px">
       <span style="position: relative; display: flex; gap: 2px; height: 6px">
         <span style="flex: {{ ph.a }}; border-radius: 3px; background: {{ t.onBrand2 }}"></span>
@@ -83,12 +84,18 @@ body{margin:0}
     <sc-if value="{{ lay.showArc }}" hint-placeholder-val="{{ true }}">
     <a href="Sky.dc.html" aria-label="{{ s.skyLabel }}" style="display: flex; flex-direction: column; gap: 2px; color: inherit; text-decoration: none">
       <svg viewBox="0 0 350 40" width="100%" height="40" aria-hidden="true" style="display: block; overflow: visible">
-        <line x1="0" y1="34" x2="350" y2="34" stroke="{{ t.track }}" stroke-width="1" stroke-dasharray="2 4"/>
-        <path d="M 0 34 Q 175 -22 350 34" fill="none" stroke="{{ t.track }}" stroke-width="2"/>
+        <line x1="0" y1="{{ arc.base }}" x2="350" y2="{{ arc.base }}" stroke="{{ t.track }}" stroke-width="1" stroke-dasharray="2 4"/>
+        <path d="{{ arc.track }}" fill="none" stroke="{{ t.track }}" stroke-width="2"/>
         <path d="{{ arc.done }}" fill="none" stroke="{{ t.onBrand2 }}" stroke-width="2.5" stroke-linecap="round"/>
         <circle cx="{{ arc.dhuhrX }}" cy="{{ arc.dhuhrY }}" r="3" fill="{{ t.onBrand2 }}"/>
         <circle cx="{{ arc.asrX }}" cy="{{ arc.asrY }}" r="3" fill="{{ t.onBrand2 }}"/>
-        <circle cx="{{ arc.sunX }}" cy="{{ arc.sunY }}" r="7" fill="{{ t.signal }}" stroke="{{ t.brand }}" stroke-width="2"/>
+        <sc-if value="{{ arc.day }}" hint-placeholder-val="{{ true }}">
+          <circle cx="{{ arc.sunX }}" cy="{{ arc.sunY }}" r="7" fill="{{ t.signal }}" stroke="{{ t.brand }}" stroke-width="2"/>
+        </sc-if>
+        <sc-if value="{{ arc.night }}" hint-placeholder-val="{{ false }}">
+          <circle cx="{{ arc.sunX }}" cy="{{ arc.sunY }}" r="7" fill="{{ t.onBrand }}"/>
+          <circle cx="{{ arc.biteX }}" cy="{{ arc.biteY }}" r="5.5" fill="{{ t.brand }}"/>
+        </sc-if>
       </svg>
       <span style="display: flex; justify-content: space-between; font-size: {{ fs.label }}; color: {{ t.onBrand2 }}; font-variant-numeric: tabular-nums"><bdi dir="ltr" style="white-space: nowrap">{{ arc.rise }}</bdi><span>{{ arc.toSet }}</span><bdi dir="ltr" style="white-space: nowrap">{{ arc.set }}</bdi></span>
     </a>
@@ -106,8 +113,12 @@ body{margin:0}
         <span>{{ st.silent }}</span>
       </a>
     </div>
+    </sc-if>
 
     <button style="min-height: 48px; padding: 8px 16px; border: none; border-radius: 16px; background: {{ t.btnBg }}; color: {{ t.btnInk }}; font-family: {{ uiFont }}; font-size: {{ fs.btn }}; line-height: {{ uiLh }}; font-weight: 600; cursor: pointer">{{ s.mark }}</button>
+    <button aria-label="{{ s.foldLabel }}" style="align-self: center; display: flex; align-items: center; justify-content: center; width: 48px; height: 28px; margin-block: -6px -8px; padding: 0; border: none; background: none; color: {{ t.onBrand2 }}; cursor: pointer">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ s.foldIcon }}"/></svg>
+    </button>
     </sc-if>
   </section>
 
@@ -198,7 +209,7 @@ body{margin:0}
   <dc-import name="Nav" active="today" theme="{{ themeName }}" ui="{{ uiName }}" hint-size="390px,72px"></dc-import>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["classic","white","dynamic","night","black"],"default":"classic"},"titles":{"editor":"enum","options":["urdu","english"],"default":"urdu"},"ui":{"editor":"enum","options":["english","urdu"],"default":"english"},"data":{"editor":"enum","options":["demo","disliked","worst"],"default":"demo"},"text":{"editor":"enum","options":["100%","130%","200%"],"default":"100%"},"day":{"editor":"enum","options":["today","future"],"default":"today"},"alerts":{"editor":"enum","options":["on","adhan off","silent off"],"default":"on"},"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["classic","white","dynamic","night","black"],"default":"classic"},"titles":{"editor":"enum","options":["urdu","english"],"default":"urdu"},"ui":{"editor":"enum","options":["english","urdu"],"default":"english"},"data":{"editor":"enum","options":["demo","disliked","night","worst"],"default":"demo"},"fold":{"editor":"enum","options":["open","folded"],"default":"open"},"text":{"editor":"enum","options":["100%","130%","200%"],"default":"100%"},"day":{"editor":"enum","options":["today","future"],"default":"today"},"alerts":{"editor":"enum","options":["on","adhan off","silent off"],"default":"on"},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
   palette(name) {
     const T = {
@@ -225,7 +236,7 @@ class Component extends DCLogic {
 
     const names = {
       imsak: ['Imsak', 'امساک'], fajr: ['Fajr', 'فجر'], sunrise: ['Sunrise', 'طلوع'], duha: ['Duha', 'چاشت'],
-      dhuhr: ['Dhuhr', 'ظہر'], jumuah: ["Jumu'ah", 'جمعہ'], asr: ['Asr', 'عصر'], maghrib: ['Maghrib', 'مغرب'],
+      dhuhr: ['Dhuhr', 'ظهر'], jumuah: ["Jumu'ah", 'جمعة'], asr: ['Asr', 'عصر'], maghrib: ['Maghrib', 'مغرب'],
       isha: ['Isha', 'عشاء'], midnight: ['Midnight', 'نصف شب'], qiyam: ['Qiyam', 'تہجد']
     };
     const DATA = {
@@ -262,6 +273,15 @@ class Component extends DCLogic {
       ...DATA.demo, mins: -1, silent: ['6:14', '6:31'], sky: [387, 1091, 1040, 739, 941, '6:27 AM', '6:11 PM'], phase: [941, 992, 1061, 1091, 1040, '4:32 PM', '5:41 PM', '6:11 PM'],
       rows: DATA.demo.rows.map((r) => (Array.isArray(r) && r[0] === 'asr' ? ['asr', '3:41 PM', '3:55 PM', 'now', '6:11 PM', '4:32 PM'] : r))
     };
+    // 10:30 PM: Isha, the arc turned over (sunset 6:11 PM to sunrise 6:28 AM), counting to Fajr.
+    DATA.night = {
+      ...DATA.demo, cur: 'isha', start: '7:27 PM', end: '5:12 AM', jam: '7:40 PM', mins: -1, silent: ['7:38', '7:55'], pct: 30,
+      night: true, sky: [1091, 1828, 1350, 1167, 1752, '6:11 PM', '6:28 AM'], phase: [1167, 1311, 1722, 1752, 1350, '9:51 PM', '4:42 AM', '5:12 AM'],
+      rows: DATA.demo.rows.map((r) => !Array.isArray(r) ? r
+        : r[0] === 'asr' ? ['asr', '3:41 PM', '3:55 PM', 'jamaat', '6:11 PM', '4:32 PM']
+        : r[0] === 'maghrib' ? ['maghrib', '6:11 PM', '6:16 PM', 'jamaat', '7:14 PM']
+        : r[0] === 'isha' && r[1] === '7:27 PM' ? ['isha', '7:27 PM', '7:40 PM', 'now', '5:12 AM', '9:51 PM'] : r)
+    };
     const isFuture = (this.props.day ?? 'today') === 'future';
     const src = isFuture ? DATA.future : (DATA[this.props.data ?? 'demo'] || DATA.demo);
     const L = ur ? 1 : 0;
@@ -273,12 +293,16 @@ class Component extends DCLogic {
       started: 'شروع', ends: 'ختم', comma: '،', jamaat: 'جماعت', jamIn: src.mins < 0 ? `جماعت ${src.jam} پر ہو چکی` : `جماعت ${src.mins} منٹ میں`, silent: 'خاموش', to: 'تا',
       reminder: 'اگلی یاد دہانی: سحری، پیر 4:33', allReminders: 'سب', skyLabel: 'سورج اور چاند', toSet: (m) => `غروب میں ${Math.floor(m / 60)} گھنٹے ${m % 60} منٹ`,
       prevDay: 'پچھلا دن', nextDay: 'اگلا دن', pickDate: 'تاریخ چنیں', backToday: 'آج',
+      foldLabel: (this.props.fold ?? 'open') === 'folded' ? 'مزید دکھائیں' : 'کم دکھائیں',
+      foldIcon: (this.props.fold ?? 'open') === 'folded' ? 'M6 9l6 6 6-6' : 'M6 15l6-6 6 6',
       mark: `${curUr} ادا کر لی`, progress: `${curUr} کا ${src.pct} فیصد وقت گزر گیا`
     } : {
       current: 'Current prayer', listLabel: "Today's times", colPrayer: 'Prayer', colStart: 'Start', colJam: 'Jamaat', colEnd: 'Ends', colPref: 'Preferred', tomorrow: 'Tomorrow',
       started: 'Started', ends: 'ends', comma: ',', jamaat: 'Jamaat', jamIn: src.mins < 0 ? `Jamaat was ${src.jam}` : `Jamaat in ${src.mins} min`, silent: 'Silent', to: 'to',
       reminder: 'Next reminder: Suhoor, Mon 4:33 AM', allReminders: 'All reminders', skyLabel: 'Sun and moon', toSet: (m) => (m <= 0 ? 'Sunset now' : `${Math.floor(m / 60) ? Math.floor(m / 60) + ' h ' : ''}${m % 60} min to sunset`),
       prevDay: 'Previous day', nextDay: 'Next day', pickDate: 'Choose a date', backToday: 'Today',
+      foldLabel: (this.props.fold ?? 'open') === 'folded' ? 'Show more' : 'Show less',
+      foldIcon: (this.props.fold ?? 'open') === 'folded' ? 'M6 9l6 6 6-6' : 'M6 15l6-6 6 6',
       mark: `Mark ${curEn} prayed`, progress: `${src.pct} percent of ${curEn} time has passed`
     };
     const g = ur
@@ -312,12 +336,19 @@ class Component extends DCLogic {
     const ptX = (f) => +(350 * f).toFixed(1);
     const ptY = (f) => +(34 - 112 * f * (1 - f)).toFixed(1);
     const fNow = tOf(nowM);
-    const q1x = +(175 * fNow).toFixed(1), q1y = +(34 + (-22 - 34) * fNow).toFixed(1);
+    // Day: the sun's arc above the horizon. Night: the same curve turned over, below it.
+    const night = !!src.night;
+    const base = night ? 6 : 34, ctl = night ? 62 : -22;
+    const y = (f) => +(night ? 6 + 112 * f * (1 - f) : ptY(f)).toFixed(1);
+    const q1x = +(175 * fNow).toFixed(1), q1y = +(base + (ctl - base) * fNow).toFixed(1);
     const arc = {
-      done: `M 0 34 Q ${q1x} ${q1y} ${ptX(fNow)} ${ptY(fNow)}`,
-      sunX: ptX(fNow), sunY: ptY(fNow),
-      dhuhrX: ptX(tOf(dhuhrM)), dhuhrY: ptY(tOf(dhuhrM)), asrX: ptX(tOf(asrM)), asrY: ptY(tOf(asrM)),
-      rise: riseL, set: setL, toSet: s.toSet(setM - nowM)
+      base, track: `M 0 ${base} Q 175 ${ctl} 350 ${base}`,
+      done: `M 0 ${base} Q ${q1x} ${q1y} ${ptX(fNow)} ${y(fNow)}`,
+      sunX: ptX(fNow), sunY: y(fNow), biteX: ptX(fNow) + 3.5, biteY: y(fNow) - 2.5, day: !night, night,
+      // The two ticks: Dhuhr and Asr by day, Isha and Fajr at night.
+      dhuhrX: ptX(tOf(dhuhrM)), dhuhrY: y(tOf(dhuhrM)), asrX: ptX(tOf(asrM)), asrY: y(tOf(asrM)),
+      rise: riseL, set: setL,
+      toSet: night ? (ur ? `فجر میں ${Math.floor((asrM - nowM) / 60)} گھنٹے ${(asrM - nowM) % 60} منٹ` : `${Math.floor((asrM - nowM) / 60)} h ${(asrM - nowM) % 60} min to Fajr`) : s.toSet(setM - nowM)
     };
     s.skyLabel = `${s.skyLabel}. ${arc.toSet}`;
     const [pS, pBest, pWarn, pEnd, pNow, bestL, warnL, endL] = src.phase;
@@ -347,7 +378,7 @@ class Component extends DCLogic {
     };
     const heroSize = sp(34);
     return {
-      t, s, g, st, rows, arc, ph, themeName,
+      t, s, g, st, rows, arc, ph, themeName, open: (this.props.fold ?? 'open') !== 'folded',
       // Above 130% text the whole screen scrolls as one and the sun arc steps aside (DESIGN.md §7).
       lay: k > 1.3
         ? { outerY: 'auto', listFlex: 'none', listY: 'visible', showArc: false, headWrap: 'wrap', cityFlex: '1 1 100%' }

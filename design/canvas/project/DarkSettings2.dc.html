@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Dark: Settings: sound, silence, jamaat, sync</title>
+<title>Dark: Settings: sound, silence, jamaat, about</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -13,14 +13,14 @@
 body{margin:0}
 </style>
 </helmet>
-<div style="width: 2190px; height: 1004px; box-sizing: border-box; display: flex; align-items: flex-start; gap: 40px; padding: 40px; background: oklch(26% 0.012 175); color: oklch(93% 0.008 170); font-family: 'IBM Plex Sans', sans-serif">
+<div style="width: 2190px; height: 1340px; box-sizing: border-box; display: flex; align-items: flex-start; gap: 40px; padding: 40px; background: oklch(26% 0.012 175); color: oklch(93% 0.008 170); font-family: 'IBM Plex Sans', sans-serif">
   <div style="display: flex; flex-direction: column; gap: 12px">
     <span style="min-height: 28px; font-size: 18px; font-weight: 600">Adhan sounds</span>
     <dc-import name="AdhanSounds" theme="dark" hint-size="390px,844px"></dc-import>
   </div>
   <div style="display: flex; flex-direction: column; gap: 12px">
     <span style="min-height: 28px; font-size: 18px; font-weight: 600">Auto-silent</span>
-    <dc-import name="AutoSilent" theme="dark" hint-size="390px,844px"></dc-import>
+    <dc-import name="AutoSilent" theme="dark" hint-size="390px,1180px"></dc-import>
   </div>
   <div style="display: flex; flex-direction: column; gap: 12px">
     <span style="min-height: 28px; font-size: 18px; font-weight: 600">Jamaat times</span>
@@ -31,12 +31,12 @@ body{margin:0}
     <dc-import name="JamaatEdit" theme="dark" hint-size="390px,844px"></dc-import>
   </div>
   <div style="display: flex; flex-direction: column; gap: 12px">
-    <span style="min-height: 28px; font-size: 18px; font-weight: 600">Backup and sync</span>
-    <dc-import name="Sync" theme="dark" hint-size="390px,844px"></dc-import>
+    <span style="min-height: 28px; font-size: 18px; font-weight: 600">About</span>
+    <dc-import name="About" theme="dark" hint-size="390px,844px"></dc-import>
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2190,"height":1004}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2190,"height":1340}}'>
 class Component extends DCLogic {
   renderVals() {
     return {};
