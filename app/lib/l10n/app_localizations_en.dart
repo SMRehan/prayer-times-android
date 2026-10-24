@@ -2911,4 +2911,19 @@ class LEn extends L {
 
   @override
   String get optDawnMethod => 'The calculation method’s angle';
+
+  @override
+  String streakDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Full-day streak: $n days',
+      one: 'Full-day streak: 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streakNone =>
+      'No full-day streak yet: pray all five today to start one';
 }

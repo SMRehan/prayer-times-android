@@ -142,6 +142,6 @@ void main() {
     final m = w['hijriMonth'] as Map;
     expect(m['title'], 'Rabi al-Thani 1448');
     expect(m['today'], 26);
-    expect(m['lead'], 1); // 1 Rabi al-Thani is Mon 14 Sep
+    expect(m['lead'], 0); // 1 Rabi al-Thani is Mon 14 Sep: weeks start on Monday
   });
 }

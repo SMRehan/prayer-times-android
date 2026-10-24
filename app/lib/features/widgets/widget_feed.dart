@@ -222,7 +222,7 @@ Map<String, Object?> _watch(
       'title': '${month.hijri.monthEn} ${month.hijri.year}',
       'sub': l.rangeTo(fmtDayShort(month.first, locale), fmtDayShort(month.last, locale)),
       // Sunday-first grid offset of the 1st.
-      'lead': month.first.weekday % 7,
+      'lead': month.first.weekday - 1,
       'length': month.first.daysUntil(month.last) + 1,
       'today': month.first.daysUntil(today) + 1,
       'letters': letters,
@@ -235,7 +235,7 @@ Map<String, Object?> _watch(
           'abbr': _hijriAbbr[m.hijri.month - 1],
           'sub': l.rangeTo(fmtDayShort(m.first, locale), fmtDayShort(m.last, locale)),
           'first': m.first.iso,
-          'lead': m.first.weekday % 7,
+          'lead': m.first.weekday - 1,
           'length': m.first.daysUntil(m.last) + 1,
           // 0 when today is not in this month.
           'today': (m.first.daysUntil(today) >= 0 && today.daysUntil(m.last) >= 0) ? m.first.daysUntil(today) + 1 : 0,

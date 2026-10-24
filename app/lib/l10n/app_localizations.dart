@@ -4914,6 +4914,18 @@ abstract class L {
   /// In en, this message translates to:
   /// **'The calculation method’s angle'**
   String get optDawnMethod;
+
+  /// No description provided for @streakDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{Full-day streak: 1 day} other{Full-day streak: {n} days}}'**
+  String streakDays(int n);
+
+  /// No description provided for @streakNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No full-day streak yet: pray all five today to start one'**
+  String get streakNone;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

@@ -140,3 +140,17 @@ class StatusTally {
   }
   return (months: months, prayers: prayers, all: all);
 }
+
+/// The days a summary counts: every day before [today], plus today once all five are prayed, so an
+/// unfinished day doesn't drag the totals down (Raycast's "last 7 days").
+List<TrackerDay> countedDays(Iterable<TrackerDay> days, CivilDate today) =>
+    [for (final d in days) if (d.date.compareTo(today) < 0 || (d.date == today && d.prayed == 5)) d];
+
+/// Consecutive days, ending at the last of [days], with all five prayers prayed.
+int fullDayStreak(List<TrackerDay> days) {
+  var n = 0;
+  for (var i = days.length - 1; i >= 0 && days[i].prayed == 5; i--) {
+    n++;
+  }
+  return n;
+}

@@ -301,8 +301,9 @@ class _WeekView extends ConsumerWidget {
     final settings = ref.watch(currentSettingsProvider);
     final today = ref.watch(todayDateProvider);
     final now = ref.watch(nowProvider).value ?? ref.watch(clockProvider).now();
-    final last = today.addDays(-7 * offset);
-    final first = last.addDays(-6);
+    // This week: the 7 days before today, plus today. Earlier pages: the 7 days before that.
+    final last = offset == 0 ? today : today.addDays(-8 - 7 * (offset - 1));
+    final first = offset == 0 ? today.addDays(-7) : last.addDays(-6);
     final marks = ref.watch(marksRangeProvider((first.iso, last.iso))).value ?? const {};
     final days = trackerDays(
       from: first,
@@ -334,7 +335,8 @@ class _WeekView extends ConsumerWidget {
         onNext: offset == 0 ? null : () => ref.read(_calendarProvider.notifier).week(offset - 1),
       ),
       const SizedBox(height: 12),
-      _Stats(counts: statusCounts(days)),
+      _Stats(counts: statusCounts(countedDays(days, today))),
+      if (offset == 0) _Streak(today: today),
       const SizedBox(height: 16),
       Container(
         padding: const EdgeInsets.symmetric(vertical: 8),
@@ -368,6 +370,35 @@ class _WeekView extends ConsumerWidget {
         child: Text(l.weekHint, style: context.type.secondary.copyWith(color: c.ink2)),
       ),
     ]);
+  }
+}
+
+/// The full-day streak: days in a row with all five prayed, up to yesterday (or today once it is complete).
+class _Streak extends ConsumerWidget {
+  const _Streak({required this.today});
+
+  final CivilDate today;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
+    final c = context.c;
+    final from = today.addDays(-400);
+    final marks = ref.watch(marksRangeProvider((from.iso, today.iso))).value ?? const {};
+    final days = trackerDays(
+      from: from,
+      to: today,
+      today: today,
+      marks: marks,
+      todayTimes: ref.watch(dayTimesProvider(today)),
+      now: ref.watch(nowProvider).value ?? ref.watch(clockProvider).now(),
+      since: ref.watch(trackingSinceProvider).value,
+    );
+    final n = fullDayStreak(countedDays(days, today));
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 10, 4, 0),
+      child: Text(n == 0 ? l.streakNone : l.streakDays(n), style: context.type.secondary.copyWith(color: c.ink2)),
+    );
   }
 }
 
@@ -459,11 +490,11 @@ class _MonthView extends ConsumerWidget {
     final subtitle = l.rangeTo(fmtDayShort(month.first, locale), fmtDayShort(month.last, locale));
     final notifier = ref.read(_calendarProvider.notifier);
 
-    // Sunday-first grid; DateTime.weekday is 1 (Mon) to 7 (Sun).
-    final lead = DateTime(month.first.year, month.first.month, month.first.day).weekday % 7;
+    // Monday-first grid; DateTime.weekday is 1 (Mon) to 7 (Sun).
+    final lead = DateTime(month.first.year, month.first.month, month.first.day).weekday - 1;
     final weekdays = [
       for (var i = 0; i < 7; i++)
-        fmtDayShort(const CivilDate(2026, 10, 4).addDays(i), locale).split(' ').first,
+        fmtDayShort(const CivilDate(2026, 10, 5).addDays(i), locale).split(' ').first,
     ];
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

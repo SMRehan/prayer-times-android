@@ -801,5 +801,7 @@
   "fajrAngle": "فجر {deg}°",
   "ishaAngle": "عشاء {deg}°",
   "ishaAfterSunset": "غروب کے {minutes} منٹ بعد عشاء",
-  "optDawnMethod": "حساب کے طریقے کا زاویہ"
+  "optDawnMethod": "حساب کے طریقے کا زاویہ",
+  "streakDays": "{n, plural, other{مکمل دنوں کا سلسلہ: {n} دن}}",
+  "streakNone": "ابھی کوئی سلسلہ نہیں"
 }

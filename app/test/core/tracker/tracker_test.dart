@@ -58,6 +58,24 @@ void main() {
     expect(statusCounts(days(null))[Status.missed], 0);
   });
 
+  test('counted days and the full-day streak: today joins only once all five are prayed', () {
+    const all = {'fajr': 'jamaat', 'dhuhr': 'ontime', 'asr': 'jamaat', 'maghrib': 'jamaat', 'isha': 'late'};
+    final marks = {
+      for (final d in ['2026-10-06', '2026-10-07', '2026-10-08'])
+        for (final e in all.entries) '$d/${e.key}': e.value,
+      '2026-10-09/fajr': 'jamaat',
+    };
+    final days = trackerDays(from: const CivilDate(2026, 10, 2), to: today, today: today, marks: marks);
+    final counted = countedDays(days, today);
+    expect(counted.last.date, const CivilDate(2026, 10, 8), reason: 'today has one of five');
+    expect(fullDayStreak(counted), 3);
+    final done = trackerDays(from: const CivilDate(2026, 10, 2), to: today, today: today, marks: {
+      ...marks,
+      for (final e in all.entries) '2026-10-09/${e.key}': e.value,
+    });
+    expect(fullDayStreak(countedDays(done, today)), 4);
+  });
+
   test('Hijri month range: Rabi al-Thani 1448 is 14 Sep to 12 Oct 2026 (Calendar board)', () {
     final m = hijriMonthOf(today, const PakistanHijri());
     expect(m.first, const CivilDate(2026, 9, 14));

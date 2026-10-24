@@ -2882,4 +2882,17 @@ class LUr extends L {
 
   @override
   String get optDawnMethod => 'حساب کے طریقے کا زاویہ';
+
+  @override
+  String streakDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'مکمل دنوں کا سلسلہ: $n دن',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streakNone => 'ابھی کوئی سلسلہ نہیں';
 }
