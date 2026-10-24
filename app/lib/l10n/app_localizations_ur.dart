@@ -2895,4 +2895,19 @@ class LUr extends L {
 
   @override
   String get streakNone => 'ابھی کوئی سلسلہ نہیں';
+
+  @override
+  String get optDuskMethod => 'حساب کے طریقے کا زاویہ';
+
+  @override
+  String get optDusk18 => '18° پر شفق';
+
+  @override
+  String get optDusk17 => '17° پر شفق';
+
+  @override
+  String get optDusk15 => '15° پر شفق';
+
+  @override
+  String get optIsha90 => 'غروب کے 90 منٹ بعد';
 }

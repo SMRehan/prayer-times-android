@@ -2189,5 +2189,10 @@
         "type": "int"
       }
     }
-  }
+  },
+  "optDuskMethod": "The calculation method’s angle",
+  "optDusk18": "Dusk at 18° (the white twilight is gone)",
+  "optDusk17": "Dusk at 17°",
+  "optDusk15": "Dusk at 15°",
+  "optIsha90": "90 min after sunset"
 }

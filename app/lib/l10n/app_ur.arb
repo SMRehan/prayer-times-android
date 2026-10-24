@@ -803,5 +803,10 @@
   "ishaAfterSunset": "غروب کے {minutes} منٹ بعد عشاء",
   "optDawnMethod": "حساب کے طریقے کا زاویہ",
   "streakDays": "{n, plural, other{مکمل دنوں کا سلسلہ: {n} دن}}",
-  "streakNone": "ابھی کوئی سلسلہ نہیں"
+  "streakNone": "ابھی کوئی سلسلہ نہیں",
+  "optDuskMethod": "حساب کے طریقے کا زاویہ",
+  "optDusk18": "18° پر شفق",
+  "optDusk17": "17° پر شفق",
+  "optDusk15": "15° پر شفق",
+  "optIsha90": "غروب کے 90 منٹ بعد"
 }

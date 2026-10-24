@@ -234,7 +234,12 @@ class PrayerEngine {
     final sunNext = SolarDay(next.year, next.month, next.day, place.latitude, place.longitude);
 
     final fajrAngle = _fajrAngle(rules);
-    final ishaAngle = rules.method.ishaAngle;
+    final ishaAngle = switch (rules.ishaStart) {
+      IshaStart.dusk18 => 18.0,
+      IshaStart.dusk17 => 17.0,
+      IshaStart.dusk15 => 15.0,
+      IshaStart.method || IshaStart.after90 => rules.method.ishaAngle,
+    };
 
     final sunrise = sun.sunrise;
     final sunset = sun.sunset;
@@ -252,7 +257,11 @@ class PrayerEngine {
       MaghribStart.sunset => sunset,
       MaghribStart.easternRedness => sun.eveningTwilight(rules.method.maghribAngle ?? 4) ?? sunset,
     };
-    final ishaMinutes = rules.method.ishaMinutes;
+    final ishaMinutes = switch (rules.ishaStart) {
+      IshaStart.after90 => 90,
+      IshaStart.method => rules.method.ishaMinutes,
+      _ => null,
+    };
     final isha = ishaMinutes != null
         ? sunset.add(Duration(minutes: ishaMinutes))
         : _safeIsha(sun, sunset, sunNext.sunrise, ishaAngle);

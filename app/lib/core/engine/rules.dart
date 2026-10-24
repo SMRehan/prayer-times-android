@@ -81,6 +81,9 @@ enum AsrPreferred { sunYellow, shadowTwice, none }
 
 enum MaghribStart { sunset, easternRedness }
 
+/// [method]: the calculation method's own angle or time (the default).
+enum IshaStart { method, dusk18, dusk17, dusk15, after90 }
+
 enum MaghribEnd { ishaStarts, redTwilight15, redTwilight12, islamicMidnight }
 
 enum MaghribPreferred { starsAppear, shortWindow, ishaStarts, none }
@@ -108,6 +111,7 @@ class PrayerRules {
     required this.ishaPreferred,
     this.dhuhrPreferred = DhuhrPreferred.none,
     this.dhuhrEnd = DhuhrEnd.asr,
+    this.ishaStart = IshaStart.method,
     this.endingSoonMinutes = 30,
   });
 
@@ -172,6 +176,7 @@ class PrayerRules {
   final AsrPreferred asrPreferred;
   final DhuhrPreferred dhuhrPreferred;
   final DhuhrEnd dhuhrEnd;
+  final IshaStart ishaStart;
   final MaghribStart maghribStart;
   final MaghribEnd maghribEnd;
   final MaghribPreferred maghribPreferred;
@@ -192,6 +197,7 @@ class PrayerRules {
     AsrPreferred? asrPreferred,
     DhuhrPreferred? dhuhrPreferred,
     DhuhrEnd? dhuhrEnd,
+    IshaStart? ishaStart,
     MaghribStart? maghribStart,
     MaghribEnd? maghribEnd,
     MaghribPreferred? maghribPreferred,
@@ -210,6 +216,7 @@ class PrayerRules {
       asrPreferred: asrPreferred ?? this.asrPreferred,
       dhuhrPreferred: dhuhrPreferred ?? this.dhuhrPreferred,
       dhuhrEnd: dhuhrEnd ?? this.dhuhrEnd,
+      ishaStart: ishaStart ?? this.ishaStart,
       maghribStart: maghribStart ?? this.maghribStart,
       maghribEnd: maghribEnd ?? this.maghribEnd,
       maghribPreferred: maghribPreferred ?? this.maghribPreferred,
@@ -225,7 +232,7 @@ class PrayerRules {
 extension RuleOverrides on PrayerRules {
   static const fields = [
     'method', 'lateAfter', 'fajrStart', 'fajrPreferred', 'dhuhrStart', 'dhuhrPreferred', 'asrStart', 'asrPreferred',
-    'maghribStart', 'maghribEnd', 'maghribPreferred', 'ishaEnd', 'ishaPreferred', 'endingSoonMinutes',
+    'maghribStart', 'maghribEnd', 'maghribPreferred', 'ishaStart', 'ishaEnd', 'ishaPreferred', 'endingSoonMinutes',
   ];
 
   Object valueOf(String field) => switch (field) {
@@ -240,6 +247,7 @@ extension RuleOverrides on PrayerRules {
         'maghribStart' => maghribStart,
         'maghribEnd' => maghribEnd,
         'maghribPreferred' => maghribPreferred,
+        'ishaStart' => ishaStart,
         'ishaEnd' => ishaEnd,
         'ishaPreferred' => ishaPreferred,
         'endingSoonMinutes' => endingSoonMinutes,
@@ -263,6 +271,7 @@ extension RuleOverrides on PrayerRules {
       maghribStart: e(MaghribStart.values, 'maghribStart'),
       maghribEnd: e(MaghribEnd.values, 'maghribEnd'),
       maghribPreferred: e(MaghribPreferred.values, 'maghribPreferred'),
+      ishaStart: e(IshaStart.values, 'ishaStart'),
       ishaEnd: e(IshaEnd.values, 'ishaEnd'),
       ishaPreferred: e(IshaPreferred.values, 'ishaPreferred'),
       endingSoonMinutes: ending is num ? ending.toInt() : null,

@@ -102,11 +102,12 @@ class Component extends DCLogic {
         ['asrPref', 'Preferred until', 'Shadow twice its length', '4:32 PM', [['Sun turns yellow, about 20 min before sunset', '5:51 PM'], ['Shadow twice its length', '4:32 PM'], ['No preferred end', '']]]] },
       maghrib: { en: 'Maghrib', ur: 'مغرب', rules: [
         ['maghribStart', 'Starts at', 'Sunset', '6:11 PM', [['Sunset', '6:11 PM'], ['Eastern redness gone', '6:29 PM']]],
-        ['maghribEnd', 'Ends at', 'Red twilight gone, 15°', '7:14 PM', [['Isha starts', '7:27 PM'], ['Red twilight gone, 15°', '7:14 PM'], ['Red twilight gone, 12° (cautious)', '7:00 PM'], ['Islamic midnight', '11:41 PM']]],
-        ['maghribPref', 'Preferred until', 'No preferred end', '', [['Stars appear, about 35 min after sunset', '6:46 PM'], ['Short window, about 25 min after sunset', '6:36 PM'], ['Isha starts', '7:27 PM'], ['No preferred end', '']]]] },
+        ['maghribPref', 'Preferred until', 'No preferred end', '', [['Stars appear, about 35 min after sunset', '6:46 PM'], ['Short window, about 25 min after sunset', '6:36 PM'], ['Isha starts', '7:27 PM'], ['No preferred end', '']]],
+        ['maghribEnd', 'Ends at', 'Red twilight gone, 15°', '7:14 PM', [['Isha starts', '7:27 PM'], ['Red twilight gone, 15°', '7:14 PM'], ['Red twilight gone, 12° (cautious)', '7:00 PM'], ['Islamic midnight', '11:41 PM']]]] },
       isha: { en: 'Isha', ur: 'عشاء', rules: [
-        ['ishaEnd', 'Ends at', 'Fajr', '5:12 AM', [['Islamic midnight', '11:41 PM'], ['Fajr', '5:12 AM']]],
-        ['ishaPref', 'Preferred until', 'First third of the night', '9:51 PM', [['Islamic midnight', '11:41 PM'], ['First third of the night', '9:51 PM'], ['No preferred end', '']]]] }
+        ['ishaStart', 'Starts at', 'The calculation method’s angle', '7:27 PM', [['The calculation method’s angle', '7:27 PM'], ['Dusk at 18°', '7:27 PM'], ['Dusk at 15°', '7:15 PM'], ['90 min after sunset', '7:41 PM']]],
+        ['ishaPref', 'Preferred until', 'First third of the night', '9:51 PM', [['Islamic midnight', '11:41 PM'], ['First third of the night', '9:51 PM'], ['No preferred end', '']]],
+        ['ishaEnd', 'Ends at', 'Fajr', '5:12 AM', [['Islamic midnight', '11:41 PM'], ['Fajr', '5:12 AM']]]] }
     };
     const groups = ['late', 'fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].map((k) => ({
       en: R[k].en, ur: R[k].ur,

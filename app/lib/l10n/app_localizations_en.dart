@@ -2926,4 +2926,19 @@ class LEn extends L {
   @override
   String get streakNone =>
       'No full-day streak yet: pray all five today to start one';
+
+  @override
+  String get optDuskMethod => 'The calculation method’s angle';
+
+  @override
+  String get optDusk18 => 'Dusk at 18° (the white twilight is gone)';
+
+  @override
+  String get optDusk17 => 'Dusk at 17°';
+
+  @override
+  String get optDusk15 => 'Dusk at 15°';
+
+  @override
+  String get optIsha90 => '90 min after sunset';
 }

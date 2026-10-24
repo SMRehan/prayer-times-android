@@ -4926,6 +4926,36 @@ abstract class L {
   /// In en, this message translates to:
   /// **'No full-day streak yet: pray all five today to start one'**
   String get streakNone;
+
+  /// No description provided for @optDuskMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'The calculation method’s angle'**
+  String get optDuskMethod;
+
+  /// No description provided for @optDusk18.
+  ///
+  /// In en, this message translates to:
+  /// **'Dusk at 18° (the white twilight is gone)'**
+  String get optDusk18;
+
+  /// No description provided for @optDusk17.
+  ///
+  /// In en, this message translates to:
+  /// **'Dusk at 17°'**
+  String get optDusk17;
+
+  /// No description provided for @optDusk15.
+  ///
+  /// In en, this message translates to:
+  /// **'Dusk at 15°'**
+  String get optDusk15;
+
+  /// No description provided for @optIsha90.
+  ///
+  /// In en, this message translates to:
+  /// **'90 min after sunset'**
+  String get optIsha90;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {
