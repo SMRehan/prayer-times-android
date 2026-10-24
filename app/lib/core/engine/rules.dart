@@ -22,6 +22,9 @@ enum FajrPreferred { lightSpreads, none }
 
 enum DhuhrStart { transit, plus3, plus5 }
 
+/// Until when Dhuhr is preferred, within its time (start of Dhuhr to Asr).
+enum DhuhrPreferred { firstThird, firstHalf, hourBeforeAsr, none }
+
 enum AsrStart { oneShadow, twoShadows }
 
 enum AsrPreferred { sunYellow, shadowTwice, none }
@@ -53,6 +56,7 @@ class PrayerRules {
     required this.maghribPreferred,
     required this.ishaEnd,
     required this.ishaPreferred,
+    this.dhuhrPreferred = DhuhrPreferred.none,
     this.endingSoonMinutes = 30,
   });
 
@@ -108,6 +112,7 @@ class PrayerRules {
   final DhuhrStart dhuhrStart;
   final AsrStart asrStart;
   final AsrPreferred asrPreferred;
+  final DhuhrPreferred dhuhrPreferred;
   final MaghribStart maghribStart;
   final MaghribEnd maghribEnd;
   final MaghribPreferred maghribPreferred;
@@ -126,6 +131,7 @@ class PrayerRules {
     DhuhrStart? dhuhrStart,
     AsrStart? asrStart,
     AsrPreferred? asrPreferred,
+    DhuhrPreferred? dhuhrPreferred,
     MaghribStart? maghribStart,
     MaghribEnd? maghribEnd,
     MaghribPreferred? maghribPreferred,
@@ -142,6 +148,7 @@ class PrayerRules {
       dhuhrStart: dhuhrStart ?? this.dhuhrStart,
       asrStart: asrStart ?? this.asrStart,
       asrPreferred: asrPreferred ?? this.asrPreferred,
+      dhuhrPreferred: dhuhrPreferred ?? this.dhuhrPreferred,
       maghribStart: maghribStart ?? this.maghribStart,
       maghribEnd: maghribEnd ?? this.maghribEnd,
       maghribPreferred: maghribPreferred ?? this.maghribPreferred,
@@ -156,7 +163,7 @@ class PrayerRules {
 /// stored as `{field: value}` (DESIGN.md §19).
 extension RuleOverrides on PrayerRules {
   static const fields = [
-    'method', 'lateAfter', 'fajrStart', 'fajrPreferred', 'dhuhrStart', 'asrStart', 'asrPreferred',
+    'method', 'lateAfter', 'fajrStart', 'fajrPreferred', 'dhuhrStart', 'dhuhrPreferred', 'asrStart', 'asrPreferred',
     'maghribStart', 'maghribEnd', 'maghribPreferred', 'ishaEnd', 'ishaPreferred', 'endingSoonMinutes',
   ];
 
@@ -166,6 +173,7 @@ extension RuleOverrides on PrayerRules {
         'fajrStart' => fajrStart,
         'fajrPreferred' => fajrPreferred,
         'dhuhrStart' => dhuhrStart,
+        'dhuhrPreferred' => dhuhrPreferred,
         'asrStart' => asrStart,
         'asrPreferred' => asrPreferred,
         'maghribStart' => maghribStart,
@@ -188,6 +196,7 @@ extension RuleOverrides on PrayerRules {
       fajrStart: e(FajrStart.values, 'fajrStart'),
       fajrPreferred: e(FajrPreferred.values, 'fajrPreferred'),
       dhuhrStart: e(DhuhrStart.values, 'dhuhrStart'),
+      dhuhrPreferred: e(DhuhrPreferred.values, 'dhuhrPreferred'),
       asrStart: e(AsrStart.values, 'asrStart'),
       asrPreferred: e(AsrPreferred.values, 'asrPreferred'),
       maghribStart: e(MaghribStart.values, 'maghribStart'),

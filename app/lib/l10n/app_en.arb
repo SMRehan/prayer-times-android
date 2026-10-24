@@ -1944,5 +1944,8 @@
       }
     }
   },
-  "namesArabic": "Arabic"
+  "namesArabic": "Arabic",
+  "optDhuhrThird": "First third of its time",
+  "optDhuhrHalf": "First half of its time",
+  "optDhuhrHourBeforeAsr": "Until an hour before Asr"
 }

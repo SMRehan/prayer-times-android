@@ -269,6 +269,12 @@ class PrayerEngine {
       FajrPreferred.lightSpreads => sunrise.subtract(const Duration(minutes: 30)),
       FajrPreferred.none => null,
     };
+    final DateTime? dhuhrPref = switch (rules.dhuhrPreferred) {
+      DhuhrPreferred.firstThird => dhuhr.add(asr.difference(dhuhr) ~/ 3),
+      DhuhrPreferred.firstHalf => dhuhr.add(asr.difference(dhuhr) ~/ 2),
+      DhuhrPreferred.hourBeforeAsr => asr.subtract(const Duration(hours: 1)),
+      DhuhrPreferred.none => null,
+    };
     final DateTime? asrPref = switch (rules.asrPreferred) {
       AsrPreferred.sunYellow => sunset.subtract(const Duration(minutes: 20)),
       // Only a preferred end when Asr starts at one shadow length.
@@ -308,7 +314,7 @@ class PrayerEngine {
 
     final windows = {
       Prayer.fajr: window(Prayer.fajr, fajr, sunrise, fajrPref),
-      Prayer.dhuhr: window(Prayer.dhuhr, dhuhr, asr, null),
+      Prayer.dhuhr: window(Prayer.dhuhr, dhuhr, asr, dhuhrPref),
       Prayer.asr: window(Prayer.asr, asr, sunset, asrPref),
       Prayer.maghrib: window(Prayer.maghrib, maghrib, maghribEnd, maghribPref),
       Prayer.isha: window(Prayer.isha, isha, ishaEnd, ishaPref),

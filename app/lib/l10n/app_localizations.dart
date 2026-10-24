@@ -4488,6 +4488,24 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Arabic'**
   String get namesArabic;
+
+  /// No description provided for @optDhuhrThird.
+  ///
+  /// In en, this message translates to:
+  /// **'First third of its time'**
+  String get optDhuhrThird;
+
+  /// No description provided for @optDhuhrHalf.
+  ///
+  /// In en, this message translates to:
+  /// **'First half of its time'**
+  String get optDhuhrHalf;
+
+  /// No description provided for @optDhuhrHourBeforeAsr.
+  ///
+  /// In en, this message translates to:
+  /// **'Until an hour before Asr'**
+  String get optDhuhrHourBeforeAsr;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

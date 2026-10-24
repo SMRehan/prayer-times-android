@@ -2645,4 +2645,13 @@ class LEn extends L {
 
   @override
   String get namesArabic => 'Arabic';
+
+  @override
+  String get optDhuhrThird => 'First third of its time';
+
+  @override
+  String get optDhuhrHalf => 'First half of its time';
+
+  @override
+  String get optDhuhrHourBeforeAsr => 'Until an hour before Asr';
 }

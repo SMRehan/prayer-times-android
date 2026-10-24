@@ -2618,4 +2618,13 @@ class LUr extends L {
 
   @override
   String get namesArabic => 'عربی';
+
+  @override
+  String get optDhuhrThird => 'وقت کا پہلا تہائی';
+
+  @override
+  String get optDhuhrHalf => 'وقت کا پہلا نصف';
+
+  @override
+  String get optDhuhrHourBeforeAsr => 'عصر سے ایک گھنٹہ پہلے تک';
 }

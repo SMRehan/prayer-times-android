@@ -129,4 +129,50 @@ void main() {
     expect(hm(d[TimeKey.midnight]), '11:40 PM');
     expect(hm(d[TimeKey.qiyam]), '1:31 AM');
   });
+
+  group('Dhuhr preferred time', () {
+    PrayerWindow dhuhr(DhuhrPreferred p) {
+      final rules = PrayerRules.forSchool(School.hanafi).copyWith(dhuhrPreferred: p);
+      return engine.compute(Place.karachi, fri9Oct, rules).window(Prayer.dhuhr);
+    }
+
+    test('none by default, so nothing changes for existing users', () {
+      expect(dhuhr(DhuhrPreferred.none).preferredUntil, isNull);
+      expect(PrayerRules.forSchool(School.shafii).dhuhrPreferred, DhuhrPreferred.none);
+    });
+
+    test('first half and first third fall inside its time, the third before the half', () {
+      final third = dhuhr(DhuhrPreferred.firstThird);
+      final half = dhuhr(DhuhrPreferred.firstHalf);
+      expect(third.preferredUntil!.isAfter(third.start), isTrue);
+      expect(half.preferredUntil!.isBefore(half.end), isTrue);
+      expect(third.preferredUntil!.isBefore(half.preferredUntil!), isTrue);
+      // halfway to Asr, give or take a minute of rounding
+      final mid = half.start.add(half.end.difference(half.start) ~/ 2);
+      expect(half.preferredUntil!.difference(mid).inMinutes.abs(), lessThanOrEqualTo(1));
+    });
+
+    test('an hour before Asr', () {
+      final w = dhuhr(DhuhrPreferred.hourBeforeAsr);
+      expect(w.end.difference(w.preferredUntil!).inMinutes, 60);
+    });
+
+    test('it comes from the saved overrides and sets the late time when late follows preferred', () {
+      final rules = PrayerRules.forSchool(School.hanafi)
+          .withOverrides({'dhuhrPreferred': 'firstHalf', 'lateAfter': 'endOfPreferred'});
+      expect(rules.dhuhrPreferred, DhuhrPreferred.firstHalf);
+      final w = engine.compute(Place.karachi, fri9Oct, rules).window(Prayer.dhuhr);
+      expect(w.lateAt, w.preferredUntil);
+    });
+
+    test('the preferred end is never after the end, for any choice', () {
+      for (final p in DhuhrPreferred.values) {
+        final w = dhuhr(p);
+        if (w.preferredUntil != null) {
+          expect(w.preferredUntil!.isBefore(w.end), isTrue, reason: '$p');
+          expect(w.preferredUntil!.isAfter(w.start), isTrue, reason: '$p');
+        }
+      }
+    });
+  });
 }

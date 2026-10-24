@@ -730,5 +730,8 @@
   "watchDayJamaat": "جماعت {time}",
   "watchDayPreferred": "افضل {time}",
   "watchDayStarts": "شروع {time}",
-  "namesArabic": "عربی"
+  "namesArabic": "عربی",
+  "optDhuhrThird": "وقت کا پہلا تہائی",
+  "optDhuhrHalf": "وقت کا پہلا نصف",
+  "optDhuhrHourBeforeAsr": "عصر سے ایک گھنٹہ پہلے تک"
 }
