@@ -17,8 +17,9 @@ from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT.parent / "design" / "icon" / "source" / "shah-faisal-masjid-3337226_1280.png"
-BG = (8, 44, 48)  # the illustration's own ground, #082C30
-BG_HEX = "#082C30"
+SRC_BG = (8, 44, 48)  # the illustration's own ground, #082C30, only used to cut the mosque out
+BG = (33, 59, 52)  # the icon ground: the app's brand green, #213B34
+BG_HEX = "#213B34"
 SAFE = 0.97  # share of the circular safe zone the art may reach
 
 
@@ -32,8 +33,12 @@ def cut_out() -> Image.Image:
     for y in range(h):
         for x in range(w):
             r, g, b = px[x, y]
-            d = max(abs(r - BG[0]), abs(g - BG[1]), abs(b - BG[2]))
+            d = max(abs(r - SRC_BG[0]), abs(g - SRC_BG[1]), abs(b - SRC_BG[2]))
             a = min(255, d * 255 // 48)
+            if 0 < a < 255:
+                # Edge pixels are a blend with the teal; take the teal back out so no fringe shows on green.
+                f = a / 255
+                r, g, b = (max(0, min(255, round((c - k * (1 - f)) / f))) for c, k in zip((r, g, b), SRC_BG))
             op[x, y] = (r, g, b, a)
     # The platform runs a little past the minarets; trim those stubs so the art can sit larger in the circle.
     x0, y0, x1, y1 = out.getbbox()
@@ -103,7 +108,7 @@ def main() -> None:
             if f'name="{name}"' in text:
                 import re
                 text = re.sub(rf'(<color name="{name}">)#[0-9A-Fa-f]{{6}}(</color>)', rf"\g<1>{BG_HEX}\g<2>", text)
-        text = text.replace("Classic theme brand, oklch(33% 0.035 175) (design/tokens/themes.json).", "The Faisal Mosque illustration's own ground (tool/gen_icon.py).")
+        text = text.replace("The Faisal Mosque illustration's own ground (tool/gen_icon.py).", "Classic theme brand, oklch(33% 0.035 175) (design/tokens/themes.json).")
         colors.write_text(text)
         adaptive = res / "mipmap-anydpi-v26" / "ic_launcher.xml"
         a = adaptive.read_text()
