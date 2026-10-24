@@ -326,7 +326,7 @@ List<AlertEvent> buildAlertPlan(PlanInput p) {
         key: key,
         title: t.endingSoonTitle(name),
         text: t.endingSoonText(t.time(w.lateAt)),
-        actions: [AlertAction('mark:ontime', t.actionPrayed()), AlertAction('mark:late', t.actionPrayedLate())],
+        actions: [AlertAction('mark:clock', t.actionPrayed()), AlertAction('mark:late', t.actionPrayedLate())],
         data: {'nameUr': t.nameUr(prayer, friday: friday)},
       ));
     }
@@ -441,7 +441,7 @@ void _barStates(
   }
 
   final prayedActions = [
-    AlertAction('mark:ontime', t.actionPrayed()),
+    AlertAction('mark:clock', t.actionPrayed()),
     AlertAction('qibla', t.actionQibla()),
   ];
 
@@ -482,7 +482,7 @@ void _barStates(
         live: true,
         tone: 'red',
         actions: [
-          AlertAction('mark:ontime', t.actionPrayed()),
+          AlertAction('mark:clock', t.actionPrayed()),
           AlertAction('mark:late', t.actionPrayedLate()),
           AlertAction('qibla', t.actionQibla()),
         ]);
@@ -569,7 +569,7 @@ void _liveStates(
     'endingSoon': w.end.subtract(mins(lw.endBefore)).millisecondsSinceEpoch,
     'jamaat': jam?.millisecondsSinceEpoch,
   };
-  final prayedActions = [AlertAction('mark:ontime', t.actionPrayed()), AlertAction('qibla', t.actionQibla())];
+  final prayedActions = [AlertAction('mark:clock', t.actionPrayed()), AlertAction('qibla', t.actionQibla())];
   final jamaatActions = [
     AlertAction('mark:jamaat', t.actionWithJamaat()),
     AlertAction('mark:ontime', t.actionOnTime()),
@@ -632,7 +632,7 @@ void _liveStates(
   }
   window('ending', 'ended', atLeast(w.end.subtract(mins(lw.endBefore)), w.start), w.end, 'ending', t.endingSoonTitle(name),
       t.barNotMarkedEnds(name, t.time(w.end)), w.end,
-      [AlertAction('mark:ontime', t.actionPrayed()), AlertAction('mark:late', t.actionPrayedLate())], t.chipEnds(name));
+      [AlertAction('mark:clock', t.actionPrayed()), AlertAction('mark:late', t.actionPrayedLate())], t.chipEnds(name));
 
   bool covered(DateTime at) => windows.any((x) => !x.e.at.isAfter(at) && x.to.isAfter(at));
 

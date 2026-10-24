@@ -60,7 +60,14 @@ class ActionReceiver : BroadcastReceiver() {
                 BackgroundRunner.run(c, goAsync(), "mark")
             }
             action.startsWith("mark:") && key != null -> {
-                queueMark(c, key, action.removePrefix("mark:"), "notification")
+                var status = action.removePrefix("mark:")
+                // "Prayed": the clock decides (on time, late, made up); Dart decides again if the feed is missing.
+                if (status == "clock") {
+                    val feed = WidgetFeed.load(c)
+                    val p = feed?.all?.firstOrNull { it.key == key }
+                    if (feed != null && p != null) status = feed.clockStatus(p, System.currentTimeMillis())
+                }
+                queueMark(c, key, status, "notification")
                 if (e.optString("kind") == "adhan") AdhanService.stop(c)
                 if (id != Notifier.ID_BAR) Notifier.cancel(c, id)
                 BackgroundRunner.run(c, goAsync(), "mark")

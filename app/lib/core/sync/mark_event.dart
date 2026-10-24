@@ -113,9 +113,22 @@ DateTime? defaultPrayedAt(
   DateTime? at,
 }) {
   final lastMinute = end.subtract(const Duration(minutes: 1));
+  final late = lateAt ?? end;
+  // On time: now while it is still on time; once late, the jamaat if it came before the late
+  // boundary, else the start (Raycast, 25 Oct). With no clock, the jamaat or the start.
+  DateTime onTime() {
+    if (at != null && !at.isBefore(start) && at.isBefore(late)) return at;
+    if (jamaat != null && jamaat.isBefore(late) && !jamaat.isBefore(start)) return jamaat;
+    return start;
+  }
+
   switch (status) {
-    case MarkStatus.jamaat || MarkStatus.ontime:
-      return jamaat ?? start;
+    case MarkStatus.jamaat:
+      // The jamaat once it has passed; before it, as on time.
+      if (jamaat != null && (at == null || !at.isBefore(jamaat))) return jamaat;
+      return onTime();
+    case MarkStatus.ontime:
+      return onTime();
     case MarkStatus.late:
       final t = at ?? lastMinute;
       final floor = lateAt ?? start;
@@ -123,6 +136,7 @@ DateTime? defaultPrayedAt(
       return t.isAfter(lastMinute) ? lastMinute : t;
     case MarkStatus.madeup:
       return at ?? end;
+    // Missed: no time.
     case MarkStatus.missed || MarkStatus.none:
       return null;
   }

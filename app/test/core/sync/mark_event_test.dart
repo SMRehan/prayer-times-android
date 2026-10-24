@@ -59,6 +59,17 @@ void main() {
     expect(d(MarkStatus.ontime, j: jamaat), jamaat);
     expect(d(MarkStatus.ontime), start);
     expect(d(MarkStatus.jamaat, j: jamaat), jamaat);
+    // On time: now while still on time; once late, the jamaat (before the late boundary) or the start.
+    final onTimeNow = DateTime.utc(2026, 10, 9, 11, 30);
+    expect(d(MarkStatus.ontime, j: jamaat, at: onTimeNow), onTimeNow);
+    expect(d(MarkStatus.ontime, j: jamaat, at: DateTime.utc(2026, 10, 9, 12, 40)), jamaat);
+    expect(d(MarkStatus.ontime, at: DateTime.utc(2026, 10, 9, 12, 40)), start);
+    // With jamaat: the jamaat once passed, else as on time.
+    expect(d(MarkStatus.jamaat, j: jamaat, at: onTimeNow), jamaat);
+    final beforeJamaat = DateTime.utc(2026, 10, 9, 10, 50);
+    expect(d(MarkStatus.jamaat, j: jamaat, at: beforeJamaat), beforeJamaat);
+    // Made up: now.
+    expect(d(MarkStatus.madeup, at: DateTime.utc(2026, 10, 9, 15, 0)), DateTime.utc(2026, 10, 9, 15, 0));
     expect(d(MarkStatus.missed), isNull);
     expect(d(MarkStatus.none), isNull);
     // Late: no time known is one minute before the end.

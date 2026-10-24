@@ -11,6 +11,7 @@ import '../../core/engine/jamaat.dart';
 import '../../core/engine/prayer.dart';
 import '../../core/engine/rules.dart';
 import '../../core/sync/mark_event.dart';
+import '../../core/tracker/mark_rules.dart';
 import '../../data/db/app_db.dart';
 import '../../data/marks_repository.dart';
 import '../../data/settings_repository.dart';
@@ -59,7 +60,10 @@ class AlertSync {
       }
       if (item['type'] != 'mark') continue;
       final key = item['key'] as String?;
-      final status = MarkStatus.tryParse(item['status'] as String?);
+      // "Prayed" on a notification: the clock decides (on time, late, made up), as in Raycast.
+      final status = item['status'] == 'clock' && key != null && MarkEvent.isValidKey(key)
+          ? clockStatusFor(s, key)
+          : MarkStatus.tryParse(item['status'] as String?);
       if (key == null || status == null || !MarkEvent.isValidKey(key)) continue;
       await marks.markHere(key, status, prayedAt: prayedAtFor(s, key, status));
       applied++;
@@ -89,6 +93,15 @@ class AlertSync {
     final given = DateTime.tryParse(extras['prayed_at'] as String? ?? '');
     await marks.markHere(key, status, prayedAt: given ?? prayedAtFor(s, key, status));
     return true;
+  }
+
+  /// The status the clock gives [key] now: on time before the late boundary, late until the end,
+  /// made up after it.
+  MarkStatus? clockStatusFor(AppSettings s, String key) {
+    final parts = key.split('/');
+    final d = parts[0].split('-').map(int.parse).toList();
+    final day = const PrayerEngine().compute(placeFor(s), CivilDate(d[0], d[1], d[2]), rulesFor(s));
+    return clockStatus(day.window(Prayer.values.byName(parts[1])), clock?.call() ?? DateTime.now());
   }
 
   /// When a prayer marked without a time counts as prayed (data-and-backup.md).

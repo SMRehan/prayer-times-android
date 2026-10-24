@@ -101,7 +101,7 @@ class WidgetFeed(val json: JSONObject) {
         }
     }
 
-    private val all: List<WPrayer> get() = days.flatMap { it.prayers }
+    val all: List<WPrayer> get() = days.flatMap { it.prayers }
 
     /** The day whose midnight has passed most recently. */
     fun today(now: Long): WDay? = days.lastOrNull { it.dayStart <= now } ?: days.firstOrNull()
