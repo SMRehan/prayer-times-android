@@ -4812,6 +4812,18 @@ abstract class L {
   /// In en, this message translates to:
   /// **'{minutes} min after {prayer} jamaat'**
   String ruleAfterJamaatOf(String minutes, String prayer);
+
+  /// No description provided for @optDhuhrShafiAsr.
+  ///
+  /// In en, this message translates to:
+  /// **'Until the one-shadow Asr (Hanafi)'**
+  String get optDhuhrShafiAsr;
+
+  /// No description provided for @optDhuhrAsrStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Until Asr starts (Ja’fari, valid until sunset)'**
+  String get optDhuhrAsrStart;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

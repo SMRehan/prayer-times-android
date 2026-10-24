@@ -784,5 +784,7 @@
   "whiteDaysNote": "سایہ دار: ایام بیض، 13 سے 15 تاریخ۔",
   "kindCombined": "پچھلی نماز کی جماعت کے بعد",
   "kindCombinedNote": "جمع: {prayer} کی جماعت کے بعد مقررہ وقت",
-  "ruleAfterJamaatOf": "{prayer} کی جماعت کے {minutes} منٹ بعد"
+  "ruleAfterJamaatOf": "{prayer} کی جماعت کے {minutes} منٹ بعد",
+  "optDhuhrShafiAsr": "ایک مثل عصر تک (حنفی)",
+  "optDhuhrAsrStart": "عصر شروع ہونے تک (جعفری)"
 }

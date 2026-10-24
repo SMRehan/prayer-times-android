@@ -126,8 +126,8 @@ Map<String, Object?> buildWidgetFeed({
                   'lateAt': ms(w.lateAt),
                   'jamaat': j == null ? null : ms(j),
                   'startLabel': f.short(w.start),
-                  // The preferred end (not the end of the time); empty when the rule has none.
-                  'prefLabel': w.preferredUntil == null ? '' : f.short(w.preferredUntil!),
+                  // The preferred end: the school's earlier one, else the end itself (every prayer has one).
+                  'prefLabel': f.short(w.preferredEnd),
                   'jamaatLabel': j == null ? '' : f.short(j),
                   'jamaatFull': j == null ? '' : l.wJamaatAt(f.time(j)),
                   'startFull': l.wStarts(f.time(w.start)),

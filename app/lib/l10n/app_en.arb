@@ -2142,5 +2142,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "optDhuhrShafiAsr": "Until the one-shadow Asr (Hanafi)",
+  "optDhuhrAsrStart": "Until Asr starts (Ja’fari, valid until sunset)"
 }

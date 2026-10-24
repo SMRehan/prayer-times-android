@@ -2825,4 +2825,10 @@ class LUr extends L {
   String ruleAfterJamaatOf(String minutes, String prayer) {
     return '$prayer کی جماعت کے $minutes منٹ بعد';
   }
+
+  @override
+  String get optDhuhrShafiAsr => 'ایک مثل عصر تک (حنفی)';
+
+  @override
+  String get optDhuhrAsrStart => 'عصر شروع ہونے تک (جعفری)';
 }

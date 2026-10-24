@@ -22,8 +22,12 @@ enum FajrPreferred { lightSpreads, none }
 
 enum DhuhrStart { transit, plus3, plus5 }
 
-/// Until when Dhuhr is preferred, within its time (start of Dhuhr to Asr).
-enum DhuhrPreferred { firstThird, firstHalf, hourBeforeAsr, none }
+/// Until when Dhuhr is preferred, within its time. [shafiAsr]: the one-shadow Asr (Hanafi, whose Dhuhr
+/// is valid until the two-shadow Asr); [asrStart]: Asr's start (Ja'fari, whose Dhuhr runs to sunset).
+enum DhuhrPreferred { firstThird, firstHalf, hourBeforeAsr, shafiAsr, asrStart, none }
+
+/// Where Dhuhr's valid time ends: at Asr, or at sunset (Ja'fari: Dhuhr and Asr share their time).
+enum DhuhrEnd { asr, sunset }
 
 enum AsrStart { oneShadow, twoShadows }
 
@@ -57,6 +61,7 @@ class PrayerRules {
     required this.ishaEnd,
     required this.ishaPreferred,
     this.dhuhrPreferred = DhuhrPreferred.none,
+    this.dhuhrEnd = DhuhrEnd.asr,
     this.endingSoonMinutes = 30,
   });
 
@@ -83,17 +88,24 @@ class PrayerRules {
           school: school,
           maghribPreferred: MaghribPreferred.shortWindow,
         ),
+      // Hanafi (Raycast alignment, 25 Oct): Fajr has no earlier preferred end (isfar, prayed in the
+      // light); Dhuhr is preferred until the one-shadow Asr and valid until the two-shadow Asr.
       School.hanafi => base.copyWith(
           school: school,
+          fajrPreferred: FajrPreferred.none,
+          dhuhrPreferred: DhuhrPreferred.shafiAsr,
           asrStart: AsrStart.twoShadows,
           asrPreferred: AsrPreferred.sunYellow,
           maghribEnd: MaghribEnd.ishaStarts,
           maghribPreferred: MaghribPreferred.starsAppear,
           ishaPreferred: IshaPreferred.islamicMidnight,
         ),
+      // Ja'fari: Dhuhr valid until sunset, preferred until Asr starts.
       School.jafari => base.copyWith(
           school: school,
           method: Method.jafari,
+          dhuhrEnd: DhuhrEnd.sunset,
+          dhuhrPreferred: DhuhrPreferred.asrStart,
           fajrPreferred: FajrPreferred.none,
           maghribStart: MaghribStart.easternRedness,
           maghribEnd: MaghribEnd.islamicMidnight,
@@ -113,6 +125,7 @@ class PrayerRules {
   final AsrStart asrStart;
   final AsrPreferred asrPreferred;
   final DhuhrPreferred dhuhrPreferred;
+  final DhuhrEnd dhuhrEnd;
   final MaghribStart maghribStart;
   final MaghribEnd maghribEnd;
   final MaghribPreferred maghribPreferred;
@@ -132,6 +145,7 @@ class PrayerRules {
     AsrStart? asrStart,
     AsrPreferred? asrPreferred,
     DhuhrPreferred? dhuhrPreferred,
+    DhuhrEnd? dhuhrEnd,
     MaghribStart? maghribStart,
     MaghribEnd? maghribEnd,
     MaghribPreferred? maghribPreferred,
@@ -149,6 +163,7 @@ class PrayerRules {
       asrStart: asrStart ?? this.asrStart,
       asrPreferred: asrPreferred ?? this.asrPreferred,
       dhuhrPreferred: dhuhrPreferred ?? this.dhuhrPreferred,
+      dhuhrEnd: dhuhrEnd ?? this.dhuhrEnd,
       maghribStart: maghribStart ?? this.maghribStart,
       maghribEnd: maghribEnd ?? this.maghribEnd,
       maghribPreferred: maghribPreferred ?? this.maghribPreferred,

@@ -73,7 +73,22 @@ void main() {
       expect(hm(j[TimeKey.maghrib]), '6:25 PM');
       expect(hm(j.window(Prayer.maghrib).end), hm(j[TimeKey.midnight]));
       expect(hm(j.window(Prayer.asr).end), '6:11 PM');
-      expect(j.windows.values.every((w) => w.preferredUntil == null), isTrue);
+      // Dhuhr runs to sunset and is preferred until Asr starts; the others have no earlier preferred end.
+      expect(hm(j.window(Prayer.dhuhr).end), hm(j.sunset));
+      expect(hm(j.window(Prayer.dhuhr).preferredUntil!), hm(j[TimeKey.asr]));
+      expect([Prayer.fajr, Prayer.asr, Prayer.maghrib, Prayer.isha].every((p) => j.window(p).preferredUntil == null), isTrue);
+      // Every prayer still has a preferred end: the end itself.
+      expect(j.window(Prayer.fajr).preferredEnd, j.window(Prayer.fajr).end);
+    });
+
+    test('Hanafi: Fajr has no earlier preferred end; Dhuhr preferred until the one-shadow Asr, valid until the two-shadow Asr', () {
+      final h = engine.compute(Place.karachi, fri9Oct, PrayerRules.forSchool(School.hanafi));
+      final s = engine.compute(Place.karachi, fri9Oct, PrayerRules.forSchool(School.shafii));
+      expect(h.window(Prayer.fajr).preferredUntil, isNull);
+      expect(h.window(Prayer.fajr).preferredEnd, h.window(Prayer.fajr).end);
+      expect(hm(h.window(Prayer.dhuhr).preferredUntil!), hm(s[TimeKey.asr]));
+      expect(hm(h.window(Prayer.dhuhr).end), hm(h[TimeKey.asr]));
+      expect(s.window(Prayer.fajr).preferredUntil, isNotNull, reason: "Shafi'i keeps a Fajr preferred end");
     });
 
     test('rule options on the Prayer rules board', () {

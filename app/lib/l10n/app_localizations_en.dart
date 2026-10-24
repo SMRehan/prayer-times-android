@@ -2853,4 +2853,11 @@ class LEn extends L {
   String ruleAfterJamaatOf(String minutes, String prayer) {
     return '$minutes min after $prayer jamaat';
   }
+
+  @override
+  String get optDhuhrShafiAsr => 'Until the one-shadow Asr (Hanafi)';
+
+  @override
+  String get optDhuhrAsrStart =>
+      'Until Asr starts (Ja’fari, valid until sunset)';
 }

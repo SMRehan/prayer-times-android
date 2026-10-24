@@ -128,6 +128,10 @@ class PrayerWindow {
   /// Null when the rule is "No preferred end".
   final tz.TZDateTime? preferredUntil;
 
+  /// Every prayer has a preferred end: the earlier one where the school has it, else the end itself
+  /// (Raycast's `preferredEnd`).
+  tz.TZDateTime get preferredEnd => preferredUntil ?? end;
+
   /// Marks after this count as late.
   final tz.TZDateTime lateAt;
 
@@ -273,6 +277,8 @@ class PrayerEngine {
       DhuhrPreferred.firstThird => dhuhr.add(asr.difference(dhuhr) ~/ 3),
       DhuhrPreferred.firstHalf => dhuhr.add(asr.difference(dhuhr) ~/ 2),
       DhuhrPreferred.hourBeforeAsr => asr.subtract(const Duration(hours: 1)),
+      DhuhrPreferred.shafiAsr => sun.asr(1),
+      DhuhrPreferred.asrStart => asr,
       DhuhrPreferred.none => null,
     };
     final DateTime? asrPref = switch (rules.asrPreferred) {
@@ -314,7 +320,7 @@ class PrayerEngine {
 
     final windows = {
       Prayer.fajr: window(Prayer.fajr, fajr, sunrise, fajrPref),
-      Prayer.dhuhr: window(Prayer.dhuhr, dhuhr, asr, dhuhrPref),
+      Prayer.dhuhr: window(Prayer.dhuhr, dhuhr, rules.dhuhrEnd == DhuhrEnd.sunset ? sunset : asr, dhuhrPref),
       Prayer.asr: window(Prayer.asr, asr, sunset, asrPref),
       Prayer.maghrib: window(Prayer.maghrib, maghrib, maghribEnd, maghribPref),
       Prayer.isha: window(Prayer.isha, isha, ishaEnd, ishaPref),
