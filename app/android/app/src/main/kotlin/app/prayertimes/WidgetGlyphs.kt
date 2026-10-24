@@ -56,6 +56,7 @@ object WidgetGlyphs {
             }
             "madeup" -> {
                 val c = feed.color("madeup")
+                cv.drawCircle(12f, 12f, 10f, fill(feed.color("madeupFill")))
                 cv.drawCircle(12f, 12f, 10f, stroke(c))
                 val p = Path().apply {
                     moveTo(10f, 8f); lineTo(7f, 11f); lineTo(10f, 14f)

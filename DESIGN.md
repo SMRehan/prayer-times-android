@@ -119,12 +119,15 @@ One set, everywhere (Today, Tracker, widgets, watch, notifications). 20–22px i
 | --- | --- | --- | --- |
 | With jamaat | Filled circle, the masjid mark | `jamaat` / `onJamaat` | "With jamaat" |
 | On time | Ring, check inside | `jamaat` | "On time" |
-| Late | Tinted disc, clock hands | `lateFill` / `late` | "Late" |
-| Missed | Dashed ring, cross | `missed` | "Missed" |
-| Made up (qaza) | Ring, return arrow | `madeup` | "Made up (qaza)" |
+| Late | Light-green disc, clock hands | `lateFill` / `late` (green, hue 150) | "Late" |
+| Missed | Dashed ring, cross | `missed` (red) | "Missed" |
+| Made up (qaza) | Yellow disc, return arrow | `madeupFill` / `madeup` (yellow, hue 85–95) | "Made up (qaza)" |
 | Now | Ring with centre dot | `now` | "Now" |
-| Later | Plain ring | `later` | "Later today" |
+| Later (not started) | Plain ring | `later` (neutral grey, no chroma) | "Later today" |
 | Not a prayer (Sunrise, Midnight…) | 6px dot | `later` | "Time, not a prayer" |
+
+Status colours: late light green, qaza yellow, missed red, not started grey. The grey has no chroma so it
+never reads as the late green; late also differs by its filled disc. Values in design/tokens/themes.json.
 
 ## 5. Space, shape, layout
 

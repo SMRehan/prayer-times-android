@@ -99,8 +99,8 @@ class Component extends DCLogic {
 
   renderVals() {
     const T = {
-      light: { bg: 'oklch(97.5% 0.006 170)', surface: 'oklch(99.3% 0.003 170)', sunken: 'oklch(93% 0.012 170)', ink: 'oklch(24% 0.02 175)', ink2: 'oklch(43% 0.02 175)', line: 'oklch(90% 0.01 170)', brand: 'oklch(33% 0.035 175)', knob: 'oklch(97% 0.008 170)', later: 'oklch(60% 0.015 175)', evBg: 'oklch(33% 0.035 175)', evInk: 'oklch(97% 0.008 170)', otherBg: 'oklch(93% 0.012 170)', otherInk: 'oklch(30% 0.02 175)' },
-      dark: { bg: 'oklch(19% 0.012 175)', surface: 'oklch(23% 0.014 175)', sunken: 'oklch(28% 0.014 175)', ink: 'oklch(93% 0.008 170)', ink2: 'oklch(76% 0.015 170)', line: 'oklch(31% 0.012 175)', brand: 'oklch(74% 0.09 165)', knob: 'oklch(20% 0.02 175)', later: 'oklch(57% 0.015 175)', evBg: 'oklch(74% 0.09 165)', evInk: 'oklch(20% 0.02 175)', otherBg: 'oklch(31% 0.014 175)', otherInk: 'oklch(90% 0.01 170)' }
+      light: { bg: 'oklch(97.5% 0.006 170)', surface: 'oklch(99.3% 0.003 170)', sunken: 'oklch(93% 0.012 170)', ink: 'oklch(24% 0.02 175)', ink2: 'oklch(43% 0.02 175)', line: 'oklch(90% 0.01 170)', brand: 'oklch(33% 0.035 175)', knob: 'oklch(97% 0.008 170)', later: 'oklch(62% 0 0)', evBg: 'oklch(33% 0.035 175)', evInk: 'oklch(97% 0.008 170)', otherBg: 'oklch(93% 0.012 170)', otherInk: 'oklch(30% 0.02 175)' },
+      dark: { bg: 'oklch(19% 0.012 175)', surface: 'oklch(23% 0.014 175)', sunken: 'oklch(28% 0.014 175)', ink: 'oklch(93% 0.008 170)', ink2: 'oklch(76% 0.015 170)', line: 'oklch(31% 0.012 175)', brand: 'oklch(74% 0.09 165)', knob: 'oklch(20% 0.02 175)', later: 'oklch(58% 0 0)', evBg: 'oklch(74% 0.09 165)', evInk: 'oklch(20% 0.02 175)', otherBg: 'oklch(31% 0.014 175)', otherInk: 'oklch(90% 0.01 170)' }
     };
     const t = T[this.props.theme ?? 'light'] || T.light;
     const st = this.state || { target: 'google', span: 'silent' };

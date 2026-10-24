@@ -108,6 +108,7 @@ class _GlyphPainter extends CustomPainter {
         canvas.drawLine(const Offset(9, 9), const Offset(15, 15), x);
         canvas.drawLine(const Offset(15, 9), const Offset(9, 15), x);
       case Status.madeUp:
+        canvas.drawCircle(centre, 10, fill(p.madeupFill));
         canvas.drawCircle(centre, 10, stroke(p.madeup));
         canvas.drawPath(
           Path()

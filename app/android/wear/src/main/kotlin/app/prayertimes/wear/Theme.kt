@@ -60,15 +60,17 @@ object W {
         private set
     var onJamaat by mutableStateOf(Color(0xFF0C1915))
         private set
-    var late by mutableStateOf(Color(0xFFE9B452))
+    var late by mutableStateOf(Color(0xFF8CD69E))
         private set
-    var lateFill by mutableStateOf(Color(0xFF4A330F))
+    var lateFill by mutableStateOf(Color(0xFF173B22))
         private set
     var missed by mutableStateOf(Color(0xFFEF806F))
         private set
-    var madeup by mutableStateOf(Color(0xFFA8B4AF))
+    var madeup by mutableStateOf(Color(0xFFF2D35A))
         private set
-    var later by mutableStateOf(Color(0xFF6F7A77))
+    var madeupFill by mutableStateOf(Color(0xFF3F3410))
+        private set
+    var later by mutableStateOf(Color(0xFF7A7A7A))
         private set
 
     val nastaliq = FontFamily(Font(R.font.nastaliq))
@@ -100,6 +102,7 @@ object W {
         lateFill = pick("lateFill", lateFill)
         missed = pick("missed", missed)
         madeup = pick("madeup", madeup)
+        madeupFill = pick("madeupFill", madeupFill)
         later = pick("later", later)
     }
 }
@@ -133,6 +136,7 @@ fun Glyph(status: String, size: Dp = 20.dp, modifier: Modifier = Modifier) {
                 drawLine(W.missed, o(15f, 9f), o(9f, 15f), 2f * s, StrokeCap.Round)
             }
             "madeup" -> {
+                drawCircle(W.madeupFill, 10f * s, c)
                 drawCircle(W.madeup, 10f * s, c, style = stroke())
                 val p = Path().apply {
                     moveTo(10f * s, 8f * s); lineTo(7f * s, 11f * s); lineTo(10f * s, 14f * s)

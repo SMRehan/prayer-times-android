@@ -30,6 +30,7 @@ class AppPalette {
     required this.lateFill,
     required this.missed,
     required this.madeup,
+    required this.madeupFill,
     required this.later,
     required this.navBg,
     required this.navInk,
@@ -72,6 +73,7 @@ class AppPalette {
   final Color lateFill;
   final Color missed;
   final Color madeup;
+  final Color madeupFill;
   final Color later;
   final Color navBg;
   final Color navInk;
@@ -115,6 +117,7 @@ class AppPalette {
         lateFill: Color.lerp(a.lateFill, b.lateFill, t)!,
         missed: Color.lerp(a.missed, b.missed, t)!,
         madeup: Color.lerp(a.madeup, b.madeup, t)!,
+        madeupFill: Color.lerp(a.madeupFill, b.madeupFill, t)!,
         later: Color.lerp(a.later, b.later, t)!,
         navBg: Color.lerp(a.navBg, b.navBg, t)!,
         navInk: Color.lerp(a.navInk, b.navInk, t)!,
@@ -155,11 +158,12 @@ const AppPalette classicPalette = AppPalette(
   now: Color(0xFF9D6300), // oklch(55% 0.12 70)
   jamaat: Color(0xFF1E4C3A), // oklch(38% 0.06 165)
   onJamaat: Color(0xFFF5FAF8), // oklch(98% 0.005 170)
-  late: Color(0xFF975800), // oklch(52% 0.12 65)
-  lateFill: Color(0xFFFAE5C3), // oklch(93% 0.05 80)
+  late: Color(0xFF2D8949), // oklch(56% 0.13 150)
+  lateFill: Color(0xFFB0ECBC), // oklch(89% 0.09 150)
   missed: Color(0xFFAF3E30), // oklch(52% 0.15 30)
-  madeup: Color(0xFF45544F), // oklch(43% 0.02 175)
-  later: Color(0xFF778380), // oklch(60% 0.015 175)
+  madeup: Color(0xFFAA7E00), // oklch(62% 0.13 85)
+  madeupFill: Color(0xFFFAE180), // oklch(91% 0.12 95)
+  later: Color(0xFF868686), // oklch(62% 0 0)
   navBg: Color(0xFFFAFCFB), // oklch(99% 0.003 170)
   navInk: Color(0xFF45544F), // oklch(43% 0.02 175)
   navActiveBg: Color(0xFFD1E7E0), // oklch(91% 0.025 175)
@@ -198,11 +202,12 @@ const AppPalette whitePalette = AppPalette(
   now: Color(0xFF9D6300), // oklch(55% 0.12 70)
   jamaat: Color(0xFF1E4C3A), // oklch(38% 0.06 165)
   onJamaat: Color(0xFFF5FAF8), // oklch(98% 0.005 170)
-  late: Color(0xFF975800), // oklch(52% 0.12 65)
-  lateFill: Color(0xFFFAE5C3), // oklch(93% 0.05 80)
+  late: Color(0xFF2D8949), // oklch(56% 0.13 150)
+  lateFill: Color(0xFFB0ECBC), // oklch(89% 0.09 150)
   missed: Color(0xFFAF3E30), // oklch(52% 0.15 30)
-  madeup: Color(0xFF45544F), // oklch(43% 0.02 175)
-  later: Color(0xFF778380), // oklch(60% 0.015 175)
+  madeup: Color(0xFFAA7E00), // oklch(62% 0.13 85)
+  madeupFill: Color(0xFFFAE180), // oklch(91% 0.12 95)
+  later: Color(0xFF868686), // oklch(62% 0 0)
   navBg: Color(0xFFFBFDFC), // oklch(99.2% 0.002 170)
   navInk: Color(0xFF45544F), // oklch(43% 0.02 175)
   navActiveBg: Color(0xFFDBEDE7), // oklch(93% 0.02 175)
@@ -241,11 +246,12 @@ const AppPalette dynamicPalette = AppPalette(
   now: Color(0xFF9D6300), // oklch(55% 0.12 70)
   jamaat: Color(0xFF314A2B), // oklch(38% 0.06 140)
   onJamaat: Color(0xFFF8F9F5), // oklch(98% 0.005 125)
-  late: Color(0xFF975800), // oklch(52% 0.12 65)
-  lateFill: Color(0xFFFAE5C3), // oklch(93% 0.05 80)
+  late: Color(0xFF2D8949), // oklch(56% 0.13 150)
+  lateFill: Color(0xFFB0ECBC), // oklch(89% 0.09 150)
   missed: Color(0xFFAF3E30), // oklch(52% 0.15 30)
-  madeup: Color(0xFF4D5243), // oklch(43% 0.025 125)
-  later: Color(0xFF7D8276), // oklch(60% 0.02 125)
+  madeup: Color(0xFFAA7E00), // oklch(62% 0.13 85)
+  madeupFill: Color(0xFFFAE180), // oklch(91% 0.12 95)
+  later: Color(0xFF868686), // oklch(62% 0 0)
   navBg: Color(0xFFFBFCF9), // oklch(99% 0.004 125)
   navInk: Color(0xFF4D5243), // oklch(43% 0.025 125)
   navActiveBg: Color(0xFFDCE6CD), // oklch(91% 0.035 125)
@@ -284,11 +290,12 @@ const AppPalette nightPalette = AppPalette(
   now: Color(0xFFE9B452), // oklch(80% 0.13 80)
   jamaat: Color(0xFF71BD9D), // oklch(74% 0.09 165)
   onJamaat: Color(0xFF0C1915), // oklch(20% 0.02 175)
-  late: Color(0xFFE9B452), // oklch(80% 0.13 80)
-  lateFill: Color(0xFF4A330F), // oklch(34% 0.06 75)
+  late: Color(0xFF83DC97), // oklch(82% 0.13 150)
+  lateFill: Color(0xFF1E4729), // oklch(36% 0.07 150)
   missed: Color(0xFFEF806F), // oklch(72% 0.14 30)
-  madeup: Color(0xFFA8B4AF), // oklch(76% 0.015 170)
-  later: Color(0xFF6F7A77), // oklch(57% 0.015 175)
+  madeup: Color(0xFFF3D350), // oklch(87% 0.15 95)
+  madeupFill: Color(0xFF51400D), // oklch(38% 0.07 90)
+  later: Color(0xFF7A7A7A), // oklch(58% 0 0)
   navBg: Color(0xFF131A18), // oklch(21% 0.012 175)
   navInk: Color(0xFFA8B4AF), // oklch(76% 0.015 170)
   navActiveBg: Color(0xFF253B34), // oklch(33% 0.03 175)
@@ -327,11 +334,12 @@ const AppPalette blackPalette = AppPalette(
   now: Color(0xFFE9B452), // oklch(80% 0.13 80)
   jamaat: Color(0xFF71BD9D), // oklch(74% 0.09 165)
   onJamaat: Color(0xFF0C1915), // oklch(20% 0.02 175)
-  late: Color(0xFFE9B452), // oklch(80% 0.13 80)
-  lateFill: Color(0xFF442E09), // oklch(32% 0.06 75)
+  late: Color(0xFF83DC97), // oklch(82% 0.13 150)
+  lateFill: Color(0xFF1E4729), // oklch(36% 0.07 150)
   missed: Color(0xFFEF806F), // oklch(72% 0.14 30)
-  madeup: Color(0xFFA8B4AF), // oklch(76% 0.015 170)
-  later: Color(0xFF6B7471), // oklch(55% 0.012 175)
+  madeup: Color(0xFFF3D350), // oklch(87% 0.15 95)
+  madeupFill: Color(0xFF51400D), // oklch(38% 0.07 90)
+  later: Color(0xFF7A7A7A), // oklch(58% 0 0)
   navBg: Color(0xFF070A09), // oklch(14% 0.006 175)
   navInk: Color(0xFFA8B4AF), // oklch(76% 0.015 170)
   navActiveBg: Color(0xFF1C2A26), // oklch(27% 0.02 175)

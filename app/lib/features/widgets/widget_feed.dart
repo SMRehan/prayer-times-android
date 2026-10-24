@@ -89,6 +89,7 @@ Map<String, Object?> buildWidgetFeed({
       'lateFill': hex(palette.lateFill),
       'missed': hex(palette.missed),
       'madeup': hex(palette.madeup),
+      'madeupFill': hex(palette.madeupFill),
       'now': hex(palette.now),
       'later': hex(palette.later),
     },
