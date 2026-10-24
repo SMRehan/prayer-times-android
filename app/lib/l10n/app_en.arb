@@ -1902,5 +1902,46 @@
   "watchVibrateAdhan": "Vibrate at the adhan",
   "watchVibrateAdhanNote": "Three long pulses. Off by default: the watch already mirrors the phone",
   "watchTapBefore": "Tap before jamaat",
-  "watchTapBeforeNote": "One tap 10 min before, if the prayer is not marked"
+  "watchTapBeforeNote": "One tap 10 min before, if the prayer is not marked",
+  "watchChange": "Change",
+  "watchJamaatInShort": "Jamaat in {minutes}",
+  "@watchJamaatInShort": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "watchStartsInShort": "Starts in {minutes}",
+  "@watchStartsInShort": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "watchDayJamaat": "Jamaat {time}",
+  "@watchDayJamaat": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "watchDayPreferred": "Preferred {time}",
+  "@watchDayPreferred": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "watchDayStarts": "Starts {time}",
+  "@watchDayStarts": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  }
 }

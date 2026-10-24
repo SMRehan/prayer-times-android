@@ -2587,4 +2587,32 @@ class LUr extends L {
   @override
   String get watchTapBeforeNote =>
       'دس منٹ پہلے ایک ٹیپ، اگر نماز نشان زد نہ ہو';
+
+  @override
+  String get watchChange => 'بدلیں';
+
+  @override
+  String watchJamaatInShort(String minutes) {
+    return 'جماعت میں $minutes';
+  }
+
+  @override
+  String watchStartsInShort(String minutes) {
+    return 'شروع ہونے میں $minutes';
+  }
+
+  @override
+  String watchDayJamaat(String time) {
+    return 'جماعت $time';
+  }
+
+  @override
+  String watchDayPreferred(String time) {
+    return 'افضل $time';
+  }
+
+  @override
+  String watchDayStarts(String time) {
+    return 'شروع $time';
+  }
 }

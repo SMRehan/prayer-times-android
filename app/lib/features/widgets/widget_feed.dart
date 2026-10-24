@@ -81,25 +81,8 @@ Map<String, Object?> buildWidgetFeed({
       'later': hex(palette.later),
     },
     // Templates: native code fills {minutes} and {hours}.
-    'strings': {
-      'minutes': l.minutes(-1).replaceAll('-1', '{minutes}'),
-      'hoursMinutes': l.hoursMinutes(-1, -2).replaceAll('-1', '{hours}').replaceAll('-2', '{minutes}'),
-      'inAt': l.wInMinAt('{duration}', settings.jamaat.masjid ?? l.wTheMasjid),
-      'in': l.wIn('{duration}'),
-      'toJamaat': l.wToJamaat,
-      'left': l.wLeft,
-      'today': l.widgetToday,
-      'ofFive': l.wOfFive('{n}'),
-      'allMarked': l.wAllMarked,
-      'statusJamaat': l.statusJamaat,
-      'statusOnTime': l.statusOnTime,
-      'statusLate': l.statusLate,
-      'statusMissed': l.statusMissed,
-      'statusMadeUp': l.statusMadeUp,
-      'statusNow': l.silentNow,
-      'statusLater': l.laterToday,
-    },
-    'watch': _watch(days, marks: {...weekMarks, ...marks}, owed: owed, settings: settings, l: l, hijri: hijri, now: now),
+    'strings': _widgetStrings(l, settings),
+    'watch': _watch(days, marks: {...weekMarks, ...marks}, owed: owed, settings: settings, phoneL: l, hijri: hijri, now: now),
     'days': [
       for (final d in days)
         {
@@ -130,6 +113,7 @@ Map<String, Object?> buildWidgetFeed({
                   'lateAt': ms(w.lateAt),
                   'jamaat': j == null ? null : ms(j),
                   'startLabel': f.short(w.start),
+                  'prefLabel': f.short(w.lateAt),
                   'jamaatLabel': j == null ? '' : f.short(j),
                   'jamaatFull': j == null ? '' : l.wJamaatAt(f.time(j)),
                   'startFull': l.wStarts(f.time(w.start)),
@@ -146,6 +130,29 @@ Map<String, Object?> buildWidgetFeed({
   };
 }
 
+/// Three-letter Hijri month marks for the watch's month rail.
+const _hijriAbbr = ['MUH', 'SAF', 'RB1', 'RB2', 'JM1', 'JM2', 'RAJ', 'SHA', 'RAM', 'SHW', 'DQA', 'DHJ'];
+
+/// The templates native code fills ({minutes}, {hours}, {duration}, {n}).
+Map<String, String> _widgetStrings(L l, AppSettings settings) => {
+  'minutes': l.minutes(-1).replaceAll('-1', '{minutes}'),
+  'hoursMinutes': l.hoursMinutes(-1, -2).replaceAll('-1', '{hours}').replaceAll('-2', '{minutes}'),
+  'inAt': l.wInMinAt('{duration}', settings.jamaat.masjid ?? l.wTheMasjid),
+  'in': l.wIn('{duration}'),
+  'toJamaat': l.wToJamaat,
+  'left': l.wLeft,
+  'today': l.widgetToday,
+  'ofFive': l.wOfFive('{n}'),
+  'allMarked': l.wAllMarked,
+  'statusJamaat': l.statusJamaat,
+  'statusOnTime': l.statusOnTime,
+  'statusLate': l.statusLate,
+  'statusMissed': l.statusMissed,
+  'statusMadeUp': l.statusMadeUp,
+  'statusNow': l.silentNow,
+  'statusLater': l.laterToday,
+};
+
 /// What only the watch needs: this week's glyphs, prayers to make up, the
 /// Qibla, the Hijri month and the watch's own words.
 Map<String, Object?> _watch(
@@ -153,13 +160,15 @@ Map<String, Object?> _watch(
   required Map<String, String> marks,
   required List<String> owed,
   required AppSettings settings,
-  required L l,
+  required L phoneL,
   required HijriCalendar hijri,
   required DateTime now,
 }) {
+  // The watch's own words are always English; only prayer names follow the phone (English or Urdu script).
+  final l = lookupL(const Locale('en'));
   final place = settings.place;
   final today = CivilDate.of(tz.TZDateTime.from(now, place.location));
-  final locale = settings.urduInterface ? 'ur' : 'en';
+  const locale = 'en';
   final urduNames = settings.urduInterface || settings.names == PrayerNameScript.urdu;
   final letters = l.watchDayLetters.split(',');
   final bearing = qiblaBearing(place.latitude, place.longitude);
@@ -196,7 +205,7 @@ Map<String, Object?> _watch(
       'lon': place.longitude,
     },
     'hijriMonth': {
-      'title': settings.urduInterface ? '${month.hijri.monthUr} ${month.hijri.year}' : '${month.hijri.monthEn} ${month.hijri.year}',
+      'title': '${month.hijri.monthEn} ${month.hijri.year}',
       'sub': l.rangeTo(fmtDayShort(month.first, locale), fmtDayShort(month.last, locale)),
       // Sunday-first grid offset of the 1st.
       'lead': month.first.weekday % 7,
@@ -204,7 +213,29 @@ Map<String, Object?> _watch(
       'today': month.first.daysUntil(today) + 1,
       'letters': letters,
     },
+    // Last month, this month and next, so the watch can page between them.
+    'hijriMonths': [
+      for (final m in [hijriMonthOf(month.first.addDays(-1), hijri), month, hijriMonthOf(month.last.addDays(1), hijri)])
+        {
+          'title': '${m.hijri.monthEn} ${m.hijri.year}',
+          'abbr': _hijriAbbr[m.hijri.month - 1],
+          'sub': l.rangeTo(fmtDayShort(m.first, locale), fmtDayShort(m.last, locale)),
+          'first': m.first.iso,
+          'lead': m.first.weekday % 7,
+          'length': m.first.daysUntil(m.last) + 1,
+          // 0 when today is not in this month.
+          'today': (m.first.daysUntil(today) >= 0 && today.daysUntil(m.last) >= 0) ? m.first.daysUntil(today) + 1 : 0,
+        },
+    ],
+    'dayLabels': {for (final d in days) d.date.iso: fmtDayShort(d.date, 'en')},
+    'dayHijri': {for (final d in days) d.date.iso: hijri.of(d.date).en},
     'strings': {
+      ..._widgetStrings(l, settings),
+      'toStart': l.wToStart('{name}'),
+      'preferredUntil': l.preferredUntilAt('{time}'),
+      'dayJamaat': l.watchDayJamaat('{time}'),
+      'dayPreferred': l.watchDayPreferred('{time}'),
+      'dayStarts': l.watchDayStarts('{time}'),
       'prayed': l.watchPrayed,
       'howDidYouPray': l.watchHowDidYouPray,
       'withJamaat': l.statusJamaat,
@@ -217,7 +248,10 @@ Map<String, Object?> _watch(
       'nothingOwed': l.watchNothingOwed,
       'synced': l.watchSynced,
       'savedHere': l.watchSavedHere,
+      'jamaatInShort': l.watchJamaatInShort('{minutes}'),
+      'startsInShort': l.watchStartsInShort('{minutes}'),
       'undo': l.watchUndo,
+      'change': l.watchChange,
       'next': l.watchNext,
       'today': l.watchToday,
       'thisWeek': l.watchThisWeek,

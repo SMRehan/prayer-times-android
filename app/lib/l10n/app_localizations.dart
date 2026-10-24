@@ -4446,6 +4446,42 @@ abstract class L {
   /// In en, this message translates to:
   /// **'One tap 10 min before, if the prayer is not marked'**
   String get watchTapBeforeNote;
+
+  /// No description provided for @watchChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get watchChange;
+
+  /// No description provided for @watchJamaatInShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Jamaat in {minutes}'**
+  String watchJamaatInShort(String minutes);
+
+  /// No description provided for @watchStartsInShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts in {minutes}'**
+  String watchStartsInShort(String minutes);
+
+  /// No description provided for @watchDayJamaat.
+  ///
+  /// In en, this message translates to:
+  /// **'Jamaat {time}'**
+  String watchDayJamaat(String time);
+
+  /// No description provided for @watchDayPreferred.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferred {time}'**
+  String watchDayPreferred(String time);
+
+  /// No description provided for @watchDayStarts.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts {time}'**
+  String watchDayStarts(String time);
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

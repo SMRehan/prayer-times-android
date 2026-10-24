@@ -2613,4 +2613,32 @@ class LEn extends L {
   @override
   String get watchTapBeforeNote =>
       'One tap 10 min before, if the prayer is not marked';
+
+  @override
+  String get watchChange => 'Change';
+
+  @override
+  String watchJamaatInShort(String minutes) {
+    return 'Jamaat in $minutes';
+  }
+
+  @override
+  String watchStartsInShort(String minutes) {
+    return 'Starts in $minutes';
+  }
+
+  @override
+  String watchDayJamaat(String time) {
+    return 'Jamaat $time';
+  }
+
+  @override
+  String watchDayPreferred(String time) {
+    return 'Preferred $time';
+  }
+
+  @override
+  String watchDayStarts(String time) {
+    return 'Starts $time';
+  }
 }

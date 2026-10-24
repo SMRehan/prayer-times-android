@@ -723,5 +723,11 @@
   "watchVibrateAdhan": "اذان پر وائبریٹ",
   "watchVibrateAdhanNote": "تین لمبی دھڑکنیں۔ پہلے سے بند: گھڑی فون کی اطلاعات دکھاتی ہے",
   "watchTapBefore": "جماعت سے پہلے ٹیپ",
-  "watchTapBeforeNote": "دس منٹ پہلے ایک ٹیپ، اگر نماز نشان زد نہ ہو"
+  "watchTapBeforeNote": "دس منٹ پہلے ایک ٹیپ، اگر نماز نشان زد نہ ہو",
+  "watchChange": "بدلیں",
+  "watchJamaatInShort": "جماعت میں {minutes}",
+  "watchStartsInShort": "شروع ہونے میں {minutes}",
+  "watchDayJamaat": "جماعت {time}",
+  "watchDayPreferred": "افضل {time}",
+  "watchDayStarts": "شروع {time}"
 }
