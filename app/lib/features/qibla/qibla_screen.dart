@@ -59,7 +59,7 @@ class QiblaScreen extends ConsumerStatefulWidget {
 }
 
 class _QiblaScreenState extends ConsumerState<QiblaScreen> {
-  bool _wasAligned = false;
+  final _alignment = QiblaAlignment();
 
   @override
   Widget build(BuildContext context) {
@@ -71,10 +71,12 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
     final reading = ref.watch(compassProvider).value;
     final heading = reading?.heading;
     final available = reading?.available ?? false;
-    final diff = heading == null ? null : ((qibla - heading + 540) % 360) - 180;
-    final aligned = diff != null && diff.abs() <= 3;
-    if (aligned && !_wasAligned) HapticFeedback.mediumImpact();
-    _wasAligned = aligned;
+    final diff = heading == null ? null : qiblaTurn(qibla, heading);
+    // One small tap when the phone comes round to the Qibla (not again until it has moved off).
+    if (_alignment.update(diff)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => HapticFeedback.lightImpact());
+    }
+    final aligned = _alignment.aligned;
     final km = distanceKm(place.latitude, place.longitude, 21.4225, 39.8262).round();
     final top = MediaQuery.paddingOf(context).top;
     final accent = aligned ? controlAccent(c) : c.ink;
@@ -113,7 +115,7 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
                 Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                   Text(aligned ? l.facingQibla : (diff! < 0 ? l.turnLeft : l.turnRight),
                       style: context.type.secondary.copyWith(color: aligned ? accent : c.ink2)),
-                  Text(aligned ? '0°' : '${diff.abs().round()}°',
+                  Text(aligned ? '0°' : '${diff!.abs().round()}°',
                       style: context.type.title.copyWith(color: accent, fontFamily: Fonts.plex)),
                 ]),
               ]),
@@ -132,7 +134,8 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
                     qibla: qibla,
                     palette: c,
                     aligned: aligned,
-                    labels: [l.dirN, l.dirE, l.dirS, l.dirW].map((w) => urduUi ? w : w[0].toUpperCase()).toList(),
+                    cardinals: [l.dirN, l.dirE, l.dirS, l.dirW].map((w) => urduUi ? w : w[0].toUpperCase()).toList(),
+                    between: const ['NE', 'SE', 'SW', 'NW'],
                   ),
                 ),
               ),
@@ -153,8 +156,19 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
 
 String _thousands(int n) => n.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');
 
+/// The dial (Qibla and WatchMore boards): a degree ring that turns with the
+/// phone, the cardinal points inside it, a fixed crosshair, and the Kaaba
+/// mark on the ring at the Qibla bearing. A small index at the top is the
+/// way the phone points; it and the mark go green when they meet.
 class _DialPainter extends CustomPainter {
-  _DialPainter({required this.heading, required this.qibla, required this.palette, required this.aligned, required this.labels});
+  _DialPainter({
+    required this.heading,
+    required this.qibla,
+    required this.palette,
+    required this.aligned,
+    required this.cardinals,
+    required this.between,
+  });
 
   final double heading;
   final double qibla;
@@ -162,96 +176,142 @@ class _DialPainter extends CustomPainter {
   final bool aligned;
 
   /// N, E, S, W.
-  final List<String> labels;
+  final List<String> cardinals;
+
+  /// NE, SE, SW, NW.
+  final List<String> between;
+
+  void _text(Canvas canvas, String text, Offset at, double bearing, TextStyle style) {
+    final tp = TextPainter(text: TextSpan(text: text, style: style), textDirection: TextDirection.ltr)..layout();
+    canvas.save();
+    canvas.translate(at.dx, at.dy);
+    canvas.rotate(bearing * math.pi / 180);
+    tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
+    canvas.restore();
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
     final c = palette;
     final center = size.center(Offset.zero);
-    final r = size.shortestSide / 2;
+    final r = size.shortestSide / 2 - 16;
     double rad(double d) => d * math.pi / 180;
     Offset at(double bearing, double radius) =>
         center + Offset(radius * math.sin(rad(bearing)), -radius * math.cos(rad(bearing)));
 
-    // The Kaaba rides just outside the dial; the dial itself is inset.
-    final d = r - 26;
-    canvas.drawCircle(center, d, Paint()..color = c.surface);
-    canvas.drawCircle(center, d, Paint()
+    final bandOuter = r - 24;
+    const bandWidth = 26.0;
+    final face = bandOuter - bandWidth;
+    final bandMid = bandOuter - bandWidth / 2;
+
+    canvas.drawCircle(center, bandMid, Paint()
+      ..color = c.sunken
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = bandWidth);
+    canvas.drawCircle(center, face, Paint()..color = c.surface);
+    canvas.drawCircle(center, face, Paint()
       ..color = c.line
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5);
 
-    // The dial turns so north points to true north.
+    // Everything on the ring turns so north points to true north.
     canvas.save();
     canvas.translate(center.dx, center.dy);
     canvas.rotate(rad(-heading));
     canvas.translate(-center.dx, -center.dy);
-    for (var b = 0; b < 360; b += 2) {
-      final major = b % 10 == 0;
+
+    for (var b = 0; b < 360; b += 5) {
+      final big = b % 30 == 0;
+      final mid = b % 15 == 0;
       canvas.drawLine(
-        at(b.toDouble(), d - 6),
-        at(b.toDouble(), d - (major ? 22 : 14)),
+        at(b.toDouble(), bandOuter - 2),
+        at(b.toDouble(), bandOuter - (big ? 16 : mid ? 12 : 8)),
         Paint()
-          ..color = major ? c.ink2 : c.line
-          ..strokeWidth = major ? 2 : 1,
+          ..color = big ? c.ink : c.ink2
+          ..strokeWidth = big ? 2.5 : 1.5
+          ..strokeCap = StrokeCap.round,
       );
     }
-    for (var i = 0; i < 4; i++) {
-      final b = i * 90.0;
-      final tp = TextPainter(
-        text: TextSpan(
-          text: labels[i],
-          style: TextStyle(
-            fontFamily: Fonts.plex,
-            fontFamilyFallback: const [Fonts.nastaliq],
-            fontSize: i == 0 ? 22 : 18,
-            fontWeight: FontWeight.w600,
-            color: i == 0 ? c.missed : c.ink,
-          ),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      final p = at(b, d - 42);
-      canvas.save();
-      canvas.translate(p.dx, p.dy);
-      canvas.rotate(rad(b));
-      tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
-      canvas.restore();
+    final number = TextStyle(
+      fontFamily: Fonts.plex,
+      fontSize: 13,
+      fontWeight: FontWeight.w500,
+      color: c.ink2,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    for (var b = 0; b < 360; b += 30) {
+      _text(canvas, '$b', at(b.toDouble(), r - 10), b.toDouble(), number);
     }
-    // Qibla line and the Kaaba marker.
-    final accent = aligned ? controlAccent(c) : c.now;
-    canvas.drawLine(center, at(qibla, d - 8), Paint()
-      ..color = accent
-      ..strokeWidth = 3
-      ..strokeCap = StrokeCap.round);
-    final k = at(qibla, r - 12);
+    for (var i = 0; i < 4; i++) {
+      _text(
+        canvas,
+        cardinals[i],
+        at(i * 90.0, face * 0.62),
+        i * 90.0,
+        TextStyle(
+          fontFamily: Fonts.plex,
+          fontFamilyFallback: const [Fonts.nastaliq],
+          fontSize: 22,
+          fontWeight: FontWeight.w600,
+          color: i == 0 ? c.now : c.ink,
+        ),
+      );
+      _text(
+        canvas,
+        between[i],
+        at(45.0 + i * 90, face * 0.8),
+        45.0 + i * 90,
+        TextStyle(fontFamily: Fonts.plex, fontSize: 13, fontWeight: FontWeight.w600, color: c.ink2),
+      );
+    }
+
+    // The Kaaba mark rides the ring at the Qibla bearing.
+    final accent = aligned ? controlAccent(c) : c.signal;
+    final k = at(qibla, bandMid);
     canvas.save();
     canvas.translate(k.dx, k.dy);
     canvas.rotate(rad(qibla));
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(const Rect.fromLTWH(-11, -11, 22, 22), const Radius.circular(3)),
-      Paint()..color = const Color(0xFF161A19),
-    );
-    if (c.isDark) {
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(const Rect.fromLTWH(-11, -11, 22, 22), const Radius.circular(3)),
-        Paint()
-          ..color = c.ink2
-          ..style = PaintingStyle.stroke,
-      );
-    }
-    canvas.drawRect(const Rect.fromLTWH(-11, -5, 22, 3), Paint()..color = c.signal);
+    canvas.drawCircle(Offset.zero, 19, Paint()..color = c.surface);
+    canvas.drawCircle(Offset.zero, 16, Paint()..color = accent);
+    final glyph = aligned ? (c.isDark ? c.onJamaat : c.onBrand) : c.onSignal;
+    final cube = Path()
+      ..moveTo(-8, -6)
+      ..lineTo(0, -9)
+      ..lineTo(8, -6)
+      ..lineTo(8, 4)
+      ..lineTo(0, 7)
+      ..lineTo(-8, 4)
+      ..close();
+    final stroke = Paint()
+      ..color = glyph
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..strokeJoin = StrokeJoin.round
+      ..strokeCap = StrokeCap.round;
+    canvas.drawPath(cube, stroke);
+    canvas.drawPath(Path()
+      ..moveTo(-8, -2)
+      ..lineTo(0, 1)
+      ..lineTo(8, -2), stroke);
     canvas.restore();
     canvas.restore();
 
-    // The phone's own direction: a fixed index at the top.
+    // The crosshair stays put: it is the phone.
+    final cross = Paint()
+      ..color = c.ink
+      ..strokeWidth = 2.5
+      ..strokeCap = StrokeCap.round;
+    final arm = face * 0.5;
+    canvas.drawLine(center + Offset(-arm, 0), center + Offset(arm, 0), cross);
+    canvas.drawLine(center + Offset(0, -arm), center + Offset(0, arm), cross);
+
+    // The phone's own direction: a fixed index above the ring.
     final tri = Path()
-      ..moveTo(center.dx, center.dy - d + 14)
-      ..lineTo(center.dx - 9, center.dy - d)
-      ..lineTo(center.dx + 9, center.dy - d)
+      ..moveTo(center.dx, center.dy - r - 1)
+      ..lineTo(center.dx - 9, center.dy - r - 15)
+      ..lineTo(center.dx + 9, center.dy - r - 15)
       ..close();
     canvas.drawPath(tri, Paint()..color = aligned ? controlAccent(c) : c.ink);
-    canvas.drawCircle(center, 6, Paint()..color = c.ink);
   }
 
   @override
