@@ -17,6 +17,9 @@ object Notifier {
     const val CH_HEADS_UP = "headsUp"
     const val CH_PROMPTS = "prompts"
     const val CH_BAR = "bar"
+
+    /** Live Update phases: default importance (Android 16 promotes only from such a channel), still silent. */
+    const val CH_LIVE = "live"
     const val CH_SILENT = "silent"
     const val CH_REMINDERS = "reminders"
 
@@ -30,7 +33,10 @@ object Notifier {
         val m = nm(c)
         fun ch(id: String, fallback: String, importance: Int, silent: Boolean) {
             val channel = NotificationChannel(id, AlertStore.channelName(c, id, fallback), importance)
-            if (silent) channel.setSound(null, null)
+            if (silent) {
+                channel.setSound(null, null)
+                channel.enableVibration(false)
+            }
             channel.setShowBadge(false)
             m.createNotificationChannel(channel)
         }
@@ -39,6 +45,7 @@ object Notifier {
         ch(CH_HEADS_UP, "Jamaat heads-up", NotificationManager.IMPORTANCE_HIGH, silent = false)
         ch(CH_PROMPTS, "Did you pray and ending soon", NotificationManager.IMPORTANCE_DEFAULT, silent = false)
         ch(CH_BAR, "Prayer notification", NotificationManager.IMPORTANCE_LOW, silent = true)
+        ch(CH_LIVE, "Live prayer notification", NotificationManager.IMPORTANCE_DEFAULT, silent = true)
         ch(CH_SILENT, "Auto-silent", NotificationManager.IMPORTANCE_LOW, silent = true)
         ch(CH_REMINDERS, "Reminders", NotificationManager.IMPORTANCE_HIGH, silent = false)
     }
@@ -70,6 +77,15 @@ object Notifier {
             }
         }
         cancel(c, barIdForKey(key))
+        // The adhan for this prayer, if it is still showing or playing.
+        val now = System.currentTimeMillis()
+        val adhanShowing = AlertStore.events(c).any {
+            it.optString("kind") == "adhan" && it.optString("key") == key && it.optLong("at") in (now - 3_600_000)..now
+        }
+        if (adhanShowing) {
+            cancel(c, ID_ADHAN)
+            AdhanService.stop(c)
+        }
     }
 
     /** Every prayer the plan already counts as marked. */
@@ -161,7 +177,7 @@ object Notifier {
         val now = System.currentTimeMillis()
         val bars = AlertStore.events(c).filter { it.optString("kind") == "bar" && it.optLong("at") <= now }
         val current = bars.associateBy { barGroup(it) }.values
-        val active = nm(c).activeNotifications.filter { it.notification.channelId == CH_BAR || it.id == ID_BAR || it.id in 70_000..135_535 }.map { it.id }.toSet()
+        val active = nm(c).activeNotifications.filter { (it.notification.channelId == CH_BAR || it.notification.channelId == CH_LIVE) || it.id == ID_BAR || it.id in 70_000..135_535 }.map { it.id }.toSet()
         val shown = mutableSetOf<Int>()
         for (e in current) {
             val id = barId(e)
@@ -197,7 +213,9 @@ object Notifier {
         }
         val countTo = data.optLong("countTo")
         val live = data.optBoolean("live")
-        val b = builder(c, CH_BAR)
+        val b = builder(c, if (live && Build.VERSION.SDK_INT >= 36) CH_LIVE else CH_BAR)
+            // Its own group, so Android's auto-bundling never hides it (and its buttons) inside a stack.
+            .setGroup("prayer/" + e.optString("key"))
             .setColor(tone(c, data.optString("tone")))
             .setContentTitle(e.optString("title"))
             .setContentText(e.optString("text"))

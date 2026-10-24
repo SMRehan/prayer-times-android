@@ -15,8 +15,10 @@ class LocalizedAlertTexts implements AlertTexts {
   final TimeFormat format;
 
   @override
+  // An Arabic name sits in an isolate so an English sentence around it keeps its order
+  // ("عشاء ending soon", not "ending soon عشاء").
   String name(Prayer p, {required bool friday}) =>
-      urduNames ? PrayerNames.ar(p.key, friday: friday) : PrayerNames.en(p.key, friday: friday);
+      urduNames ? '\u2068${PrayerNames.ar(p.key, friday: friday)}\u2069' : PrayerNames.en(p.key, friday: friday);
   @override
   String nameUr(Prayer p, {required bool friday}) => PrayerNames.ar(p.key, friday: friday);
   @override
