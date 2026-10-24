@@ -71,7 +71,7 @@ class AppSettings {
     this.calendarBusy = true,
     this.yearView = YearView.days,
     this.followSystem = false,
-    this.watchOneTap = false,
+    this.watchOneTap = true,
     this.watchVibrate = false,
     this.watchTapBefore = false,
     this.themeLight = AppThemeName.classic,
