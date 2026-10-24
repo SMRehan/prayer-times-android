@@ -47,6 +47,27 @@ object Notifier {
 
     fun cancel(c: Context, id: Int) = nm(c).cancel(id)
 
+    /**
+     * Takes down what is on screen for a prayer once it is marked anywhere
+     * (the app, a widget, the watch, another device): the jamaat heads-up,
+     * "Did you pray?" and "Ending soon". Wear OS then drops the copy it
+     * mirrored to the watch.
+     */
+    fun cancelForKey(c: Context, key: String) {
+        for (e in AlertStore.events(c)) {
+            if (e.optString("key") != key) continue
+            when (e.optString("kind")) {
+                "headsUp", "didYouPray", "endingSoon" -> cancel(c, idFor(e))
+            }
+        }
+    }
+
+    /** Every prayer the plan already counts as marked. */
+    fun cancelForMarked(c: Context) {
+        val marked = AlertStore.plan(c).optJSONArray("marked") ?: return
+        for (i in 0 until marked.length()) cancelForKey(c, marked.optString(i))
+    }
+
     private fun openApp(c: Context, route: String?): PendingIntent = PendingIntent.getActivity(
         c, (route ?: "today").hashCode(),
         Intent(c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)

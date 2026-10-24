@@ -54,6 +54,7 @@ class NativeBridge(
                 AlertStore.clearMarkedLocal(c)
                 AlertStore.setLastHandled(c, System.currentTimeMillis())
                 Notifier.ensureChannels(c)
+                Notifier.cancelForMarked(c)
                 Notifier.applyCurrentBar(c)
                 AlertScheduler.armNext(c)
                 result.success(true)

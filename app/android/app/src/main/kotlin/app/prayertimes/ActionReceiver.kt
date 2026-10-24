@@ -22,6 +22,7 @@ class ActionReceiver : BroadcastReceiver() {
             if (status != "none") {
                 AlertStore.addMarkedLocal(c, key)
                 AlertStore.setLocalMark(c, key, status)
+                Notifier.cancelForKey(c, key)
             }
             WidgetUpdater.updateAll(c)
         }
