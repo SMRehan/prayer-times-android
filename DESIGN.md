@@ -243,7 +243,7 @@ Preferences people disagree about are settings, each previewed live where it is 
 - Round 360px boards; content stays inside the inner 80% circle; lists narrow towards the top and bottom
   and show a curved scroll indicator on the right edge.
 - Surfaces (changed 24 Oct): **the watch follows the phone's theme, light or dark** (it also follows the phone's
-  dark mode). The feed carries the palette in use (`colors`), so the face is the theme's `bg`, wells its `sunken`,
+  dark mode). The feed carries the palette in use (`colors`), so the face is the theme's `bg` (in dark, true black `#000000` for the OLED, the one place the no-pure-black rule does not apply), wells its `sunken`,
   text `ink` and `ink2`, rings a neutral mix of the two (`ring`), and the status colours the theme's own. The
   primary button is the phone's control colour (`controlAccent`: brand in light, jamaat green in dark) with its
   `onControl` text. Amber text uses `prefText` (the bright amber stays for pills and marks), so it keeps its

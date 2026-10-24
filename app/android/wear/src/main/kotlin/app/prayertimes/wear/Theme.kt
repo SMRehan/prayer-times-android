@@ -29,7 +29,7 @@ import org.json.JSONObject
 object W {
     var isDark by mutableStateOf(true)
         private set
-    var bg by mutableStateOf(Color(0xFF0E1613))
+    var bg by mutableStateOf(Color.Black)
         private set
     var well by mutableStateOf(Color(0xFF1D2624))
         private set
@@ -80,7 +80,8 @@ object W {
         fun pick(key: String, current: Color): Color =
             c.optString(key).takeIf { it.startsWith("#") }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: current
         isDark = c.optBoolean("isDark", isDark)
-        bg = pick("bg", bg)
+        // Dark is true black (OLED); light follows the theme.
+        bg = if (isDark) Color.Black else pick("bg", bg)
         well = pick("sunken", well)
         ink = pick("ink", ink)
         ink2 = pick("ink2", ink2)

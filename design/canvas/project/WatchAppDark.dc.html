@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dark: Watch home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=Noto+Nastaliq+Urdu:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="{{ vars }} width: 800px; height: 440px; box-sizing: border-box; display: flex; align-items: flex-start; justify-content: center; gap: 40px; padding: 24px 40px 0; background: oklch(97.5% 0.006 170); color: oklch(24% 0.02 175); font-family: 'IBM Plex Sans', sans-serif">
+
+  <div style="display: flex; flex-direction: column; align-items: center; gap: 12px">
+    <span style="font-size: 14px; font-weight: 600">Home: one tap marks it; circles open Hijri and Qibla</span>
+    <section aria-label="Watch home, current prayer" style="position: relative; width: 360px; height: 360px; box-sizing: border-box; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--ring); background: var(--bg); color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; overflow: hidden">
+      <svg width="360" height="360" viewBox="0 0 360 360" aria-hidden="true" style="position: absolute; left: 0; top: 0">
+        <circle cx="180" cy="180" r="170" fill="none" stroke="var(--ring)" stroke-width="4"/>
+        <circle cx="180" cy="180" r="170" fill="none" stroke="var(--ink2)" stroke-width="4" stroke-linecap="round" transform="rotate(-90 180 180)" style="stroke-dasharray: {{d.ring}}"/>
+        <circle cx="{{d.tickX}}" cy="{{d.tickY}}" r="7" fill="var(--signal)" stroke="var(--bg)" stroke-width="3"/>
+      </svg>
+      <button aria-label="{{ d.hijriAria }}" style="position: absolute; left: 20px; top: 154px; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 52px; height: 52px; padding: 0; border: none; border-radius: 50%; background: var(--well); color: var(--ink); font: inherit; cursor: pointer; line-height: 1">
+        <span style="font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums">{{ d.hijriDay }}</span>
+        <span style="font-size: 12px; font-weight: 600; color: var(--ink2); margin-top: 2px">{{ d.hijriMon }}</span>
+      </button>
+      <button aria-label="{{ d.qiblaAria }}" style="position: absolute; right: 20px; top: 154px; display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; padding: 0; border: none; border-radius: 50%; background: var(--well); color: var(--ink); cursor: pointer">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l8-3 8 3v11l-8 3-8-3z"/><path d="M4 11l8 3 8-3M10 21v-5"/></svg>
+      </button>
+      <sc-if value="{{ urdu }}" hint-placeholder-val="{{ true }}">
+        <span lang="ur" dir="rtl" style="position: relative; font-family: 'Noto Nastaliq Urdu', serif; font-size: 40px; line-height: 1.7; font-weight: 600">{{ d.nameUr }}</span>
+      </sc-if>
+      <sc-if value="{{ english }}" hint-placeholder-val="{{ false }}">
+        <span style="position: relative; font-size: 32px; line-height: 1.4; font-weight: 600; letter-spacing: -0.01em; padding-block: 6px">{{ d.nameEn }}</span>
+      </sc-if>
+      <span style="position: relative; font-size: 52px; line-height: 1; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums">{{ d.jam }}</span>
+      <span style="position: relative; font-size: 16px; font-weight: 600; color: var(--amberText); margin-top: 6px; font-variant-numeric: tabular-nums">{{ d.countdown }}</span>
+      <span style="position: relative; font-size: 14px; margin-top: 2px; color: var(--ink2); font-variant-numeric: tabular-nums">{{ d.pref }}</span>
+      <button style="position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; min-height: 52px; width: 156px; padding: 0; border: none; border-radius: 26px; background: var(--btn); color: var(--btnInk); font: inherit; font-size: 18px; font-weight: 600; cursor: pointer">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+        {{ d.button }}
+      </button>
+    </section>
+  </div>
+
+  <div style="display: flex; flex-direction: column; align-items: center; gap: 12px">
+    <span style="font-size: 14px; font-weight: 600">After marking</span>
+    <section aria-label="Watch home, marked" style="position: relative; width: 360px; height: 360px; box-sizing: border-box; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--ring); background: var(--bg); color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; overflow: hidden">
+      <svg width="360" height="360" viewBox="0 0 360 360" aria-hidden="true" style="position: absolute; left: 0; top: 0">
+        <circle cx="180" cy="180" r="170" fill="none" stroke="var(--jamaat)" stroke-width="4"/>
+      </svg>
+      <button aria-label="{{ d.hijriAria }}" style="position: absolute; left: 20px; top: 154px; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 52px; height: 52px; padding: 0; border: none; border-radius: 50%; background: var(--well); color: var(--ink); font: inherit; cursor: pointer; line-height: 1">
+        <span style="font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums">{{ d.hijriDay }}</span>
+        <span style="font-size: 12px; font-weight: 600; color: var(--ink2); margin-top: 2px">{{ d.hijriMon }}</span>
+      </button>
+      <button aria-label="{{ d.qiblaAria }}" style="position: absolute; right: 20px; top: 154px; display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; padding: 0; border: none; border-radius: 50%; background: var(--well); color: var(--ink); cursor: pointer">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l8-3 8 3v11l-8 3-8-3z"/><path d="M4 11l8 3 8-3M10 21v-5"/></svg>
+      </button>
+      <svg width="64" height="64" viewBox="0 0 24 24" role="img" aria-label="With jamaat" style="position: relative"><circle cx="12" cy="12" r="11" fill="var(--jamaat)"/><path d="M8.4 17.2v-3.3a3.6 3.6 0 0 1 7.2 0v3.3z" fill="var(--onJamaat)"/><path d="M12 6.6v2.3M6.3 17.2v-5.4M17.7 17.2v-5.4M4.8 17.4h14.4" fill="none" stroke="var(--onJamaat)" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <sc-if value="{{ urdu }}" hint-placeholder-val="{{ true }}">
+        <span lang="ur" dir="rtl" style="position: relative; font-family: 'Noto Nastaliq Urdu', serif; font-size: 34px; line-height: 1.7; font-weight: 600">{{ d.nameUr }}</span>
+      </sc-if>
+      <sc-if value="{{ english }}" hint-placeholder-val="{{ false }}">
+        <span style="position: relative; font-size: 28px; line-height: 1.4; font-weight: 600; padding-block: 4px">{{ d.nameEn }}</span>
+      </sc-if>
+      <span style="position: relative; font-size: 18px; font-weight: 600; margin-top: 4px; color: var(--jamaat)">{{ d.done }}</span>
+      <div style="position: relative; display: flex; align-items: baseline; gap: 8px; margin-top: 12px; padding: 8px 18px; border-radius: 22px; background: var(--well); font-variant-numeric: tabular-nums">
+        <span style="font-size: 14px; color: var(--ink2)">{{ d.nextLabel }}</span>
+        <sc-if value="{{ urdu }}" hint-placeholder-val="{{ true }}">
+          <span lang="ur" dir="rtl" style="font-family: 'Noto Nastaliq Urdu', serif; font-size: 18px; line-height: 1.8; font-weight: 600">{{ d.nextUr }}</span>
+        </sc-if>
+        <sc-if value="{{ english }}" hint-placeholder-val="{{ false }}">
+          <span style="font-size: 16px; font-weight: 600">{{ d.nextEn }}</span>
+        </sc-if>
+        <span style="font-size: 18px; font-weight: 600">{{ d.nextJam }}</span>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"dark"},"names":{"editor":"enum","options":["urdu","english"],"default":"urdu"},"data":{"editor":"enum","options":["demo","worst"],"default":"demo"},"$preview":{"width":800,"height":440}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const dark = (this.props.theme ?? 'light') === 'dark';
+    const v = this.base();
+    v.vars = dark ? '--bg: oklch(0% 0 0); --well: oklch(22% 0.012 175); --ring: oklch(40% 0.012 173); --dial: oklch(13% 0.01 175); --ink: oklch(93% 0.008 170); --ink2: oklch(76% 0.015 170); --later: oklch(57% 0.015 175); --signal: oklch(82% 0.12 80); --onSignal: oklch(24% 0.03 70); --amberText: oklch(82% 0.11 80); --jamaat: oklch(74% 0.09 165); --onJamaat: oklch(20% 0.02 175); --late: oklch(80% 0.13 80); --lateFill: oklch(34% 0.06 75); --missed: oklch(72% 0.14 30); --madeup: oklch(76% 0.015 170); --btn: oklch(74% 0.09 165); --btnInk: oklch(20% 0.02 175);' : '--bg: oklch(97.5% 0.006 170); --well: oklch(93% 0.012 170); --ring: oklch(77% 0.012 172); --dial: oklch(99.3% 0.003 170); --ink: oklch(24% 0.02 175); --ink2: oklch(43% 0.02 175); --later: oklch(60% 0.015 175); --signal: oklch(82% 0.12 80); --onSignal: oklch(24% 0.03 70); --amberText: oklch(45% 0.1 65); --jamaat: oklch(38% 0.06 165); --onJamaat: oklch(98% 0.005 170); --late: oklch(52% 0.12 65); --lateFill: oklch(93% 0.05 80); --missed: oklch(52% 0.15 30); --madeup: oklch(43% 0.02 175); --btn: oklch(33% 0.035 175); --btnInk: oklch(97% 0.008 170);';
+    return v;
+  }
+
+  base() {
+    const worst = (this.props.data ?? 'demo') === 'worst';
+    const urdu = (this.props.names ?? 'urdu') === 'urdu';
+    const C = 2 * Math.PI * 170;
+    const pt = (f) => {
+      const a = (f * 360 - 90) * Math.PI / 180;
+      return { x: +(180 + 170 * Math.cos(a)).toFixed(1), y: +(180 + 170 * Math.sin(a)).toFixed(1) };
+    };
+    // progress through the prayer's window, and where jamaat sits on it
+    const demo = { pref: '3:54', nameUr: 'ظهر', nameEn: 'Dhuhr', jam: '1:30', mins: 7, p: 66 / 247, j: 73 / 247, nextUr: 'عصر', nextEn: 'Asr', nextJam: '4:35' };
+    const bad = { pref: '3:54', nameUr: 'جمعة', nameEn: "Jumu'ah", jam: '12:45', mins: 59, p: 0.02, j: 65 / 245, nextUr: 'عصر', nextEn: 'Asr', nextJam: '4:30' };
+    const s = worst ? bad : demo;
+    const t = pt(s.j);
+    return {
+      urdu, english: !urdu,
+      d: {
+        nameUr: s.nameUr, nameEn: s.nameEn, jam: s.jam,
+        ring: `${(s.p * C).toFixed(1)} ${C.toFixed(1)}`,
+        tickX: t.x, tickY: t.y,
+        countdown: `Jamaat in ${s.mins} min`,
+        button: 'Prayed',
+        pref: 'Preferred until ' + s.pref,
+        hijriDay: '7', hijriMon: 'JM1',
+        hijriAria: 'Hijri calendar, 7 Jumada al-Ula', qiblaAria: 'Qibla',
+        done: 'With jamaat',
+        nextLabel: 'Next',
+        nextUr: s.nextUr, nextEn: s.nextEn, nextJam: s.nextJam
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>
