@@ -25,7 +25,7 @@ body{margin:0}
           <button aria-label="{{ r.label }}" style="display: flex; align-items: center; gap: 10px; width: {{ r.w }}px; height: 50px; box-sizing: border-box; padding: 0 16px; border: none; border-radius: 25px; background: {{ r.bg }}; color: inherit; font: inherit; cursor: pointer; text-align: start">
             <span style="display: flex; justify-content: center; width: 28px; flex-shrink: 0">
               <sc-if value="{{ r.jamaat }}" hint-placeholder-val="{{ true }}">
-                <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="var(--jamaat)"/><path d="M8.4 17.2v-3.3a3.6 3.6 0 0 1 7.2 0v3.3z" fill="var(--onJamaat)"/><path d="M12 6.6v2.3M6.3 17.2v-5.4M17.7 17.2v-5.4M4.8 17.4h14.4" fill="none" stroke="var(--onJamaat)" stroke-width="1.6" stroke-linecap="round"/></svg>
+                <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="var(--jamaat)"/><path transform="translate(4.8 5.56) scale(0.6)" d="M3 20V7.2L3.8 1.6L4.6 7.2V20ZM19.4 20V7.2L20.2 1.6L21 7.2V20ZM5.4 19.2L12 11L18.6 19.2ZM11.6 11.4V9.6H12.4V11.4ZM1.8 19.4H22.2V21.2H1.8Z" fill="var(--onJamaat)"/></svg>
               </sc-if>
               <sc-if value="{{ r.ontime }}" hint-placeholder-val="{{ false }}">
                 <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="var(--jamaat)" stroke-width="2.4"/><path d="M7.5 12.5l3 3L16.5 9" fill="none" stroke="var(--jamaat)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -54,7 +54,7 @@ body{margin:0}
             </sc-if>
             <span style="display: flex; flex-direction: column; align-items: flex-end; line-height: 1.1; font-variant-numeric: tabular-nums" aria-label="{{ r.timesAria }}">
               <span style="display: flex; align-items: center; gap: 5px">
-                <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 20v-6a4.5 4.5 0 0 1 9 0v6z" fill="var(--ink2)"/><path d="M12 3v4M3.5 20V10M20.5 20V10M2 21h20" fill="none" stroke="var(--ink2)" stroke-width="2.2" stroke-linecap="round"/></svg>
+                <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V7.2L3.8 1.6L4.6 7.2V20ZM19.4 20V7.2L20.2 1.6L21 7.2V20ZM5.4 19.2L12 11L18.6 19.2ZM11.6 11.4V9.6H12.4V11.4ZM1.8 19.4H22.2V21.2H1.8Z" fill="var(--ink2)"/></svg>
                 <span style="font-size: 20px; font-weight: 600; color: {{ r.ink }}">{{ r.time }}</span>
               </span>
               <span style="display: flex; align-items: center; gap: 5px; font-size: 14px; color: var(--ink2)">

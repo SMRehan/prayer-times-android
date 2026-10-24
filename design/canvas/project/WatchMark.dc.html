@@ -25,7 +25,7 @@ body{margin:0}
       </svg>
       <svg width="68" height="68" viewBox="0 0 24 24" role="img" aria-label="{{ m.statusEn }}" style="position: relative">
         <sc-if value="{{ m.jamaat }}" hint-placeholder-val="{{ true }}">
-          <g><circle cx="12" cy="12" r="11" fill="var(--jamaat)"/><path d="M8.4 17.2v-3.3a3.6 3.6 0 0 1 7.2 0v3.3z" fill="var(--onJamaat)"/><path d="M12 6.6v2.3M6.3 17.2v-5.4M17.7 17.2v-5.4M4.8 17.4h14.4" fill="none" stroke="var(--onJamaat)" stroke-width="1.6" stroke-linecap="round"/></g>
+          <g><circle cx="12" cy="12" r="11" fill="var(--jamaat)"/><path transform="translate(4.8 5.56) scale(0.6)" d="M3 20V7.2L3.8 1.6L4.6 7.2V20ZM19.4 20V7.2L20.2 1.6L21 7.2V20ZM5.4 19.2L12 11L18.6 19.2ZM11.6 11.4V9.6H12.4V11.4ZM1.8 19.4H22.2V21.2H1.8Z" fill="var(--onJamaat)"/></g>
         </sc-if>
         <sc-if value="{{ m.late }}" hint-placeholder-val="{{ false }}">
           <g><circle cx="12" cy="12" r="10" fill="var(--lateFill)" stroke="var(--late)" stroke-width="2.4"/><path d="M12 7v5l3 2" fill="none" stroke="var(--late)" stroke-width="2.4" stroke-linecap="round"/></g>
@@ -60,7 +60,7 @@ body{margin:0}
           <button style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 124px; height: 84px; box-sizing: border-box; padding: 6px; border: none; border-radius: 24px; background: var(--well); color: inherit; font: inherit; cursor: pointer">
             <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true">
               <sc-if value="{{ c.jamaat }}" hint-placeholder-val="{{ true }}">
-                <g><circle cx="12" cy="12" r="11" fill="var(--jamaat)"/><path d="M8.4 17.2v-3.3a3.6 3.6 0 0 1 7.2 0v3.3z" fill="var(--onJamaat)"/><path d="M12 6.6v2.3M6.3 17.2v-5.4M17.7 17.2v-5.4M4.8 17.4h14.4" fill="none" stroke="var(--onJamaat)" stroke-width="1.6" stroke-linecap="round"/></g>
+                <g><circle cx="12" cy="12" r="11" fill="var(--jamaat)"/><path transform="translate(4.8 5.56) scale(0.6)" d="M3 20V7.2L3.8 1.6L4.6 7.2V20ZM19.4 20V7.2L20.2 1.6L21 7.2V20ZM5.4 19.2L12 11L18.6 19.2ZM11.6 11.4V9.6H12.4V11.4ZM1.8 19.4H22.2V21.2H1.8Z" fill="var(--onJamaat)"/></g>
               </sc-if>
               <sc-if value="{{ c.ontime }}" hint-placeholder-val="{{ false }}">
                 <g><circle cx="12" cy="12" r="10" fill="none" stroke="var(--jamaat)" stroke-width="2.4"/><path d="M7.5 12.5l3 3L16.5 9" fill="none" stroke="var(--jamaat)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g>

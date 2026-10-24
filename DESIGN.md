@@ -117,7 +117,7 @@ One set, everywhere (Today, Tracker, widgets, watch, notifications). 20–22px i
 
 | State | Glyph | Colour | Label |
 | --- | --- | --- | --- |
-| With jamaat | Filled circle, masjid (dome, two minarets) | `jamaat` / `onJamaat` | "With jamaat" |
+| With jamaat | Filled circle, the masjid mark | `jamaat` / `onJamaat` | "With jamaat" |
 | On time | Ring, check inside | `jamaat` | "On time" |
 | Late | Tinted disc, clock hands | `lateFill` / `late` | "Late" |
 | Missed | Dashed ring, cross | `missed` | "Missed" |
@@ -472,3 +472,28 @@ medium and large widgets have a "Mark prayed" button.
 "Alarm"; calendar (write only) when they turn on Add to calendar.
 
 **Haptics.** Light impact when a prayer is marked; selection tick on segmented controls.
+
+## 21. Masjid mark and the live notification
+
+**Masjid mark.** One shape everywhere a masjid appears (beside jamaat times, inside the jamaat glyph, the
+status-bar icon, watch rows, boards), simplified from the app icon's Faisal Mosque: a tent-roofed hall with a
+finial, two needle minarets, a platform. 24-unit path, filled, no strokes:
+`M3 20V7.2L3.8 1.6L4.6 7.2V20ZM19.4 20V7.2L20.2 1.6L21 7.2V20ZM5.4 19.2L12 11L18.6 19.2ZM11.6 11.4V9.6H12.4V11.4ZM1.8 19.4H22.2V21.2H1.8Z`.
+Inside the jamaat glyph it is drawn at 0.6 scale, centred at (12, 12.4). Sources: `lib/ui/icons.dart`
+(`masjidPathData`, `masjidPath()`), `wear/.../WatchScreens.kt` (`masjidPath`), `res/drawable/ic_stat_prayer.xml`.
+
+**Live notification (Android, matches the Raycast menu bar).** One notification per prayer that changes
+through the prayer, live (Android 16 status-bar chip) only inside its windows. Minutes are settings
+(Notifications > Live notification), with the Raycast extension's defaults:
+
+| Window | From | Until | Icon colour |
+|---|---|---|---|
+| Approaching, started | x1 = 15 min before the start | y1 = 5 min after the start | very light green `#B4E0C6` |
+| Jamaat | x2 = 10 min before jamaat | y1 = 5 min after jamaat | the app's own colour (brand) |
+| Preferred ending | x3 = 15 min before the preferred time ends | the preferred end | yellow `#E8B420` |
+| Ending | x4 = 30 min before the end | the end | red `#C63B2B` |
+
+Between windows the same notification stays, not live, saying "Asr now" or, after the preferred time, "preferred
+time over". A later window takes over from an earlier one it overlaps. After the end it becomes an ordinary
+notification ("time has ended", with Prayed late and Made up). Marking the prayer anywhere removes it and nothing
+more is planned for that prayer. It replaces the jamaat heads-up, "Did you pray?" and "Ending soon" while on.
