@@ -94,6 +94,38 @@ void main() {
     expect(p.first.text, 'Asr: With jamaat. Jamaat \u20666:16 PM\u2069.');
   });
 
+  group('the live notification (status-bar chip), as the Raycast menu bar', () {
+    List<AlertEvent> bars(List<AlertEvent> p, String prayer) =>
+        p.where((e) => e.kind == AlertKind.bar && e.id.contains('/$prayer/') && e.id.startsWith('bar/2026-10-09')).toList();
+
+    test('with Keep prayer notification every phase is a live update, tinted by state', () {
+      final p = plan(alerts: const AlertSettings(keepNotification: true));
+      final asr = bars(p, 'asr');
+      expect(asr, isNotEmpty);
+      expect(asr.every((e) => e.data['live'] == true), isTrue);
+      expect(byId(p, 'bar/2026-10-09/asr/beforeJamaat').data['tone'], 'green');
+      expect(byId(p, 'bar/2026-10-09/asr/now').data['tone'], 'blue');
+      expect(byId(p, 'bar/2026-10-09/asr/ending').data['tone'], 'red');
+    });
+
+    test('without it only the moments that matter are live, as before', () {
+      final p = plan();
+      expect(byId(p, 'bar/2026-10-09/asr/beforeJamaat').data['live'], isTrue);
+      expect(byId(p, 'bar/2026-10-09/asr/ending').data['live'], isTrue);
+      expect(p.where((e) => e.kind == AlertKind.bar && e.id.endsWith('/now')).every((e) => e.data['clear'] == true || e.data['live'] != true),
+          isTrue);
+    });
+
+    test('after jamaat it counts to the next moment: the preferred end, then the end', () {
+      final p = plan(alerts: const AlertSettings(keepNotification: true));
+      final now = byId(p, 'bar/2026-10-09/asr/now');
+      final pref = (now.data['strip'] as Map)['preferred'] as int;
+      final end = (now.data['strip'] as Map)['end'] as int;
+      expect(now.data['countTo'], pref);
+      expect(pref, lessThan(end));
+    });
+  });
+
   test('Jumu\'ah: heads-up 45 min before the khutbah, silent from 1:00 to 2:30 PM', () {
     final p = plan(now: '2026-10-09T09:00:00+05:00');
     final heads = byId(p, 'headsUp/2026-10-09/dhuhr');

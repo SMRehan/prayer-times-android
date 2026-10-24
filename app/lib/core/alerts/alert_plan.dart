@@ -376,8 +376,10 @@ void _barStates(
         'jamaat': jamaat?.millisecondsSinceEpoch,
       };
 
+  // With the notification kept, every phase is a live update (Android 16's status-bar chip counting down),
+  // as the Raycast menu bar always counts to the next moment; without it only the live moments show.
   void state(String phase, DateTime at, String title, String text, String chip, DateTime countTo,
-      {bool live = false, List<AlertAction> actions = const []}) {
+      {bool live = false, String tone = 'plain', List<AlertAction> actions = const []}) {
     if (!keep && !live) {
       // Without "Keep prayer notification" only the live moments show, and
       // the first moment after one clears it.
@@ -397,10 +399,23 @@ void _barStates(
         'nameUr': nameUr,
         'chip': chip,
         'countTo': countTo.millisecondsSinceEpoch,
-        'live': live,
+        'live': live || keep,
+        // The chip's colour, as the menu bar icon's: green around jamaat, blue while it runs, orange in the
+        // disliked time, red before it turns late.
+        'tone': tone,
         'strip': strip(),
       },
     ));
+  }
+
+  /// The next moment after [from] the countdown aims at: the preferred end, the late time or the end.
+  DateTime nextMoment(DateTime from) {
+    final moments = [
+      if (w.preferredUntil != null && w.preferredUntil!.isAfter(from)) w.preferredUntil!,
+      if (w.lateAt.isAfter(from) && w.lateAt.isBefore(w.end)) w.lateAt,
+      w.end,
+    ]..sort();
+    return moments.first;
   }
 
   final prayedActions = [
@@ -424,23 +439,26 @@ void _barStates(
     final text = t.barJamaatText(t.time(jamaat), silent == null ? null : t.timeShort(silent.from),
         silent == null ? null : t.timeShort(silent.to));
     final acts = [if (silent != null) AlertAction('skipSilence', t.actionSkipSilence()), AlertAction('qibla', t.actionQibla())];
-    if (liveFrom.isAfter(w.start)) state('start', w.start, title, text, t.chipToJamaat(), jamaat, actions: acts);
+    if (liveFrom.isAfter(w.start)) state('start', w.start, title, text, t.chipToJamaat(), jamaat, tone: 'green', actions: acts);
     state('beforeJamaat', liveFrom.isAfter(w.start) ? liveFrom : w.start, title, text, t.chipToJamaat(), jamaat,
-        live: true, actions: acts);
+        live: true, tone: 'green', actions: acts);
   }
   final afterJamaat = jamaat != null && jamaat.isAfter(w.start) ? jamaat : w.start;
   state('now', afterJamaat, t.barNowTitle(name),
-      t.barNowText(w.preferredUntil == null ? null : t.time(w.preferredUntil!), t.time(w.end)), t.chipEnds(name), w.end,
-      actions: prayedActions);
+      t.barNowText(w.preferredUntil == null ? null : t.time(w.preferredUntil!), t.time(w.end)), t.chipEnds(name),
+      nextMoment(afterJamaat),
+      tone: 'blue', actions: prayedActions);
   final pref = w.preferredUntil;
   if (pref != null && pref.isAfter(afterJamaat) && pref.isBefore(w.endingSoonFrom)) {
-    state('disliked', pref, t.barDislikedTitle(name), t.barNotMarkedEnds(name, t.time(w.end)), t.chipEnds(name), w.end,
-        actions: prayedActions);
+    state('disliked', pref, t.barDislikedTitle(name), t.barNotMarkedEnds(name, t.time(w.end)), t.chipEnds(name),
+        nextMoment(pref),
+        tone: 'orange', actions: prayedActions);
   }
   if (w.endingSoonFrom.isBefore(w.lateAt)) {
     state('ending', w.endingSoonFrom, t.endingSoonTitle(name), t.endingSoonText(t.time(w.lateAt)), t.chipEnds(name),
         w.lateAt,
         live: true,
+        tone: 'red',
         actions: [
           AlertAction('mark:ontime', t.actionPrayed()),
           AlertAction('mark:late', t.actionPrayedLate()),

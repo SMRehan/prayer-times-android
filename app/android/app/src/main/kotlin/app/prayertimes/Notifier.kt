@@ -126,6 +126,15 @@ object Notifier {
         nm(c).notify(ID_SILENT, b.build())
     }
 
+    /** The chip and accent colour for a phase (dark enough for white text): the Raycast menu bar's tones. */
+    private fun tone(c: Context, name: String): Int = when (name) {
+        "green" -> Color.rgb(0x2F, 0x6F, 0x58)
+        "blue" -> Color.rgb(0x2F, 0x5F, 0x8F)
+        "orange" -> Color.rgb(0xB0, 0x62, 0x10)
+        "red" -> Color.rgb(0xB3, 0x40, 0x2F)
+        else -> AlertStore.look(c).optInt("brand", Color.rgb(0x22, 0x3A, 0x34))
+    }
+
     /** Re-shows the latest bar state that has begun (after a new plan or a reboot). */
     fun applyCurrentBar(c: Context) {
         val now = System.currentTimeMillis()
@@ -143,6 +152,7 @@ object Notifier {
         val countTo = data.optLong("countTo")
         val live = data.optBoolean("live")
         val b = builder(c, CH_BAR)
+            .setColor(tone(c, data.optString("tone")))
             .setContentTitle(e.optString("title"))
             .setContentText(e.optString("text"))
             .setSubText(data.optString("chip"))
