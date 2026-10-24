@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Watch day and week</title>
+<title>Watch today and week</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -14,43 +14,155 @@
 body{margin:0}
 </style>
 </helmet>
-<div style="width: 800px; height: 440px; box-sizing: border-box; display: flex; align-items: flex-start; justify-content: center; gap: 40px; padding: 24px 40px 0; background: oklch(93% 0.01 170); color: oklch(24% 0.02 175); font-family: 'IBM Plex Sans', sans-serif">
+<div style="width: 800px; height: 440px; box-sizing: border-box; display: flex; align-items: flex-start; justify-content: center; gap: 40px; padding: 24px 40px 0; background: oklch(97.5% 0.006 170); color: oklch(24% 0.02 175); font-family: 'IBM Plex Sans', sans-serif">
+
   <div style="display: flex; flex-direction: column; align-items: center; gap: 12px">
-    <span style="font-size: 14px; font-weight: 600">Today's times, scrolling</span>
-    <section aria-label="Watch, today's times" style="position: relative; width: 360px; height: 360px; box-sizing: border-box; border-radius: 50%; background: oklch(15% 0.01 175); color: oklch(95% 0.006 170); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; overflow: hidden">
-      <span style="font-size: 13px; color: oklch(78% 0.015 170)">Fri 9 Oct</span>
-      <div role="list" aria-label="Today's times" style="display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: 4px">
-        <div role="listitem" style="display: flex; align-items: center; gap: 10px; width: 200px; min-height: 36px; box-sizing: border-box; padding: 0 12px; border-radius: 18px; "><span style="display: flex; justify-content: center; width: 16px"><svg width="16" height="16" viewBox="0 0 24 24" role="img" aria-label="On time" style="flex-shrink: 0"><circle cx="12" cy="12" r="10" fill="none" stroke="oklch(74% 0.09 165)" stroke-width="2.4"/><path d="M7.5 12.5l3 3L16.5 9" fill="none" stroke="oklch(74% 0.09 165)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span lang="ur" dir="rtl" style="flex: 1; text-align: start; font-family: 'Noto Nastaliq Urdu', serif; font-size: 16px; line-height: 2; color: oklch(95% 0.006 170)">فجر</span><span style="display: flex; align-items: baseline; gap: 6px; font-variant-numeric: tabular-nums"><span style="font-size: 12px; color: oklch(78% 0.015 170)">5:11</span><span style="font-size: 15px; font-weight: 600">5:25</span></span></div>
-        <div role="listitem" style="display: flex; align-items: center; gap: 10px; width: 232px; min-height: 36px; box-sizing: border-box; padding: 0 12px; border-radius: 18px; "><span style="display: flex; justify-content: center; width: 16px"><svg width="8" height="8" viewBox="0 0 8 8" role="img" aria-label="Time, not a prayer"><circle cx="4" cy="4" r="3" fill="oklch(55% 0.012 175)"/></svg></span><span lang="ur" dir="rtl" style="flex: 1; text-align: start; font-family: 'Noto Nastaliq Urdu', serif; font-size: 14px; line-height: 2; color: oklch(78% 0.015 170)">طلوع</span><span style="display: flex; align-items: baseline; gap: 6px; font-variant-numeric: tabular-nums"><span style="font-size: 12px; color: oklch(78% 0.015 170)">6:27</span></span></div>
-        <div role="listitem" style="display: flex; align-items: center; gap: 10px; width: 256px; min-height: 36px; box-sizing: border-box; padding: 0 12px; border-radius: 18px; "><span style="display: flex; justify-content: center; width: 16px"><svg width="16" height="16" viewBox="0 0 24 24" role="img" aria-label="With jamaat" style="flex-shrink: 0"><circle cx="12" cy="12" r="11" fill="oklch(74% 0.09 165)"/><path d="M8.4 17.2v-3.3a3.6 3.6 0 0 1 7.2 0v3.3z" fill="oklch(18% 0.02 175)"/><path d="M12 6.6v2.3M6.3 17.2v-5.4M17.7 17.2v-5.4M4.8 17.4h14.4" fill="none" stroke="oklch(18% 0.02 175)" stroke-width="1.6" stroke-linecap="round"/></svg></span><span lang="ur" dir="rtl" style="flex: 1; text-align: start; font-family: 'Noto Nastaliq Urdu', serif; font-size: 16px; line-height: 2; color: oklch(95% 0.006 170)">جمعہ</span><span style="display: flex; align-items: baseline; gap: 6px; font-variant-numeric: tabular-nums"><span style="font-size: 12px; color: oklch(78% 0.015 170)">12:19</span><span style="font-size: 15px; font-weight: 600">1:30</span></span></div>
-        <div role="listitem" style="display: flex; align-items: center; gap: 10px; width: 264px; min-height: 36px; box-sizing: border-box; padding: 0 12px; border-radius: 18px; background: oklch(24% 0.012 175);"><span style="display: flex; justify-content: center; width: 16px"><svg width="16" height="16" viewBox="0 0 24 24" role="img" aria-label="Now" style="flex-shrink: 0"><circle cx="12" cy="12" r="10" fill="none" stroke="oklch(80% 0.13 80)" stroke-width="2.4"/><circle cx="12" cy="12" r="4.5" fill="oklch(80% 0.13 80)"/></svg></span><span lang="ur" dir="rtl" style="flex: 1; text-align: start; font-family: 'Noto Nastaliq Urdu', serif; font-size: 16px; line-height: 2; color: oklch(95% 0.006 170)">عصر</span><span style="display: flex; align-items: baseline; gap: 6px; font-variant-numeric: tabular-nums"><span style="font-size: 12px; color: oklch(78% 0.015 170)">3:41</span><span style="font-size: 15px; font-weight: 600">3:55</span></span></div>
-        <div role="listitem" style="display: flex; align-items: center; gap: 10px; width: 256px; min-height: 36px; box-sizing: border-box; padding: 0 12px; border-radius: 18px; "><span style="display: flex; justify-content: center; width: 16px"><svg width="16" height="16" viewBox="0 0 24 24" role="img" aria-label="Later today" style="flex-shrink: 0"><circle cx="12" cy="12" r="10" fill="none" stroke="oklch(55% 0.012 175)" stroke-width="2.4"/></svg></span><span lang="ur" dir="rtl" style="flex: 1; text-align: start; font-family: 'Noto Nastaliq Urdu', serif; font-size: 16px; line-height: 2; color: oklch(95% 0.006 170)">مغرب</span><span style="display: flex; align-items: baseline; gap: 6px; font-variant-numeric: tabular-nums"><span style="font-size: 12px; color: oklch(78% 0.015 170)">6:11</span><span style="font-size: 15px; font-weight: 600">6:16</span></span></div>
-        <div role="listitem" style="display: flex; align-items: center; gap: 10px; width: 232px; min-height: 36px; box-sizing: border-box; padding: 0 12px; border-radius: 18px; "><span style="display: flex; justify-content: center; width: 16px"><svg width="16" height="16" viewBox="0 0 24 24" role="img" aria-label="Later today" style="flex-shrink: 0"><circle cx="12" cy="12" r="10" fill="none" stroke="oklch(55% 0.012 175)" stroke-width="2.4"/></svg></span><span lang="ur" dir="rtl" style="flex: 1; text-align: start; font-family: 'Noto Nastaliq Urdu', serif; font-size: 16px; line-height: 2; color: oklch(95% 0.006 170)">عشاء</span><span style="display: flex; align-items: baseline; gap: 6px; font-variant-numeric: tabular-nums"><span style="font-size: 12px; color: oklch(78% 0.015 170)">7:27</span><span style="font-size: 15px; font-weight: 600">7:40</span></span></div>
+    <span style="font-size: 14px; font-weight: 600">Today: current in green, next in amber; tap a row to mark it</span>
+    <section aria-label="Watch, today's times" style="position: relative; width: 360px; height: 360px; box-sizing: border-box; border-radius: 50%; background: oklch(33% 0.035 175); color: oklch(97% 0.008 170); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; overflow: hidden">
+      <span lang="{{ today.lang }}" style="font-size: {{ today.size }}px; font-family: {{ today.font }}; color: oklch(86% 0.02 170); margin-bottom: 2px">{{ today.date }}</span>
+      <div role="group" aria-label="Today's times" style="display: flex; flex-direction: column; align-items: center; gap: 2px">
+        <sc-for list="{{ rows }}" as="r" hint-placeholder-count="5">
+          <button aria-label="{{ r.label }}" style="display: flex; align-items: center; gap: 10px; width: {{ r.w }}px; height: 50px; box-sizing: border-box; padding: 0 16px; border: none; border-radius: 25px; background: {{ r.bg }}; color: inherit; font: inherit; cursor: pointer; text-align: start">
+            <span style="display: flex; justify-content: center; width: 28px; flex-shrink: 0">
+              <sc-if value="{{ r.jamaat }}" hint-placeholder-val="{{ true }}">
+                <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="oklch(74% 0.09 165)"/><path d="M8.4 17.2v-3.3a3.6 3.6 0 0 1 7.2 0v3.3z" fill="oklch(18% 0.02 175)"/><path d="M12 6.6v2.3M6.3 17.2v-5.4M17.7 17.2v-5.4M4.8 17.4h14.4" fill="none" stroke="oklch(18% 0.02 175)" stroke-width="1.6" stroke-linecap="round"/></svg>
+              </sc-if>
+              <sc-if value="{{ r.ontime }}" hint-placeholder-val="{{ false }}">
+                <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="oklch(74% 0.09 165)" stroke-width="2.4"/><path d="M7.5 12.5l3 3L16.5 9" fill="none" stroke="oklch(74% 0.09 165)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </sc-if>
+              <sc-if value="{{ r.late }}" hint-placeholder-val="{{ false }}">
+                <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="oklch(42% 0.07 75)" stroke="oklch(80% 0.13 80)" stroke-width="2.4"/><path d="M12 7v5l3 2" fill="none" stroke="oklch(80% 0.13 80)" stroke-width="2.4" stroke-linecap="round"/></svg>
+              </sc-if>
+              <sc-if value="{{ r.missed }}" hint-placeholder-val="{{ false }}">
+                <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="oklch(72% 0.14 30)" stroke-width="2.4" stroke-dasharray="3 3"/><path d="M9 9l6 6M15 9l-6 6" stroke="oklch(72% 0.14 30)" stroke-width="2.4" stroke-linecap="round"/></svg>
+              </sc-if>
+              <sc-if value="{{ r.madeup }}" hint-placeholder-val="{{ false }}">
+                <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="oklch(76% 0.015 170)" stroke-width="2.4"/><path d="M10 8l-3 3 3 3M7 11h6a3 3 0 0 1 0 6h-2" fill="none" stroke="oklch(76% 0.015 170)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </sc-if>
+              <sc-if value="{{ r.now }}" hint-placeholder-val="{{ false }}">
+                <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="oklch(80% 0.13 80)" stroke-width="2.4"/><circle cx="12" cy="12" r="4.5" fill="oklch(80% 0.13 80)"/></svg>
+              </sc-if>
+              <sc-if value="{{ r.later }}" hint-placeholder-val="{{ false }}">
+                <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="oklch(72% 0.02 175)" stroke-width="2.4"/></svg>
+              </sc-if>
+            </span>
+            <sc-if value="{{ urdu }}" hint-placeholder-val="{{ true }}">
+              <span lang="ur" dir="rtl" style="flex: 1; text-align: left; font-family: 'Noto Nastaliq Urdu', serif; font-size: 24px; line-height: 1.6; font-weight: 600">{{ r.ur }}</span>
+            </sc-if>
+            <sc-if value="{{ english }}" hint-placeholder-val="{{ false }}">
+              <span style="flex: 1; font-size: 19px; font-weight: 500">{{ r.en }}</span>
+            </sc-if>
+            <span style="display: flex; flex-direction: column; align-items: flex-end; line-height: 1.1; font-variant-numeric: tabular-nums" aria-label="{{ r.timesAria }}">
+              <span style="display: flex; align-items: center; gap: 5px">
+                <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 20v-6a4.5 4.5 0 0 1 9 0v6z" fill="oklch(86% 0.02 170)"/><path d="M12 3v4M3.5 20V10M20.5 20V10M2 21h20" fill="none" stroke="oklch(86% 0.02 170)" stroke-width="2.2" stroke-linecap="round"/></svg>
+                <span style="font-size: 20px; font-weight: 600; color: {{ r.ink }}">{{ r.time }}</span>
+              </span>
+              <span style="display: flex; align-items: center; gap: 5px; font-size: 14px; color: oklch(86% 0.02 170)">
+                <span style="width: 8px; height: 8px; border-radius: 2px; background: oklch(82% 0.12 80)"></span>{{ r.pref }}
+              </span>
+            </span>
+          </button>
+        </sc-for>
       </div>
-      <svg width="360" height="360" viewBox="0 0 360 360" aria-hidden="true" style="position: absolute; top: 0; left: 0; pointer-events: none"><path d="M 336 132 A 168 168 0 0 1 336 228" fill="none" stroke="oklch(30% 0.012 175)" stroke-width="5" stroke-linecap="round"/><path d="M 336 132 A 168 168 0 0 1 343 160" fill="none" stroke="oklch(78% 0.015 170)" stroke-width="5" stroke-linecap="round"/></svg>
     </section>
   </div>
+
   <div style="display: flex; flex-direction: column; align-items: center; gap: 12px">
-    <span style="font-size: 14px; font-weight: 600">This week</span>
-    <section aria-label="Watch, this week" style="position: relative; width: 360px; height: 360px; box-sizing: border-box; border-radius: 50%; background: oklch(15% 0.01 175); color: oklch(95% 0.006 170); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; overflow: hidden">
-      <span style="font-size: 15px; font-weight: 600">This week</span>
-      <span style="font-size: 12px; color: oklch(78% 0.015 170)">20 with jamaat, 1 to make up</span>
-      <div role="img" aria-label="Week grid: 20 with jamaat, 9 on time, 1 late, 1 missed, 1 made up (qaza)" style="display: grid; grid-template-columns: 40px repeat(7, 20px); gap: 3px 2px; align-items: center; margin-top: 8px">
-        <span></span><span style="text-align: center; font-size: 11px; color: oklch(78% 0.015 170)">S</span><span style="text-align: center; font-size: 11px; color: oklch(78% 0.015 170)">S</span><span style="text-align: center; font-size: 11px; color: oklch(78% 0.015 170)">M</span><span style="text-align: center; font-size: 11px; color: oklch(78% 0.015 170)">T</span><span style="text-align: center; font-size: 11px; color: oklch(78% 0.015 170)">W</span><span style="text-align: center; font-size: 11px; color: oklch(78% 0.015 170)">T</span><span style="text-align: center; font-size: 11px; color: oklch(78% 0.015 170)">F</span>
-        <span lang="ur" dir="rtl" style="font-family: 'Noto Nastaliq Urdu', serif; font-size: 13px; line-height: 1.9; text-align: start">فجر</span><span style="display: flex; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" role="img" aria-label="With jamaat" style="flex-shrink: 0"><circle cx="12" cy="12" r="11" fill="oklch(74% 0.09 165)"/><path d="M8.4 17.2v-3.3a3.6 3.6 0 0 1 7.2 0v3.3z" fill="oklch(18% 0.02 175)"/><path d="M12 6.6v2.3M6.3 17.2v-5.4M17.7 17.2v-5.4M4.8 17.4h14.4" fill="none" stroke="oklch(18% 0.02 175)" stroke-width="1.6" stroke-linecap="round"/></svg></span><span style="display: flex; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" role="img" aria-label="On time" style="flex-shrink: 0"><circle cx="12" cy="12" r="10" fill="none" stroke="oklch(74% 0.09 165)" stroke-width="2.4"/><path d="M7.5 12.5l3 3L16.5 9" fill="none" stroke="oklch(74% 0.09 165)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span style="display: flex; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" role="img" aria-label="Late" style="flex-shrink: 0"><circle cx="12" cy="12" r="10" fill="oklch(32% 0.06 75)" stroke="oklch(80% 0.13 80)" stroke-width="2.4"/><path d="M12 7v5l3 2" fill="none" stroke="oklch(80% 0.13 80)" stroke-width="2.4" stroke-linecap="round"/></svg></span><span style="display: flex; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" role="img" aria-label="On time" style="flex-shrink: 0"><circle cx="12" cy="12" r="10" fill="none" stroke="oklch(74% 0.09 165)" stroke-width="2.4"/><path d="M7.5 12.5l3 3L16.5 9" fill="none" stroke="oklch(74% 0.09 165)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span style="display: flex; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" role="img" aria-label="With jamaat" style="flex-shrink: 0"><circle cx="12" cy="12" r="11" fill="oklch(74% 0.09 165)"/><path d="M8.4 17.2v-3.3a3.6 3.6 0 0 1 7.2 0v3.3z" fill="oklch(18% 0.02 175)"/><path d="M12 6.6v2.3M6.3 17.2v-5.4M17.7 17.2v-5.4M4.8 17.4h14.4" fill="none" stroke="oklch(18% 0.02 175)" stroke-width="1.6" stroke-linecap="round"/></svg></span><span style="display: flex; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" role="img" aria-label="Missed" style="flex-shrink: 0"><circle cx="12" cy="12" r="10" fill="none" stroke="oklch(72% 0.14 30)" stroke-width="2.4" stroke-dasharray="3 3"/><path d="M9 9l6 6M15 9l-6 6" stroke="oklch(72% 0.14 30)" stroke-width="2.4" stroke-linecap="round"/></svg></span><span style="display: flex; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" role="img" aria-label="With jamaat" style="flex-shrink: 0"><circle cx="12" cy="12" r="11" fill="oklch(74% 0.09 165)"/><path d="M8.4 17.2v-3.3a3.6 3.6 0 0 1 7.2 0v3.3z" fill="oklch(18% 0.02 175)"/><path d="M12 6.6v2.3M6.3 17.2v-5.4M17.7 17.2v-5.4M4.8 17.4h14.4" fill="none" stroke="oklch(18% 0.02 175)" stroke-width="1.6" stroke-linecap="round"/></svg></span>
-        <span lang="ur" dir="rtl" style="font-family: 'Noto Nastaliq Urdu', serif; font-size: 13px; line-height: 1.9; text-align: start">ظہر</span><span style="display: flex; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" role="img" aria-label="With jamaat" style="flex-shrink: 0"><circle cx="12" cy="12" r="11" fill="oklch(74% 0.09 165)"/><path d="M8.4 17.2v-3.3a3.6 3.6 0 0 1 7.2 0v3.3z" fill="oklch(18% 0.02 175)"/><path d="M12 6.6v2.3M6.3 17.2v-5.4M17.7 17.2v-5.4M4.8 17.4h14.4" fill="none" stroke="oklch(18% 0.02 175)" stroke-width="1.6" stroke-linecap="round"/></svg></span><span style="display: flex; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" role="img" aria-label="With jamaat" style="flex-shrink: 0"><circle cx="12" cy="12" r="11" fill="oklch(74% 0.09 165)"/><path d="M8.4 17.2v-3.3a3.6 3.6 0 0 1 7.2 0v3.3z" fill="oklch(18% 0.02 175)"/><path d="M12 6.6v2.3M6.3 17.2v-5.4M17.7 17.2v-5.4M4.8 17.4h14.4" fill="none" stroke="oklch(18% 0.02 175)" stroke-width="1.6" stroke-linecap="round"/></svg></span><span style="display: flex; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" role="img" aria-label="On time" style="flex-shrink: 0"><circle cx="12" cy="12" r="10" fill="none" stroke="oklch(74% 0.09 165)" stroke-width="2.4"/><path d="M7.5 12.5l3 3L16.5 9" fill="none" stroke="oklch(74% 0.09 165)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span style="display: flex; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" role="img" aria-label="With jamaat" style="flex-shrink: 0"><circle cx="12" cy="12" r="11" fill="oklch(74% 0.09 165)"/><path d="M8.4 17.2v-3.3a3.6 3.6 0 0 1 7.2 0v3.3z" fill="oklch(18% 0.02 175)"/><path d="M12 6.6v2.3M6.3 17.2v-5.4M17.7 17.2v-5.4M4.8 17.4h14.4" fill="none" stroke="oklch(18% 0.02 175)" stroke-width="1.6" stroke-linecap="round"/></svg></span><span style="display: flex; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" role="img" aria-label="On time" style="flex-shrink: 0"><circle cx="12" cy="12" r="10" fill="none" stroke="oklch(74% 0.09 165)" stroke-width="2.4"/><path d="M7.5 12.5l3 3L16.5 9" fill="none" stroke="oklch(74% 0.09 165)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span style="display: flex; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" role="img" aria-label="With jamaat" style="flex-shrink: 0"><circle cx="12" cy="12" r="11" fill="oklch(74% 0.09 165)"/><path d="M8.4 17.2v-3.3a3.6 3.6 0 0 1 7.2 0v3.3z" fill="oklch(18% 0.02 175)"/><path d="M12 6.6v2.3M6.3 17.2v-5.4M17.7 17.2v-5.4M4.8 17.4h14.4" fill="none" stroke="oklch(18% 0.02 175)" stroke-width="1.6" stroke-linecap="round"/></svg></span><span style="display: flex; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" role="img" aria-label="With jamaat" style="flex-shrink: 0"><circle cx="12" cy="12" r="11" fill="oklch(74% 0.09 165)"/><path d="M8.4 17.2v-3.3a3.6 3.6 0 0 1 7.2 0v3.3z" fill="oklch(18% 0.02 175)"/><path d="M12 6.6v2.3M6.3 17.2v-5.4M17.7 17.2v-5.4M4.8 17.4h14.4" fill="none" stroke="oklch(18% 0.02 175)" stroke-width="1.6" stroke-linecap="round"/></svg></span>
-        <span lang="ur" dir="rtl" style="font-family: 'Noto Nastaliq Urdu', serif; font-size: 13px; line-height: 1.9; text-align: start">عصر</span><span style="display: flex; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" role="img" aria-label="On time" style="flex-shrink: 0"><circle cx="12" cy="12" r="10" fill="none" stroke="oklch(74% 0.09 165)" stroke-width="2.4"/><path d="M7.5 12.5l3 3L16.5 9" fill="none" stroke="oklch(74% 0.09 165)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span style="display: flex; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" role="img" aria-label="With jamaat" style="flex-shrink: 0"><circle cx="12" cy="12" r="11" fill="oklch(74% 0.09 165)"/><path d="M8.4 17.2v-3.3a3.6 3.6 0 0 1 7.2 0v3.3z" fill="oklch(18% 0.02 175)"/><path d="M12 6.6v2.3M6.3 17.2v-5.4M17.7 17.2v-5.4M4.8 17.4h14.4" fill="none" stroke="oklch(18% 0.02 175)" stroke-width="1.6" stroke-linecap="round"/></svg></span><span style="display: flex; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" role="img" aria-label="With jamaat" style="flex-shrink: 0"><circle cx="12" cy="12" r="11" fill="oklch(74% 0.09 165)"/><path d="M8.4 17.2v-3.3a3.6 3.6 0 0 1 7.2 0v3.3z" fill="oklch(18% 0.02 175)"/><path d="M12 6.6v2.3M6.3 17.2v-5.4M17.7 17.2v-5.4M4.8 17.4h14.4" fill="none" stroke="oklch(18% 0.02 175)" stroke-width="1.6" stroke-linecap="round"/></svg></span><span style="display: flex; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" role="img" aria-label="With jamaat" style="flex-shrink: 0"><circle cx="12" cy="12" r="11" fill="oklch(74% 0.09 165)"/><path d="M8.4 17.2v-3.3a3.6 3.6 0 0 1 7.2 0v3.3z" fill="oklch(18% 0.02 175)"/><path d="M12 6.6v2.3M6.3 17.2v-5.4M17.7 17.2v-5.4M4.8 17.4h14.4" fill="none" stroke="oklch(18% 0.02 175)" stroke-width="1.6" stroke-linecap="round"/></svg></span><span style="display: flex; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" role="img" aria-label="With jamaat" style="flex-shrink: 0"><circle cx="12" cy="12" r="11" fill="oklch(74% 0.09 165)"/><path d="M8.4 17.2v-3.3a3.6 3.6 0 0 1 7.2 0v3.3z" fill="oklch(18% 0.02 175)"/><path d="M12 6.6v2.3M6.3 17.2v-5.4M17.7 17.2v-5.4M4.8 17.4h14.4" fill="none" stroke="oklch(18% 0.02 175)" stroke-width="1.6" stroke-linecap="round"/></svg></span><span style="display: flex; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" role="img" aria-label="On time" style="flex-shrink: 0"><circle cx="12" cy="12" r="10" fill="none" stroke="oklch(74% 0.09 165)" stroke-width="2.4"/><path d="M7.5 12.5l3 3L16.5 9" fill="none" stroke="oklch(74% 0.09 165)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span style="display: flex; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" role="img" aria-label="Now" style="flex-shrink: 0"><circle cx="12" cy="12" r="10" fill="none" stroke="oklch(80% 0.13 80)" stroke-width="2.4"/><circle cx="12" cy="12" r="4.5" fill="oklch(80% 0.13 80)"/></svg></span>
-        <span lang="ur" dir="rtl" style="font-family: 'Noto Nastaliq Urdu', serif; font-size: 13px; line-height: 1.9; text-align: start">مغرب</span><span style="display: flex; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" role="img" aria-label="With jamaat" style="flex-shrink: 0"><circle cx="12" cy="12" r="11" fill="oklch(74% 0.09 165)"/><path d="M8.4 17.2v-3.3a3.6 3.6 0 0 1 7.2 0v3.3z" fill="oklch(18% 0.02 175)"/><path d="M12 6.6v2.3M6.3 17.2v-5.4M17.7 17.2v-5.4M4.8 17.4h14.4" fill="none" stroke="oklch(18% 0.02 175)" stroke-width="1.6" stroke-linecap="round"/></svg></span><span style="display: flex; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" role="img" aria-label="With jamaat" style="flex-shrink: 0"><circle cx="12" cy="12" r="11" fill="oklch(74% 0.09 165)"/><path d="M8.4 17.2v-3.3a3.6 3.6 0 0 1 7.2 0v3.3z" fill="oklch(18% 0.02 175)"/><path d="M12 6.6v2.3M6.3 17.2v-5.4M17.7 17.2v-5.4M4.8 17.4h14.4" fill="none" stroke="oklch(18% 0.02 175)" stroke-width="1.6" stroke-linecap="round"/></svg></span><span style="display: flex; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" role="img" aria-label="With jamaat" style="flex-shrink: 0"><circle cx="12" cy="12" r="11" fill="oklch(74% 0.09 165)"/><path d="M8.4 17.2v-3.3a3.6 3.6 0 0 1 7.2 0v3.3z" fill="oklch(18% 0.02 175)"/><path d="M12 6.6v2.3M6.3 17.2v-5.4M17.7 17.2v-5.4M4.8 17.4h14.4" fill="none" stroke="oklch(18% 0.02 175)" stroke-width="1.6" stroke-linecap="round"/></svg></span><span style="display: flex; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" role="img" aria-label="On time" style="flex-shrink: 0"><circle cx="12" cy="12" r="10" fill="none" stroke="oklch(74% 0.09 165)" stroke-width="2.4"/><path d="M7.5 12.5l3 3L16.5 9" fill="none" stroke="oklch(74% 0.09 165)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span style="display: flex; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" role="img" aria-label="With jamaat" style="flex-shrink: 0"><circle cx="12" cy="12" r="11" fill="oklch(74% 0.09 165)"/><path d="M8.4 17.2v-3.3a3.6 3.6 0 0 1 7.2 0v3.3z" fill="oklch(18% 0.02 175)"/><path d="M12 6.6v2.3M6.3 17.2v-5.4M17.7 17.2v-5.4M4.8 17.4h14.4" fill="none" stroke="oklch(18% 0.02 175)" stroke-width="1.6" stroke-linecap="round"/></svg></span><span style="display: flex; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" role="img" aria-label="With jamaat" style="flex-shrink: 0"><circle cx="12" cy="12" r="11" fill="oklch(74% 0.09 165)"/><path d="M8.4 17.2v-3.3a3.6 3.6 0 0 1 7.2 0v3.3z" fill="oklch(18% 0.02 175)"/><path d="M12 6.6v2.3M6.3 17.2v-5.4M17.7 17.2v-5.4M4.8 17.4h14.4" fill="none" stroke="oklch(18% 0.02 175)" stroke-width="1.6" stroke-linecap="round"/></svg></span><span style="display: flex; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" role="img" aria-label="Later today" style="flex-shrink: 0"><circle cx="12" cy="12" r="10" fill="none" stroke="oklch(55% 0.012 175)" stroke-width="2.4"/></svg></span>
-        <span lang="ur" dir="rtl" style="font-family: 'Noto Nastaliq Urdu', serif; font-size: 13px; line-height: 1.9; text-align: start">عشاء</span><span style="display: flex; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" role="img" aria-label="On time" style="flex-shrink: 0"><circle cx="12" cy="12" r="10" fill="none" stroke="oklch(74% 0.09 165)" stroke-width="2.4"/><path d="M7.5 12.5l3 3L16.5 9" fill="none" stroke="oklch(74% 0.09 165)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span style="display: flex; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" role="img" aria-label="With jamaat" style="flex-shrink: 0"><circle cx="12" cy="12" r="11" fill="oklch(74% 0.09 165)"/><path d="M8.4 17.2v-3.3a3.6 3.6 0 0 1 7.2 0v3.3z" fill="oklch(18% 0.02 175)"/><path d="M12 6.6v2.3M6.3 17.2v-5.4M17.7 17.2v-5.4M4.8 17.4h14.4" fill="none" stroke="oklch(18% 0.02 175)" stroke-width="1.6" stroke-linecap="round"/></svg></span><span style="display: flex; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" role="img" aria-label="On time" style="flex-shrink: 0"><circle cx="12" cy="12" r="10" fill="none" stroke="oklch(74% 0.09 165)" stroke-width="2.4"/><path d="M7.5 12.5l3 3L16.5 9" fill="none" stroke="oklch(74% 0.09 165)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span style="display: flex; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" role="img" aria-label="Made up (qaza)" style="flex-shrink: 0"><circle cx="12" cy="12" r="10" fill="none" stroke="oklch(76% 0.015 170)" stroke-width="2.4"/><path d="M10 8l-3 3 3 3M7 11h6a3 3 0 0 1 0 6h-2" fill="none" stroke="oklch(76% 0.015 170)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span style="display: flex; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" role="img" aria-label="With jamaat" style="flex-shrink: 0"><circle cx="12" cy="12" r="11" fill="oklch(74% 0.09 165)"/><path d="M8.4 17.2v-3.3a3.6 3.6 0 0 1 7.2 0v3.3z" fill="oklch(18% 0.02 175)"/><path d="M12 6.6v2.3M6.3 17.2v-5.4M17.7 17.2v-5.4M4.8 17.4h14.4" fill="none" stroke="oklch(18% 0.02 175)" stroke-width="1.6" stroke-linecap="round"/></svg></span><span style="display: flex; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" role="img" aria-label="With jamaat" style="flex-shrink: 0"><circle cx="12" cy="12" r="11" fill="oklch(74% 0.09 165)"/><path d="M8.4 17.2v-3.3a3.6 3.6 0 0 1 7.2 0v3.3z" fill="oklch(18% 0.02 175)"/><path d="M12 6.6v2.3M6.3 17.2v-5.4M17.7 17.2v-5.4M4.8 17.4h14.4" fill="none" stroke="oklch(18% 0.02 175)" stroke-width="1.6" stroke-linecap="round"/></svg></span><span style="display: flex; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" role="img" aria-label="Later today" style="flex-shrink: 0"><circle cx="12" cy="12" r="10" fill="none" stroke="oklch(55% 0.012 175)" stroke-width="2.4"/></svg></span>
+    <span style="font-size: 14px; font-weight: 600">This week: swipe up again</span>
+    <section aria-label="Watch, this week" style="position: relative; width: 360px; height: 360px; box-sizing: border-box; border-radius: 50%; background: oklch(33% 0.035 175); color: oklch(97% 0.008 170); display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden">
+      <span style="font-size: 14px; color: oklch(86% 0.02 170)">This week</span>
+      <div role="list" aria-label="Prayers by day" style="display: flex; gap: 8px; margin-top: 8px">
+        <sc-for list="{{ week }}" as="w" hint-placeholder-count="7">
+          <div role="listitem" aria-label="{{ w.label }}" style="display: flex; flex-direction: column; align-items: center; gap: 6px; width: 32px; box-sizing: border-box; padding: 8px 0 6px; border-radius: 16px; background: {{ w.bg }}">
+            <sc-for list="{{ w.pips }}" as="p" hint-placeholder-count="5">
+              <span style="display: flex; width: 14px; height: 14px">
+                <sc-if value="{{ p.jamaat }}" hint-placeholder-val="{{ true }}">
+                  <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6.5" fill="oklch(74% 0.09 165)"/></svg>
+                </sc-if>
+                <sc-if value="{{ p.ontime }}" hint-placeholder-val="{{ false }}">
+                  <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.2" fill="none" stroke="oklch(74% 0.09 165)" stroke-width="2"/></svg>
+                </sc-if>
+                <sc-if value="{{ p.late }}" hint-placeholder-val="{{ false }}">
+                  <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.2" fill="none" stroke="oklch(80% 0.13 80)" stroke-width="2"/><path d="M7 1.8a5.2 5.2 0 0 1 0 10.4z" fill="oklch(80% 0.13 80)"/></svg>
+                </sc-if>
+                <sc-if value="{{ p.missed }}" hint-placeholder-val="{{ false }}">
+                  <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" stroke="oklch(72% 0.14 30)" stroke-width="2.4" stroke-linecap="round"/></svg>
+                </sc-if>
+                <sc-if value="{{ p.madeup }}" hint-placeholder-val="{{ false }}">
+                  <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.2" fill="none" stroke="oklch(76% 0.015 170)" stroke-width="2"/><path d="M4.5 7h5" stroke="oklch(76% 0.015 170)" stroke-width="2" stroke-linecap="round"/></svg>
+                </sc-if>
+                <sc-if value="{{ p.later }}" hint-placeholder-val="{{ false }}">
+                  <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="2.5" fill="oklch(72% 0.02 175)"/></svg>
+                </sc-if>
+              </span>
+            </sc-for>
+            <span style="font-size: {{ w.size }}px; font-weight: 600; margin-top: 2px; line-height: 1.3; color: {{ w.ink }}"><span lang="{{ w.lang }}" style="font-family: {{ w.font }}">{{ w.letter }}</span></span>
+          </div>
+        </sc-for>
       </div>
+      <div style="display: flex; align-items: baseline; gap: 6px; margin-top: 12px">
+        <span style="font-size: 36px; line-height: 1; font-weight: 600; color: oklch(74% 0.09 165); font-variant-numeric: tabular-nums">{{ sum.jamaat }}</span>
+        <span style="font-size: 15px; color: oklch(86% 0.02 170)">{{ sum.label }}</span>
+      </div>
+      <button style="display: flex; align-items: center; justify-content: center; margin-top: 10px; min-height: 48px; padding: 0 22px; border: 1.5px solid oklch(72% 0.02 175); border-radius: 24px; background: none; color: oklch(97% 0.008 170); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer">{{ sum.button }}</button>
     </section>
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":800,"height":440}}'>
+<script type="text/x-dc" data-dc-script data-props='{"names":{"editor":"enum","options":["urdu","english"],"default":"urdu"},"data":{"editor":"enum","options":["demo","worst"],"default":"demo"},"$preview":{"width":800,"height":440}}'>
 class Component extends DCLogic {
   renderVals() {
-    return {};
+    const worst = (this.props.data ?? 'demo') === 'worst';
+    const urdu = (this.props.names ?? 'urdu') === 'urdu';
+    const kinds = { j: 'jamaat', o: 'ontime', l: 'late', x: 'missed', m: 'madeup', p: 'later' };
+    const bg = 'oklch(40% 0.035 175)';
+    const names = [
+      { ur: 'فجر', en: 'Fajr' }, { ur: 'ظہر', en: 'Dhuhr' }, { ur: 'عصر', en: 'Asr' },
+      { ur: 'مغرب', en: 'Maghrib' }, { ur: 'عشاء', en: 'Isha' }
+    ];
+    // Friday: Dhuhr becomes Jumu'ah
+    if (worst) names[1] = { ur: 'جمعہ', en: "Jumu'ah" };
+    const times = worst ? ['5:30', '12:45', '4:30', '6:07', '12:05'] : ['5:30', '1:30', '4:35', '6:07', '8:00'];
+    const status = worst ? ['m', 'now', 'p', 'p', 'p'] : ['j', 'now', 'p', 'p', 'p'];
+    const prefs = ['6:02', '3:54', '5:42', '6:37', '9:30'];
+    const widths = [244, 262, 268, 262, 244];
+    const rows = names.map((n, i) => {
+      const k = status[i];
+      const label = `${n.en}, ${times[i]}, ${k === 'now' ? 'now' : kinds[k]}`;
+      return {
+        ur: n.ur, en: n.en, time: times[i], pref: prefs[i], w: widths[i], label,
+        timesAria: `Jamaat ${times[i]}, preferred until ${prefs[i]}`,
+        bg: k === 'now' ? bg : 'transparent',
+        jamaat: k === 'j', ontime: k === 'o', late: k === 'l', missed: k === 'x', madeup: k === 'm',
+        now: k === 'now', later: k === 'p',
+        // current in green, next in amber, the rest plain
+        ink: k === 'now' ? 'oklch(74% 0.09 165)' : (k === 'p' && status[i - 1] === 'now' ? 'oklch(82% 0.12 80)' : 'oklch(97% 0.008 170)')
+      };
+    });
+    // Tue to Mon, five prayers each; today (Mon) has only Fajr done
+    const days = worst
+      ? ['xxjxp', 'xlxjx', 'mjxxj', 'xxxjx', 'ojxxx', 'xxlxj', 'mpppp']
+      : ['jjjoj', 'jjojj', 'jljjj', 'jjjjo', 'ojjjj', 'jjxjj', 'jpppp'];
+    const letters = 'T,W,T,F,S,S,M'.split(',');
+    const week = days.map((d, i) => ({
+      letter: letters[i], lang: 'en', size: 12,
+      font: "'IBM Plex Sans', sans-serif",
+      bg: i === 6 ? bg : 'transparent',
+      ink: i === 6 ? 'oklch(97% 0.008 170)' : 'oklch(86% 0.02 170)',
+      label: `Day ${i + 1}: ${[...d].filter((c) => c === 'j').length} with jamaat`,
+      pips: [...d].map((c) => ({
+        jamaat: c === 'j', ontime: c === 'o', late: c === 'l', missed: c === 'x', madeup: c === 'm', later: c === 'p'
+      }))
+    }));
+    const all = days.join('');
+    const jam = [...all].filter((c) => c === 'j').length;
+    const owed = [...all].filter((c) => c === 'x').length;
+    const sum = {
+      jamaat: jam,
+      label: 'with jamaat',
+      button: `Make up ${owed}`
+    };
+    return { urdu, english: !urdu, rows, week, sum, today: { date: 'Karachi · Mon 19 Oct', size: 13, lang: 'en', font: "'IBM Plex Sans', sans-serif" } };
   }
 }
 </script>

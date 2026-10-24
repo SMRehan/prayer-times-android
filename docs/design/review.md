@@ -347,3 +347,67 @@ moment before it is built.
 Still open: break-ui item 5. Islamic dates, Hijri date and Calendar month have no text-size tweak yet, so
 their large-text behaviour is reasoned from the CSS (flex rows that wrap, no fixed heights on text) rather
 than seen.
+
+## Watch redesign (20 Oct 2026)
+
+Brief: the owner found the watch app too dense and too many taps. Redrawn: Home (`WatchApp`), Today and This
+week (`WatchDay`), marking, change and make up (`WatchMark`), and a new navigation map (`WatchFlow`). Tile,
+complications, alerts, Qibla/Hijri and the phone's watch settings are unchanged. The repo files are the source of truth.
+
+| Task | Before | After |
+| --- | --- | --- |
+| Mark the current prayer | Prayed, choice, back: 3 taps | Prayed: 1 tap, 4 s to undo |
+| Change how it was marked | not possible without undoing | Change on the result: 2 taps |
+| Mark another prayer today | back to home, Today chip, find it: 3+ | swipe up, tap the row: 1 swipe, 1 tap |
+| Today's jamaat times | tap the Today chip, scroll | 1 swipe up, no scrolling |
+| Make up a prayer | chip, row, back: 3 taps | swipe left, tap the row: 1 swipe, 1 tap |
+| Qibla | tap the chip | 1 swipe right |
+
+Density: Home went from nine text items (clock, name, jamaat, silent, two next prayers with two times each,
+button, five chips) to three plus one button. Today dropped the adhan times and the non-prayer times
+(Imsak, Sunrise, Duha); they stay on the phone.
+
+How it was checked: every board rendered locally with the Design runtime in the browser pane, in Urdu and
+English, demo and worst-case data (Jumu'ah, 12:45, 59 minutes, 18 to make up, three choices). Found and fixed:
+Urdu weekday letters and date too small (12px to 17px); navigation map arrows overlapping the circles. The
+Wear app was built and run on the Wear_61 emulator: Home, Today, This week, Make up, Qibla, the mark result
+with its ring and the one-tap flow were seen. Not seen on the emulator: Change tiles, the Hijri page, real
+paired data, and a physical watch.
+
+Not done: no text-size tweak on the watch boards (Compose keeps the system font scale; checked only in code);
+the design skills named in the standing process (apple-design, emil-design-eng, break-ui, ui-ux-pro-max) were
+not re-run for this pass, so no checklist output is recorded here. Open for the owner: Today's 31dp rows (above).
+
+### Watch redesign, second pass: reference photos (20 Oct 2026)
+
+Five photos of the reference app on a Pixel Watch were forwarded (watch face with complications, times list
+with side circles, Qibla compass, Hijri grid with month rail, two-row countdown on a day ring). Adopted as
+layout and interaction: the side shortcut circles, the day ring with sun markers, current-green and
+next-amber colour coding, the degree-ring compass, dual Hijri/Gregorian cells with a month rail. Not adopted:
+its purple and blue colours, icon and name (DESIGN.md §1 forbids them); the watch-face complication layout
+(ours stay as designed). Drawn: `WatchApp` (side circles), `WatchDay` (colour-coded Today), `WatchCountdown`
+(new), `WatchMore` (Qibla and Hijri rebuilt), `WatchFlow` (Day page added).
+
+Found while rendering: text with `{{ }}` holes inside SVG `<text>` does not render in the Design runtime, so
+compass labels are HTML overlays; Urdu names need a line-height of about 2 above a second line.
+Not built in the Wear app yet.
+
+Day countdown restyled to match the phone (20 Oct 2026, the owner's request after seeing the first version): brand
+green surface `oklch(33% 0.035 175)`, thin track ring `oklch(46% 0.03 175)` with the elapsed day in
+`onBrand2`, the sun an amber disc with a brand-colour ring (a pale dot after sunset), sunrise and sunset as
+outlined marks, the first row an amber pill (the thing to act on) and the second an outlined pill, off-white
+text, hairline divider. This board now departs from DESIGN.md §12's rule that the watch always uses the Black
+set; the other watch boards are still on it. Decision for the owner: move the whole watch to the brand surface, or
+keep Black for battery on the always-on display.
+
+All watch boards moved to the phone's brand-green look and the Wear app's tokens follow (`Theme.kt`):
+surface, wells, text, ring, off-white primary button (21 Oct 2026, the owner: "match the aesthetics on all
+screen"). This settles the open question above: the whole watch is on the brand surface; the cost is battery
+on an always-on display, which Wear OS dims.
+
+Jamaat and preferred time: Today rows show the jamaat time with a mosque mark and the preferred-until time
+with an amber square (the phone's table legend); Home shows "Preferred until 3:54" under the countdown; the Day
+page rows show "Jamaat" and "Preferred" or "Starts". The feed carries `prefLabel` and a `preferredUntil`
+template. Built in the Wear app: Home, Today and the tokens (seen on Wear_61). Not built: the mosque mark in
+Today rows, the Day, Qibla and Hijri redesigns.
+

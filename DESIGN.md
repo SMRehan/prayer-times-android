@@ -242,11 +242,44 @@ Preferences people disagree about are settings, each previewed live where it is 
 
 - Round 360px boards; content stays inside the inner 80% circle; lists narrow towards the top and bottom
   and show a curved scroll indicator on the right edge.
-- Surfaces: watch background `oklch(15% 0.01 175)`, wells `oklch(24% 0.012 175)`, status glyphs from the
-  Black theme. One primary button (jamaat green) per screen.
-- Screens: home, today's times, this week, how did you pray, make up a missed prayer, adhan alert (cover
-  to stop), jamaat heads-up, settings, complication picker, Qibla, Hijri month, Tile (before and after
-  marking).
+- Surfaces (changed 20 Oct to match the phone): the app's brand green `oklch(33% 0.035 175)` (`#213B34`),
+  wells `oklch(40% 0.035 175)`, hairlines and the ring track `oklch(46% 0.03 175)`, text `onBrand`
+  `oklch(97% 0.008 170)` and `onBrand2` `oklch(86% 0.02 170)`, amber `signal` `oklch(82% 0.12 80)` for the
+  thing to act on, status glyphs as on the phone's dark themes. The primary button is the phone's off-white
+  `btnBg` with `btnInk` text. The watch no longer uses the Black set; always-on dimming is left to Wear OS.
+- Screens: home, today's times, this week, the result of a mark (with undo), how did you pray, make up,
+  adhan alert (cover to stop), jamaat heads-up, settings, complication picker, Qibla, Hijri month, Tile
+  (before and after marking).
+- **Home shows three things**: the prayer's name, its jamaat time (or the adhan time when there is no
+  jamaat) and the countdown, then one button. The edge ring is the prayer's window filling up; an amber mark
+  on it is where jamaat falls. No clock (the watch face has one), no list of next prayers, no silent line.
+  Marked, Home shows the result glyph, the name, the status and the next prayer.
+- **Navigation is swipes**: from Home, up for Today then This week; left for Make up then Hijri; right for
+  Qibla. Small dots show where you are. There is no chip menu.
+- **Marking is one tap by default**: Prayed marks by the clock (jamaat or on time inside the window, late
+  after the late time, made up once the window has ended; the silent window counts as jamaat). A
+  four-second ring then counts down on the result with Undo and Change. Change opens up to four large tiles,
+  no scrolling. In Today, tapping an unmarked started row marks it the same way; a marked row opens Change.
+  Make up is one tap per prayer, then Undo. Settings > Watch on the phone can switch back to asking.
+- **Shortcut circles and pages (from photos of the reference app on a watch)**: two 52px well
+  circles sit at 9 and 3 o'clock on Home: the Hijri day with a three-letter month (opens the month) and the
+  Qibla mark. Pages above and below Home: **Day** (swipe down) is a 24-hour ring, noon at the top, with
+  sunrise and sunset markers, the five prayer ticks and a "now" dot, and two rows: the current prayer
+  counting down to its jamaat in green, the next prayer counting down to its start in amber. **Today** colours
+  the current time green and the next amber. **Qibla** is a compass rose with a degree ring (a number every
+  30, a tick every 5), a crosshair, the Kaaba mark on the ring at the bearing, and "Qibla 268° W" beneath;
+  the mark turns green and the ring pointer too when you face it, with one small haptic tick (within 3 degrees; it
+  lets go beyond 6, so a wobble at the edge does not buzz again). The phone's Qibla screen uses the same dial and
+  the same rule (a light impact). **Hijri** shows each day's Hijri and
+  Gregorian number together, a dot on fast days, and a month rail (previous, current, next) on the left edge.
+  Layout and interaction are borrowed; the colours are ours (jamaat green, amber), not the reference app's
+  purple and blue, which §1 rules out.
+- **Watch language**: every word on the watch is English. Only the five prayer names follow the phone's
+  name setting (English, or Urdu/Arabic script in Nastaliq). Digits follow the phone's numeral setting. Boards
+  have one `names` tweak, not a language tweak.
+- Watch boards are drawn on a 360-unit circle. The Wear app scales that to the real screen (1 unit is 1/360
+  of the width), so sizes in the boards are proportions, not dp. Today's rows come out near 31dp tall on a
+  227dp watch: smaller than 48dp, taken so five prayers fit without scrolling; the whole row is the target.
 - Complication sources and types:
 
 | Source | Short text | Ranged value | Long text | Icon |

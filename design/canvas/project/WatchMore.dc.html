@@ -2,65 +2,179 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Watch Qibla and Hijri calendar</title>
+<title>Watch Qibla and Hijri month</title>
 <script src="./support.js"></script>
 </head>
 <body>
 <x-dc>
 <helmet>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=Noto+Nastaliq+Urdu:wght@400;600&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0}
-a{color:oklch(33% 0.035 175)}a:hover{color:oklch(26% 0.03 175)}
 </style>
 </helmet>
-<div style="width: 800px; height: 400px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 40px; background: oklch(93% 0.01 170); font-family: 'IBM Plex Sans', sans-serif">
+<div style="width: 1240px; height: 440px; box-sizing: border-box; display: flex; align-items: flex-start; justify-content: center; gap: 40px; padding: 24px 40px 0; background: oklch(97.5% 0.006 170); color: oklch(24% 0.02 175); font-family: 'IBM Plex Sans', sans-serif">
 
-  <section aria-label="Watch Qibla" style="position: relative; width: 360px; height: 360px; border-radius: 50%; background: oklch(15% 0.01 175); color: oklch(96% 0.006 170); overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center">
-    <svg width="360" height="360" viewBox="0 0 360 360" role="img" aria-label="Qibla is 12 degrees to the left" style="position: absolute; top: 0; left: 0">
-      <circle cx="180" cy="180" r="150" fill="none" stroke="oklch(30% 0.012 175)" stroke-width="1.5" stroke-dasharray="2 10"/>
-      <g transform="rotate(-12 180 180)">
-        <text x="180" y="52" text-anchor="middle" font-family="IBM Plex Sans" font-size="18" font-weight="600" fill="oklch(96% 0.006 170)">N</text>
-        <g transform="rotate(268 180 180)">
-          <line x1="180" y1="180" x2="180" y2="60" stroke="oklch(84% 0.12 80)" stroke-width="5" stroke-linecap="round"/>
-          <rect x="166" y="40" width="28" height="28" rx="5" fill="oklch(84% 0.12 80)"/>
-        </g>
-      </g>
-      <path d="M180 8l9 15h-18z" fill="oklch(96% 0.006 170)"/>
-    </svg>
-    <span style="position: relative; margin-top: 150px; font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums">268°</span>
-    <span style="position: relative; font-size: 13px; color: oklch(80% 0.015 170)">Turn 12° left</span>
-  </section>
+  <sc-for list="{{ dials }}" as="q" hint-placeholder-count="2">
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 12px">
+      <span style="font-size: 14px; font-weight: 600">{{ q.title }}</span>
+      <section aria-label="{{ q.aria }}" style="position: relative; width: 360px; height: 360px; box-sizing: border-box; border-radius: 50%; background: oklch(33% 0.035 175); color: oklch(97% 0.008 170); overflow: hidden">
+        <svg width="360" height="360" viewBox="0 0 360 360" aria-hidden="true" style="position: absolute; left: 0; top: 0">
+          <path d="M180 14v26" stroke="{{ q.pointer }}" stroke-width="4" stroke-linecap="round"/>
+          <g transform="rotate({{ q.turn }} 180 180)">
+            <circle cx="180" cy="180" r="108" fill="oklch(28% 0.035 175)"/>
+            <circle cx="180" cy="180" r="128" fill="none" stroke="oklch(40% 0.035 175)" stroke-width="22"/>
+            <sc-for list="{{ ticks }}" as="t" hint-placeholder-count="36">
+              <line x1="{{ t.x1 }}" y1="{{ t.y1 }}" x2="{{ t.x2 }}" y2="{{ t.y2 }}" stroke="{{ t.c }}" stroke-width="{{ t.w }}" stroke-linecap="round"/>
+            </sc-for>
+            <g transform="translate({{ q.mark.x }} {{ q.mark.y }}) rotate({{ q.markRot }})">
+              <circle r="19" fill="{{ q.markFill }}" stroke="oklch(33% 0.035 175)" stroke-width="3"/>
+              <path d="M-8 -6l8 -3 8 3v10l-8 3 -8 -3z M-8 -2l8 3 8 -3" fill="none" stroke="oklch(18% 0.02 175)" stroke-width="2" stroke-linejoin="round"/>
+            </g>
+          </g>
+          <path d="M120 180h120M180 120v120" stroke="oklch(97% 0.008 170)" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+        <div style="position: absolute; left: 0; top: 0; width: 360px; height: 360px; transform: rotate({{ q.turn }}deg); transform-origin: 180px 180px; pointer-events: none">
+          <sc-for list="{{ degrees }}" as="g" hint-placeholder-count="12">
+            <span style="position: absolute; left: {{ g.x }}px; top: {{ g.y }}px; transform: translate(-50%, -50%); font-size: 13px; font-weight: 500; line-height: 1; color: oklch(86% 0.02 170); font-variant-numeric: tabular-nums">{{ g.t }}</span>
+          </sc-for>
+          <sc-for list="{{ points }}" as="k" hint-placeholder-count="8">
+            <span style="position: absolute; left: {{ k.x }}px; top: {{ k.y }}px; transform: translate(-50%, -50%); font-size: {{ k.s }}px; font-weight: 600; line-height: 1; color: {{ k.c }}">{{ k.t }}</span>
+          </sc-for>
+        </div>
+        <button aria-label="Home" style="position: absolute; left: 14px; top: 156px; display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; padding: 0; border: none; border-radius: 50%; background: oklch(40% 0.035 175); color: oklch(97% 0.008 170); cursor: pointer">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        </button>
+        <button aria-label="Find my location again" style="position: absolute; right: 14px; top: 156px; display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; padding: 0; border: none; border-radius: 50%; background: oklch(40% 0.035 175); color: oklch(97% 0.008 170); cursor: pointer">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+        </button>
+      </section>
+    </div>
+  </sc-for>
 
-  <section aria-label="Watch Hijri calendar" style="width: 360px; height: 360px; border-radius: 50%; background: oklch(15% 0.01 175); color: oklch(96% 0.006 170); overflow: hidden; display: flex; flex-direction: column; align-items: center; padding-top: 46px; box-sizing: border-box">
-    <span style="font-size: 16px; font-weight: 600; color: oklch(84% 0.12 80)">Rabi al-Thani 1448</span>
-    <span style="font-size: 12px; color: oklch(78% 0.015 170)">Sep to Oct 2026</span>
-    <div style="display: grid; grid-template-columns: repeat(7, 32px); gap: 2px; margin-top: 10px; text-align: center; font-size: 11px; color: oklch(70% 0.015 170)">
-      <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
-    </div>
-    <div style="display: grid; grid-template-columns: repeat(7, 32px); gap: 2px; margin-top: 4px; text-align: center">
-      <sc-for list="{{ cells }}" as="c" hint-placeholder-count="28">
-        <span style="display: flex; align-items: center; justify-content: center; height: 30px; border-radius: 15px; font-size: 14px; font-variant-numeric: tabular-nums; background: {{ c.bg }}; color: {{ c.ink }}">{{ c.h }}</span>
-      </sc-for>
-    </div>
-  </section>
+  <div style="display: flex; flex-direction: column; align-items: center; gap: 12px">
+    <span style="font-size: 14px; font-weight: 600">Hijri month: crown or rail changes the month</span>
+    <section aria-label="Watch, Hijri month" style="position: relative; width: 360px; height: 360px; box-sizing: border-box; border-radius: 50%; background: oklch(33% 0.035 175); color: oklch(97% 0.008 170); overflow: hidden">
+      <div style="position: absolute; left: 0; right: 0; top: 30px; display: flex; flex-direction: column; align-items: center; line-height: 1.3">
+        <span lang="{{ lang }}" dir="{{ dir }}" style="font-family: {{ font }}; font-size: {{ hj.titleSize }}px; line-height: 1.5; font-weight: 600">{{ hj.title }}</span>
+        <span style="font-size: 14px; color: oklch(86% 0.02 170)">{{ hj.sub }}</span>
+      </div>
+      <div style="position: absolute; left: 66px; top: 94px; display: grid; grid-template-columns: repeat(7, 30px); column-gap: 2px">
+        <sc-for list="{{ hj.weekdays }}" as="w" hint-placeholder-count="7">
+          <span lang="{{ lang }}" style="text-align: center; font-family: {{ font }}; font-size: {{ hj.wdSize }}px; line-height: 1.4; font-weight: 600; color: oklch(86% 0.02 170)">{{ w }}</span>
+        </sc-for>
+      </div>
+      <div role="grid" aria-label="Days" style="position: absolute; left: 66px; top: 116px; display: grid; grid-template-columns: repeat(7, 30px); grid-auto-rows: 36px; column-gap: 2px">
+        <sc-for list="{{ hj.cells }}" as="c" hint-placeholder-count="35">
+          <div role="gridcell" aria-label="{{ c.aria }}" style="position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; border-radius: 12px; line-height: 1; background: {{ c.bg }}; border: {{ c.border }}">
+            <span style="font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; color: {{ c.ink }}">{{ c.h }}</span>
+            <span style="font-size: 12px; margin-top: 1px; font-variant-numeric: tabular-nums; color: oklch(78% 0.02 170)">{{ c.g }}</span>
+            <sc-if value="{{ c.fast }}" hint-placeholder-val="{{ false }}">
+              <span style="position: absolute; top: 2px; right: 3px; width: 6px; height: 6px; border-radius: 50%; background: oklch(74% 0.09 165)"></span>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div>
+      <div role="list" aria-label="Months" style="position: absolute; left: 14px; top: 112px; display: flex; flex-direction: column; gap: 14px; align-items: center">
+        <sc-for list="{{ hj.rail }}" as="m" hint-placeholder-count="3">
+          <span role="listitem" style="font-size: 13px; font-weight: 600; letter-spacing: 0.02em; color: {{ m.ink }}; padding: 4px 6px; border-radius: 10px; background: {{ m.bg }}">{{ m.t }}</span>
+        </sc-for>
+      </div>
+      <button aria-label="Home" style="position: absolute; left: 158px; top: 296px; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: none; border-radius: 50%; background: oklch(40% 0.035 175); color: oklch(97% 0.008 170); cursor: pointer">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      </button>
+    </section>
+  </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":800,"height":400}}'>
+<script type="text/x-dc" data-dc-script data-props='{"data":{"editor":"enum","options":["demo","worst"],"default":"demo"},"$preview":{"width":1240,"height":440}}'>
 class Component extends DCLogic {
   renderVals() {
+    const worst = (this.props.data ?? 'demo') === 'worst';
+    // No prayer names on these pages, so everything is English whatever the names setting.
+    const urdu = false;
+    const digits = (s) => (urdu ? String(s).replace(/[0-9]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]) : String(s));
+    const cx = 180, cy = 180;
+    const at = (deg, r) => {
+      const a = (deg * Math.PI) / 180;
+      return { x: +(cx + r * Math.sin(a)).toFixed(1), y: +(cy - r * Math.cos(a)).toFixed(1) };
+    };
+    // Degree ring: a tick every 5 degrees, longer every 15, a number every 30.
+    const ticks = [];
+    for (let d = 0; d < 360; d += 5) {
+      const big = d % 30 === 0, mid = d % 15 === 0;
+      const a = at(d, 139), b = at(d, big ? 120 : mid ? 126 : 131);
+      ticks.push({ x1: a.x, y1: a.y, x2: b.x, y2: b.y, w: big ? 3 : 2, c: big ? 'oklch(97% 0.008 170)' : 'oklch(78% 0.02 170)' });
+    }
+    // Labels stay upright: each carries the opposite of the dial's turn, set below per face.
+    const labelDegrees = [];
+    for (let d = 0; d < 360; d += 30) { const p = at(d, 152); labelDegrees.push({ x: p.x, y: p.y, t: digits(d), base: d }); }
+    const labelPoints = [
+      ['N', 0, 92, 20, 'oklch(82% 0.12 80)'], ['E', 90, 92, 20, 'oklch(97% 0.008 170)'], ['S', 180, 92, 20, 'oklch(97% 0.008 170)'], ['W', 270, 92, 20, 'oklch(97% 0.008 170)'],
+      ['NE', 45, 84, 13, 'oklch(86% 0.02 170)'], ['SE', 135, 84, 13, 'oklch(86% 0.02 170)'], ['SW', 225, 84, 13, 'oklch(86% 0.02 170)'], ['NW', 315, 84, 13, 'oklch(86% 0.02 170)']
+    ].map(([t, d, r, s, c]) => { const p = at(d, r); return { x: p.x, y: p.y, t, s, c, base: d }; });
+
+    const bearing = worst ? 99 : 268;
+    const dirLetter = bearing > 180 ? (urdu ? 'مغرب' : 'W') : (urdu ? 'مشرق' : 'E');
+    const make = (heading, title, aria) => {
+      const turn = -heading;
+      const aligned = Math.abs(((bearing - heading + 540) % 360) - 180) < 3;
+      const left = ((bearing - heading + 360) % 360);
+      const hint = aligned ? (urdu ? 'قبلہ رخ' : 'Facing Qibla') : (left > 180 ? (urdu ? `${digits(360 - left)}° بائیں` : `Turn ${360 - left}° left`) : (urdu ? `${digits(left)}° دائیں` : `Turn ${left}° right`));
+      const m = at(bearing, 139);
+      return {
+        title, aria, turn,
+        pointer: aligned ? 'oklch(74% 0.09 165)' : 'oklch(97% 0.008 170)',
+        mark: m, markRot: -(turn + 0) * 0 - 0, markFill: aligned ? 'oklch(74% 0.09 165)' : 'oklch(82% 0.12 80)',
+        text: aligned ? hint : (urdu ? `قبلہ ${digits(bearing)}° ${dirLetter}` : `Qibla ${bearing}° ${dirLetter}`),
+        textTone: aligned ? 'oklch(74% 0.09 165)' : 'oklch(97% 0.008 170)',
+        textSize: urdu ? 17 : 16
+      };
+    };
+    const dials = [
+      make(worst ? 330 : 205, urdu ? 'قبلہ: گھمائیں' : 'Qibla: turn until the Kaaba mark is at the top', 'Watch, Qibla compass'),
+      make(bearing, urdu ? 'قبلہ رخ' : 'Facing Qibla', 'Watch, facing Qibla')
+    ].map((q) => ({
+      ...q,
+      // counter-rotate labels so they read upright
+    }));
+    // per-face label arrays aren't possible in a shared sc-for, so keep labels rotated with the dial
+    const degrees = labelDegrees.map((d) => ({ ...d, r: 0 }));
+    const points = labelPoints.map((d) => ({ ...d, r: 0 }));
+
+    // Hijri month: Jumada al-Ula 1448 starts Tue 13 Oct 2026; worst case starts on a Saturday with 30 days.
+    const startWd = worst ? 6 : 2; // Sunday-first
+    const days = worst ? 30 : 29;
+    const g0 = worst ? new Date(Date.UTC(2026, 10, 7)) : new Date(Date.UTC(2026, 9, 13));
+    const today = worst ? 17 : 7;
     const cells = [];
-    for (let d = 7; d <= 29; d++) {
-      const today = d === 26;
-      const white = d >= 13 && d <= 15;
+    for (let i = 0; i < startWd; i++) cells.push({ h: '', g: '', aria: '', bg: 'transparent', border: 'none', ink: 'transparent', fast: false });
+    for (let n = 1; n <= days; n++) {
+      const g = new Date(g0.getTime() + (n - 1) * 86400000);
+      const wd = (startWd + n - 1) % 7;
+      const isToday = n === today;
       cells.push({
-        h: String(d),
-        bg: today ? 'oklch(84% 0.12 80)' : 'transparent',
-        ink: today ? 'oklch(18% 0.03 70)' : white ? 'oklch(84% 0.12 80)' : 'oklch(92% 0.008 170)'
+        h: digits(n), g: digits(g.getUTCDate()), aria: `${n} Jumada al-Ula, ${g.getUTCDate()}`,
+        bg: isToday ? 'oklch(74% 0.09 165)' : 'transparent', border: 'none',
+        ink: isToday ? 'oklch(18% 0.02 175)' : 'oklch(97% 0.008 170)',
+        fast: !isToday && (wd === 1 || wd === 4 || (n >= 13 && n <= 15))
       });
     }
-    return { cells };
+    const hj = {
+      title: urdu ? `جمادی الاول ${digits(1448)}` : 'Jumada al-Ula 1448',
+      titleSize: urdu ? 22 : 18,
+      sub: urdu ? `${digits('اکتوبر - نومبر 2026')}` : (worst ? 'Nov 2026' : 'Oct - Nov 2026'),
+      wdSize: urdu ? 15 : 12,
+      weekdays: urdu ? 'ا,پ,م,ب,ج,ج,ہ'.split(',') : 'Su,Mo,Tu,We,Th,Fr,Sa'.split(','),
+      cells,
+      rail: [
+        { t: urdu ? 'ربیع۲' : 'RB2', ink: 'oklch(86% 0.02 170)', bg: 'transparent' },
+        { t: urdu ? 'جمادی۱' : 'JM1', ink: 'oklch(18% 0.02 175)', bg: 'oklch(74% 0.09 165)' },
+        { t: urdu ? 'جمادی۲' : 'JM2', ink: 'oklch(86% 0.02 170)', bg: 'transparent' }
+      ]
+    };
+    return { urdu, lang: urdu ? 'ur' : 'en', dir: urdu ? 'rtl' : 'ltr', font: urdu ? "'Noto Nastaliq Urdu', serif" : "'IBM Plex Sans', sans-serif", ticks, degrees, points, dials, hj };
   }
 }
 </script>
