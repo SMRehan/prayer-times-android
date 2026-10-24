@@ -4782,6 +4782,18 @@ abstract class L {
   /// In en, this message translates to:
   /// **'{duration} to sunrise'**
   String toSunrise(String duration);
+
+  /// No description provided for @thisMonthsMoon.
+  ///
+  /// In en, this message translates to:
+  /// **'This month’s moon · {month}'**
+  String thisMonthsMoon(String month);
+
+  /// No description provided for @whiteDaysNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Shaded: the white days, the 13th to 15th, when many fast.'**
+  String get whiteDaysNote;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

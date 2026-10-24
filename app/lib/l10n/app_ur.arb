@@ -779,5 +779,7 @@
   "headerShowLess": "کم دکھائیں",
   "headerShowMore": "مزید دکھائیں",
   "toFajr": "فجر میں {duration}",
-  "toSunrise": "طلوع میں {duration}"
+  "toSunrise": "طلوع میں {duration}",
+  "thisMonthsMoon": "اس مہینے کا چاند · {month}",
+  "whiteDaysNote": "سایہ دار: ایام بیض، 13 سے 15 تاریخ۔"
 }

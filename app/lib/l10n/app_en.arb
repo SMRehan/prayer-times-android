@@ -2113,5 +2113,14 @@
         "type": "String"
       }
     }
-  }
+  },
+  "thisMonthsMoon": "This month’s moon · {month}",
+  "@thisMonthsMoon": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "whiteDaysNote": "Shaded: the white days, the 13th to 15th, when many fast."
 }

@@ -6,6 +6,7 @@ import 'package:timezone/timezone.dart' as tz;
 
 import '../../app/providers.dart';
 import '../../core/engine/day_times.dart';
+import '../../core/tracker/tracker.dart';
 import '../../core/engine/moon.dart';
 import '../../core/engine/prayer.dart';
 import '../../core/engine/solar.dart';
@@ -84,6 +85,7 @@ class SkyScreen extends ConsumerWidget {
           ]),
         ),
       ]),
+      _MonthMoons(date: date, place: place),
       SettingsGroup(title: l.daylight, children: [
         _Line(
           label: l.daylightLine(ltr(fmtTime(rise)), ltr(fmtTime(day.sunset)), fmtDuration(l, length)),
@@ -195,7 +197,8 @@ class MoonPainter extends CustomPainter {
     final ellipse = Rect.fromCenter(center: center, width: rx * 2, height: r * 2);
     lit.arcTo(ellipse, math.pi / 2, (k > 0.5) == right ? math.pi : -math.pi, false);
     lit.close();
-    canvas.drawPath(lit, Paint()..color = c.ink);
+    // The lit part in the warm accent, so a full moon reads as bright in light and dark themes.
+    canvas.drawPath(lit, Paint()..color = c.signal);
     canvas.drawCircle(center, r, Paint()
       ..color = c.line
       ..style = PaintingStyle.stroke);
@@ -203,4 +206,71 @@ class MoonPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(MoonPainter old) => old.phase.elongation != phase.elongation || old.palette != palette;
+}
+
+/// This month's moon (Sky board): each day of the Hijri month with the moon as it looks that evening,
+/// today ringed, and the white days (13th to 15th) marked.
+class _MonthMoons extends ConsumerWidget {
+  const _MonthMoons({required this.date, required this.place});
+
+  final CivilDate date;
+  final Place place;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
+    final c = context.c;
+    final locale = Localizations.localeOf(context).languageCode;
+    final month = hijriMonthOf(date, ref.watch(hijriProvider));
+    final length = month.first.daysUntil(month.last) + 1;
+    final name = '${locale == 'ur' ? month.hijri.monthUr : month.hijri.monthEn} ${month.hijri.year}';
+    return SettingsGroup(title: l.thisMonthsMoon(name), children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(8, 12, 8, 8),
+        child: Wrap(
+          runSpacing: 6,
+          children: [
+            for (var i = 0; i < length; i++)
+              () {
+                final d = month.first.addDays(i);
+                // The moon an hour after sunset, when it is looked for.
+                final evening = tz.TZDateTime(place.location, d.year, d.month, d.day, 19);
+                final phase = MoonPhase.at(evening.toUtc());
+                final today = d == date;
+                final white = i >= 12 && i <= 14;
+                return FractionallySizedBox(
+                  widthFactor: 1 / 7,
+                  child: Semantics(
+                    label: '${i + 1}, ${fmtDayShort(d, locale)}, ${phaseName(l, phase)}${white ? ', ${l.evWhiteDays}' : ''}',
+                    excludeSemantics: true,
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 2),
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      decoration: BoxDecoration(
+                        color: white ? c.signal.withValues(alpha: 0.22) : null,
+                        borderRadius: BorderRadius.circular(10),
+                        border: today ? Border.all(color: c.ink, width: 1.5) : null,
+                      ),
+                      child: Column(spacing: 4, children: [
+                        SizedBox(width: 22, height: 22, child: CustomPaint(painter: MoonPainter(phase: phase, palette: c))),
+                        Text('${i + 1}',
+                            style: context.type.caption.copyWith(
+                              color: c.ink,
+                              fontWeight: today ? FontWeight.w700 : FontWeight.w500,
+                              fontFamily: Fonts.plex,
+                            )),
+                      ]),
+                    ),
+                  ),
+                );
+              }(),
+          ],
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+        child: Text(l.whiteDaysNote, style: context.type.secondary.copyWith(color: c.ink2)),
+      ),
+    ]);
+  }
 }

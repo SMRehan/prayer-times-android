@@ -2804,4 +2804,12 @@ class LUr extends L {
   String toSunrise(String duration) {
     return 'طلوع میں $duration';
   }
+
+  @override
+  String thisMonthsMoon(String month) {
+    return 'اس مہینے کا چاند · $month';
+  }
+
+  @override
+  String get whiteDaysNote => 'سایہ دار: ایام بیض، 13 سے 15 تاریخ۔';
 }

@@ -2831,4 +2831,13 @@ class LEn extends L {
   String toSunrise(String duration) {
     return '$duration to sunrise';
   }
+
+  @override
+  String thisMonthsMoon(String month) {
+    return 'This month’s moon · $month';
+  }
+
+  @override
+  String get whiteDaysNote =>
+      'Shaded: the white days, the 13th to 15th, when many fast.';
 }
