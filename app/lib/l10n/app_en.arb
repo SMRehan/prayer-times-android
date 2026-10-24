@@ -2097,5 +2097,21 @@
     }
   },
   "headerShowLess": "Show less",
-  "headerShowMore": "Show more"
+  "headerShowMore": "Show more",
+  "toFajr": "{duration} to Fajr",
+  "@toFajr": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "toSunrise": "{duration} to sunrise",
+  "@toSunrise": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  }
 }

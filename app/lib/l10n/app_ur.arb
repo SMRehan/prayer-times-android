@@ -777,5 +777,7 @@
   "silentOwnTiming": "اپنا وقت",
   "silentUsesGeneral": "عام وقت: {before} منٹ پہلے، {after} منٹ بعد",
   "headerShowLess": "کم دکھائیں",
-  "headerShowMore": "مزید دکھائیں"
+  "headerShowMore": "مزید دکھائیں",
+  "toFajr": "فجر میں {duration}",
+  "toSunrise": "طلوع میں {duration}"
 }

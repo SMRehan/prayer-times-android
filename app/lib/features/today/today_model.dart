@@ -85,12 +85,27 @@ class HeroModel {
   Prayer get prayer => window.prayer;
 }
 
+/// The night the arc shows after sunset or before sunrise: sunset to sunrise, with Isha and Fajr.
+class NightModel {
+  const NightModel({required this.from, required this.to, required this.isha, required this.fajr});
+
+  final DateTime from;
+  final DateTime to;
+  final DateTime isha;
+  final DateTime fajr;
+
+  double fraction(DateTime t) => (t.difference(from).inSeconds / to.difference(from).inSeconds).clamp(0.0, 1.0);
+}
+
 class SunModel {
-  const SunModel({required this.rise, required this.set, required this.now});
+  const SunModel({required this.rise, required this.set, required this.now, this.night});
 
   final tz.TZDateTime rise;
   final tz.TZDateTime set;
   final DateTime now;
+
+  /// Set when [now] is between sunset and sunrise: the arc then shows the night below the horizon.
+  final NightModel? night;
 
   double fraction(DateTime t) {
     final total = set.difference(rise).inSeconds;
@@ -263,7 +278,18 @@ TodayModel buildToday({
     daysFromToday: today.daysUntil(day.date),
     rows: rows,
     hero: hero,
-    sun: SunModel(rise: day[TimeKey.sunrise], set: day.sunset, now: now),
+    sun: SunModel(
+      rise: day[TimeKey.sunrise],
+      set: day.sunset,
+      now: now,
+      night: !isToday
+          ? null
+          : now.isBefore(day[TimeKey.sunrise])
+              ? NightModel(from: yesterday.sunset, to: day[TimeKey.sunrise], isha: yesterday[TimeKey.isha], fajr: day[TimeKey.fajr])
+              : !now.isBefore(day.sunset)
+                  ? NightModel(from: day.sunset, to: tomorrow[TimeKey.sunrise], isha: day[TimeKey.isha], fajr: tomorrow[TimeKey.fajr])
+                  : null,
+    ),
     dhuhr: day[TimeKey.dhuhr],
     asr: day[TimeKey.asr],
     now: now,

@@ -45,4 +45,17 @@ void main() {
       await expectLater(find.byType(PrayerApp), matchesGoldenFile('goldens/$name.png'));
     });
   }
+
+  // Night: the arc turns over, sunset to sunrise, with the moon and "to Fajr".
+  testWidgets('today_night_time', (tester) async {
+    await pumpApp(
+      tester,
+      settings: const AppSettings(school: School.shafii, names: PrayerNameScript.english),
+      now: DateTime.parse('2026-10-09T22:30:00+05:00'),
+      marks: const {
+        '2026-10-09': {'fajr': 'ontime', 'dhuhr': 'jamaat', 'asr': 'jamaat', 'maghrib': 'jamaat'},
+      },
+    );
+    await expectLater(find.byType(PrayerApp), matchesGoldenFile('goldens/today_night_time.png'));
+  });
 }

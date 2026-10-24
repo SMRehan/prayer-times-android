@@ -19,10 +19,14 @@ class SunArc extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.c;
     final l = L.of(context);
+    final night = sun.night;
     final left = sun.toSunset;
-    final toSet = left.inMinutes <= 0
-        ? (left.inMinutes > -1 ? l.sunsetNow : l.afterSunset)
-        : l.toSunset(fmtDuration(l, left));
+    final toFajr = night?.fajr.difference(sun.now);
+    final toSet = night != null
+        ? (toFajr!.inMinutes > 0 ? l.toFajr(fmtDuration(l, toFajr)) : l.toSunrise(fmtDuration(l, night.to.difference(sun.now))))
+        : left.inMinutes <= 0
+            ? (left.inMinutes > -1 ? l.sunsetNow : l.afterSunset)
+            : l.toSunset(fmtDuration(l, left));
     final style = context.type.label.copyWith(color: c.onBrand2, fontFeatures: const [FontFeature.tabularFigures()]);
     return Semantics(
       button: onTap != null,
@@ -40,7 +44,17 @@ class SunArc extends StatelessWidget {
                 height: 40,
                 width: double.infinity,
                 child: CustomPaint(
-                  painter: _ArcPainter(
+                  painter: night != null
+                      ? _NightPainter(
+                          now: night.fraction(sun.now),
+                          isha: night.fraction(night.isha),
+                          fajr: night.fraction(night.fajr),
+                          track: c.track,
+                          done: c.onBrand2,
+                          moon: c.onBrand,
+                          ring: c.brand,
+                        )
+                      : _ArcPainter(
                     now: sun.fraction(sun.now),
                     dhuhr: sun.fraction(dhuhr),
                     asr: sun.fraction(asr),
@@ -53,9 +67,9 @@ class SunArc extends StatelessWidget {
               ),
               Row(
                 children: [
-                  Text(fmtTime(sun.rise), style: style, softWrap: false),
+                  Text(fmtTime(night?.from ?? sun.rise), style: style, softWrap: false),
                   Expanded(child: Text(toSet, style: style, textAlign: TextAlign.center)),
-                  Text(fmtTime(sun.set), style: style, softWrap: false),
+                  Text(fmtTime(night?.to ?? sun.set), style: style, softWrap: false),
                 ],
               ),
             ],
@@ -137,4 +151,70 @@ class _ArcPainter extends CustomPainter {
   @override
   bool shouldRepaint(_ArcPainter old) =>
       old.now != now || old.dhuhr != dhuhr || old.asr != asr || old.track != track || old.ring != ring;
+}
+
+/// The night, sunset to sunrise, as a curve below the horizon (the day arc turned over), with Isha and
+/// Fajr marked and the moon where the night is now.
+class _NightPainter extends CustomPainter {
+  _NightPainter({
+    required this.now,
+    required this.isha,
+    required this.fajr,
+    required this.track,
+    required this.done,
+    required this.moon,
+    required this.ring,
+  });
+
+  final double now;
+  final double isha;
+  final double fajr;
+  final Color track;
+  final Color done;
+  final Color moon;
+  final Color ring;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // viewBox 350×40: the horizon at y 6, the curve (0,6) (175,62) (350,6).
+    final sx = size.width / 350;
+    Offset at(double f) => Offset(350 * f * sx, 6 + 112 * f * (1 - f));
+
+    final base = Paint()
+      ..color = track
+      ..strokeWidth = 1;
+    for (double x = 0; x < size.width; x += 6) {
+      canvas.drawLine(Offset(x, 6), Offset((x + 2).clamp(0, size.width), 6), base);
+    }
+    canvas.drawPath(
+      Path()
+        ..moveTo(0, 6)
+        ..quadraticBezierTo(175 * sx, 62, 350 * sx, 6),
+      Paint()
+        ..color = track
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2,
+    );
+    final q1 = Offset(175 * now * sx, 6 + (62 - 6) * now);
+    final end = at(now);
+    canvas.drawPath(
+      Path()
+        ..moveTo(0, 6)
+        ..quadraticBezierTo(q1.dx, q1.dy, end.dx, end.dy),
+      Paint()
+        ..color = done
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.5
+        ..strokeCap = StrokeCap.round,
+    );
+    final tick = Paint()..color = done;
+    canvas.drawCircle(at(isha), 3, tick);
+    canvas.drawCircle(at(fajr), 3, tick);
+    // A crescent: the moon with a bite taken out in the header's colour.
+    canvas.drawCircle(end, 7, Paint()..color = moon);
+    canvas.drawCircle(end.translate(3.5, -2.5), 5.5, Paint()..color = ring);
+  }
+
+  @override
+  bool shouldRepaint(_NightPainter old) => old.now != now || old.isha != isha || old.fajr != fajr || old.moon != moon;
 }

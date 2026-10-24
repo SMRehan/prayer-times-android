@@ -4770,6 +4770,18 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Show more'**
   String get headerShowMore;
+
+  /// No description provided for @toFajr.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} to Fajr'**
+  String toFajr(String duration);
+
+  /// No description provided for @toSunrise.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} to sunrise'**
+  String toSunrise(String duration);
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

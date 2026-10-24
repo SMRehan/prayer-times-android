@@ -2821,4 +2821,14 @@ class LEn extends L {
 
   @override
   String get headerShowMore => 'Show more';
+
+  @override
+  String toFajr(String duration) {
+    return '$duration to Fajr';
+  }
+
+  @override
+  String toSunrise(String duration) {
+    return '$duration to sunrise';
+  }
 }

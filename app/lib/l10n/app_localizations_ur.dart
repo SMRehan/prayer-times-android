@@ -2794,4 +2794,14 @@ class LUr extends L {
 
   @override
   String get headerShowMore => 'مزید دکھائیں';
+
+  @override
+  String toFajr(String duration) {
+    return 'فجر میں $duration';
+  }
+
+  @override
+  String toSunrise(String duration) {
+    return 'طلوع میں $duration';
+  }
 }
