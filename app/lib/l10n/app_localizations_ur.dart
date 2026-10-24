@@ -2831,4 +2831,55 @@ class LUr extends L {
 
   @override
   String get optDhuhrAsrStart => 'عصر شروع ہونے تک (جعفری)';
+
+  @override
+  String get methodMwl => 'مسلم ورلڈ لیگ';
+
+  @override
+  String get methodEgyptian => 'مصری ادارہ';
+
+  @override
+  String get methodUmmAlQura => 'ام القریٰ، مکہ';
+
+  @override
+  String get methodDubai => 'دبئی';
+
+  @override
+  String get methodMoonsighting => 'مون سائٹنگ کمیٹی';
+
+  @override
+  String get methodIsna => 'اسنا، شمالی امریکہ';
+
+  @override
+  String get methodKuwait => 'کویت';
+
+  @override
+  String get methodQatar => 'قطر';
+
+  @override
+  String get methodSingapore => 'سنگاپور';
+
+  @override
+  String get methodTehran => 'تہران یونیورسٹی';
+
+  @override
+  String get methodTurkey => 'دیانت، ترکی';
+
+  @override
+  String fajrAngle(String deg) {
+    return 'فجر $deg°';
+  }
+
+  @override
+  String ishaAngle(String deg) {
+    return 'عشاء $deg°';
+  }
+
+  @override
+  String ishaAfterSunset(String minutes) {
+    return 'غروب کے $minutes منٹ بعد عشاء';
+  }
+
+  @override
+  String get optDawnMethod => 'حساب کے طریقے کا زاویہ';
 }

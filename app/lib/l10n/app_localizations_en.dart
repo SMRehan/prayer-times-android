@@ -2860,4 +2860,55 @@ class LEn extends L {
   @override
   String get optDhuhrAsrStart =>
       'Until Asr starts (Ja’fari, valid until sunset)';
+
+  @override
+  String get methodMwl => 'Muslim World League';
+
+  @override
+  String get methodEgyptian => 'Egyptian General Authority';
+
+  @override
+  String get methodUmmAlQura => 'Umm al-Qura, Makkah';
+
+  @override
+  String get methodDubai => 'Dubai';
+
+  @override
+  String get methodMoonsighting => 'Moonsighting Committee';
+
+  @override
+  String get methodIsna => 'ISNA, North America';
+
+  @override
+  String get methodKuwait => 'Kuwait';
+
+  @override
+  String get methodQatar => 'Qatar';
+
+  @override
+  String get methodSingapore => 'MUIS, Singapore';
+
+  @override
+  String get methodTehran => 'University of Tehran';
+
+  @override
+  String get methodTurkey => 'Diyanet, Turkey';
+
+  @override
+  String fajrAngle(String deg) {
+    return 'Fajr $deg°';
+  }
+
+  @override
+  String ishaAngle(String deg) {
+    return 'Isha $deg°';
+  }
+
+  @override
+  String ishaAfterSunset(String minutes) {
+    return 'Isha $minutes min after sunset';
+  }
+
+  @override
+  String get optDawnMethod => 'The calculation method’s angle';
 }

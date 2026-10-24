@@ -7,16 +7,62 @@ enum School { hanafi, shafii, maliki, hanbali, jafari }
 /// Which time a prayer counts as late after.
 enum LateAfter { endOfTime, endOfPreferred }
 
-/// Calculation method: twilight angles for Fajr and Isha.
+/// Calculation method: the sun's depression for Fajr and Isha (or Isha a set time after sunset), and
+/// for Maghrib where the method has one. adhan's methods plus Ja'fari, as in the Raycast extension.
 enum Method {
-  /// University of Islamic Sciences, Karachi: Fajr 18°, Isha 18°, Dhuhr +1 min.
-  karachi,
+  /// University of Islamic Sciences, Karachi: Fajr 18°, Isha 18°.
+  karachi(18, 18),
 
   /// Ja'fari (Leva Institute, Qom): Fajr 16°, Isha 14°, Maghrib 4°.
-  jafari,
+  jafari(16, 14, maghribAngle: 4),
+
+  /// Muslim World League: Fajr 18°, Isha 17°.
+  muslimWorldLeague(18, 17),
+
+  /// Egyptian General Authority of Survey: Fajr 19.5°, Isha 17.5°.
+  egyptian(19.5, 17.5),
+
+  /// Umm al-Qura, Makkah: Fajr 18.5°, Isha 90 min after sunset.
+  ummAlQura(18.5, 0, ishaMinutes: 90),
+
+  /// Dubai: Fajr 18.2°, Isha 18.2°.
+  dubai(18.2, 18.2),
+
+  /// Moonsighting Committee: Fajr 18°, Isha 18°.
+  moonsightingCommittee(18, 18),
+
+  /// ISNA (North America): Fajr 15°, Isha 15°.
+  northAmerica(15, 15),
+
+  /// Kuwait: Fajr 18°, Isha 17.5°.
+  kuwait(18, 17.5),
+
+  /// Qatar: Fajr 18°, Isha 90 min after sunset.
+  qatar(18, 0, ishaMinutes: 90),
+
+  /// MUIS, Singapore: Fajr 20°, Isha 18°.
+  singapore(20, 18),
+
+  /// Institute of Geophysics, University of Tehran: Fajr 17.7°, Isha 14°, Maghrib 4.5°.
+  tehran(17.7, 14, maghribAngle: 4.5),
+
+  /// Diyanet, Turkey: Fajr 18°, Isha 17°.
+  turkey(18, 17);
+
+  const Method(this.fajrAngle, this.ishaAngle, {this.ishaMinutes, this.maghribAngle});
+
+  final double fajrAngle;
+  final double ishaAngle;
+
+  /// Isha this many minutes after sunset instead of at an angle.
+  final int? ishaMinutes;
+
+  /// Maghrib once the sun is this far down (used when Maghrib waits for the eastern redness).
+  final double? maghribAngle;
 }
 
-enum FajrStart { dawn18, dawn15, dawn19_5 }
+/// [method]: the calculation method's own angle (the default).
+enum FajrStart { method, dawn18, dawn15, dawn19_5 }
 
 enum FajrPreferred { lightSpreads, none }
 
@@ -71,7 +117,7 @@ class PrayerRules {
       school: School.shafii,
       method: Method.karachi,
       lateAfter: LateAfter.endOfTime,
-      fajrStart: FajrStart.dawn18,
+      fajrStart: FajrStart.method,
       fajrPreferred: FajrPreferred.lightSpreads,
       dhuhrStart: DhuhrStart.transit,
       asrStart: AsrStart.oneShadow,

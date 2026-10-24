@@ -2144,5 +2144,41 @@
     }
   },
   "optDhuhrShafiAsr": "Until the one-shadow Asr (Hanafi)",
-  "optDhuhrAsrStart": "Until Asr starts (Ja’fari, valid until sunset)"
+  "optDhuhrAsrStart": "Until Asr starts (Ja’fari, valid until sunset)",
+  "methodMwl": "Muslim World League",
+  "methodEgyptian": "Egyptian General Authority",
+  "methodUmmAlQura": "Umm al-Qura, Makkah",
+  "methodDubai": "Dubai",
+  "methodMoonsighting": "Moonsighting Committee",
+  "methodIsna": "ISNA, North America",
+  "methodKuwait": "Kuwait",
+  "methodQatar": "Qatar",
+  "methodSingapore": "MUIS, Singapore",
+  "methodTehran": "University of Tehran",
+  "methodTurkey": "Diyanet, Turkey",
+  "fajrAngle": "Fajr {deg}°",
+  "@fajrAngle": {
+    "placeholders": {
+      "deg": {
+        "type": "String"
+      }
+    }
+  },
+  "ishaAngle": "Isha {deg}°",
+  "@ishaAngle": {
+    "placeholders": {
+      "deg": {
+        "type": "String"
+      }
+    }
+  },
+  "ishaAfterSunset": "Isha {minutes} min after sunset",
+  "@ishaAfterSunset": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "optDawnMethod": "The calculation method’s angle"
 }

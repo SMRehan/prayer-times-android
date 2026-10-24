@@ -786,5 +786,20 @@
   "kindCombinedNote": "جمع: {prayer} کی جماعت کے بعد مقررہ وقت",
   "ruleAfterJamaatOf": "{prayer} کی جماعت کے {minutes} منٹ بعد",
   "optDhuhrShafiAsr": "ایک مثل عصر تک (حنفی)",
-  "optDhuhrAsrStart": "عصر شروع ہونے تک (جعفری)"
+  "optDhuhrAsrStart": "عصر شروع ہونے تک (جعفری)",
+  "methodMwl": "مسلم ورلڈ لیگ",
+  "methodEgyptian": "مصری ادارہ",
+  "methodUmmAlQura": "ام القریٰ، مکہ",
+  "methodDubai": "دبئی",
+  "methodMoonsighting": "مون سائٹنگ کمیٹی",
+  "methodIsna": "اسنا، شمالی امریکہ",
+  "methodKuwait": "کویت",
+  "methodQatar": "قطر",
+  "methodSingapore": "سنگاپور",
+  "methodTehran": "تہران یونیورسٹی",
+  "methodTurkey": "دیانت، ترکی",
+  "fajrAngle": "فجر {deg}°",
+  "ishaAngle": "عشاء {deg}°",
+  "ishaAfterSunset": "غروب کے {minutes} منٹ بعد عشاء",
+  "optDawnMethod": "حساب کے طریقے کا زاویہ"
 }

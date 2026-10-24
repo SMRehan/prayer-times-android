@@ -4824,6 +4824,96 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Until Asr starts (Ja’fari, valid until sunset)'**
   String get optDhuhrAsrStart;
+
+  /// No description provided for @methodMwl.
+  ///
+  /// In en, this message translates to:
+  /// **'Muslim World League'**
+  String get methodMwl;
+
+  /// No description provided for @methodEgyptian.
+  ///
+  /// In en, this message translates to:
+  /// **'Egyptian General Authority'**
+  String get methodEgyptian;
+
+  /// No description provided for @methodUmmAlQura.
+  ///
+  /// In en, this message translates to:
+  /// **'Umm al-Qura, Makkah'**
+  String get methodUmmAlQura;
+
+  /// No description provided for @methodDubai.
+  ///
+  /// In en, this message translates to:
+  /// **'Dubai'**
+  String get methodDubai;
+
+  /// No description provided for @methodMoonsighting.
+  ///
+  /// In en, this message translates to:
+  /// **'Moonsighting Committee'**
+  String get methodMoonsighting;
+
+  /// No description provided for @methodIsna.
+  ///
+  /// In en, this message translates to:
+  /// **'ISNA, North America'**
+  String get methodIsna;
+
+  /// No description provided for @methodKuwait.
+  ///
+  /// In en, this message translates to:
+  /// **'Kuwait'**
+  String get methodKuwait;
+
+  /// No description provided for @methodQatar.
+  ///
+  /// In en, this message translates to:
+  /// **'Qatar'**
+  String get methodQatar;
+
+  /// No description provided for @methodSingapore.
+  ///
+  /// In en, this message translates to:
+  /// **'MUIS, Singapore'**
+  String get methodSingapore;
+
+  /// No description provided for @methodTehran.
+  ///
+  /// In en, this message translates to:
+  /// **'University of Tehran'**
+  String get methodTehran;
+
+  /// No description provided for @methodTurkey.
+  ///
+  /// In en, this message translates to:
+  /// **'Diyanet, Turkey'**
+  String get methodTurkey;
+
+  /// No description provided for @fajrAngle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fajr {deg}°'**
+  String fajrAngle(String deg);
+
+  /// No description provided for @ishaAngle.
+  ///
+  /// In en, this message translates to:
+  /// **'Isha {deg}°'**
+  String ishaAngle(String deg);
+
+  /// No description provided for @ishaAfterSunset.
+  ///
+  /// In en, this message translates to:
+  /// **'Isha {minutes} min after sunset'**
+  String ishaAfterSunset(String minutes);
+
+  /// No description provided for @optDawnMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'The calculation method’s angle'**
+  String get optDawnMethod;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

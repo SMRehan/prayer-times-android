@@ -31,6 +31,7 @@ class RuleSpec {
 
 final ruleSpecs = <RuleSpec>[
   RuleSpec('fajrStart', Prayer.fajr, (l) => l.ruleStartsAt, [
+    (FajrStart.method, (l) => l.optDawnMethod),
     (FajrStart.dawn18, (l) => l.optDawn18),
     (FajrStart.dawn15, (l) => l.optDawn15),
     (FajrStart.dawn19_5, (l) => l.optDawn19_5),
@@ -168,16 +169,13 @@ class PrayerTimeRulesScreen extends ConsumerWidget {
         if (rules.lateAfter == LateAfter.endOfTime) Note(l.lateWarn),
       ]),
       SettingsGroup(title: l.methodLabel, children: [
-        ChoiceRow(
-          label: l.methodKarachi,
-          selected: rules.method == Method.karachi,
-          onTap: () => override('method', Method.karachi),
-        ),
-        ChoiceRow(
-          label: l.methodJafari,
-          selected: rules.method == Method.jafari,
-          onTap: () => override('method', Method.jafari),
-        ),
+        for (final m in Method.values)
+          ChoiceRow(
+            label: methodLabel(l, m),
+            sub: methodAngles(l, m),
+            selected: rules.method == m,
+            onTap: () => override('method', m),
+          ),
       ]),
       SettingsGroup(title: l.rulesEachPrayer, children: [
         LinkRow(
@@ -359,4 +357,27 @@ class _FixedRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _RuleLine(label: label, value: value, time: time);
+}
+
+String methodLabel(L l, Method m) => switch (m) {
+      Method.karachi => l.methodKarachi,
+      Method.jafari => l.methodJafari,
+      Method.muslimWorldLeague => l.methodMwl,
+      Method.egyptian => l.methodEgyptian,
+      Method.ummAlQura => l.methodUmmAlQura,
+      Method.dubai => l.methodDubai,
+      Method.moonsightingCommittee => l.methodMoonsighting,
+      Method.northAmerica => l.methodIsna,
+      Method.kuwait => l.methodKuwait,
+      Method.qatar => l.methodQatar,
+      Method.singapore => l.methodSingapore,
+      Method.tehran => l.methodTehran,
+      Method.turkey => l.methodTurkey,
+    };
+
+/// "Fajr 18°, Isha 17°" or "Fajr 18.5°, Isha 90 min after sunset".
+String methodAngles(L l, Method m) {
+  String deg(double d) => d == d.roundToDouble() ? '${d.round()}' : '$d';
+  final isha = m.ishaMinutes != null ? l.ishaAfterSunset('${m.ishaMinutes}') : l.ishaAngle(deg(m.ishaAngle));
+  return '${l.fajrAngle(deg(m.fajrAngle))}, $isha';
 }

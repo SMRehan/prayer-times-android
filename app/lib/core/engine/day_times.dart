@@ -234,7 +234,7 @@ class PrayerEngine {
     final sunNext = SolarDay(next.year, next.month, next.day, place.latitude, place.longitude);
 
     final fajrAngle = _fajrAngle(rules);
-    final ishaAngle = rules.method == Method.jafari ? 14.0 : 18.0;
+    final ishaAngle = rules.method.ishaAngle;
 
     final sunrise = sun.sunrise;
     final sunset = sun.sunset;
@@ -250,9 +250,12 @@ class PrayerEngine {
     final asr = sun.asr(rules.asrStart == AsrStart.twoShadows ? 2 : 1);
     final maghrib = switch (rules.maghribStart) {
       MaghribStart.sunset => sunset,
-      MaghribStart.easternRedness => sun.eveningTwilight(4) ?? sunset,
+      MaghribStart.easternRedness => sun.eveningTwilight(rules.method.maghribAngle ?? 4) ?? sunset,
     };
-    final isha = _safeIsha(sun, sunset, sunNext.sunrise, ishaAngle);
+    final ishaMinutes = rules.method.ishaMinutes;
+    final isha = ishaMinutes != null
+        ? sunset.add(Duration(minutes: ishaMinutes))
+        : _safeIsha(sun, sunset, sunNext.sunrise, ishaAngle);
 
     final night = fajrNext.difference(sunset);
     final midnight = sunset.add(night ~/ 2);
@@ -372,8 +375,10 @@ class PrayerEngine {
   }
 
   static double _fajrAngle(PrayerRules rules) {
+    // An older stored 18° under Ja'fari meant the method's own 16°.
     if (rules.method == Method.jafari && rules.fajrStart == FajrStart.dawn18) return 16;
     return switch (rules.fajrStart) {
+      FajrStart.method => rules.method.fajrAngle,
       FajrStart.dawn18 => 18,
       FajrStart.dawn15 => 15,
       FajrStart.dawn19_5 => 19.5,
