@@ -2941,4 +2941,19 @@ class LEn extends L {
 
   @override
   String get optIsha90 => '90 min after sunset';
+
+  @override
+  String phaseStartsIn(String duration) {
+    return 'Starts in $duration';
+  }
+
+  @override
+  String phasePreferredEndsIn(String duration) {
+    return 'Preferred ends in $duration';
+  }
+
+  @override
+  String phaseEndsIn(String duration) {
+    return 'Ends in $duration';
+  }
 }

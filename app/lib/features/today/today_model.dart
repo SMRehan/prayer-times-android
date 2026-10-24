@@ -57,6 +57,30 @@ class JamaatWas extends JamaatCountdown {
   final tz.TZDateTime at;
 }
 
+/// What the header's pill counts down to: the next moment of the prayer it shows.
+enum NextPhaseKind { start, jamaat, jamaatNow, preferredEnd, end }
+
+class NextPhase {
+  const NextPhase(this.kind, this.at, this.left);
+  final NextPhaseKind kind;
+  final DateTime at;
+  final Duration left;
+
+  /// Before the start: the start; then the jamaat (and "now" for 5 min); then the preferred end; then the end.
+  static NextPhase? of(PrayerWindow w, DateTime? jamaat, DateTime now) {
+    NextPhase n(NextPhaseKind k, DateTime at) => NextPhase(k, at, at.difference(now));
+    if (now.isBefore(w.start)) return n(NextPhaseKind.start, w.start);
+    if (jamaat != null && jamaat.isAfter(w.start) && now.isBefore(jamaat)) return n(NextPhaseKind.jamaat, jamaat);
+    if (jamaat != null && now.isBefore(jamaat.add(const Duration(minutes: 5))) && !now.isBefore(jamaat)) {
+      return n(NextPhaseKind.jamaatNow, jamaat);
+    }
+    final pref = w.preferredUntil;
+    if (pref != null && now.isBefore(pref)) return n(NextPhaseKind.preferredEnd, pref);
+    if (now.isBefore(w.end)) return n(NextPhaseKind.end, w.end);
+    return null;
+  }
+}
+
 /// The prayer the header is about: the current one, or the next when the
 /// time between prayers (after sunrise, after Isha ends) has none.
 class HeroModel {
@@ -68,7 +92,11 @@ class HeroModel {
     required this.countdown,
     required this.silent,
     required this.status,
+    this.next,
   });
+
+  /// What the pill counts to (DESIGN.md §9): the start, jamaat, preferred end or end.
+  final NextPhase? next;
 
   final PrayerWindow window;
   final bool friday;
@@ -236,6 +264,11 @@ TodayModel buildToday({
   if (isToday) {
     var w = current;
     var source = currentFromYesterday ? yesterday : day;
+    // Once the current prayer is marked the header moves on to the next one, counting to its start.
+    if (w != null && (currentFromYesterday ? yesterdayMarks : marks)[w.prayer.name] != null) {
+      w = null;
+      source = day;
+    }
     if (w == null) {
       // Between prayers: show the next one (tomorrow's Fajr after Isha ends).
       w = day.windows.values.where((x) => now.isBefore(x.start)).firstOrNull;
@@ -261,7 +294,8 @@ TodayModel buildToday({
     hero = HeroModel(
       window: w,
       friday: source.date.isFriday,
-      current: current != null,
+      current: w.contains(now),
+      next: NextPhase.of(w, j, now),
       jamaat: j,
       countdown: countdown,
       silent: autoSilentOn ? prayerSilentWindow(source, w, j, silentSettings, jamaat.schedule.jumuah) : null,

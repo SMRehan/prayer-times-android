@@ -128,8 +128,24 @@ void main() {
     expect(const Rounding(15, RoundingMode.nearest).apply(52), 45);
     expect(Rounding.none.apply(57), 57);
   });
+  test('once the current prayer is marked the header moves to the next one, counting to its start', () {
+    final m = at('2026-10-09T16:20:00+05:00', marks: {'fajr': 'ontime', 'dhuhr': 'jamaat', 'asr': 'jamaat'});
+    expect(m.hero!.prayer, Prayer.maghrib);
+    expect(m.hero!.current, isFalse);
+    expect(m.hero!.next!.kind, NextPhaseKind.start);
+  });
+
+  test('the pill counts to the next phase: jamaat, then the preferred end, then the end', () {
+    NextPhaseKind kind(String iso) => at(iso, marks: {'fajr': 'ontime', 'dhuhr': 'jamaat'}).hero!.next!.kind;
+    expect(kind('2026-10-09T15:48:00+05:00'), NextPhaseKind.jamaat);
+    expect(kind('2026-10-09T15:57:00+05:00'), NextPhaseKind.jamaatNow);
+    expect(kind('2026-10-09T16:10:00+05:00'), NextPhaseKind.preferredEnd);
+    expect(kind('2026-10-09T17:00:00+05:00'), NextPhaseKind.end);
+  });
+
 }
 
 extension<T> on T {
   R let<R>(R Function(T) f) => f(this);
+
 }

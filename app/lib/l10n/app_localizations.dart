@@ -4956,6 +4956,24 @@ abstract class L {
   /// In en, this message translates to:
   /// **'90 min after sunset'**
   String get optIsha90;
+
+  /// No description provided for @phaseStartsIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts in {duration}'**
+  String phaseStartsIn(String duration);
+
+  /// No description provided for @phasePreferredEndsIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferred ends in {duration}'**
+  String phasePreferredEndsIn(String duration);
+
+  /// No description provided for @phaseEndsIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends in {duration}'**
+  String phaseEndsIn(String duration);
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

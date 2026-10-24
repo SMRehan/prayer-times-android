@@ -2910,4 +2910,19 @@ class LUr extends L {
 
   @override
   String get optIsha90 => 'غروب کے 90 منٹ بعد';
+
+  @override
+  String phaseStartsIn(String duration) {
+    return '$duration میں شروع';
+  }
+
+  @override
+  String phasePreferredEndsIn(String duration) {
+    return 'بہتر وقت $duration میں ختم';
+  }
+
+  @override
+  String phaseEndsIn(String duration) {
+    return '$duration میں ختم';
+  }
 }

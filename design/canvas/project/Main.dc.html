@@ -87,8 +87,6 @@ body{margin:0}
         <line x1="0" y1="{{ arc.base }}" x2="350" y2="{{ arc.base }}" stroke="{{ t.track }}" stroke-width="1" stroke-dasharray="2 4"/>
         <path d="{{ arc.track }}" fill="none" stroke="{{ t.track }}" stroke-width="2"/>
         <path d="{{ arc.done }}" fill="none" stroke="{{ t.onBrand2 }}" stroke-width="2.5" stroke-linecap="round"/>
-        <circle cx="{{ arc.dhuhrX }}" cy="{{ arc.dhuhrY }}" r="3" fill="{{ t.onBrand2 }}"/>
-        <circle cx="{{ arc.asrX }}" cy="{{ arc.asrY }}" r="3" fill="{{ t.onBrand2 }}"/>
         <sc-if value="{{ arc.day }}" hint-placeholder-val="{{ true }}">
           <circle cx="{{ arc.sunX }}" cy="{{ arc.sunY }}" r="7" fill="{{ t.signal }}" stroke="{{ t.brand }}" stroke-width="2"/>
         </sc-if>
@@ -97,7 +95,7 @@ body{margin:0}
           <circle cx="{{ arc.biteX }}" cy="{{ arc.biteY }}" r="5.5" fill="{{ t.brand }}"/>
         </sc-if>
       </svg>
-      <span style="display: flex; justify-content: space-between; font-size: {{ fs.label }}; color: {{ t.onBrand2 }}; font-variant-numeric: tabular-nums"><bdi dir="ltr" style="white-space: nowrap">{{ arc.rise }}</bdi><span>{{ arc.toSet }}</span><bdi dir="ltr" style="white-space: nowrap">{{ arc.set }}</bdi></span>
+      <span style="text-align: center; font-size: {{ fs.label }}; color: {{ t.onBrand2 }}; font-variant-numeric: tabular-nums">{{ arc.toSet }}</span>
     </a>
     </sc-if>
 
@@ -335,20 +333,33 @@ class Component extends DCLogic {
     const tOf = (m) => Math.min(1, Math.max(0, (m - riseM) / (setM - riseM)));
     const ptX = (f) => +(350 * f).toFixed(1);
     const ptY = (f) => +(34 - 112 * f * (1 - f)).toFixed(1);
-    const fNow = tOf(nowM);
-    // Day: the sun's arc above the horizon. Night: the same curve turned over, below it.
+    // The sun's height over the same span as the phase strip (the prayer's start to its end), so the
+    // dot sits straight above the strip's marker. Height: a sine over the day, negative at night.
+    const [pS0, , , pEnd0, pNow0] = src.phase;
     const night = !!src.night;
-    const base = night ? 6 : 34, ctl = night ? 62 : -22;
-    const y = (f) => +(night ? 6 + 112 * f * (1 - f) : ptY(f)).toFixed(1);
-    const q1x = +(175 * fNow).toFixed(1), q1y = +(base + (ctl - base) * fNow).toFixed(1);
+    // The night data lists sunset then the next sunrise; by day it is sunrise then sunset.
+    const sunrise = night ? setM - 1440 : riseM, sunset = night ? riseM : setM;
+    const altAt = (m) => {
+      const mm = ((m % 1440) + 1440) % 1440;
+      return mm >= sunrise && mm <= sunset
+        ? 52 * Math.sin(Math.PI * (mm - sunrise) / (sunset - sunrise))
+        : -58 * Math.sin(Math.PI * ((mm - sunset + 1440) % 1440) / (1440 - (sunset - sunrise)));
+    };
+    const N = 24;
+    const alts = Array.from({ length: N + 1 }, (_, i) => altAt(pS0 + (pEnd0 - pS0) * i / N));
+    let lo = Math.min(0, ...alts), hi = Math.max(0, ...alts);
+    if (hi - lo < 20) { const mid = (hi + lo) / 2; lo = mid - 10; hi = mid + 10; }
+    const yOf = (a) => +(7 + 26 * (1 - (Math.min(hi, Math.max(lo, a)) - lo) / (hi - lo))).toFixed(1);
+    const fNow = Math.min(1, Math.max(0, (pNow0 - pS0) / (pEnd0 - pS0)));
+    const pts = alts.map((a, i) => `${(350 * i / N).toFixed(1)} ${yOf(a)}`);
+    const nDone = Math.round(fNow * N);
+    const aNow = altAt(pNow0);
     const arc = {
-      base, track: `M 0 ${base} Q 175 ${ctl} 350 ${base}`,
-      done: `M 0 ${base} Q ${q1x} ${q1y} ${ptX(fNow)} ${y(fNow)}`,
-      sunX: ptX(fNow), sunY: y(fNow), biteX: ptX(fNow) + 3.5, biteY: y(fNow) - 2.5, day: !night, night,
-      // The two ticks: Dhuhr and Asr by day, Isha and Fajr at night.
-      dhuhrX: ptX(tOf(dhuhrM)), dhuhrY: y(tOf(dhuhrM)), asrX: ptX(tOf(asrM)), asrY: y(tOf(asrM)),
-      rise: riseL, set: setL,
-      toSet: night ? (ur ? `فجر میں ${Math.floor((asrM - nowM) / 60)} گھنٹے ${(asrM - nowM) % 60} منٹ` : `${Math.floor((asrM - nowM) / 60)} h ${(asrM - nowM) % 60} min to Fajr`) : s.toSet(setM - nowM)
+      base: yOf(0), track: 'M ' + pts.join(' L '),
+      done: 'M ' + pts.slice(0, Math.max(1, nDone) + 1).join(' L '),
+      sunX: +(350 * fNow).toFixed(1), sunY: yOf(aNow), biteX: +(350 * fNow + 3.5).toFixed(1), biteY: +(yOf(aNow) - 2.5).toFixed(1),
+      day: aNow >= 0, night: aNow < 0,
+      toSet: ur ? `سورج ${Math.abs(Math.round(aNow))}° ${aNow >= 0 ? 'افق سے اوپر' : 'افق سے نیچے'}` : `${Math.abs(Math.round(aNow))}° ${aNow >= 0 ? 'above' : 'below'} the horizon`
     };
     s.skyLabel = `${s.skyLabel}. ${arc.toSet}`;
     const [pS, pBest, pWarn, pEnd, pNow, bestL, warnL, endL] = src.phase;
@@ -360,9 +371,16 @@ class Component extends DCLogic {
       leftTime: ur ? `${bestL || warnL} تک` : (bestL || warnL),
       rightLabel: ur ? 'ختم' : 'Ends', rightTime: endL,
       aria: ur ? `افضل وقت ${bestL || warnL} تک، ختم ${endL}` : `${curEn} is preferred${bestL ? ' until ' + bestL + ', then disliked' : ' until ' + warnL}, and ends at ${endL}; the last ${pEnd - pWarn} minutes before it counts as late are red.`,
-      disliked: pNow >= pBest && pNow < pEnd && pBest < pWarn,
+      // The next-phase pill below says "Disliked" now; the strip has no pill of its own.
+      disliked: false,
       dislikedText: ur ? `مکروہ، ختم ${Math.floor((pEnd - pNow) / 60) ? Math.floor((pEnd - pNow) / 60) + ' گھنٹے ' : ''}${(pEnd - pNow) % 60} منٹ میں` : `Disliked · ends in ${Math.floor((pEnd - pNow) / 60) ? Math.floor((pEnd - pNow) / 60) + ' h ' : ''}${(pEnd - pNow) % 60} min`
     };
+    // The pill counts to the next phase: jamaat, then the preferred end, then the end ("Disliked" after it).
+    const hm = (m) => `${Math.floor(m / 60) ? Math.floor(m / 60) + ' h ' : ''}${m % 60} min`;
+    s.jamIn = src.mins > 0 ? s.jamIn
+      : pBest && pNow < pBest ? (ur ? `بہتر وقت ${hm(pBest - pNow)} میں ختم` : `Preferred ends in ${hm(pBest - pNow)}`)
+      : pNow >= pBest && pBest < pWarn ? (ur ? `مکروہ، ${hm(pEnd - pNow)} میں ختم` : `Disliked · ends in ${hm(pEnd - pNow)}`)
+      : (ur ? `${hm(pEnd - pNow)} میں ختم` : `Ends in ${hm(pEnd - pNow)}`);
     const alerts = this.props.alerts ?? 'on';
     const adhanOn = alerts !== 'adhan off';
     const silentOn = alerts !== 'silent off';

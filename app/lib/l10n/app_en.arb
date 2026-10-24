@@ -2194,5 +2194,29 @@
   "optDusk18": "Dusk at 18° (the white twilight is gone)",
   "optDusk17": "Dusk at 17°",
   "optDusk15": "Dusk at 15°",
-  "optIsha90": "90 min after sunset"
+  "optIsha90": "90 min after sunset",
+  "phaseStartsIn": "Starts in {duration}",
+  "@phaseStartsIn": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "phasePreferredEndsIn": "Preferred ends in {duration}",
+  "@phasePreferredEndsIn": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "phaseEndsIn": "Ends in {duration}",
+  "@phaseEndsIn": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  }
 }

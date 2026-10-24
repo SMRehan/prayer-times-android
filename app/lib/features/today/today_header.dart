@@ -156,7 +156,7 @@ class _TodayHeaderState extends ConsumerState<TodayHeader> {
         // Folded: the name, jamaat and Mark stay; the strip, the arc and the status line go.
         if (!compact) ...[
           PhaseStrip(window: hero.window, now: m.now, prayerName: urduUi ? nameUr : name),
-          if (!widget.large) SunArc(sun: m.sun, dhuhr: m.dhuhr, asr: m.asr, onTap: () => context.push('/more/sky')),
+          if (!widget.large) SunArc(window: hero.window, now: m.now, place: m.place, onTap: () => context.push('/more/sky')),
           _statusRow(context, hero, settings),
         ],
         if (_reward != null)
@@ -274,12 +274,21 @@ class _TodayHeaderState extends ConsumerState<TodayHeader> {
     final c = context.c;
     final l = L.of(context);
     final style = context.type.secondary.copyWith(color: c.onBrand);
-    final countdown = switch (hero.countdown) {
-      JamaatIn(:final minutes) => l.jamaatIn(fmtDuration(l, Duration(minutes: minutes))),
-      JamaatNow() => l.jamaatNow,
-      JamaatWas(:final at) => l.jamaatWas(ltr(fmtTime(at))),
-      null => null,
-    };
+    // The next moment, whichever it is: the start, jamaat, preferred end or end.
+    final next = hero.next;
+    String left() => fmtDuration(l, Duration(minutes: (next!.left.inSeconds / 60).ceil()));
+    final countdown = next == null
+        ? null
+        : switch (next.kind) {
+            NextPhaseKind.start => l.phaseStartsIn(left()),
+            NextPhaseKind.jamaat => l.jamaatIn(left()),
+            NextPhaseKind.jamaatNow => l.jamaatNow,
+            NextPhaseKind.preferredEnd => l.phasePreferredEndsIn(left()),
+            // In the disliked time the pill says so (the strip has no pill of its own).
+            NextPhaseKind.end => hero.window.preferredUntil != null && !widget.model.now.isBefore(hero.window.preferredUntil!)
+                ? l.dislikedEndsIn(left())
+                : l.phaseEndsIn(left()),
+          };
     final silent = hero.silent;
     final adhanOn = settings.adhanOn;
     final silentOn = settings.autoSilentOn && silent != null;

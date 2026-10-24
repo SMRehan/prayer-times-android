@@ -808,5 +808,8 @@
   "optDusk18": "18° پر شفق",
   "optDusk17": "17° پر شفق",
   "optDusk15": "15° پر شفق",
-  "optIsha90": "غروب کے 90 منٹ بعد"
+  "optIsha90": "غروب کے 90 منٹ بعد",
+  "phaseStartsIn": "{duration} میں شروع",
+  "phasePreferredEndsIn": "بہتر وقت {duration} میں ختم",
+  "phaseEndsIn": "{duration} میں ختم"
 }

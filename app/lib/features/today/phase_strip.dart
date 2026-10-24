@@ -30,7 +30,6 @@ class PhaseStrip extends StatelessWidget {
           PhaseKind.endingSoon => c.phaseEnd,
         };
 
-    final disliked = pref != null && !now.isBefore(pref) && now.isBefore(window.end) && pref.isBefore(window.endingSoonFrom);
 
     return Semantics(
       label: pref != null
@@ -104,15 +103,6 @@ class PhaseStrip extends StatelessWidget {
               ),
             ],
           ),
-          if (disliked)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-              decoration: BoxDecoration(color: c.signal, borderRadius: BorderRadius.circular(999)),
-              child: Text(
-                l.dislikedEndsIn(fmtDuration(l, window.end.difference(now))),
-                style: label.copyWith(color: c.onSignal, fontWeight: FontWeight.w600),
-              ),
-            ),
         ],
       ),
     );
