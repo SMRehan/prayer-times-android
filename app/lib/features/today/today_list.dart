@@ -53,12 +53,13 @@ class TodayColumnHeader extends StatelessWidget {
                   offset: Offset(Directionality.of(context) == TextDirection.rtl ? 4 : -4, 0),
                   child: SizedBox(
                     width: cols.end,
+                    // Preferred comes before the end in time, so it sits above it on every row.
                     child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                      Text(l.colEnds, style: style),
                       Row(mainAxisAlignment: MainAxisAlignment.end, spacing: 4, children: [
                         _prefSquare(c),
                         Text(l.colPreferred, style: style.copyWith(color: c.prefText)),
                       ]),
+                      Text(l.colEnds, style: style),
                     ]),
                   ),
                 ),
@@ -202,12 +203,6 @@ class TodayRowTile extends StatelessWidget {
     final endCol = SizedBox(
       width: cols.end,
       child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-        if (row.end != null && showEnds)
-          Semantics(
-            label: l.endsAt(fmtTime(row.end!)),
-            excludeSemantics: true,
-            child: Text(fmtTimeColumn(row.end!), style: timeStyle, softWrap: false),
-          ),
         if (row.preferredUntil != null && showEnds)
           Semantics(
             label: l.preferredUntilAt(fmtTime(row.preferredUntil!)),
@@ -220,6 +215,12 @@ class TodayRowTile extends StatelessWidget {
                 style: context.type.time.copyWith(fontSize: 12, color: c.prefText),
               ),
             ]),
+          ),
+        if (row.end != null && showEnds)
+          Semantics(
+            label: l.endsAt(fmtTime(row.end!)),
+            excludeSemantics: true,
+            child: Text(fmtTimeColumn(row.end!), style: timeStyle, softWrap: false),
           ),
       ]),
     );
