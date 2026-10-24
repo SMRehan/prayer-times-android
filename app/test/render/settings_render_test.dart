@@ -37,7 +37,7 @@ void main() {
     'language': '/more/language',
     'jamaat_exception': '/more/jamaat/exception',
     'widgets': '/more/widgets',
-    'sync': '/more/sync',
+    'about': '/more/about',
     'appearance': '/more/appearance',
     'calendar_events': '/more/calendar-events',
     'watch_settings': '/more/watch',

@@ -2744,4 +2744,46 @@ class LEn extends L {
   String liveEndBeforeNote(String n) {
     return '$n min before the time ends: red';
   }
+
+  @override
+  String get aboutApp => 'About';
+
+  @override
+  String aboutVersion(String version) {
+    return 'Prayer Times $version';
+  }
+
+  @override
+  String get disclaimers => 'Disclaimers';
+
+  @override
+  String get disclaimerTimes =>
+      'Prayer times are calculated from your location and the rules you choose. They are estimates and can differ by a few minutes from your masjid. When in doubt, follow your local masjid or scholars.';
+
+  @override
+  String get disclaimerJamaat =>
+      'Jamaat times are the ones you enter or your masjid’s timetable. The app cannot confirm them.';
+
+  @override
+  String get disclaimerHijri =>
+      'Hijri dates are calculated, or follow Pakistan’s announcements, and can be a day off until the moon is sighted.';
+
+  @override
+  String get disclaimerQibla =>
+      'The Qibla direction relies on your phone’s compass. Keep the phone away from metal and magnets, and calibrate the compass if it drifts.';
+
+  @override
+  String get disclaimerLocation =>
+      'Your location is used only to work out prayer times and the Qibla.';
+
+  @override
+  String get disclaimerRuling =>
+      'This app helps you keep track of your prayers. It is not a religious ruling (fatwa).';
+
+  @override
+  String get credits => 'Credits';
+
+  @override
+  String get creditIcon =>
+      'App icon: “Shah Faisal Masjid” illustration by kreatikar on Pixabay, used under the Pixabay Content License.';
 }

@@ -2717,4 +2717,46 @@ class LUr extends L {
   String liveEndBeforeNote(String n) {
     return 'وقت ختم ہونے سے $n منٹ پہلے: سرخ';
   }
+
+  @override
+  String get aboutApp => 'تعارف';
+
+  @override
+  String aboutVersion(String version) {
+    return 'Prayer Times $version';
+  }
+
+  @override
+  String get disclaimers => 'اعلانات';
+
+  @override
+  String get disclaimerTimes =>
+      'نماز کے اوقات آپ کے مقام اور منتخب اصولوں سے حساب کیے جاتے ہیں۔ یہ اندازے ہیں اور مسجد سے چند منٹ مختلف ہو سکتے ہیں۔';
+
+  @override
+  String get disclaimerJamaat =>
+      'جماعت کے اوقات وہی ہیں جو آپ درج کریں یا مسجد کا نظام الاوقات۔';
+
+  @override
+  String get disclaimerHijri =>
+      'ہجری تاریخیں حساب سے ہیں اور چاند نظر آنے تک ایک دن کا فرق ہو سکتا ہے۔';
+
+  @override
+  String get disclaimerQibla =>
+      'قبلہ کی سمت فون کے قطب نما پر منحصر ہے۔ فون کو دھات اور مقناطیس سے دور رکھیں۔';
+
+  @override
+  String get disclaimerLocation =>
+      'آپ کا مقام صرف نماز کے اوقات اور قبلہ کے لیے استعمال ہوتا ہے۔';
+
+  @override
+  String get disclaimerRuling =>
+      'یہ ایپ نمازوں کا حساب رکھنے میں مدد دیتی ہے۔ یہ فتویٰ نہیں ہے۔';
+
+  @override
+  String get credits => 'اعتراف';
+
+  @override
+  String get creditIcon =>
+      'ایپ آئیکن: kreatikar کی شاہ فیصل مسجد کی تصویر، Pixabay لائسنس کے تحت۔';
 }

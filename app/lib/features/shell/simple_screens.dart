@@ -7,6 +7,7 @@ import '../../app/providers.dart';
 import '../../core/engine/rules.dart';
 import '../../data/settings_repository.dart';
 import '../../l10n/app_localizations.dart';
+import '../sync/sync_controller.dart';
 import '../../ui/icons.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/pressable.dart';
@@ -286,12 +287,8 @@ class MoreScreen extends ConsumerWidget {
         LinkRow(label: l.watchSettingsTitle, onTap: () => context.push('/more/watch')),
         LinkRow(label: l.sunAndMoonRow, onTap: () => context.push('/more/sky')),
       ]),
-      SettingsGroup(title: l.backupSync, children: [
-        LinkRow(
-          label: l.backupSync,
-          value: s.syncOn ? (s.syncEmail ?? l.adhanOnShort) : l.adhanOffShort,
-          onTap: () => context.push('/more/sync'),
-        ),
+      SettingsGroup(title: l.yourRecord, children: [
+        LinkRow(label: l.exportCsv, onTap: () => ref.read(syncServiceProvider).exportCsv()),
         LinkRow(
           label: l.addToCalendar,
           value: s.calendarOn ? l.adhanOnShort : l.adhanOffShort,
@@ -302,7 +299,7 @@ class MoreScreen extends ConsumerWidget {
         LinkRow(label: l.widgetsTitle, onTap: () => context.push('/more/widgets')),
       ]),
       SettingsGroup(title: l.groupAbout, children: [
-        LinkRow(label: l.setUpAgain, onTap: () => context.push('/welcome')),
+        LinkRow(label: l.aboutApp, onTap: () => context.push('/more/about')),
       ]),
     ]);
   }

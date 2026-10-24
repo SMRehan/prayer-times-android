@@ -7,7 +7,7 @@ import '../core/alerts/alert_settings.dart';
 import '../features/alerts/alert_controller.dart';
 import '../features/alerts/alert_settings_screens.dart';
 import '../features/sync/sync_controller.dart';
-import '../features/sync/sync_screen.dart';
+import '../features/shell/about_screen.dart';
 import '../core/engine/prayer.dart';
 import '../features/calendar_events/calendar_events_screen.dart';
 import '../features/onboarding/onboarding_screen.dart';
@@ -115,7 +115,7 @@ final _router = GoRouter(
               GoRoute(path: 'sky', builder: (_, _) => const SkyScreen()),
               GoRoute(path: 'hijri', builder: (_, _) => const HijriSettingsScreen()),
               GoRoute(path: 'widgets', builder: (_, _) => const WidgetSettingsScreen()),
-              GoRoute(path: 'sync', builder: (_, _) => const SyncScreen()),
+              GoRoute(path: 'about', builder: (_, _) => const AboutScreen()),
               GoRoute(path: 'calendar-events', builder: (_, _) => const CalendarEventsScreen()),
               GoRoute(path: 'times-shown', builder: (_, _) => const TimesShownScreen()),
               GoRoute(path: 'language', builder: (_, _) => const LanguageNumbersScreen()),

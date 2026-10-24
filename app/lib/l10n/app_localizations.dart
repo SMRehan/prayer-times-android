@@ -4650,6 +4650,72 @@ abstract class L {
   /// In en, this message translates to:
   /// **'{n} min before the time ends: red'**
   String liveEndBeforeNote(String n);
+
+  /// No description provided for @aboutApp.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get aboutApp;
+
+  /// No description provided for @aboutVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer Times {version}'**
+  String aboutVersion(String version);
+
+  /// No description provided for @disclaimers.
+  ///
+  /// In en, this message translates to:
+  /// **'Disclaimers'**
+  String get disclaimers;
+
+  /// No description provided for @disclaimerTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer times are calculated from your location and the rules you choose. They are estimates and can differ by a few minutes from your masjid. When in doubt, follow your local masjid or scholars.'**
+  String get disclaimerTimes;
+
+  /// No description provided for @disclaimerJamaat.
+  ///
+  /// In en, this message translates to:
+  /// **'Jamaat times are the ones you enter or your masjid’s timetable. The app cannot confirm them.'**
+  String get disclaimerJamaat;
+
+  /// No description provided for @disclaimerHijri.
+  ///
+  /// In en, this message translates to:
+  /// **'Hijri dates are calculated, or follow Pakistan’s announcements, and can be a day off until the moon is sighted.'**
+  String get disclaimerHijri;
+
+  /// No description provided for @disclaimerQibla.
+  ///
+  /// In en, this message translates to:
+  /// **'The Qibla direction relies on your phone’s compass. Keep the phone away from metal and magnets, and calibrate the compass if it drifts.'**
+  String get disclaimerQibla;
+
+  /// No description provided for @disclaimerLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Your location is used only to work out prayer times and the Qibla.'**
+  String get disclaimerLocation;
+
+  /// No description provided for @disclaimerRuling.
+  ///
+  /// In en, this message translates to:
+  /// **'This app helps you keep track of your prayers. It is not a religious ruling (fatwa).'**
+  String get disclaimerRuling;
+
+  /// No description provided for @credits.
+  ///
+  /// In en, this message translates to:
+  /// **'Credits'**
+  String get credits;
+
+  /// No description provided for @creditIcon.
+  ///
+  /// In en, this message translates to:
+  /// **'App icon: “Shah Faisal Masjid” illustration by kreatikar on Pixabay, used under the Pixabay Content License.'**
+  String get creditIcon;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

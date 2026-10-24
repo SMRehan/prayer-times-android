@@ -2033,5 +2033,23 @@
         "type": "String"
       }
     }
-  }
+  },
+  "aboutApp": "About",
+  "aboutVersion": "Prayer Times {version}",
+  "@aboutVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "disclaimers": "Disclaimers",
+  "disclaimerTimes": "Prayer times are calculated from your location and the rules you choose. They are estimates and can differ by a few minutes from your masjid. When in doubt, follow your local masjid or scholars.",
+  "disclaimerJamaat": "Jamaat times are the ones you enter or your masjid’s timetable. The app cannot confirm them.",
+  "disclaimerHijri": "Hijri dates are calculated, or follow Pakistan’s announcements, and can be a day off until the moon is sighted.",
+  "disclaimerQibla": "The Qibla direction relies on your phone’s compass. Keep the phone away from metal and magnets, and calibrate the compass if it drifts.",
+  "disclaimerLocation": "Your location is used only to work out prayer times and the Qibla.",
+  "disclaimerRuling": "This app helps you keep track of your prayers. It is not a religious ruling (fatwa).",
+  "credits": "Credits",
+  "creditIcon": "App icon: “Shah Faisal Masjid” illustration by kreatikar on Pixabay, used under the Pixabay Content License."
 }
