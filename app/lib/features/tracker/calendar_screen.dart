@@ -451,6 +451,7 @@ class _MonthView extends ConsumerWidget {
       now: now,
       since: ref.watch(trackingSinceProvider).value,
     );
+    final events = islamicEventsInMonth(month.hijri.month, month.first, month.last);
     final past = days.where((d) => d.date.compareTo(today) <= 0);
     final counts = statusCounts(past);
     final prayed = past.fold(0, (n, d) => n + d.prayed);
@@ -493,6 +494,7 @@ class _MonthView extends ConsumerWidget {
                     if (i < 0 || i >= days.length) return const SizedBox(height: 56);
                     final d = days[i];
                     return _MonthCell(
+                      events: islamicEventsOn(events, d.date),
                       day: d,
                       hijriDay: i + 1,
                       isToday: d.date == today,
@@ -512,13 +514,14 @@ class _MonthView extends ConsumerWidget {
       ),
       _IslamicLink(today: today),
       const _TimetableLink(),
-      _DayPanel(date: sel, day: days.firstWhere((d) => d.date == sel)),
+      _DayPanel(date: sel, day: days.firstWhere((d) => d.date == sel), events: islamicEventsOn(events, sel)),
     ]);
   }
 }
 
 class _MonthCell extends StatelessWidget {
   const _MonthCell({
+    this.events = const [],
     required this.day,
     required this.hijriDay,
     required this.isToday,
@@ -528,6 +531,9 @@ class _MonthCell extends StatelessWidget {
   });
 
   final TrackerDay day;
+
+  /// Islamic dates on this day: the cell gets an amber dot.
+  final List<IslamicEvent> events;
   final int hijriDay;
   final bool isToday;
   final bool isSelected;
@@ -537,12 +543,13 @@ class _MonthCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.c;
+    final l = L.of(context);
     final locale = Localizations.localeOf(context).languageCode;
     final zero = isPast && !isToday && day.zero;
     return Semantics(
       selected: isSelected,
       button: true,
-      label: '${fmtDayLong(day.date, locale)}, $hijriDay',
+      label: ['${fmtDayLong(day.date, locale)}, $hijriDay', for (final e in events) islamicEventTitle(l, e.kind)].join(', '),
       excludeSemantics: true,
       child: Pressable(
         onTap: onTap,
@@ -555,6 +562,17 @@ class _MonthCell extends StatelessWidget {
             borderRadius: BorderRadius.circular(10),
             border: isSelected ? Border.all(color: c.ink, width: 1.5) : null,
           ),
+          foregroundDecoration: events.isEmpty
+              ? null
+              : BoxDecoration(
+                  borderRadius: BorderRadius.circular(10),
+                  gradient: RadialGradient(
+                    center: const Alignment(0.72, -0.72),
+                    radius: 0.09,
+                    colors: [c.signal, c.signal, c.signal.withValues(alpha: 0)],
+                    stops: const [0, 0.98, 1],
+                  ),
+                ),
           child: Column(mainAxisAlignment: MainAxisAlignment.center, spacing: 2, children: [
             Text('$hijriDay',
                 style: context.type.body.copyWith(
@@ -588,10 +606,13 @@ class _MonthCell extends StatelessWidget {
 
 /// The selected day's five prayers with times and marks; tap one to mark it.
 class _DayPanel extends ConsumerWidget {
-  const _DayPanel({required this.date, required this.day});
+  const _DayPanel({required this.date, required this.day, this.events = const []});
 
   final CivilDate date;
   final TrackerDay day;
+
+  /// Islamic dates on this day, listed under the date.
+  final List<IslamicEvent> events;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -620,6 +641,16 @@ class _DayPanel extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
           child: Text(locale == 'ur' ? h.ur : h.en, style: context.type.secondary.copyWith(color: c.ink2)),
         ),
+        for (final e in events)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+            child: Row(spacing: 8, children: [
+              Container(width: 8, height: 8, decoration: BoxDecoration(color: c.signal, shape: BoxShape.circle)),
+              Expanded(
+                child: Text(islamicEventTitle(l, e.kind), style: context.type.secondary.copyWith(color: c.ink, fontWeight: FontWeight.w600)),
+              ),
+            ]),
+          ),
         if (zero)
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),

@@ -81,3 +81,23 @@ List<IslamicMonth> islamicYear(CivilDate today, HijriCalendar cal, {int months =
   }
   return out;
 }
+
+/// Every Islamic date in one Hijri month ([first] to [last], Hijri month [hijriMonth]), past days
+/// included: what the calendar's month view marks.
+List<IslamicEvent> islamicEventsInMonth(int hijriMonth, CivilDate first, CivilDate last) {
+  final events = <IslamicEvent>[];
+  for (final k in IslamicEventKind.values) {
+    if (k.month != 0 && k.month != hijriMonth) continue;
+    final start = first.addDays(k.from - 1);
+    var end = first.addDays(k.to - 1);
+    if (end.compareTo(last) > 0) end = last;
+    if (start.compareTo(last) > 0) continue;
+    events.add(IslamicEvent(k, start, end));
+  }
+  events.sort((a, b) => a.start.compareTo(b.start));
+  return events;
+}
+
+/// The events that fall on [day].
+List<IslamicEvent> islamicEventsOn(List<IslamicEvent> events, CivilDate day) =>
+    [for (final e in events) if (e.start.compareTo(day) <= 0 && e.end.compareTo(day) >= 0) e];
