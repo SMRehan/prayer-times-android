@@ -110,40 +110,34 @@ fun WatchRoot(start: String) {
 }
 
 /**
- * Swipe right and left for Qibla, Home column, Make up, Hijri; up and down
- * inside the Home column for Home, Today, This week. No menu to open.
+ * Four screens: swipe right from Home for Qibla; inside the Home column,
+ * down for the day ring and up for Today. No menu to open.
  */
 @Composable
 private fun Pages(f: Feed, now: Long, start: String, open: (Sheet) -> Unit) {
-    // Down from Home is the day ring; up is Today, then This week.
+    // Down from Home is the day ring; up is Today.
     val (column, row) = when (start) {
         "day" -> 0 to 1
         "today" -> 2 to 1
-        "week" -> 3 to 1
         "qibla" -> 1 to 0
-        "makeup" -> 1 to 2
-        "hijri" -> 1 to 3
         else -> 1 to 1
     }
-    val outer = rememberPagerState(initialPage = row) { 4 }
-    val inner = rememberPagerState(initialPage = column) { 4 }
+    val outer = rememberPagerState(initialPage = row) { 2 }
+    val inner = rememberPagerState(initialPage = column) { 3 }
     val scope = rememberCoroutineScope()
     Box(Modifier.fillMaxSize()) {
         HorizontalPager(outer, Modifier.fillMaxSize()) { page ->
             when (page) {
                 0 -> QiblaScreen(f) { scope.launch { outer.animateScrollToPage(1) } }
-                1 -> VerticalPager(inner, Modifier.fillMaxSize()) { p ->
+                else -> VerticalPager(inner, Modifier.fillMaxSize()) { p ->
                     OnBoard {
                         when (p) {
                             0 -> DayScreen(f, now)
                             1 -> Home(f, now, open)
-                            2 -> TodayScreen(f, now, open)
-                            else -> WeekScreen(f) { scope.launch { outer.animateScrollToPage(2) } }
+                            else -> TodayScreen(f, now, open)
                         }
                     }
                 }
-                2 -> OnBoard { MakeUpScreen(f, open) }
-                else -> HijriScreen(f) { scope.launch { outer.animateScrollToPage(1) } }
             }
         }
         PageDots(outer, inner, outer.currentPage == 1)
@@ -399,97 +393,6 @@ fun TodayScreen(f: Feed, now: Long, open: (Sheet) -> Unit) {
 }
 
 /** One small mark for the week view; each status has its own shape. */
-@Composable
-private fun Pip(status: String) {
-    Canvas(Modifier.size(14.dp)) {
-        val s = size.width / 14f
-        val c = Offset(7f * s, 7f * s)
-        when (status) {
-            "jamaat" -> drawCircle(W.jamaat, 6.5f * s, c)
-            "ontime" -> drawCircle(W.jamaat, 5.2f * s, c, style = Stroke(2f * s))
-            "late" -> {
-                drawCircle(W.late, 5.2f * s, c, style = Stroke(2f * s))
-                drawArc(W.late, -90f, 180f, true, Offset(1.8f * s, 1.8f * s), Size(10.4f * s, 10.4f * s))
-            }
-            "missed" -> {
-                drawLine(W.missed, Offset(3f * s, 3f * s), Offset(11f * s, 11f * s), 2.4f * s, StrokeCap.Round)
-                drawLine(W.missed, Offset(11f * s, 3f * s), Offset(3f * s, 11f * s), 2.4f * s, StrokeCap.Round)
-            }
-            "madeup" -> {
-                drawCircle(W.madeup, 5.2f * s, c, style = Stroke(2f * s))
-                drawLine(W.madeup, Offset(4.5f * s, 7f * s), Offset(9.5f * s, 7f * s), 2f * s, StrokeCap.Round)
-            }
-            else -> drawCircle(W.later, 2.5f * s, c)
-        }
-    }
-}
-
-/** This week (WatchDay board): seven days of five marks, the count, Make up. */
-@Composable
-fun WeekScreen(f: Feed, makeUp: () -> Unit) {
-    val jamaat = f.week.sumOf { d -> d.statuses.count { it == "jamaat" } }
-    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        Text(f.s("thisWeek"), style = t(14, W.ink2))
-        Spacer(Modifier.height(6.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for (d in f.week) {
-                Column(
-                    Modifier.width(32.dp).clip(RoundedCornerShape(16.dp)).background(if (d.today) W.well else Color.Transparent)
-                        .padding(top = 8.dp, bottom = 6.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    for (st in d.statuses) Pip(st)
-                    Text(d.letter, style = t(12, if (d.today) W.ink else W.ink2, FontWeight.SemiBold))
-                }
-            }
-        }
-        Spacer(Modifier.height(10.dp))
-        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(f.digits("$jamaat"), style = t(36, W.jamaat, FontWeight.SemiBold))
-            Text(f.label("jamaat"), style = t(15, W.ink2), modifier = Modifier.padding(bottom = 4.dp))
-        }
-        if (f.owed.isNotEmpty()) {
-            Spacer(Modifier.height(8.dp))
-            Box(
-                Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(24.dp)).border(1.5.dp, W.later, RoundedCornerShape(24.dp))
-                    .clickable(onClick = makeUp).padding(horizontal = 22.dp),
-                contentAlignment = Alignment.Center,
-            ) { Text("${f.s("toMakeUp")} ${f.digits("${f.owed.size}")}", style = t(16, W.ink, FontWeight.SemiBold)) }
-        }
-    }
-}
-
-/** To make up (WatchMark board): a tap per prayer. */
-@Composable
-fun MakeUpScreen(f: Feed, open: (Sheet) -> Unit) {
-    val ctx = LocalContext.current
-    RoundList {
-        item { Text(f.s("toMakeUp") + " · " + f.digits("${f.owed.size}"), style = t(15, W.ink2)) }
-        if (f.owed.isEmpty()) item { Text(f.s("nothingOwed"), style = t(14, W.ink2), textAlign = TextAlign.Center) }
-        for (o in f.owed) {
-            item {
-                Row(
-                    Modifier.fillMaxWidth(0.88f).heightIn(min = 56.dp).clip(RoundedCornerShape(28.dp)).background(W.well).padding(start = 18.dp, end = 6.dp, top = 2.dp, bottom = 2.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Name(o.name, 20)
-                        Text(o.label, style = t(12, W.ink2), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                    Box(
-                        Modifier.size(48.dp).clip(CircleShape).border(1.5.dp, W.madeup, CircleShape).clickable {
-                            WatchStore.mark(ctx, o.key, "madeup")
-                            open(Sheet.Done(o.key, "madeup"))
-                        }.semantics { contentDescription = "${o.name}: ${f.label("madeup")}" },
-                        contentAlignment = Alignment.Center,
-                    ) { Glyph("madeup", 26.dp) }
-                }
-            }
-        }
-    }
-}
-
 /** The masjid mark (the phone's MasjidMark), from the app icon. */
 @Composable
 fun MasjidMark(size: androidx.compose.ui.unit.Dp, color: Color) {

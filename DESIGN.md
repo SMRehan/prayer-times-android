@@ -249,23 +249,20 @@ Preferences people disagree about are settings, each previewed live where it is 
   `onControl` text. Amber text uses `prefText` (the bright amber stays for pills and marks), so it keeps its
   contrast on a light face. Brand green is never the face. Boards have a `theme` tweak (light = Classic, dark =
   Night) and use CSS variables for every colour.
-- Screens: home, today's times, this week, the result of a mark (with undo), how did you pray, make up,
-  adhan alert (cover to stop), jamaat heads-up, settings, complication picker, Qibla, Hijri month, Tile
-  (before and after marking).
+- Four screens: **Home, Today, Qibla (compass) and Day**, plus the result of a mark (with undo), how did you
+  pray, adhan alert (cover to stop), jamaat heads-up, settings, complication picker and the Tile (before and
+  after marking). There is no week, Hijri month or make-up page on the watch; those live on the phone.
 - **Home shows three things**: the prayer's name, its jamaat time (or the adhan time when there is no
   jamaat) and the countdown, then one button. The edge ring is the prayer's window filling up; an amber mark
   on it is where jamaat falls. No clock (the watch face has one), no list of next prayers, no silent line.
   Marked, Home shows the result glyph, the name, the status and the next prayer.
-- **Navigation is swipes**: from Home, up for Today then This week; left for Make up then Hijri; right for
-  Qibla. Small dots show where you are. There is no chip menu.
+- **Navigation is swipes**: from Home, up for Today, down for Day, right for Qibla. Small dots show where you are. There is no chip menu.
 - **Marking is one tap by default**: Prayed marks by the clock (jamaat or on time inside the window, late
   after the late time, made up once the window has ended; the silent window counts as jamaat). A
   four-second ring then counts down on the result with Undo and Change. Change opens up to four large tiles,
   no scrolling. In Today, tapping an unmarked started row marks it the same way; a marked row opens Change.
-  Make up is one tap per prayer, then Undo. Settings > Watch on the phone can switch back to asking.
-- **Shortcut circles and pages (from photos of the reference app on a watch)**: two 52px well
-  circles sit at 9 and 3 o'clock on Home: the Hijri day with a three-letter month (opens the month) and the
-  Qibla mark. Pages above and below Home: **Day** (swipe down) is a 24-hour ring, noon at the top, with
+  Settings > Watch on the phone can switch back to asking.
+- **Shortcut circles and pages (from photos of the reference app on a watch)**: Pages above and below Home: **Day** (swipe down) is a 24-hour ring, noon at the top, with
   sunrise and sunset markers, the five prayer ticks and a "now" dot, and two rows: the current prayer
   counting down to its jamaat in green, the next prayer counting down to its start in amber. **Today** colours
   the current time green and the next amber. **Qibla** is a compass rose with a degree ring (a number every

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Watch Qibla and Hijri month</title>
+<title>Watch Qibla</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -14,7 +14,7 @@
 body{margin:0}
 </style>
 </helmet>
-<div style="{{ vars }} width: 1240px; height: 440px; box-sizing: border-box; display: flex; align-items: flex-start; justify-content: center; gap: 40px; padding: 24px 40px 0; background: oklch(97.5% 0.006 170); color: oklch(24% 0.02 175); font-family: 'IBM Plex Sans', sans-serif">
+<div style="{{ vars }} width: 800px; height: 440px; box-sizing: border-box; display: flex; align-items: flex-start; justify-content: center; gap: 40px; padding: 24px 40px 0; background: oklch(97.5% 0.006 170); color: oklch(24% 0.02 175); font-family: 'IBM Plex Sans', sans-serif">
 
   <sc-for list="{{ dials }}" as="q" hint-placeholder-count="2">
     <div style="display: flex; flex-direction: column; align-items: center; gap: 12px">
@@ -53,42 +53,9 @@ body{margin:0}
     </div>
   </sc-for>
 
-  <div style="display: flex; flex-direction: column; align-items: center; gap: 12px">
-    <span style="font-size: 14px; font-weight: 600">Hijri month: crown or rail changes the month</span>
-    <section aria-label="Watch, Hijri month" style="position: relative; width: 360px; height: 360px; box-sizing: border-box; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--ring); background: var(--bg); color: var(--ink); overflow: hidden">
-      <div style="position: absolute; left: 0; right: 0; top: 30px; display: flex; flex-direction: column; align-items: center; line-height: 1.3">
-        <span lang="{{ lang }}" dir="{{ dir }}" style="font-family: {{ font }}; font-size: {{ hj.titleSize }}px; line-height: 1.5; font-weight: 600">{{ hj.title }}</span>
-        <span style="font-size: 14px; color: var(--ink2)">{{ hj.sub }}</span>
-      </div>
-      <div style="position: absolute; left: 66px; top: 94px; display: grid; grid-template-columns: repeat(7, 30px); column-gap: 2px">
-        <sc-for list="{{ hj.weekdays }}" as="w" hint-placeholder-count="7">
-          <span lang="{{ lang }}" style="text-align: center; font-family: {{ font }}; font-size: {{ hj.wdSize }}px; line-height: 1.4; font-weight: 600; color: var(--ink2)">{{ w }}</span>
-        </sc-for>
-      </div>
-      <div role="grid" aria-label="Days" style="position: absolute; left: 66px; top: 116px; display: grid; grid-template-columns: repeat(7, 30px); grid-auto-rows: 36px; column-gap: 2px">
-        <sc-for list="{{ hj.cells }}" as="c" hint-placeholder-count="35">
-          <div role="gridcell" aria-label="{{ c.aria }}" style="position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; border-radius: 12px; line-height: 1; background: {{ c.bg }}; border: {{ c.border }}">
-            <span style="font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; color: {{ c.ink }}">{{ c.h }}</span>
-            <span style="font-size: 12px; margin-top: 1px; font-variant-numeric: tabular-nums; color: var(--ink2)">{{ c.g }}</span>
-            <sc-if value="{{ c.fast }}" hint-placeholder-val="{{ false }}">
-              <span style="position: absolute; top: 2px; right: 3px; width: 6px; height: 6px; border-radius: 50%; background: var(--jamaat)"></span>
-            </sc-if>
-          </div>
-        </sc-for>
-      </div>
-      <div role="list" aria-label="Months" style="position: absolute; left: 14px; top: 112px; display: flex; flex-direction: column; gap: 14px; align-items: center">
-        <sc-for list="{{ hj.rail }}" as="m" hint-placeholder-count="3">
-          <span role="listitem" style="font-size: 13px; font-weight: 600; letter-spacing: 0.02em; color: {{ m.ink }}; padding: 4px 6px; border-radius: 10px; background: {{ m.bg }}">{{ m.t }}</span>
-        </sc-for>
-      </div>
-      <button aria-label="Home" style="position: absolute; left: 158px; top: 296px; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: none; border-radius: 50%; background: var(--well); color: var(--ink); cursor: pointer">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-      </button>
-    </section>
-  </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"data":{"editor":"enum","options":["demo","worst"],"default":"demo"},"$preview":{"width":1240,"height":440}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"data":{"editor":"enum","options":["demo","worst"],"default":"demo"},"$preview":{"width":800,"height":440}}'>
 class Component extends DCLogic {
   renderVals() {
     const dark = (this.props.theme ?? 'light') === 'dark';

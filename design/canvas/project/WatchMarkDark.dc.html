@@ -14,7 +14,7 @@
 body{margin:0}
 </style>
 </helmet>
-<div style="{{ vars }} width: 1240px; height: 440px; box-sizing: border-box; display: flex; align-items: flex-start; justify-content: center; gap: 40px; padding: 24px 40px 0; background: oklch(97.5% 0.006 170); color: oklch(24% 0.02 175); font-family: 'IBM Plex Sans', sans-serif">
+<div style="{{ vars }} width: 800px; height: 440px; box-sizing: border-box; display: flex; align-items: flex-start; justify-content: center; gap: 40px; padding: 24px 40px 0; background: oklch(97.5% 0.006 170); color: oklch(24% 0.02 175); font-family: 'IBM Plex Sans', sans-serif">
 
   <div style="display: flex; flex-direction: column; align-items: center; gap: 12px">
     <span style="font-size: 14px; font-weight: 600">1. After Prayed: marked by the clock, 4 s to undo</span>
@@ -79,36 +79,9 @@ body{margin:0}
     </section>
   </div>
 
-  <div style="display: flex; flex-direction: column; align-items: center; gap: 12px">
-    <span style="font-size: 14px; font-weight: 600">3. Make up: one tap per prayer, then undo</span>
-    <section aria-label="Watch, to make up" style="position: relative; width: 360px; height: 360px; box-sizing: border-box; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--ring); background: var(--bg); color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; overflow: hidden">
-      <svg width="360" height="360" viewBox="0 0 360 360" aria-hidden="true" style="position: absolute; left: 0; top: 0">
-        <path d="M 324 118 A 160 160 0 0 1 324 242" fill="none" stroke="var(--later)" stroke-width="4" stroke-linecap="round"/>
-      </svg>
-      <span style="position: relative; font-size: 15px; color: var(--ink2)">To make up · {{ owed.count }}</span>
-      <div role="list" aria-label="Prayers to make up" style="position: relative; display: flex; flex-direction: column; gap: 6px">
-        <sc-for list="{{ owed.rows }}" as="o" hint-placeholder-count="3">
-          <div role="listitem" style="display: flex; align-items: center; gap: 10px; width: {{ o.w }}px; height: 56px; box-sizing: border-box; padding: 0 6px 0 18px; border-radius: 28px; background: var(--well)">
-            <div style="flex: 1; display: flex; flex-direction: column; min-width: 0">
-              <sc-if value="{{ urdu }}" hint-placeholder-val="{{ true }}">
-                <span lang="ur" dir="rtl" style="text-align: left; font-family: 'Noto Nastaliq Urdu', serif; font-size: 20px; line-height: 1.5; font-weight: 600">{{ o.ur }}</span>
-              </sc-if>
-              <sc-if value="{{ english }}" hint-placeholder-val="{{ false }}">
-                <span style="font-size: 17px; line-height: 1.2; font-weight: 600">{{ o.en }}</span>
-              </sc-if>
-              <span style="font-size: 12px; color: var(--ink2)">{{ o.when }}</span>
-            </div>
-            <button aria-label="{{ o.aria }}" style="display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 48px; height: 48px; padding: 0; border: 1.5px solid var(--madeup); border-radius: 50%; background: none; cursor: pointer">
-              <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 8l-3 3 3 3M7 11h6a3 3 0 0 1 0 6h-2" fill="none" stroke="var(--madeup)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
-          </div>
-        </sc-for>
-      </div>
-    </section>
-  </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"dark"},"names":{"editor":"enum","options":["urdu","english"],"default":"urdu"},"data":{"editor":"enum","options":["demo","worst"],"default":"demo"},"$preview":{"width":1240,"height":440}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"dark"},"names":{"editor":"enum","options":["urdu","english"],"default":"urdu"},"data":{"editor":"enum","options":["demo","worst"],"default":"demo"},"$preview":{"width":800,"height":440}}'>
 class Component extends DCLogic {
   renderVals() {
     const dark = (this.props.theme ?? 'light') === 'dark';
