@@ -828,5 +828,6 @@
   "wChipPreferred": "افضل",
   "wChipEnds": "ختم",
   "wNextAt": "اگلی: {prayer} {time} پر",
-  "wPrayedCount": "آج {n} میں سے 5 ادا"
+  "wPrayedCount": "آج {n} میں سے 5 ادا",
+  "wPrayerStarted": "{prayer} شروع"
 }

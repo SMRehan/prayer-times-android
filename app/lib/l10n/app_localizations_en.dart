@@ -3018,4 +3018,9 @@ class LEn extends L {
   String wPrayedCount(String n) {
     return '$n of 5 prayed today';
   }
+
+  @override
+  String wPrayerStarted(String prayer) {
+    return '$prayer started';
+  }
 }

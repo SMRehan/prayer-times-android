@@ -5076,6 +5076,12 @@ abstract class L {
   /// In en, this message translates to:
   /// **'{n} of 5 prayed today'**
   String wPrayedCount(String n);
+
+  /// No description provided for @wPrayerStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'{prayer} started'**
+  String wPrayerStarted(String prayer);
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

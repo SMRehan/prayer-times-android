@@ -2986,4 +2986,9 @@ class LUr extends L {
   String wPrayedCount(String n) {
     return 'آج $n میں سے 5 ادا';
   }
+
+  @override
+  String wPrayerStarted(String prayer) {
+    return '$prayer شروع';
+  }
 }

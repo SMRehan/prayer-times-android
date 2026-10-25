@@ -2276,5 +2276,13 @@
         "type": "String"
       }
     }
+  },
+  "wPrayerStarted": "{prayer} started",
+  "@wPrayerStarted": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
   }
 }

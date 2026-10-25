@@ -171,6 +171,7 @@ Map<String, String> _widgetStrings(L l, AppSettings settings) => {
   'toJamaat': l.wToJamaat,
   'stale': l.wStale,
   'prayed': l.actionPrayed,
+  'prayerStarted': l.wPrayerStarted('{prayer}'),
   'nextAt': l.wNextAt('{prayer}', '{time}'),
   'prayedCount': l.wPrayedCount('{n}'),
   // The status-bar chip's word, before the minutes ("Jamaat 4m").
