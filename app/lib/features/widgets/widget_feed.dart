@@ -170,6 +170,7 @@ Map<String, String> _widgetStrings(L l, AppSettings settings) => {
   'stale': l.wStale,
   // The notification's strip labels, as under Today's strip.
   'preferredUntil': l.preferredUntil,
+  'preferred': l.wPreferredShort,
   'onTimeUntil': l.onTimeUntil,
   'ends': l.ends,
   'smartStarts': l.wSmartStarts,

@@ -2993,4 +2993,7 @@ class LEn extends L {
   @override
   String get widgetSmartNote =>
       '3 by 2: to the start, jamaat, preferred end and end';
+
+  @override
+  String get wPreferredShort => 'Preferred';
 }

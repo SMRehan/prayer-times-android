@@ -2961,4 +2961,7 @@ class LUr extends L {
 
   @override
   String get widgetSmartNote => '3×2: شروع، جماعت، افضل وقت اور اختتام تک';
+
+  @override
+  String get wPreferredShort => 'افضل';
 }

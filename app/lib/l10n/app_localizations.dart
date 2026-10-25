@@ -5034,6 +5034,12 @@ abstract class L {
   /// In en, this message translates to:
   /// **'3 by 2: to the start, jamaat, preferred end and end'**
   String get widgetSmartNote;
+
+  /// No description provided for @wPreferredShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferred'**
+  String get wPreferredShort;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

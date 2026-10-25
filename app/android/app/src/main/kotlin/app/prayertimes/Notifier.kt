@@ -216,7 +216,9 @@ object Notifier {
         val live = data.optBoolean("live")
         val feed = WidgetFeed.load(c)
         val now = System.currentTimeMillis()
-        val b = builder(c, if (live && Build.VERSION.SDK_INT >= 36) CH_LIVE else CH_BAR)
+        // Every phase on the live channel (default importance, silent): on the low one Android files it under
+        // Silent and can fold it into the icon row at the bottom, where it looks missing.
+        val b = builder(c, CH_LIVE)
             // Its own group, so Android's auto-bundling never hides it (and its buttons) inside a stack.
             .setGroup("prayer/" + e.optString("key"))
             .setColor(tone(c, data.optString("tone")))
@@ -245,16 +247,18 @@ object Notifier {
             liveUpdate(b, strip)
             // The status-bar chip: minutes left, as "45m" or "1h 5m".
             if (countTo > now) b.setShortCriticalText(shortLeft(countTo - now, feed))
-            // Where the preferred time and the time end, under the bar.
-            if (marks != null) b.setContentText(listOf(text, marks.joinToString("  ·  ")).filter { it.isNotEmpty() }.joinToString("\n"))
         } else if (strip != null) {
             // Quiet phases: our own views. Collapsed, the main row with the countdown block; expanded, that
             // row, this prayer's strip (zoomed to the prayer, not the whole day) with where its preferred
             // time and its time end, then the rest of the day.
-            fun head() = headView(c, e.optString("title"), text, data, feed, countTo, now)
+            // Collapsed: one short line (the times once the prayer has started, else the plan's text).
+            val started = now >= strip.optLong("start")
+            val shortMarks = feed?.let { shortMarks(it, e.optString("key")) }
+            val collapsedText = silentLine ?: (if (started && shortMarks != null) shortMarks else e.optString("text"))
+            fun head(collapsed: Boolean) = headView(c, e.optString("title"), if (collapsed) collapsedText else text, data, feed, countTo, now, collapsed)
             val big = android.widget.RemoteViews(c.packageName, R.layout.notif_day)
             big.removeAllViews(R.id.head)
-            big.addView(R.id.head, head())
+            big.addView(R.id.head, head(collapsed = false))
             val zoomed = JSONObject(strip.toString()).apply {
                 remove("spanFrom")
                 remove("spanTo")
@@ -289,7 +293,7 @@ object Notifier {
                         feed.digits(p.jamaatLabel.ifEmpty { "–" }), feed.digits(p.endLabel), heading = false))
                 }
             }
-            b.setStyle(Notification.DecoratedCustomViewStyle()).setCustomContentView(head()).setCustomBigContentView(big)
+            b.setStyle(Notification.DecoratedCustomViewStyle()).setCustomContentView(head(collapsed = true)).setCustomBigContentView(big)
         } else {
             b.setStyle(Notification.BigTextStyle().bigText(e.optString("text")))
         }
@@ -301,10 +305,12 @@ object Notifier {
      * The main row: title and detail on the left, the countdown on the right in a block of the phase's
      * colour ("25 min" over "to jamaat").
      */
-    private fun headView(c: Context, title: String, text: String, data: JSONObject, feed: WidgetFeed?, countTo: Long, now: Long) =
+    private fun headView(c: Context, title: String, text: String, data: JSONObject, feed: WidgetFeed?, countTo: Long, now: Long, collapsed: Boolean) =
         android.widget.RemoteViews(c.packageName, R.layout.notif_head).apply {
             setTextViewText(R.id.title, title)
             setTextViewText(R.id.text, text)
+            // Collapsed has room for one line under the title.
+            setInt(R.id.text, "setMaxLines", if (collapsed) 1 else 3)
             val showBlock = feed != null && countTo > now
             setViewVisibility(R.id.block, if (showBlock) android.view.View.VISIBLE else android.view.View.GONE)
             if (showBlock) {
@@ -330,6 +336,14 @@ object Notifier {
         return listOf(feed.digits(first), feed.digits("${feed.s("ends")} ${p.endAt}"))
     }
 
+    /** "Preferred 14:58 · Ends 15:44": the strip's times in one short line for the collapsed view. */
+    private fun shortMarks(feed: WidgetFeed, key: String): String? {
+        val p = feed.all.firstOrNull { it.key == key } ?: return null
+        val ends = "${feed.s("ends")} ${p.endAt}"
+        val first = if (p.prefAt.isNotEmpty()) "${feed.s("preferred").ifEmpty { "Preferred" }} ${p.prefAt} · " else ""
+        return feed.digits(first + ends)
+    }
+
     /** "Silent 01:28 to 01:58" while auto-silent is on for this prayer. */
     private fun silentLineFor(c: Context, key: String): String? {
         val sid = SilentController.active(c) ?: return null
@@ -348,34 +362,44 @@ object Notifier {
     fun barShowing(c: Context): Boolean =
         nm(c).activeNotifications.any { it.id == ID_BAR || it.id in 70_000..135_535 }
 
-    /** Android 16 Live Update: the phase strip as a progress bar with the jamaat as a point. */
+    /**
+     * Android 16 Live Update: this prayer's strip as a progress bar, Today's segments and colours
+     * (preferred, disliked, ending soon, late), filled up to now and faded after it. No points: Android
+     * draws them as blocks that break the bar up and make it hard to read.
+     */
     private fun liveUpdate(b: Notification.Builder, s: JSONObject) {
         if (Build.VERSION.SDK_INT < 36) return
         val start = s.optLong("start")
-        val end = s.optLong("end")
-        val pref = s.optLong("preferred").takeIf { it in (start + 1) until end }
-        val ending = s.optLong("endingSoon").coerceIn(start, end)
-        val jamaat = s.optLong("jamaat").takeIf { it in start..end }
+        val end = s.optLong("end").coerceAtLeast(start + 60_000)
         fun min(a: Long, b: Long) = ((b - a) / 60_000).toInt().coerceAtLeast(1)
-        val segments = buildList {
-            val okEnd = pref ?: ending
-            add(Notification.ProgressStyle.Segment(min(start, okEnd)).setColor(Color.rgb(0x8F, 0xB8, 0xAA)))
-            if (pref != null && ending > pref) add(Notification.ProgressStyle.Segment(min(pref, ending)).setColor(Color.rgb(0xED, 0xBB, 0x64)))
-            if (end > ending) add(Notification.ProgressStyle.Segment(min(ending, end)).setColor(Color.rgb(0xEF, 0x80, 0x6F)))
+        val pale = Color.rgb(0x8F, 0xB8, 0xAA)
+        val yellow = Color.rgb(0xED, 0xBB, 0x64)
+        val red = Color.rgb(0xEF, 0x80, 0x6F)
+        val hasLate = s.optBoolean("late")
+        val fromToday = s.optJSONArray("segments")
+        val segments = if (fromToday != null && fromToday.length() > 0) {
+            (0 until fromToday.length()).mapNotNull { fromToday.optJSONArray(it) }.map { g ->
+                Notification.ProgressStyle.Segment(min(g.optLong(0), g.optLong(1))).setColor(when (g.optString(2)) {
+                    "preferred" -> pale
+                    "disliked" -> yellow
+                    "endingSoon" -> if (hasLate) yellow else red
+                    else -> red
+                })
+            }
+        } else {
+            val pref = s.optLong("preferred").takeIf { it in (start + 1) until end }
+            val ending = s.optLong("endingSoon").coerceIn(start, end)
+            buildList {
+                add(Notification.ProgressStyle.Segment(min(start, pref ?: ending)).setColor(pale))
+                if (pref != null && ending > pref) add(Notification.ProgressStyle.Segment(min(pref, ending)).setColor(yellow))
+                if (end > ending) add(Notification.ProgressStyle.Segment(min(ending, end)).setColor(red))
+            }
         }
         val now = System.currentTimeMillis().coerceIn(start, end)
         val style = Notification.ProgressStyle()
             .setProgressSegments(segments)
-            .setStyledByProgress(false)
+            .setStyledByProgress(true)
             .setProgress(((now - start) / 60_000).toInt())
-        // Points: the jamaat (green), where the preferred time ends (yellow) and where it turns late (red),
-        // so the bar shows those moments and not only the colours.
-        val points = buildList {
-            if (jamaat != null) add(Notification.ProgressStyle.Point(((jamaat - start) / 60_000).toInt()).setColor(Color.rgb(0x3E, 0x7A, 0x63)))
-            if (pref != null) add(Notification.ProgressStyle.Point(((pref - start) / 60_000).toInt()).setColor(Color.rgb(0xED, 0xBB, 0x64)))
-            if (ending in (start + 1) until end) add(Notification.ProgressStyle.Point(((ending - start) / 60_000).toInt()).setColor(Color.rgb(0xEF, 0x80, 0x6F)))
-        }
-        if (points.isNotEmpty()) style.setProgressPoints(points)
         b.setStyle(style)
         b.extras.putBoolean("android.requestPromotedOngoing", true)
     }

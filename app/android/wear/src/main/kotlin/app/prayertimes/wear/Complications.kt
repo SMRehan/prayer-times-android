@@ -85,15 +85,19 @@ class JamaatCountdownComplication : PrayerComplication() {
     override fun data(f: Feed, now: Long, type: ComplicationType): ComplicationData? {
         val p = f.days.flatMap { it.prayers }.firstOrNull { it.jamaat != null && it.jamaat > now } ?: return null
         val at = p.jamaat!!
+        // The title is the prayer's name (as the phone shows names): a face's small slot shows only the
+        // title and the countdown, so "Jamaat" there said nothing about which prayer.
+        val name = p.name
+        val desc = plain("${p.nameEn} jamaat")
         return when (type) {
-            ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(countdown(at), plain("Jamaat"))
-                .setTitle(plain("Jamaat")).setTapAction(tap()).build()
+            ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(countdown(at), desc)
+                .setTitle(plain(name)).setMonochromaticImage(icon(R.drawable.ic_masjid)).setTapAction(tap()).build()
             ComplicationType.RANGED_VALUE -> {
                 val left = ((at - now) / 60_000f).coerceIn(0f, 60f)
-                RangedValueComplicationData.Builder(left, 0f, 60f, plain("Jamaat"))
-                    .setText(countdown(at)).setTitle(plain("Jamaat")).setTapAction(tap()).build()
+                RangedValueComplicationData.Builder(left, 0f, 60f, desc)
+                    .setText(countdown(at)).setTitle(plain(name)).setTapAction(tap()).build()
             }
-            ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(countdown(at, "${p.nameEn} jamaat in ^1"), plain("Jamaat"))
+            ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(countdown(at, "$name jamaat in ^1"), desc)
                 .setTitle(plain(f.digits(p.jamaatLabel))).setTapAction(tap()).build()
             else -> null
         }
@@ -199,11 +203,14 @@ class SmartCountdownComplication : PrayerComplication() {
             p.preferred != null && now < p.preferred -> "Pref. ends" to p.preferred
             else -> "Ends" to p.end
         }
+        // Small slots show the title and the countdown only: the title is the prayer's name (as the phone
+        // shows names); what it counts to is in the long text and the description.
+        val name = p.name
         val title = "${p.nameEn} ${word.lowercase()}"
         return when (type) {
             ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(countdown(at), plain("$title ${f.label24(at)}"))
-                .setTitle(plain(word)).setMonochromaticImage(icon(R.drawable.ic_countdown)).setTapAction(tap()).build()
-            ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(countdown(at, "$title in ^1"), plain(title))
+                .setTitle(plain(name)).setMonochromaticImage(icon(R.drawable.ic_countdown)).setTapAction(tap()).build()
+            ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(countdown(at, "$name ${word.lowercase()} in ^1"), plain(title))
                 .setTitle(plain(f.digits(f.label24(at)))).setMonochromaticImage(icon(R.drawable.ic_countdown)).setTapAction(tap()).build()
             ComplicationType.RANGED_VALUE -> {
                 // Fills as the moment comes closer, over the stretch since the previous one.
@@ -215,7 +222,7 @@ class SmartCountdownComplication : PrayerComplication() {
                 }
                 val total = ((at - from) / 60_000f).coerceAtLeast(1f)
                 RangedValueComplicationData.Builder(((now - from) / 60_000f).coerceIn(0f, total), 0f, total, plain(title))
-                    .setText(countdown(at)).setTitle(plain(word)).setTapAction(tap()).build()
+                    .setText(countdown(at)).setTitle(plain(name)).setTapAction(tap()).build()
             }
             else -> null
         }
