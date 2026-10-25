@@ -822,5 +822,9 @@
   "wStale": "اوقات کے لیے ایپ کھولیں",
   "widgetSmart": "اسمارٹ الٹی گنتی",
   "widgetSmartNote": "3×2: شروع، جماعت، افضل وقت اور اختتام تک",
-  "wPreferredShort": "افضل"
+  "wPreferredShort": "افضل",
+  "wChipStart": "شروع",
+  "wChipJamaat": "جماعت",
+  "wChipPreferred": "افضل",
+  "wChipEnds": "ختم"
 }

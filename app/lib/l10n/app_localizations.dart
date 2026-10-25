@@ -5040,6 +5040,30 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Preferred'**
   String get wPreferredShort;
+
+  /// No description provided for @wChipStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get wChipStart;
+
+  /// No description provided for @wChipJamaat.
+  ///
+  /// In en, this message translates to:
+  /// **'Jmt'**
+  String get wChipJamaat;
+
+  /// No description provided for @wChipPreferred.
+  ///
+  /// In en, this message translates to:
+  /// **'Pref'**
+  String get wChipPreferred;
+
+  /// No description provided for @wChipEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get wChipEnds;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

@@ -2253,5 +2253,9 @@
   "wStale": "Open the app to update",
   "widgetSmart": "Smart countdown",
   "widgetSmartNote": "3 by 2: to the start, jamaat, preferred end and end",
-  "wPreferredShort": "Preferred"
+  "wPreferredShort": "Preferred",
+  "wChipStart": "Start",
+  "wChipJamaat": "Jmt",
+  "wChipPreferred": "Pref",
+  "wChipEnds": "End"
 }

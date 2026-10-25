@@ -2996,4 +2996,16 @@ class LEn extends L {
 
   @override
   String get wPreferredShort => 'Preferred';
+
+  @override
+  String get wChipStart => 'Start';
+
+  @override
+  String get wChipJamaat => 'Jmt';
+
+  @override
+  String get wChipPreferred => 'Pref';
+
+  @override
+  String get wChipEnds => 'End';
 }

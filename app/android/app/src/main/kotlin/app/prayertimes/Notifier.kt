@@ -260,8 +260,17 @@ object Notifier {
         val marks = feed?.let { stripMarks(it, e.optString("key")) }
         if (live && Build.VERSION.SDK_INT >= 36 && strip != null) {
             liveUpdate(b, strip)
-            // The status-bar chip: minutes left, as "45m" or "1h 5m".
-            if (countTo > now) b.setShortCriticalText(shortLeft(countTo - now, feed))
+            // The status-bar chip (and pill apps such as MT Capsule that show it): the moment's word and the
+            // minutes left, "Jamaat 4m".
+            // The chip shows about seven characters and drops the text altogether past that, so the word goes
+            // whenever the line would be longer ("1h 5m" alone).
+            if (countTo > now) {
+                val left = shortLeft(countTo - now, feed)
+                val withWord = listOfNotNull(feed?.let { chipWord(it, moment) }?.ifEmpty { null }, left).joinToString(" ")
+                b.setShortCriticalText(if (withWord.length <= 7) withWord else left)
+            }
+            // A large icon in the moment's colour: what pill apps draw (they don't use the accent colour).
+            b.setLargeIcon(momentIcon(c, moment)).setColor(momentAccent(c, moment))
         } else if (strip != null) {
             // Quiet phases: our own views. Collapsed, the main row with the countdown block; expanded, that
             // row, this prayer's strip (zoomed to the prayer, not the whole day) with where its preferred
@@ -452,6 +461,32 @@ object Notifier {
         "jamaat" -> AlertStore.look(c).optInt("brand", Color.rgb(0x22, 0x3A, 0x34))
         "preferred" -> tone(c, "preferred")
         else -> tone(c, "ending")
+    }
+
+    /** The moment's colour on a dark pill or chip: the jamaat green brightened (the app's own is too dark there). */
+    private fun momentAccent(c: Context, moment: String): Int = if (moment == "jamaat") Color.rgb(0x4E, 0x9C, 0x7E) else momentColor(c, moment)
+
+    /** The masjid on a circle of the moment's colour, for the large icon. */
+    private fun momentIcon(c: Context, moment: String): android.graphics.drawable.Icon {
+        val size = 192
+        val bmp = android.graphics.Bitmap.createBitmap(size, size, android.graphics.Bitmap.Config.ARGB_8888)
+        val cv = android.graphics.Canvas(bmp)
+        val fill = momentAccent(c, moment)
+        cv.drawCircle(size / 2f, size / 2f, size / 2f, android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = fill })
+        c.getDrawable(R.drawable.ic_stat_prayer)?.mutate()?.let { d ->
+            d.setTint(if (Color.luminance(fill) > 0.5f) Color.rgb(0x15, 0x22, 0x1F) else Color.WHITE)
+            val pad = size / 5
+            d.setBounds(pad, pad, size - pad, size - pad)
+            d.draw(cv)
+        }
+        return android.graphics.drawable.Icon.createWithBitmap(bmp)
+    }
+
+    private fun chipWord(feed: WidgetFeed, moment: String): String = when (moment) {
+        "start" -> feed.s("chipStart")
+        "jamaat" -> feed.s("chipJamaat")
+        "preferred" -> feed.s("chipPreferred")
+        else -> feed.s("chipEnds")
     }
 
     private fun momentWord(feed: WidgetFeed, moment: String): String = when (moment) {

@@ -2964,4 +2964,16 @@ class LUr extends L {
 
   @override
   String get wPreferredShort => 'افضل';
+
+  @override
+  String get wChipStart => 'شروع';
+
+  @override
+  String get wChipJamaat => 'جماعت';
+
+  @override
+  String get wChipPreferred => 'افضل';
+
+  @override
+  String get wChipEnds => 'ختم';
 }
