@@ -11,11 +11,13 @@ import '../../core/tracker/tracker.dart';
 import '../../data/settings_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/format.dart';
+import '../../ui/icons.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/pressable.dart';
 import '../../ui/widgets/settings_rows.dart';
 import '../alerts/alert_controller.dart';
 import '../shell/simple_screens.dart';
+import 'formula_docs.dart';
 
 /// `1:30 PM` for a wall-clock time.
 String fmtClock(ClockTime t) => fmtTime(DateTime(2000, 1, 1, t.hour, t.minute));
@@ -29,6 +31,7 @@ String describeRule(L l, Prayer p, JamaatRule? r) {
     BeforeEnd(:final minutes) => p == Prayer.fajr ? l.ruleBeforeSunrise('$minutes') : l.ruleBeforeEnd('$minutes'),
     Weekly(:final minutes) => l.ruleWeekly('$minutes'),
     AfterJamaatOf(:final minutes) => l.ruleAfterJamaatOf('$minutes', p == Prayer.asr ? PrayerNames.en(TimeKey.dhuhr) : PrayerNames.en(TimeKey.maghrib)),
+    Expression(:final source) => source,
   };
 }
 
@@ -36,7 +39,8 @@ String describeRule(L l, Prayer p, JamaatRule? r) {
 String describeLimits(L l, JamaatRule? r) {
   if (r == null) return '';
   final parts = <String>[
-    if (r.base is! FixedTime)
+    // A formula rounds as it says; a fixed time does not round.
+    if (r.base is! FixedTime && r.base is! Expression)
       r.rounding.step == 0
           ? l.noRounding
           : switch (r.rounding.mode) {
@@ -313,7 +317,7 @@ class _MasjidFieldState extends State<_MasjidField> {
   }
 }
 
-enum _Kind { fixed, after, before, weekly, none, combined }
+enum _Kind { fixed, after, before, weekly, none, combined, expression }
 
 /// One prayer's jamaat rule (JamaatEdit board), with the next 14 days.
 class JamaatEditScreen extends ConsumerStatefulWidget {
@@ -333,6 +337,13 @@ class _JamaatEditState extends ConsumerState<JamaatEditScreen> {
   ClockTime? notBefore;
   ClockTime? notAfter;
   late int minAfter;
+  final _exprCtl = TextEditingController();
+
+  @override
+  void dispose() {
+    _exprCtl.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -344,8 +355,10 @@ class _JamaatEditState extends ConsumerState<JamaatEditScreen> {
       BeforeEnd() => _Kind.before,
       Weekly() => _Kind.weekly,
       AfterJamaatOf() => _Kind.combined,
+      Expression() => _Kind.expression,
       null => _Kind.none,
     };
+    _exprCtl.text = switch (r?.base) { Expression(:final source) => source, _ => 'ceil(start, 15) + 15' };
     fixed = switch (r?.base) { FixedTime(:final time) => time, _ => const ClockTime(13, 30) };
     minutes = switch (r?.base) {
       AfterStart(:final minutes) || BeforeEnd(:final minutes) || Weekly(:final minutes) || AfterJamaatOf(:final minutes) => minutes,
@@ -372,6 +385,8 @@ class _JamaatEditState extends ConsumerState<JamaatEditScreen> {
         base = Weekly(minutes);
       case _Kind.combined:
         base = AfterJamaatOf(minutes);
+      case _Kind.expression:
+        base = Expression(_exprCtl.text.trim());
     }
     return JamaatRule(base, rounding: rounding, notBefore: notBefore, notAfter: notAfter, minAfterStart: minAfter);
   }
@@ -399,6 +414,7 @@ class _JamaatEditState extends ConsumerState<JamaatEditScreen> {
       (_Kind.after, l.kindAfter, l.kindAfterNote),
       (_Kind.before, l.kindBefore, l.kindBeforeNote),
       (_Kind.weekly, l.kindWeekly, l.kindWeeklyNote),
+      (_Kind.expression, l.kindExpression, l.kindExpressionNote),
       // Combined prayers: Asr after Dhuhr's jamaat, Isha after Maghrib's.
       if (AfterJamaatOf.earlier(p) != null) (_Kind.combined, l.kindCombined, l.kindCombinedNote(earlierName)),
       (_Kind.none, l.kindNone, l.kindNoneNote),
@@ -409,6 +425,8 @@ class _JamaatEditState extends ConsumerState<JamaatEditScreen> {
       (5, RoundingMode.nearest, '${l.roundNearest} 5'),
       (5, RoundingMode.up, '${l.roundUp} 5'),
       (15, RoundingMode.down, '${l.roundDown} 15'),
+      (15, RoundingMode.nearest, '${l.roundNearest} 15'),
+      (15, RoundingMode.up, '${l.roundUp} 15'),
     ];
 
     final days = <(CivilDate, DateTime?)>[
@@ -434,6 +452,51 @@ class _JamaatEditState extends ConsumerState<JamaatEditScreen> {
               if (t != null) setState(() => fixed = t);
             },
           ),
+        ]),
+      if (kind == _Kind.expression)
+        SettingsGroup(title: l.exprFormula, children: [
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 16, end: 4, top: 4, bottom: 4),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(child: TextField(
+              controller: _exprCtl,
+              onChanged: (_) => setState(() {}),
+              minLines: 1,
+              maxLines: 4,
+              maxLength: Expression.maxLength,
+              autocorrect: false,
+              enableSuggestions: false,
+              textDirection: TextDirection.ltr,
+              style: context.type.time.copyWith(color: c.ink),
+              decoration: InputDecoration(
+                hintText: l.exprHint,
+                hintStyle: context.type.time.copyWith(color: c.ink2),
+                border: InputBorder.none,
+                counterText: '',
+              ),
+            )),
+              Pressable(
+                semanticLabel: l.fdTitle,
+                onTap: () async {
+                  final picked = await showFormulaDocs(context);
+                  if (picked != null) setState(() => _exprCtl.text = picked);
+                },
+                child: Center(child: StrokeIcon(AppIcons.info, color: c.ink2, size: 22)),
+              ),
+            ]),
+          ),
+          () {
+            final text = _exprCtl.text.trim();
+            final err = text.isEmpty
+                ? RuleExpressionHint.empty
+                : resolver.expressionError(ref.read(dayTimesProvider(today)), p, text);
+            if (err == null) return const SizedBox.shrink();
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+              child: Text(err == RuleExpressionHint.empty ? l.exprNoTime : err,
+                  textDirection: TextDirection.ltr, style: context.type.secondary.copyWith(color: c.danger)),
+            );
+          }(),
         ]),
       if (kind == _Kind.combined)
         SettingsGroup(title: l.minutesLabel, children: [
@@ -545,6 +608,11 @@ class _JamaatEditState extends ConsumerState<JamaatEditScreen> {
       ),
     ]);
   }
+}
+
+/// A marker for an empty formula, so it is told from a formula's own errors.
+abstract final class RuleExpressionHint {
+  static const empty = '\u0000empty';
 }
 
 class _OptionalTimeRow extends StatelessWidget {

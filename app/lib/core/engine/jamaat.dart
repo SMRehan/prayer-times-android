@@ -1,8 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:timezone/timezone.dart' as tz;
 
 import '../jamaat/timetable.dart';
 import 'day_times.dart';
 import 'prayer.dart';
+import 'rule_expr.dart';
 
 /// A wall-clock time, e.g. 1:30 PM.
 class ClockTime {
@@ -77,6 +80,16 @@ class AfterJamaatOf extends JamaatBase {
       };
 }
 
+/// The jamaat time as a formula (rule_expr.dart): `ceil(start, 15) + 15` rounds the start up to 15 and adds
+/// 15 minutes. The names it can use are in [JamaatResolver.expressionNames].
+class Expression extends JamaatBase {
+  const Expression(this.source);
+  final String source;
+
+  /// The longest formula kept.
+  static const maxLength = 300;
+}
+
 enum RoundingMode { down, nearest, up }
 
 class Rounding {
@@ -127,6 +140,7 @@ class JamaatRule {
           BeforeEnd(:final minutes) => {'kind': 'beforeEnd', 'minutes': minutes},
           Weekly(:final minutes, :final weekStartsOn) => {'kind': 'weekly', 'minutes': minutes, 'weekStartsOn': weekStartsOn},
           AfterJamaatOf(:final minutes) => {'kind': 'afterJamaat', 'minutes': minutes},
+          Expression(:final source) => {'kind': 'expr', 'source': source},
         },
         'round': rounding.step,
         'roundMode': rounding.mode.name,
@@ -146,6 +160,9 @@ class JamaatRule {
       'beforeEnd' => BeforeEnd(n(b['minutes'], 30).clamp(0, 180)),
       'weekly' => Weekly(n(b['minutes'], 10).clamp(0, 180), weekStartsOn: n(b['weekStartsOn'], DateTime.saturday).clamp(1, 7)),
       'afterJamaat' => AfterJamaatOf(n(b['minutes'], 10).clamp(0, 180)),
+      'expr' => b['source'] is String && (b['source'] as String).trim().isNotEmpty
+          ? Expression((b['source'] as String).trim().substring(0, math.min((b['source'] as String).trim().length, Expression.maxLength)))
+          : null,
       _ => null,
     };
     if (base == null) return null;
@@ -337,7 +354,9 @@ class JamaatResolver {
 
     final startMin = minutesOf(window.start);
     // Round the base time first, then add (Raycast's floor5+15: 5:01 rounds to 5:00, then 5:15).
-    var m = switch (rule.base) {
+    int m;
+    try {
+      m = switch (rule.base) {
       FixedTime(:final time) => time.minutes,
       AfterStart(:final minutes) => rule.rounding.apply(startMin) + minutes,
       BeforeEnd(:final minutes) => rule.rounding.apply(minutesOf(window.end) - minutes),
@@ -348,7 +367,12 @@ class JamaatResolver {
           final e = earlier == null ? null : jamaat(day, earlier);
           return e == null ? -1 : minutesOf(e) + minutes;
         }(),
+      Expression(:final source) => _evaluate(day, prayer, source),
     };
+    } on ExprError {
+      // A formula that does not work gives no jamaat time (the rule editor shows why).
+      return null;
+    }
     if (rule.base is AfterJamaatOf) {
       if (m < 0) return null;
       // Before this prayer's own start: kept only where the two share their time, i.e. the earlier
@@ -361,6 +385,60 @@ class JamaatResolver {
     if (rule.notAfter != null && m > rule.notAfter!.minutes) m = rule.notAfter!.minutes;
     if (m < startMin + rule.minAfterStart) m = startMin + rule.minAfterStart;
     return at(m);
+  }
+
+  /// The names a formula can use, all in minutes after midnight of the day unless noted: `start`, `end`,
+  /// `preferred_end` (the end where the school has none), `fajr_start` ... `isha_start`, `fajr_end` ...
+  /// `isha_end`, `sunrise`, `sunset`, `midnight`, `latest_start_week` (this prayer's latest start in the
+  /// week, as the weekly rule uses), `weekday` (Monday 1 to Sunday 7), `is_friday` (1 or 0), `day`,
+  /// `month`, and the jamaat of each earlier prayer (`fajr_jamaat`, `dhuhr_jamaat`, ...).
+  static const expressionNames = [
+    'start', 'end', 'preferred_end', 'sunrise', 'sunset', 'midnight', 'latest_start_week', 'weekday', 'is_friday',
+    'day', 'month', 'fajr_start', 'dhuhr_start', 'asr_start', 'maghrib_start', 'isha_start', 'fajr_end', 'dhuhr_end',
+    'asr_end', 'maghrib_end', 'isha_end', 'fajr_jamaat', 'dhuhr_jamaat', 'asr_jamaat', 'maghrib_jamaat',
+  ];
+
+  /// Why [source] gives no time for [prayer] on [day], or null when it works.
+  String? expressionError(DayTimes day, Prayer prayer, String source) {
+    try {
+      _evaluate(day, prayer, source);
+      return null;
+    } on ExprError catch (e) {
+      return e.toString();
+    }
+  }
+
+  int _evaluate(DayTimes day, Prayer prayer, String source) {
+    final zone = day.window(prayer).start.location;
+    final midnight = tz.TZDateTime(zone, day.date.year, day.date.month, day.date.day);
+    num mins(tz.TZDateTime t) => t.difference(midnight).inMinutes;
+    final w = day.window(prayer);
+    final names = <String, num Function()>{
+      'start': () => mins(w.start),
+      'end': () => mins(w.end),
+      'preferred_end': () => mins(w.preferredEnd),
+      'sunrise': () => mins(day[TimeKey.sunrise]),
+      'sunset': () => mins(day.sunset),
+      'midnight': () => mins(day[TimeKey.midnight]),
+      'latest_start_week': () => _latestStartThisWeek(day.date, prayer, DateTime.saturday),
+      'weekday': () => day.date.weekday,
+      'is_friday': () => day.date.isFriday ? 1 : 0,
+      'day': () => day.date.day,
+      'month': () => day.date.month,
+      for (final p in Prayer.values) ...{
+        '${p.name}_start': () => mins(day.window(p).start),
+        '${p.name}_end': () => mins(day.window(p).end),
+        '${p.name}_jamaat': () {
+          if (p.index >= prayer.index) throw ExprError("'${p.name}_jamaat' is only available to prayers after ${p.name}");
+          final j = jamaat(day, p);
+          if (j == null) throw ExprError('There is no jamaat time for ${p.name}');
+          return mins(j);
+        },
+      },
+    };
+    final v = RuleExpression.cached(source).evaluate(names).round();
+    if (v < 0 || v > 2 * 1440) throw ExprError('The result ($v minutes) is outside the day');
+    return v;
   }
 
   int _latestStartThisWeek(CivilDate date, Prayer prayer, int weekStartsOn) {

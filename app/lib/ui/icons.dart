@@ -17,6 +17,8 @@ abstract final class AppIcons {
   static const phoneSilent = 'M9.5 8.5l5 5M14.5 8.5l-5 5';
   static const slash = 'M3 3l18 18';
   static const plus = 'M12 5v14M5 12h14';
+  /// A circled "i".
+  static const info = 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 11v5.5M12 7.8v.01';
   static const alarm = 'M12 5a8 8 0 1 0 0 16a8 8 0 1 0 0-16M12 9v4l2 2M5 3L2 6M19 3l3 3';
 }
 
