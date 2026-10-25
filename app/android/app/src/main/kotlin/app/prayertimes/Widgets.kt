@@ -82,7 +82,7 @@ object WidgetUpdater {
             }
         }
         // The always-on notification is drawn from the same feed, on the same minute.
-        runCatching { Notifier.alwaysOn(c, feed, now) }
+        runCatching { Notifier.alwaysOn(c, feed, now) }.onFailure { android.util.Log.e("PrayerAlways", "always-on notification failed", it) }
         schedule(c, feed, now)
     }
 

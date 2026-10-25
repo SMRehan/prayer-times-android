@@ -384,6 +384,9 @@ object Notifier {
                 feed.today(now)?.hijri?.ifEmpty { null },
             ).joinToString(" · "))
             .setOngoing(true)
+            // Android lets a swipe dismiss an ongoing notification: when it does, it comes straight back.
+            .setDeleteIntent(PendingIntent.getBroadcast(c, 7202, Intent(c, WidgetTickReceiver::class.java),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
             .setOnlyAlertOnce(true)
             .setShowWhen(false)
             .setContentIntent(openApp(c, "/today"))
