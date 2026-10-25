@@ -85,6 +85,10 @@ class NativeApi {
   /// Why the no-screen engine was started (boot, automation, location ...).
   Future<String> backgroundReason() async => await _call<String>('backgroundReason') ?? '';
 
+  /// Whether the phone is in dark mode, as Android reports it. The no-screen engine has no window, so
+  /// `platformBrightness` reads light there; null when the call fails.
+  Future<bool?> systemIsDark() => _call<bool>('systemIsDark');
+
   Future<NativeStatus> status() async {
     final m = await _call<Map<Object?, Object?>>('status');
     return m == null ? const NativeStatus() : NativeStatus.fromMap(m);

@@ -216,7 +216,13 @@ class AlertSync {
       l: l,
       hijri: s.hijri,
       now: now,
-      brightness: PlatformDispatcher.instance.platformBrightness,
+      // Android's own answer: the no-screen engine's platformBrightness is always light, which flipped the
+      // watch's and the widgets' theme whenever a background run rebuilt the feed.
+      brightness: switch (await native.systemIsDark()) {
+        true => Brightness.dark,
+        false => Brightness.light,
+        null => PlatformDispatcher.instance.platformBrightness,
+      },
       weekMarks: await marks.between(today.addDays(-7).iso, today.iso),
       owed: await marks.withStatus('missed'),
     ));

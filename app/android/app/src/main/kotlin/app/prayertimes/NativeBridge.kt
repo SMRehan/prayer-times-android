@@ -67,6 +67,10 @@ class NativeBridge(
                 result.success(true)
             }
             "backgroundReason" -> result.success(BackgroundRunner.reason)
+            "systemIsDark" -> result.success(
+                (c.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+                    android.content.res.Configuration.UI_MODE_NIGHT_YES,
+            )
             "backgroundDone" -> {
                 result.success(true)
                 onDone?.invoke()
