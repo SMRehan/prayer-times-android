@@ -81,6 +81,7 @@ Map<String, Object?> buildWidgetFeed({
       'onBrand': hex(palette.onBrand),
       'onBrand2': hex(palette.onBrand2),
       'signal': hex(palette.signal),
+      'phaseEnd': hex(palette.phaseEnd),
       'onSignal': hex(palette.onSignal),
       'btnBg': hex(palette.btnBg),
       'btnInk': hex(palette.btnInk),

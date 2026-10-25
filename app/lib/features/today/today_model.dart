@@ -334,29 +334,3 @@ TodayModel buildToday({
     now: now,
   );
 }
-
-/// The smallest of a full day (sunrise to sunset), a full night (sunset to sunrise) or half and half
-/// (noon to midnight, midnight to noon) that holds the whole prayer and now. Fajr before dawn: the night;
-/// Asr: the day; Maghrib seen from the afternoon: noon to midnight.
-({DateTime from, DateTime to}) skySpan(List<DayTimes> days, PrayerWindow w, DateTime now) {
-  // A full day or night first; half and half only when neither holds both.
-  final whole = <({DateTime from, DateTime to})>[];
-  final halves = <({DateTime from, DateTime to})>[];
-  final fullDays = <({DateTime from, DateTime to})>[];
-  for (var i = 0; i < days.length; i++) {
-    final d = days[i];
-    whole.add((from: d[TimeKey.sunrise], to: d.sunset));
-    if (i + 1 < days.length) whole.add((from: d.sunset, to: days[i + 1][TimeKey.sunrise]));
-    halves.add((from: d[TimeKey.dhuhr], to: d[TimeKey.midnight]));
-    if (i > 0) halves.add((from: days[i - 1][TimeKey.midnight], to: d[TimeKey.dhuhr]));
-    // Last resort: midnight to midnight (night, day, night), e.g. Dhuhr seen before sunrise.
-    if (i > 0) fullDays.add((from: days[i - 1][TimeKey.midnight], to: d[TimeKey.midnight]));
-  }
-  final from = now.isBefore(w.start) ? now : w.start;
-  final to = now.isAfter(w.end) ? now : w.end;
-  bool holds(({DateTime from, DateTime to}) s) => !s.from.isAfter(from) && !s.to.isBefore(to);
-  return whole.where(holds).firstOrNull ??
-      halves.where(holds).firstOrNull ??
-      fullDays.where(holds).firstOrNull ??
-      (from: from, to: to);
-}

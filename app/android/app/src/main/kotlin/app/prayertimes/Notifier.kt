@@ -240,7 +240,7 @@ object Notifier {
             val big = android.widget.RemoteViews(c.packageName, R.layout.notif_day)
             big.setTextViewText(R.id.title, e.optString("title"))
             big.setTextViewText(R.id.text, e.optString("text"))
-            big.setImageViewBitmap(R.id.strip, stripBitmap(strip, now))
+            big.setImageViewBitmap(R.id.strip, stripBitmap(strip, now, feed))
             val rest = feed?.restOfDay(e.optString("key"), now).orEmpty()
             big.removeAllViews(R.id.day)
             if (rest.isEmpty()) {
@@ -271,33 +271,69 @@ object Notifier {
         nm(c).notify(id, b.build())
     }
 
-    /** The phase strip as a picture (preferred, disliked, ending), with now and the jamaat marked. */
-    private fun stripBitmap(s: JSONObject, now: Long): android.graphics.Bitmap {
+    /**
+     * The phase strip as a picture, drawn as Today's header draws it: on the header's colour, the span
+     * (a full day, a full night or half and half) with muted "not yet" and "over" stretches around the
+     * prayer's own segments (preferred, disliked, ending soon, late), and the marker at now.
+     */
+    private fun stripBitmap(s: JSONObject, now: Long, feed: WidgetFeed?): android.graphics.Bitmap {
         val w = 1000
-        val h = 30
+        val h = 78
+        val pad = 24f
         val bmp = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
         val cv = android.graphics.Canvas(bmp)
+        val brand = feed?.color("brand", Color.rgb(0x21, 0x3B, 0x34)) ?: Color.rgb(0x21, 0x3B, 0x34)
+        val onBrand = feed?.color("onBrand", Color.rgb(0xF0, 0xF7, 0xF4)) ?: Color.rgb(0xF0, 0xF7, 0xF4)
+        val onBrand2 = feed?.color("onBrand2", Color.rgb(0xC5, 0xD5, 0xCF)) ?: Color.rgb(0xC5, 0xD5, 0xCF)
+        val signal = feed?.color("signal", Color.rgb(0xED, 0xBB, 0x64)) ?: Color.rgb(0xED, 0xBB, 0x64)
+        val phaseEnd = feed?.color("phaseEnd", Color.rgb(0xEF, 0x80, 0x6F)) ?: Color.rgb(0xEF, 0x80, 0x6F)
+        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        paint.color = brand
+        cv.drawRoundRect(0f, 0f, w.toFloat(), h.toFloat(), 18f, 18f, paint)
+
         val start = s.optLong("start")
         val end = s.optLong("end").coerceAtLeast(start + 1)
-        fun x(t: Long) = ((t - start).toFloat() / (end - start) * w).coerceIn(0f, w.toFloat())
-        val pref = s.optLong("preferred").takeIf { it in (start + 1) until end }
-        val ending = s.optLong("endingSoon").coerceIn(start, end)
-        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        val from = s.optLong("spanFrom", start).coerceAtMost(start)
+        val to = s.optLong("spanTo", end).coerceAtLeast(end)
+        val left = pad
+        val right = w - pad
+        fun x(t: Long) = left + ((t - from).toFloat() / (to - from) * (right - left)).coerceIn(0f, right - left)
+        val top = h / 2f - 9f
+        val bottom = h / 2f + 9f
         fun seg(a: Long, b: Long, color: Int) {
             if (b <= a) return
             paint.color = color
-            cv.drawRoundRect(x(a) + 2, 9f, x(b) - 2, 21f, 6f, 6f, paint)
+            cv.drawRoundRect(x(a) + 3, top, x(b) - 3, bottom, 9f, 9f, paint)
         }
-        val okEnd = pref ?: ending
-        seg(start, okEnd, Color.rgb(0x8F, 0xB8, 0xAA))
-        if (pref != null) seg(pref, ending, Color.rgb(0xED, 0xBB, 0x64))
-        seg(ending, end, Color.rgb(0xEF, 0x80, 0x6F))
-        s.optLong("jamaat").takeIf { it in start..end }?.let {
-            paint.color = Color.rgb(0x3E, 0x7A, 0x63)
-            cv.drawCircle(x(it), 15f, 7f, paint)
+        // Not yet and over: the header's text colour at 22%, as on Today.
+        val outside = Color.argb(56, Color.red(onBrand2), Color.green(onBrand2), Color.blue(onBrand2))
+        seg(from, start, outside)
+        val hasLate = s.optBoolean("late")
+        val segments = s.optJSONArray("segments")
+        if (segments != null && segments.length() > 0) {
+            for (i in 0 until segments.length()) {
+                val g = segments.optJSONArray(i) ?: continue
+                seg(g.optLong(0), g.optLong(1), when (g.optString(2)) {
+                    "preferred" -> onBrand2
+                    "disliked" -> signal
+                    "endingSoon" -> if (hasLate) signal else phaseEnd
+                    else -> phaseEnd
+                })
+            }
+        } else {
+            val pref = s.optLong("preferred").takeIf { it in (start + 1) until end }
+            val ending = s.optLong("endingSoon").coerceIn(start, end)
+            seg(start, pref ?: ending, onBrand2)
+            if (pref != null) seg(pref, ending, signal)
+            seg(ending, end, phaseEnd)
         }
-        paint.color = Color.rgb(0x22, 0x3A, 0x34)
-        cv.drawRoundRect(x(now.coerceIn(start, end)) - 4, 0f, x(now.coerceIn(start, end)) + 4, h.toFloat(), 4f, 4f, paint)
+        seg(end, to, outside)
+        // The marker: a bar in the header's colour with a lighter core.
+        val nx = x(now.coerceIn(from, to))
+        paint.color = brand
+        cv.drawRoundRect(nx - 12, h / 2f - 27, nx + 12, h / 2f + 27, 12f, 12f, paint)
+        paint.color = onBrand
+        cv.drawRoundRect(nx - 6, h / 2f - 21, nx + 6, h / 2f + 21, 6f, 6f, paint)
         return bmp
     }
 

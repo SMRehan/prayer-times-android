@@ -396,13 +396,7 @@ void _barStates(
   final nextName = next == null ? null : t.name(next.w.prayer, friday: next.day.date.isFriday);
   final nextJamaat = next == null ? null : p.jamaat.jamaat(next.day, next.w.prayer);
 
-  Map<String, Object?> strip() => {
-        'start': w.start.millisecondsSinceEpoch,
-        'end': w.end.millisecondsSinceEpoch,
-        'preferred': w.preferredUntil?.millisecondsSinceEpoch,
-        'endingSoon': w.endingSoonFrom.millisecondsSinceEpoch,
-        'jamaat': jamaat?.millisecondsSinceEpoch,
-      };
+  Map<String, Object?> strip() => stripData(p.days, w, jamaat, w.start);
 
   // With the notification kept, every phase is a live update (Android 16's status-bar chip counting down),
   // as the Raycast menu bar always counts to the next moment; without it only the live moments show.
@@ -569,13 +563,7 @@ void _liveStates(
     return moments.first;
   }
 
-  final strip = {
-    'start': w.start.millisecondsSinceEpoch,
-    'end': w.end.millisecondsSinceEpoch,
-    'preferred': pref?.millisecondsSinceEpoch,
-    'endingSoon': w.end.subtract(mins(lw.endBefore)).millisecondsSinceEpoch,
-    'jamaat': jam?.millisecondsSinceEpoch,
-  };
+  final strip = stripData(p.days, w, jam, upcomingFrom ?? w.start);
   final prayedActions = [AlertAction('mark:clock', t.actionPrayed()), AlertAction('qibla', t.actionQibla())];
   final jamaatActions = [
     AlertAction('mark:jamaat', t.actionWithJamaat()),
@@ -675,4 +663,49 @@ void _liveStates(
   }
   final ordered = byTime.values.toList()..sort((a, b) => a.at.compareTo(b.at));
   ordered.forEach(add);
+}
+
+/// The smallest of a full day (sunrise to sunset), a full night (sunset to sunrise) or half and half
+/// (noon to midnight, midnight to noon) that holds the whole prayer and now. Fajr before dawn: the night;
+/// Asr: the day; Maghrib seen from the afternoon: noon to midnight.
+({DateTime from, DateTime to}) skySpan(List<DayTimes> days, PrayerWindow w, DateTime now) {
+  // A full day or night first; half and half only when neither holds both.
+  final whole = <({DateTime from, DateTime to})>[];
+  final halves = <({DateTime from, DateTime to})>[];
+  final fullDays = <({DateTime from, DateTime to})>[];
+  for (var i = 0; i < days.length; i++) {
+    final d = days[i];
+    whole.add((from: d[TimeKey.sunrise], to: d.sunset));
+    if (i + 1 < days.length) whole.add((from: d.sunset, to: days[i + 1][TimeKey.sunrise]));
+    halves.add((from: d[TimeKey.dhuhr], to: d[TimeKey.midnight]));
+    if (i > 0) halves.add((from: days[i - 1][TimeKey.midnight], to: d[TimeKey.dhuhr]));
+    // Last resort: midnight to midnight (night, day, night), e.g. Dhuhr seen before sunrise.
+    if (i > 0) fullDays.add((from: days[i - 1][TimeKey.midnight], to: d[TimeKey.midnight]));
+  }
+  final from = now.isBefore(w.start) ? now : w.start;
+  final to = now.isAfter(w.end) ? now : w.end;
+  bool holds(({DateTime from, DateTime to}) s) => !s.from.isAfter(from) && !s.to.isBefore(to);
+  return whole.where(holds).firstOrNull ??
+      halves.where(holds).firstOrNull ??
+      fullDays.where(holds).firstOrNull ??
+      (from: from, to: to);
+}
+
+/// The phase strip for a notification, drawn natively as Today draws it: the span it covers ([skySpan],
+/// as seen at [seenFrom]), the prayer's own segments with their kinds, and the jamaat.
+Map<String, Object?> stripData(List<DayTimes> days, PrayerWindow w, DateTime? jamaat, DateTime seenFrom) {
+  final span = skySpan(days, w, seenFrom);
+  return {
+    'start': w.start.millisecondsSinceEpoch,
+    'end': w.end.millisecondsSinceEpoch,
+    'preferred': w.preferredUntil?.millisecondsSinceEpoch,
+    'endingSoon': w.endingSoonFrom.millisecondsSinceEpoch,
+    'jamaat': jamaat?.millisecondsSinceEpoch,
+    'spanFrom': span.from.millisecondsSinceEpoch,
+    'spanTo': span.to.millisecondsSinceEpoch,
+    'late': w.lateAt.isBefore(w.end),
+    'segments': [
+      for (final s in w.segments) [s.from.millisecondsSinceEpoch, s.to.millisecondsSinceEpoch, s.kind.name],
+    ],
+  };
 }
