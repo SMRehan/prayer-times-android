@@ -3,6 +3,7 @@ package app.prayertimes
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.graphics.Typeface
 import android.util.TypedValue
 import android.view.View
@@ -504,10 +505,11 @@ object WidgetRenderer {
         fun layout(k: Float): Float {
             nameSize = fit(c, name, R.font.nastaliq, nameBase * k, inner * 0.55f, 8f)
             val nameW = widthOf(c, name, R.font.nastaliq, nameSize) + 8f
-            wordSize = fit(c, word, R.font.plex_semibold, 13f * k, inner - nameW, 6f)
+            // The word sits in a pill (20 dp of padding).
+            wordSize = fit(c, word, R.font.plex_semibold, 13f * k, inner - nameW - 20f, 6f)
             leftSize = fit(c, leftText, R.font.plex_semibold, 30f * k, inner, 9f)
             atSize = fit(c, atText, R.font.plex, 13f * k, inner, READABLE)
-            return maxOf(heightOf(c, name, R.font.nastaliq, nameSize, pad = false), heightOf(c, word, R.font.plex_semibold, wordSize)) +
+            return maxOf(heightOf(c, name, R.font.nastaliq, nameSize, pad = false), heightOf(c, word, R.font.plex_semibold, wordSize) + 4f) +
                 heightOf(c, leftText, R.font.plex_semibold, leftSize, pad = false) +
                 (if (showAt) heightOf(c, atText, R.font.plex, atSize) else 0f) + (if (showStrip) 8f + 16f * k else 0f)
         }
@@ -527,12 +529,16 @@ object WidgetRenderer {
         v.setTextColor(R.id.name, ink)
         size(v, R.id.name, nameSize)
         v.setTextViewText(R.id.word, word)
-        // The word takes the strip's colour for the stretch it ends: yellow for the preferred end, red for the end.
-        v.setTextColor(R.id.word, when (m.kind) {
+        // The pill takes the moment's colour (start light green, jamaat green, preferred yellow, end red), with
+        // dark or light text for contrast.
+        val pill = when (m.kind) {
+            "start" -> Color.rgb(0xB4, 0xE0, 0xC6)
+            "jamaat" -> Color.rgb(0x4E, 0x9C, 0x7E)
             "preferred" -> feed.color("signal")
-            "end" -> feed.color("phaseEnd")
-            else -> ink2
-        })
+            else -> feed.color("phaseEnd")
+        }
+        tint(v, R.id.word, pill)
+        v.setTextColor(R.id.word, if (Color.luminance(pill) > 0.35f) Color.rgb(0x15, 0x22, 0x1F) else Color.WHITE)
         size(v, R.id.word, wordSize)
         WidgetUpdater.hidden(v, R.id.word, !showWord)
         v.setTextViewText(R.id.left, leftText)
