@@ -81,6 +81,8 @@ object WidgetUpdater {
                 m.updateAppWidget(id, views)
             }
         }
+        // The always-on notification is drawn from the same feed, on the same minute.
+        runCatching { Notifier.alwaysOn(c, feed, now) }
         schedule(c, feed, now)
     }
 
@@ -125,7 +127,7 @@ object WidgetUpdater {
             c, 7001, Intent(c, WidgetTickReceiver::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        val bar = Notifier.barShowing(c)
+        val bar = Notifier.barShowing(c) || feed?.alwaysOn == true
         if (feed == null || (!anyWidgets(c) && !bar)) {
             am.cancel(pi)
             return

@@ -66,6 +66,7 @@ class WidgetFeed(val json: JSONObject) {
     val urduNames = json.optBoolean("urduNames", true)
     val urduDigits = json.optBoolean("urduDigits")
     val showHijri = json.optBoolean("showHijri", true)
+    val alwaysOn = json.optBoolean("alwaysOn", true)
     private val colors = json.optJSONObject("colors") ?: JSONObject()
     private val strings = json.optJSONObject("strings") ?: JSONObject()
 

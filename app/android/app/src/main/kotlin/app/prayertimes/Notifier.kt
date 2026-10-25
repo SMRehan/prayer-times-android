@@ -23,9 +23,13 @@ object Notifier {
     const val CH_SILENT = "silent"
     const val CH_REMINDERS = "reminders"
 
+    /** The one notification that is always there, beside each prayer's own (default importance, silent). */
+    const val CH_ALWAYS = "always"
+
     const val ID_ADHAN = 1001
     const val ID_SILENT = 1003
     const val ID_BAR = 1005
+    const val ID_ALWAYS = 1006
 
     fun nm(c: Context) = c.getSystemService(NotificationManager::class.java)!!
 
@@ -48,6 +52,7 @@ object Notifier {
         ch(CH_LIVE, "Live prayer notification", NotificationManager.IMPORTANCE_DEFAULT, silent = true)
         ch(CH_SILENT, "Auto-silent", NotificationManager.IMPORTANCE_LOW, silent = true)
         ch(CH_REMINDERS, "Reminders", NotificationManager.IMPORTANCE_HIGH, silent = false)
+        ch(CH_ALWAYS, "Always-on prayer notification", NotificationManager.IMPORTANCE_DEFAULT, silent = true)
     }
 
     fun idFor(e: JSONObject): Int = 2000 + (e.optString("id").hashCode() and 0xFFFF)
@@ -198,6 +203,11 @@ object Notifier {
             return
         }
         ensureChannels(c)
+        // The single bar (no per-prayer notifications) is the always-on notification's job now.
+        if (!perPrayer(e) && WidgetFeed.load(c)?.alwaysOn == true) {
+            cancel(c, id)
+            return
+        }
         if (!data.optBoolean("ongoing", true)) {
             // After the time ends: an ordinary notification the user can swipe away.
             val b = builder(c, CH_PROMPTS)
@@ -273,45 +283,117 @@ object Notifier {
                 big.setTextViewText(R.id.endMark, marks.last())
             }
             // This prayer first, highlighted, then the ones after it.
-            val rest = feed?.dayFrom(e.optString("key")).orEmpty()
-            big.removeAllViews(R.id.day)
-            if (rest.isEmpty()) {
-                big.setViewVisibility(R.id.day, android.view.View.GONE)
-            } else {
-                // A heading row, then one row per prayer: aligned columns, as on Today.
-                val ids = intArrayOf(R.id.name, R.id.start, R.id.jamaat, R.id.ends)
-                fun row(name: CharSequence, start: String, jamaat: String, ends: String, heading: Boolean, current: Boolean = false) =
-                    android.widget.RemoteViews(c.packageName, R.layout.notif_row).apply {
-                        setTextViewText(R.id.name, name)
-                        setTextViewText(R.id.start, start)
-                        setTextViewText(R.id.jamaat, jamaat)
-                        setTextViewText(R.id.ends, ends)
-                        if (heading) for (v in ids) setTextViewTextSize(v, android.util.TypedValue.COMPLEX_UNIT_SP, 12f)
-                        if (current) {
-                            // Highlighted: a band in the moment's colour, as Today marks the prayer on now.
-                            val band = momentColor(c, moment)
-                            setInt(R.id.row, "setBackgroundColor", Color.argb(56, Color.red(band), Color.green(band), Color.blue(band)))
-                            fun bold(t: CharSequence) = android.text.SpannableString(t).apply {
-                                setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, length, 0)
-                            }
-                            setTextViewText(R.id.name, bold(name))
-                            setTextViewText(R.id.start, bold(start))
-                            setTextViewText(R.id.ends, bold(ends))
-                        }
-                    }
-                big.addView(R.id.day, row(feed!!.s("colPrayer").ifEmpty { "Prayer" }, feed.s("colStart").ifEmpty { "Start" },
-                    feed.s("colJamaat").ifEmpty { "Jamaat" }, feed.s("colEnds").ifEmpty { "Ends" }, heading = true))
-                rest.forEachIndexed { i, p ->
-                    big.addView(R.id.day, row(if (feed.urduNames) p.name else p.nameEn, feed.digits(p.startLabel),
-                        feed.digits(p.jamaatLabel.ifEmpty { "–" }), feed.digits(p.endLabel), heading = false, current = i == 0))
-                }
-            }
+            if (feed != null) fillDay(c, big, feed, feed.dayFrom(e.optString("key")), moment) else big.setViewVisibility(R.id.day, android.view.View.GONE)
             b.setStyle(Notification.DecoratedCustomViewStyle()).setCustomContentView(head(collapsed = true)).setCustomBigContentView(big)
         } else {
             b.setStyle(Notification.BigTextStyle().bigText(e.optString("text")))
         }
         nm(c).notify(id, b.build())
         WidgetUpdater.schedule(c)
+    }
+
+    /** The expanded table: a heading row, then [rows] with the first highlighted in [moment]'s colour. */
+    private fun fillDay(c: Context, big: android.widget.RemoteViews, feed: WidgetFeed, rows: List<WPrayer>, moment: String) {
+        big.removeAllViews(R.id.day)
+        if (rows.isEmpty()) {
+            big.setViewVisibility(R.id.day, android.view.View.GONE)
+            return
+        }
+        val ids = intArrayOf(R.id.name, R.id.start, R.id.jamaat, R.id.ends)
+        fun bold(t: CharSequence) = android.text.SpannableString(t).apply {
+            setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, length, 0)
+        }
+        fun row(name: CharSequence, start: String, jamaat: String, ends: String, heading: Boolean, current: Boolean = false) =
+            android.widget.RemoteViews(c.packageName, R.layout.notif_row).apply {
+                setTextViewText(R.id.name, if (current) bold(name) else name)
+                setTextViewText(R.id.start, if (current) bold(start) else start)
+                setTextViewText(R.id.jamaat, jamaat)
+                setTextViewText(R.id.ends, if (current) bold(ends) else ends)
+                if (heading) for (v in ids) setTextViewTextSize(v, android.util.TypedValue.COMPLEX_UNIT_SP, 12f)
+                if (current) {
+                    // Highlighted: a band in the moment's colour, as Today marks the prayer on now.
+                    val band = momentColor(c, moment)
+                    setInt(R.id.row, "setBackgroundColor", Color.argb(56, Color.red(band), Color.green(band), Color.blue(band)))
+                }
+            }
+        big.addView(R.id.day, row(feed.s("colPrayer").ifEmpty { "Prayer" }, feed.s("colStart").ifEmpty { "Start" },
+            feed.s("colJamaat").ifEmpty { "Jamaat" }, feed.s("colEnds").ifEmpty { "Ends" }, heading = true))
+        rows.forEachIndexed { i, p ->
+            big.addView(R.id.day, row(if (feed.urduNames) p.name else p.nameEn, feed.digits(p.startLabel),
+                feed.digits(p.jamaatLabel.ifEmpty { "–" }), feed.digits(p.endLabel), heading = false, current = i == 0))
+        }
+    }
+
+    /**
+     * The always-on notification, beside each prayer's own: the prayer on now (until it is marked) or the
+     * next one, the moment its countdown aims at, the block in that moment's colour, this prayer's strip
+     * and the day's table. Drawn from the widget feed and redrawn each minute with the widgets, so it is
+     * there whatever the plan's notifications are doing.
+     */
+    fun alwaysOn(c: Context, feed: WidgetFeed? = WidgetFeed.load(c), now: Long = System.currentTimeMillis()) {
+        if (feed == null || !feed.alwaysOn) {
+            cancel(c, ID_ALWAYS)
+            return
+        }
+        val m = feed.smart(c, now) ?: run {
+            cancel(c, ID_ALWAYS)
+            return
+        }
+        ensureChannels(c)
+        val p = m.prayer
+        val name = "\u2068${if (feed.urduNames) p.name else p.nameEn}\u2069"
+        val line = momentLine(feed, p, m.kind)
+        val silentLine = silentLineFor(c, p.key)
+        val text = listOfNotNull(line, silentLine).joinToString("\n")
+        fun head(collapsed: Boolean) = headView(c, name, if (collapsed) (silentLine ?: line) else text, m.kind, feed, m.at, now, collapsed)
+        val big = android.widget.RemoteViews(c.packageName, R.layout.notif_day)
+        big.removeAllViews(R.id.head)
+        big.addView(R.id.head, head(collapsed = false))
+        val strip = p.strip
+        if (strip == null) {
+            big.setViewVisibility(R.id.strip, android.view.View.GONE)
+            big.setViewVisibility(R.id.marks, android.view.View.GONE)
+        } else {
+            val zoomed = JSONObject(strip.toString()).apply {
+                remove("spanFrom")
+                remove("spanTo")
+            }
+            big.setImageViewBitmap(R.id.strip, PhaseStripPainter.bitmap(zoomed, now, feed, 1000, 78, background = true))
+            val marks = stripMarks(feed, p.key)
+            if (marks == null) big.setViewVisibility(R.id.marks, android.view.View.GONE) else {
+                big.setTextViewText(R.id.prefMark, marks.first())
+                big.setTextViewText(R.id.endMark, marks.last())
+            }
+        }
+        fillDay(c, big, feed, feed.dayFrom(p.key), m.kind)
+        val markIntent = PendingIntent.getBroadcast(
+            c, 7201, Intent(c, ActionReceiver::class.java).putExtra("action", "markClock"),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val b = builder(c, CH_ALWAYS)
+            .setGroup("always")
+            .setColor(momentColor(c, m.kind))
+            .setContentTitle(name)
+            .setContentText(text)
+            .setSubText(listOfNotNull(
+                feed.s("in").replace("{duration}", feed.duration(m.at - now)),
+                feed.place.ifEmpty { null },
+                feed.today(now)?.hijri?.ifEmpty { null },
+            ).joinToString(" · "))
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setShowWhen(false)
+            .setContentIntent(openApp(c, "/today"))
+            .setCategory(Notification.CATEGORY_STATUS)
+            .setStyle(Notification.DecoratedCustomViewStyle())
+            .setCustomContentView(head(collapsed = true))
+            .setCustomBigContentView(big)
+        // Prayed while the prayer is on and not yet marked; Qibla always.
+        if (now >= p.start && feed.markOf(c, p) == null) {
+            b.addAction(Notification.Action.Builder(null, feed.s("prayed").ifEmpty { "Prayed" }, markIntent).build())
+        }
+        b.addAction(Notification.Action.Builder(null, feed.s("qibla").ifEmpty { "Qibla" }, openApp(c, "/qibla")).build())
+        nm(c).notify(ID_ALWAYS, b.build())
     }
 
     /**

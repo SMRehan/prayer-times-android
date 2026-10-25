@@ -57,6 +57,8 @@ Map<String, Object?> buildWidgetFeed({
     'urduNames': urduNames,
     'urduDigits': settings.urduDigits,
     'clock24': settings.clock24,
+    // The always-on notification (drawn natively from this feed, refreshed each minute).
+    'alwaysOn': settings.alerts.keepNotification || settings.alerts.live.on,
     'rtl': settings.urduInterface,
     'showHijri': settings.widgetHijri,
     'look': settings.widgetLook.name,
@@ -168,6 +170,8 @@ Map<String, String> _widgetStrings(L l, AppSettings settings) => {
   'in': l.wIn('{duration}'),
   'toJamaat': l.wToJamaat,
   'stale': l.wStale,
+  'prayed': l.actionPrayed,
+  'qibla': l.actionQibla,
   // The notification's strip labels, as under Today's strip.
   'preferredUntil': l.preferredUntil,
   'preferred': l.wPreferredShort,
