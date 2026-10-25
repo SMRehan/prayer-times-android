@@ -11,6 +11,7 @@ import org.json.JSONObject
  *   adb shell am broadcast -n app.prayertimes/.DebugReceiver -a app.prayertimes.DEBUG_FIRE --es id 'adhan/2026-10-19/asr'
  *   adb shell am broadcast -n app.prayertimes/.DebugReceiver -a app.prayertimes.DEBUG_FIRE --es json '{...}'
  *   adb shell am broadcast -n app.prayertimes/.DebugReceiver -a app.prayertimes.DEBUG_DUMP
+ *   adb shell am broadcast -n app.prayertimes/.DebugReceiver -a app.prayertimes.DEBUG_GALLERY --es feed en_light
  */
 class DebugReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -38,6 +39,15 @@ class DebugReceiver : BroadcastReceiver() {
                 }
             }
             "app.prayertimes.DEBUG_RUN" -> BackgroundRunner.run(c, goAsync(), "debug")
+            // On a thread of its own: drawing hundreds of widgets on the main thread freezes the app (ANR).
+            "app.prayertimes.DEBUG_GALLERY" -> {
+                val feed = intent.getStringExtra("feed") ?: "en_light"
+                val t = android.os.HandlerThread("gallery").apply { start() }
+                android.os.Handler(t.looper).post {
+                    runCatching { WidgetGallery.render(c, feed) }.onFailure { Log.e("PrayerGallery", "failed", it) }
+                    t.quitSafely()
+                }
+            }
         }
     }
 }

@@ -12,6 +12,7 @@
                 <action android:name="app.prayertimes.DEBUG_FIRE"/>
                 <action android:name="app.prayertimes.DEBUG_DUMP"/>
                 <action android:name="app.prayertimes.DEBUG_RUN"/>
+                <action android:name="app.prayertimes.DEBUG_GALLERY"/>
             </intent-filter>
         </receiver>
     </application>

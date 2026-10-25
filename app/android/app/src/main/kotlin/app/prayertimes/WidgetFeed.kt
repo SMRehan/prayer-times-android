@@ -24,7 +24,17 @@ data class WPrayer(
     val markLabel: String,
     val toStart: String,
     val endLabel: String = "",
+    val preferred: Long? = null,
+    val startAt: String = "",
+    val jamaatAt: String = "",
+    val prefAt: String = "",
+    val endAt: String = "",
+    /** Today's strip for this prayer (alert_plan.dart `stripData`). */
+    val strip: JSONObject? = null,
 )
+
+/** What Smart countdown counts to: [kind] is start, jamaat, preferred or end, at [at], since [from]. */
+data class WMoment(val prayer: WPrayer, val kind: String, val at: Long, val from: Long)
 
 data class WDay(val date: String, val dayStart: Long, val label: String, val hijri: String, val prayers: List<WPrayer>)
 
@@ -97,6 +107,12 @@ class WidgetFeed(val json: JSONObject) {
                         markLabel = p.optString("markLabel"),
                         toStart = p.optString("toStart"),
                         endLabel = p.optString("endLabel"),
+                        preferred = ms("preferred"),
+                        startAt = p.optString("startAt"),
+                        jamaatAt = p.optString("jamaatAt"),
+                        prefAt = p.optString("prefAt"),
+                        endAt = p.optString("endAt"),
+                        strip = p.optJSONObject("strip"),
                     )
                 },
             )
@@ -125,6 +141,23 @@ class WidgetFeed(val json: JSONObject) {
         val withJamaat = all.firstOrNull { it.end > now && it.jamaat != null && it.jamaat > now }
         if (withJamaat != null) return withJamaat to true
         return all.firstOrNull { it.start > now }?.let { it to false }
+    }
+
+    /**
+     * Smart countdown (like the Raycast menu bar and the watch's complication): the prayer Today shows
+     * (the current one until it is marked, then the next), counting to its next moment: the start, the
+     * jamaat, the preferred end, the end.
+     */
+    fun smart(c: Context, now: Long): WMoment? {
+        val p = current(now)?.takeIf { markOf(c, it) == null } ?: all.firstOrNull { it.start > now } ?: return null
+        val jam = p.jamaat?.takeIf { it > p.start && it < p.end }
+        val pref = p.preferred?.takeIf { it > p.start && it < p.end }
+        return when {
+            now < p.start -> WMoment(p, "start", p.start, all.lastOrNull { it.end <= p.start }?.end?.coerceAtMost(p.start - 60_000) ?: (p.start - 3_600_000))
+            jam != null && now < jam -> WMoment(p, "jamaat", jam, p.start)
+            pref != null && now < pref -> WMoment(p, "preferred", pref, jam?.takeIf { it < pref } ?: p.start)
+            else -> WMoment(p, "end", p.end, pref ?: jam ?: p.start)
+        }
     }
 
     /** "7 min" or "1 h 5 min", in the feed's digits. */

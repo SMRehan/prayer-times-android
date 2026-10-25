@@ -113,6 +113,8 @@ Map<String, Object?> buildWidgetFeed({
             for (final p in Prayer.values)
               () {
                 final w = d.window(p);
+                // The strip as Today shows it, seen from the end of the prayer before (Fajr: its own start).
+                final prev = p.index == 0 ? null : d.window(Prayer.values[p.index - 1]).end;
                 final friday = d.date.isFriday;
                 final j = jamaat.jamaat(d, p);
                 final key = '${d.date.iso}/${p.name}';
@@ -141,6 +143,12 @@ Map<String, Object?> buildWidgetFeed({
                   'mark': marks[key],
                   'markLabel': l.wMarkPrayed(urduNames && !settings.urduInterface ? nameEn(p, friday) : name(p, friday)),
                   'toStart': l.wToStart(name(p, friday)),
+                  // Smart countdown: each moment's time in full (AM/PM unless 24-hour).
+                  'startAt': f.time(w.start),
+                  'jamaatAt': j == null ? '' : f.time(j),
+                  'prefAt': w.preferredUntil == null ? '' : f.time(w.preferredUntil!),
+                  'endAt': f.time(w.end),
+                  'strip': stripData(days, w, j, prev != null && prev.isBefore(w.start) ? prev : w.start),
                 };
               }(),
           ],
@@ -159,6 +167,12 @@ Map<String, String> _widgetStrings(L l, AppSettings settings) => {
   'inAt': l.wInMinAt('{duration}', settings.jamaat.masjid ?? l.wTheMasjid),
   'in': l.wIn('{duration}'),
   'toJamaat': l.wToJamaat,
+  'stale': l.wStale,
+  'smartStarts': l.wSmartStarts,
+  'smartJamaat': l.wSmartJamaat,
+  'smartPreferred': l.wSmartPreferred,
+  'smartEnds': l.wSmartEnds,
+  'smartAt': l.wSmartAt('{time}'),
   'left': l.wLeft,
   'today': l.widgetToday,
   'ofFive': l.wOfFive('{n}'),

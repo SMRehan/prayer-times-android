@@ -2237,5 +2237,18 @@
         "type": "String"
       }
     }
-  }
+  },
+  "wSmartStarts": "Starts",
+  "wSmartJamaat": "Jamaat",
+  "wSmartPreferred": "Preferred ends",
+  "wSmartEnds": "Ends",
+  "wSmartAt": "at {time}",
+  "@wSmartAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "wStale": "Open the app to update"
 }

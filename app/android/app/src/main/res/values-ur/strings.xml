@@ -3,5 +3,6 @@
     <string name="widget_next_desc">اگلی جماعت، باقی منٹ اور فون کب خاموش ہو گا</string>
     <string name="widget_today_desc">آج کی پانچوں نمازیں، شروع اور جماعت کے اوقات</string>
     <string name="widget_countdown_desc">اگلی جماعت تک منٹ</string>
+    <string name="widget_smart_desc">اگلے لمحے تک: شروع، جماعت، افضل وقت کا اختتام، وقت کا اختتام</string>
     <string name="widget_tracker_desc">آج کے نشان اور نماز ادا کرنے کا بٹن</string>
 </resources>

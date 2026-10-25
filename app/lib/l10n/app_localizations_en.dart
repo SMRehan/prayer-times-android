@@ -2966,4 +2966,24 @@ class LEn extends L {
   String liveNextTitle(String prayer, String time) {
     return 'Next: $prayer at $time';
   }
+
+  @override
+  String get wSmartStarts => 'Starts';
+
+  @override
+  String get wSmartJamaat => 'Jamaat';
+
+  @override
+  String get wSmartPreferred => 'Preferred ends';
+
+  @override
+  String get wSmartEnds => 'Ends';
+
+  @override
+  String wSmartAt(String time) {
+    return 'at $time';
+  }
+
+  @override
+  String get wStale => 'Open the app to update';
 }

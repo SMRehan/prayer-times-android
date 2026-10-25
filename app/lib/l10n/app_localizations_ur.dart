@@ -2935,4 +2935,24 @@ class LUr extends L {
   String liveNextTitle(String prayer, String time) {
     return 'اگلی: $prayer $time پر';
   }
+
+  @override
+  String get wSmartStarts => 'شروع';
+
+  @override
+  String get wSmartJamaat => 'جماعت';
+
+  @override
+  String get wSmartPreferred => 'افضل وقت ختم';
+
+  @override
+  String get wSmartEnds => 'وقت ختم';
+
+  @override
+  String wSmartAt(String time) {
+    return '$time پر';
+  }
+
+  @override
+  String get wStale => 'اوقات کے لیے ایپ کھولیں';
 }

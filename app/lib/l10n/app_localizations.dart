@@ -4986,6 +4986,42 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Next: {prayer} at {time}'**
   String liveNextTitle(String prayer, String time);
+
+  /// No description provided for @wSmartStarts.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts'**
+  String get wSmartStarts;
+
+  /// No description provided for @wSmartJamaat.
+  ///
+  /// In en, this message translates to:
+  /// **'Jamaat'**
+  String get wSmartJamaat;
+
+  /// No description provided for @wSmartPreferred.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferred ends'**
+  String get wSmartPreferred;
+
+  /// No description provided for @wSmartEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends'**
+  String get wSmartEnds;
+
+  /// No description provided for @wSmartAt.
+  ///
+  /// In en, this message translates to:
+  /// **'at {time}'**
+  String wSmartAt(String time);
+
+  /// No description provided for @wStale.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the app to update'**
+  String get wStale;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

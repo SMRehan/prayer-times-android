@@ -173,7 +173,7 @@ object Notifier {
      * another device, the setting turned off) are taken down. A prayer's "time has ended" notice is only
      * refreshed while it is still on screen, so a rebuild never brings back one the user swiped away.
      */
-    fun applyCurrentBar(c: Context) {
+    fun applyCurrentBar(c: Context, onlyShown: Boolean = false) {
         val now = System.currentTimeMillis()
         val bars = AlertStore.events(c).filter { it.optString("kind") == "bar" && it.optLong("at") <= now }
         val current = bars.associateBy { barGroup(it) }.values
@@ -182,7 +182,8 @@ object Notifier {
         for (e in current) {
             val id = barId(e)
             val ended = e.optJSONObject("data")?.optString("phase") == "ended"
-            if (ended && id !in active) continue
+            // The minute refresh only redraws what is on screen, so a swiped-away one stays away.
+            if ((ended || onlyShown) && id !in active) continue
             bar(c, e)
             shown += id
         }
@@ -221,26 +222,30 @@ object Notifier {
             .setColor(tone(c, data.optString("tone")))
             .setContentTitle(e.optString("title"))
             .setContentText(e.optString("text"))
-            // Header: the city and the Hijri date (NotifBar board).
-            .setSubText(listOfNotNull(feed?.place?.ifEmpty { null }, feed?.today(now)?.hijri?.ifEmpty { null }).joinToString(" · ").ifEmpty { data.optString("chip") })
+            // Header: the time left to the next moment in whole minutes (no ticking seconds; redrawn each
+            // minute, see WidgetUpdater.schedule), then the city and the Hijri date (NotifBar board).
+            .setSubText(listOfNotNull(
+                feed?.takeIf { countTo > now }?.let { it.s("in").replace("{duration}", it.duration(countTo - now)) },
+                feed?.place?.ifEmpty { null },
+                feed?.today(now)?.hijri?.ifEmpty { null },
+            ).joinToString(" · ").ifEmpty { data.optString("chip") })
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            .setShowWhen(true)
-            .setWhen(countTo)
-            .setUsesChronometer(true)
-            .setChronometerCountDown(true)
+            .setShowWhen(false)
             .setContentIntent(openApp(c, "/today"))
             .setCategory(Notification.CATEGORY_STATUS)
         addActions(c, b, e, id)
         val strip = data.optJSONObject("strip")
         if (live && Build.VERSION.SDK_INT >= 36 && strip != null) {
             liveUpdate(b, strip)
+            // The status-bar chip: minutes left, as "45m" or "1h 5m".
+            if (countTo > now) b.setShortCriticalText(shortLeft(countTo - now, feed))
         } else if (strip != null) {
             // Quiet phases, expanded: the strip and the rest of the day, in a view of our own.
             val big = android.widget.RemoteViews(c.packageName, R.layout.notif_day)
             big.setTextViewText(R.id.title, e.optString("title"))
             big.setTextViewText(R.id.text, e.optString("text"))
-            big.setImageViewBitmap(R.id.strip, stripBitmap(strip, now, feed))
+            big.setImageViewBitmap(R.id.strip, PhaseStripPainter.bitmap(strip, now, feed, 1000, 78, background = true))
             val rest = feed?.restOfDay(e.optString("key"), now).orEmpty()
             big.removeAllViews(R.id.day)
             if (rest.isEmpty()) {
@@ -269,73 +274,18 @@ object Notifier {
             b.setStyle(Notification.BigTextStyle().bigText(e.optString("text")))
         }
         nm(c).notify(id, b.build())
+        WidgetUpdater.schedule(c)
     }
 
-    /**
-     * The phase strip as a picture, drawn as Today's header draws it: on the header's colour, the span
-     * (a full day, a full night or half and half) with muted "not yet" and "over" stretches around the
-     * prayer's own segments (preferred, disliked, ending soon, late), and the marker at now.
-     */
-    private fun stripBitmap(s: JSONObject, now: Long, feed: WidgetFeed?): android.graphics.Bitmap {
-        val w = 1000
-        val h = 78
-        val pad = 24f
-        val bmp = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
-        val cv = android.graphics.Canvas(bmp)
-        val brand = feed?.color("brand", Color.rgb(0x21, 0x3B, 0x34)) ?: Color.rgb(0x21, 0x3B, 0x34)
-        val onBrand = feed?.color("onBrand", Color.rgb(0xF0, 0xF7, 0xF4)) ?: Color.rgb(0xF0, 0xF7, 0xF4)
-        val onBrand2 = feed?.color("onBrand2", Color.rgb(0xC5, 0xD5, 0xCF)) ?: Color.rgb(0xC5, 0xD5, 0xCF)
-        val signal = feed?.color("signal", Color.rgb(0xED, 0xBB, 0x64)) ?: Color.rgb(0xED, 0xBB, 0x64)
-        val phaseEnd = feed?.color("phaseEnd", Color.rgb(0xEF, 0x80, 0x6F)) ?: Color.rgb(0xEF, 0x80, 0x6F)
-        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
-        paint.color = brand
-        cv.drawRoundRect(0f, 0f, w.toFloat(), h.toFloat(), 18f, 18f, paint)
-
-        val start = s.optLong("start")
-        val end = s.optLong("end").coerceAtLeast(start + 1)
-        val from = s.optLong("spanFrom", start).coerceAtMost(start)
-        val to = s.optLong("spanTo", end).coerceAtLeast(end)
-        val left = pad
-        val right = w - pad
-        fun x(t: Long) = left + ((t - from).toFloat() / (to - from) * (right - left)).coerceIn(0f, right - left)
-        val top = h / 2f - 9f
-        val bottom = h / 2f + 9f
-        fun seg(a: Long, b: Long, color: Int) {
-            if (b <= a) return
-            paint.color = color
-            cv.drawRoundRect(x(a) + 3, top, x(b) - 3, bottom, 9f, 9f, paint)
-        }
-        // Not yet and over: the header's text colour at 22%, as on Today.
-        val outside = Color.argb(56, Color.red(onBrand2), Color.green(onBrand2), Color.blue(onBrand2))
-        seg(from, start, outside)
-        val hasLate = s.optBoolean("late")
-        val segments = s.optJSONArray("segments")
-        if (segments != null && segments.length() > 0) {
-            for (i in 0 until segments.length()) {
-                val g = segments.optJSONArray(i) ?: continue
-                seg(g.optLong(0), g.optLong(1), when (g.optString(2)) {
-                    "preferred" -> onBrand2
-                    "disliked" -> signal
-                    "endingSoon" -> if (hasLate) signal else phaseEnd
-                    else -> phaseEnd
-                })
-            }
-        } else {
-            val pref = s.optLong("preferred").takeIf { it in (start + 1) until end }
-            val ending = s.optLong("endingSoon").coerceIn(start, end)
-            seg(start, pref ?: ending, onBrand2)
-            if (pref != null) seg(pref, ending, signal)
-            seg(ending, end, phaseEnd)
-        }
-        seg(end, to, outside)
-        // The marker: a bar in the header's colour with a lighter core.
-        val nx = x(now.coerceIn(from, to))
-        paint.color = brand
-        cv.drawRoundRect(nx - 12, h / 2f - 27, nx + 12, h / 2f + 27, 12f, 12f, paint)
-        paint.color = onBrand
-        cv.drawRoundRect(nx - 6, h / 2f - 21, nx + 6, h / 2f + 21, 6f, 6f, paint)
-        return bmp
+    private fun shortLeft(ms: Long, feed: WidgetFeed?): String {
+        val m = ((ms + 59_999) / 60_000).coerceAtLeast(0)
+        val text = if (m < 60) "${m}m" else "${m / 60}h ${m % 60}m"
+        return feed?.digits(text) ?: text
     }
+
+    /** Whether an always-on prayer notification is on screen (it counts down, so it is redrawn each minute). */
+    fun barShowing(c: Context): Boolean =
+        nm(c).activeNotifications.any { it.id == ID_BAR || it.id in 70_000..135_535 }
 
     /** Android 16 Live Update: the phase strip as a progress bar with the jamaat as a point. */
     private fun liveUpdate(b: Notification.Builder, s: JSONObject) {

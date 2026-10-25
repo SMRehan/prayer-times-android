@@ -813,5 +813,11 @@
   "phasePreferredEndsIn": "بہتر وقت {duration} میں ختم",
   "phaseEndsIn": "{duration} میں ختم",
   "goToNextDay": "اگلا دن: {day}",
-  "liveNextTitle": "اگلی: {prayer} {time} پر"
+  "liveNextTitle": "اگلی: {prayer} {time} پر",
+  "wSmartStarts": "شروع",
+  "wSmartJamaat": "جماعت",
+  "wSmartPreferred": "افضل وقت ختم",
+  "wSmartEnds": "وقت ختم",
+  "wSmartAt": "{time} پر",
+  "wStale": "اوقات کے لیے ایپ کھولیں"
 }

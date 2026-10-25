@@ -3,5 +3,6 @@
     <string name="widget_next_desc">Next jamaat, with the minutes left and when the phone goes silent</string>
     <string name="widget_today_desc">Today\'s five prayers with start and jamaat times</string>
     <string name="widget_countdown_desc">Minutes to the next jamaat</string>
+    <string name="widget_smart_desc">Counts to the next moment: start, jamaat, preferred end, end</string>
     <string name="widget_tracker_desc">Today\'s marks and a Mark prayed button</string>
 </resources>
