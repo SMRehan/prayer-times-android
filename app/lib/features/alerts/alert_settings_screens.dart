@@ -155,36 +155,8 @@ class NotificationsScreen extends ConsumerWidget {
               moreLabel: l.increase,
               onChanged: (v) => save(a.copyWith(live: a.live.copyWith(startBefore: v))),
             ),
-            StepperRow(
-              label: l.liveStartAfter,
-              note: l.liveStartAfterNote('${a.live.startAfter}'),
-              value: a.live.startAfter,
-              min: 0,
-              max: 30,
-              lessLabel: l.decrease,
-              moreLabel: l.increase,
-              onChanged: (v) => save(a.copyWith(live: a.live.copyWith(startAfter: v))),
-            ),
-            StepperRow(
-              label: l.liveJamaatBefore,
-              note: l.liveJamaatBeforeNote('${a.live.jamaatBefore}'),
-              value: a.live.jamaatBefore,
-              min: 0,
-              max: 60,
-              lessLabel: l.decrease,
-              moreLabel: l.increase,
-              onChanged: (v) => save(a.copyWith(live: a.live.copyWith(jamaatBefore: v))),
-            ),
-            StepperRow(
-              label: l.livePreferredBefore,
-              note: l.livePreferredBeforeNote('${a.live.preferredBefore}'),
-              value: a.live.preferredBefore,
-              min: 0,
-              max: 60,
-              lessLabel: l.decrease,
-              moreLabel: l.increase,
-              onChanged: (v) => save(a.copyWith(live: a.live.copyWith(preferredBefore: v))),
-            ),
+            // Live from these minutes before the start until the end, red for the minutes before the end;
+            // the jamaat and preferred-end moments need no settings of their own.
             StepperRow(
               label: l.liveEndBefore,
               note: l.liveEndBeforeNote('${a.live.endBefore}'),

@@ -2695,7 +2695,7 @@ class LUr extends L {
 
   @override
   String liveStartBeforeNote(String n) {
-    return 'شروع سے $n منٹ پہلے: ہلکا سبز';
+    return 'شروع سے $n منٹ پہلے ظاہر ہو اور وقت ختم ہونے تک رہے';
   }
 
   @override

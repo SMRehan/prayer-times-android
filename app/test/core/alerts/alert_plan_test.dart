@@ -49,29 +49,26 @@ void main() {
         p.where((e) => e.kind == AlertKind.bar && e.key == '2026-10-09/asr').toList();
     String phase(AlertEvent e) => e.data['phase'] as String;
 
-    test('Asr runs through its phases: light green, app colour, yellow, red, then a normal notice', () {
+    test('Asr is live from 15 min before its start until its end, then a normal notice', () {
       final p = asr(plan(now: '2026-10-09T12:00:00+05:00', live: true));
-      expect(p.map(phase), ['approach', 'started', 'jamaat', 'afterJamaat', 'preferred', 'disliked', 'ending', 'ended']);
-      expect(p.map((e) => hm(e.at)), ['03:26 PM', '03:41 PM', '03:45 PM', '04:00 PM', '04:17 PM', '04:32 PM', '05:41 PM', '06:11 PM']);
-      expect(p.map((e) => e.data['tone']), ['start', 'start', 'jamaat', 'plain', 'preferred', 'plain', 'ending', 'plain']);
-      expect(p.map((e) => e.data['live']), [true, true, true, false, true, false, true, false]);
+      expect(p.map(phase), ['approach', 'started', 'afterJamaat', 'disliked', 'ending', 'ended']);
+      expect(p.map((e) => hm(e.at)), ['03:26 PM', '03:41 PM', '03:55 PM', '04:32 PM', '05:41 PM', '06:11 PM']);
+      expect(p.map((e) => e.data['tone']), ['start', 'start', 'jamaat', 'preferred', 'ending', 'plain']);
+      expect(p.map((e) => e.data['live']), [true, true, true, true, true, false]);
+      // The countdown aims at each moment in turn: the start, jamaat, the preferred end, the end.
+      int ms(int i) => p[i].at.millisecondsSinceEpoch;
+      expect(p.map((e) => e.data['countTo']), [ms(1), ms(2), ms(3), ms(5), ms(5), ms(5)]);
       expect(p.every((e) => e.data['perPrayer'] == true), isTrue);
       expect(p.last.data['ongoing'], isFalse, reason: 'after the end it is an ordinary notification');
       expect(p.last.actions.map((a) => a.action), ['mark:late', 'mark:madeup']);
       expect(p.first.title, 'Asr at \u206603:41 PM\u2069');
     });
 
-    test('always one notification: the next prayer shows from the end of the one before, or once it is marked', () {
+    test('nothing before the minutes before the start, even once the prayer before is marked', () {
       final p = plan(now: '2026-10-09T07:00:00+05:00', live: true, marks: {'2026-10-09/fajr': 'ontime'});
       final dhuhr = p.where((e) => e.kind == AlertKind.bar && e.key == '2026-10-09/dhuhr').toList();
-      expect(dhuhr.first.data['phase'], 'upcoming');
-      expect(dhuhr.first.data['live'], isFalse);
-      expect(dhuhr.first.at.isBefore(DateTime.parse('2026-10-09T07:00:00+05:00')), isTrue, reason: 'Fajr is marked: showing already');
-    });
-
-    test('a quiet state never cuts into a live window that is still open', () {
-      final p = asr(plan(now: '2026-10-09T12:00:00+05:00', live: true));
-      expect(p.map(phase), isNot(contains('running')), reason: '03:46 PM falls inside the jamaat window from 03:45');
+      expect(dhuhr.first.data['phase'], 'approach');
+      expect(hm(dhuhr.first.at), '12:04 PM', reason: '15 min before 12:19 PM');
     });
 
     test('the windows follow the settings', () {
@@ -79,8 +76,6 @@ void main() {
       final p = asr(plan(now: '2026-10-09T12:00:00+05:00', live: true, alerts: const AlertSettings(live: lw)));
       String at(String id) => hm(p.firstWhere((e) => phase(e) == id).at);
       expect(at('approach'), '03:11 PM');
-      expect(at('jamaat'), '03:41 PM', reason: '20 min before 03:55 is before the start, so it begins at the start');
-      expect(at('preferred'), '04:27 PM');
       expect(at('ending'), '06:01 PM');
     });
 
@@ -92,7 +87,7 @@ void main() {
     test('on a rebuild each prayer keeps its own current phase', () {
       final p = plan(live: true);
       final current = p.where((e) => e.kind == AlertKind.bar && !e.at.isAfter(DateTime.parse('2026-10-09T15:48:00+05:00')));
-      expect(current.where((e) => e.key == '2026-10-09/asr').map(phase), ['jamaat']);
+      expect(current.where((e) => e.key == '2026-10-09/asr').map(phase), ['started'], reason: '03:48 PM: started, jamaat at 03:55');
       expect(current.where((e) => e.key == '2026-10-09/dhuhr').map(phase), ['ended']);
     });
 

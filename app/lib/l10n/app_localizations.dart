@@ -4618,13 +4618,13 @@ abstract class L {
   /// No description provided for @liveOnNote.
   ///
   /// In en, this message translates to:
-  /// **'One notification per prayer that changes colour as the time goes on, shown as a live chip in the status bar. It replaces the Ending soon and Did you pray? notifications and stops once the prayer is marked.'**
+  /// **'One notification per prayer, live in the status bar from shortly before the start until the time ends, counting to the start, jamaat, the preferred end and the end. It replaces the Ending soon and Did you pray? notifications and goes once the prayer is marked.'**
   String get liveOnNote;
 
   /// No description provided for @liveStartBeforeNote.
   ///
   /// In en, this message translates to:
-  /// **'{n} min before the start: light green'**
+  /// **'Appears {n} min before the start and stays live until the time ends'**
   String liveStartBeforeNote(String n);
 
   /// No description provided for @liveStartAfterNote.

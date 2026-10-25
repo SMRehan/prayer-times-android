@@ -548,7 +548,6 @@ void _liveStates(
   final t = p.texts;
   final lw = p.alerts.live;
   Duration mins(int m) => Duration(minutes: m);
-  DateTime atLeast(DateTime a, DateTime b) => a.isBefore(b) ? b : a;
   final nameUr = t.nameUr(w.prayer, friday: friday);
   final jam = jamaat != null && jamaat.isAfter(w.start) && jamaat.isBefore(w.end) ? jamaat : null;
   final pref = w.preferredUntil;
@@ -596,65 +595,36 @@ void _liveStates(
         },
       );
 
-  // The live windows, each with the quiet state that follows it. A later window takes over from an
-  // earlier one it overlaps; the quiet state only shows in the gaps between windows.
-  final windows = <({AlertEvent e, DateTime to, String after})>[];
-  void window(String id, String after, DateTime from, DateTime to, String tone, String title, String text,
-      DateTime countTo, List<AlertAction> actions, String chip) {
-    final at = atLeast(from, w.start.subtract(mins(lw.startBefore)));
-    if (!at.isBefore(w.end) || !to.isAfter(at)) return;
-    windows.add((
-      e: phase(id, at, tone, title, text, countTo, actions, live: true, chip: chip),
-      to: to,
-      after: after,
-    ));
-  }
-
-  window('approach', 'running', w.start.subtract(mins(lw.startBefore)), w.start, 'start',
-      t.liveStartsAt(name, t.time(w.start)), jam == null ? '' : t.jamaatAt(t.time(jam)), w.start,
-      [AlertAction('qibla', t.actionQibla())], t.chipTo(name));
-  window('started', 'running', w.start, w.start.add(mins(lw.startAfter)), 'start', nowTitle, nowText,
-      nextMoment(w.start), prayedActions, t.chipEnds(name));
-  if (jam != null) {
-    window('jamaat', 'afterJamaat', atLeast(jam.subtract(mins(lw.jamaatBefore)), w.start), jam.add(mins(lw.startAfter)),
-        'jamaat', t.barJamaatTitle(name, t.time(jam)),
-        t.barJamaatText(t.time(jam), silent == null ? null : t.timeShort(silent.from), silent == null ? null : t.timeShort(silent.to)),
-        jam, jamaatActions, t.chipToJamaat());
-  }
-  if (pref != null) {
-    window('preferred', 'disliked', atLeast(pref.subtract(mins(lw.preferredBefore)), w.start), pref, 'preferred',
-        t.livePreferredUntil(name, t.time(pref)), nowText, pref, prayedActions, t.chipEnds(name));
-  }
-  window('ending', 'ended', atLeast(w.end.subtract(mins(lw.endBefore)), w.start), w.end, 'ending', t.endingSoonTitle(name),
-      t.barNotMarkedEnds(name, t.time(w.end)), w.end,
-      [AlertAction('mark:clock', t.actionPrayed()), AlertAction('mark:late', t.actionPrayedLate())], t.chipEnds(name));
-
-  bool covered(DateTime at) => windows.any((x) => !x.e.at.isAfter(at) && x.to.isAfter(at));
-
-  /// Between windows: "Asr now", or once the preferred time is over, "preferred time over".
-  AlertEvent quiet(String id, DateTime at) {
-    final disliked = pref != null && !at.isBefore(pref);
-    return phase(id, at, 'plain', disliked ? t.barDislikedTitle(name) : nowTitle,
-        disliked ? t.barNotMarkedEnds(name, t.time(w.end)) : nowText, nextMoment(at), prayedActions,
-        chip: t.chipEnds(name));
-  }
-
-  final out = <AlertEvent>[for (final x in windows) x.e];
-  // Before its first window: "Next: Dhuhr at 12:16 PM", quiet, counting to the start.
-  final firstLive = windows.isEmpty ? w.start : windows.map((x) => x.e.at).reduce((a, b) => a.isBefore(b) ? a : b);
-  if (upcomingFrom != null && upcomingFrom.isBefore(firstLive)) {
-    out.add(phase('upcoming', upcomingFrom, 'plain', t.liveNextTitle(name, t.time(w.start)),
-        jam == null ? '' : t.jamaatAt(t.time(jam)), w.start, [AlertAction('qibla', t.actionQibla())],
-        chip: t.chipTo(name)));
-  }
-  for (final x in windows) {
-    if (x.after == 'ended' || !x.to.isBefore(w.end) || covered(x.to)) continue;
-    out.add(quiet(x.after, x.to));
-  }
-  // After the time ends: a normal notification, never live.
-  out.add(phase('ended', w.end, 'plain', t.liveEnded(name), t.liveEndedText(), w.end,
-      [AlertAction('mark:late', t.actionPrayedLate()), AlertAction('mark:madeup', t.actionMadeUp())],
-      ongoing: false));
+  // Live from the user's minutes before its start until its time ends, counting down to each moment in
+  // turn: the start, jamaat, the preferred end, then the end (the red stretch before it). Nothing before
+  // that: the always-on notification shows what's next. Marking it anywhere ends it.
+  // The red stretch: the user's minutes before the end.
+  final endingFrom = w.end.subtract(mins(lw.endBefore));
+  final out = <AlertEvent>[
+    if (lw.startBefore > 0)
+      phase('approach', w.start.subtract(mins(lw.startBefore)), 'start', t.liveStartsAt(name, t.time(w.start)),
+          jam == null ? '' : t.jamaatAt(t.time(jam)), w.start, [AlertAction('qibla', t.actionQibla())],
+          live: true, chip: t.chipTo(name)),
+    phase('started', w.start, 'start', jam != null ? t.barJamaatTitle(name, t.time(jam)) : nowTitle,
+        jam != null
+            ? t.barJamaatText(t.time(jam), silent == null ? null : t.timeShort(silent.from), silent == null ? null : t.timeShort(silent.to))
+            : nowText,
+        nextMoment(w.start), jam != null ? jamaatActions : prayedActions,
+        live: true, chip: jam != null ? t.chipToJamaat() : t.chipEnds(name)),
+    if (jam != null)
+      phase('afterJamaat', jam, 'jamaat', nowTitle, nowText, nextMoment(jam), prayedActions, live: true, chip: t.chipEnds(name)),
+    if (pref != null && pref.isBefore(endingFrom))
+      phase('disliked', pref, 'preferred', t.barDislikedTitle(name), t.barNotMarkedEnds(name, t.time(w.end)), w.end, prayedActions,
+          live: true, chip: t.chipEnds(name)),
+    if (endingFrom.isAfter(w.start) && endingFrom.isBefore(w.end))
+      phase('ending', endingFrom, 'ending', t.endingSoonTitle(name), t.barNotMarkedEnds(name, t.time(w.end)), w.end,
+          [AlertAction('mark:clock', t.actionPrayed()), AlertAction('mark:late', t.actionPrayedLate())],
+          live: true, chip: t.chipEnds(name)),
+    // After the time ends: a normal notification, never live.
+    phase('ended', w.end, 'plain', t.liveEnded(name), t.liveEndedText(), w.end,
+        [AlertAction('mark:late', t.actionPrayedLate()), AlertAction('mark:madeup', t.actionMadeUp())],
+        ongoing: false),
+  ];
 
   // In time order; where two states begin together the later one in the list wins.
   final byTime = <int, AlertEvent>{};

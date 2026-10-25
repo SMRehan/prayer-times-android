@@ -753,7 +753,7 @@
   "livePreferredBefore": "بہتر وقت ختم ہونے سے پہلے",
   "liveEndBefore": "وقت ختم ہونے سے پہلے",
   "liveOnNote": "ہر نماز کی ایک اطلاع جو وقت کے ساتھ رنگ بدلتی ہے۔ نشان لگانے پر رک جاتی ہے۔",
-  "liveStartBeforeNote": "شروع سے {n} منٹ پہلے: ہلکا سبز",
+  "liveStartBeforeNote": "شروع سے {n} منٹ پہلے ظاہر ہو اور وقت ختم ہونے تک رہے",
   "liveStartAfterNote": "شروع اور جماعت کے {n} منٹ بعد تک",
   "liveJamaatBeforeNote": "جماعت سے {n} منٹ پہلے: ایپ کا رنگ",
   "livePreferredBeforeNote": "بہتر وقت ختم ہونے سے {n} منٹ پہلے: پیلا",
