@@ -2257,5 +2257,24 @@
   "wChipStart": "Start",
   "wChipJamaat": "Jmt",
   "wChipPreferred": "Pref",
-  "wChipEnds": "End"
+  "wChipEnds": "End",
+  "wNextAt": "Next: {prayer} at {time}",
+  "@wNextAt": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "wPrayedCount": "{n} of 5 prayed today",
+  "@wPrayedCount": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  }
 }

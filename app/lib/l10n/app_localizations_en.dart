@@ -3008,4 +3008,14 @@ class LEn extends L {
 
   @override
   String get wChipEnds => 'End';
+
+  @override
+  String wNextAt(String prayer, String time) {
+    return 'Next: $prayer at $time';
+  }
+
+  @override
+  String wPrayedCount(String n) {
+    return '$n of 5 prayed today';
+  }
 }

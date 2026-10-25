@@ -5064,6 +5064,18 @@ abstract class L {
   /// In en, this message translates to:
   /// **'End'**
   String get wChipEnds;
+
+  /// No description provided for @wNextAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {prayer} at {time}'**
+  String wNextAt(String prayer, String time);
+
+  /// No description provided for @wPrayedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} of 5 prayed today'**
+  String wPrayedCount(String n);
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

@@ -2976,4 +2976,14 @@ class LUr extends L {
 
   @override
   String get wChipEnds => 'ختم';
+
+  @override
+  String wNextAt(String prayer, String time) {
+    return 'اگلی: $prayer $time پر';
+  }
+
+  @override
+  String wPrayedCount(String n) {
+    return 'آج $n میں سے 5 ادا';
+  }
 }

@@ -258,13 +258,16 @@ object Notifier {
         val text = listOfNotNull(momentLine ?: e.optString("text").ifEmpty { null }, silentLine).joinToString("\n")
         b.setContentText(text)
         val marks = feed?.let { stripMarks(it, e.optString("key")) }
-        if (live && Build.VERSION.SDK_INT >= 36 && strip != null) {
-            liveUpdate(b, strip)
+        // Android 16: the prayer's own notification is a plain card with its progress bar in every phase,
+        // promoted (the status-bar chip) only in its live windows; the day overview with the table is the
+        // always-on notification's, so the two don't look alike.
+        if (Build.VERSION.SDK_INT >= 36 && strip != null) {
+            liveUpdate(b, strip, promote = live)
             // The status-bar chip (and pill apps such as MT Capsule that show it): the moment's word and the
             // minutes left, "Jamaat 4m".
             // The chip shows about seven characters and drops the text altogether past that, so the word goes
             // whenever the line would be longer ("1h 5m" alone).
-            if (countTo > now) {
+            if (live && countTo > now) {
                 val left = shortLeft(countTo - now, feed)
                 val withWord = listOfNotNull(feed?.let { chipWord(it, moment) }?.ifEmpty { null }, left).joinToString(" ")
                 b.setShortCriticalText(if (withWord.length <= 7) withWord else left)
@@ -349,15 +352,21 @@ object Notifier {
             return
         }
         ensureChannels(c)
+        // The prayer on now has a notification of its own; this one is about what's coming and the day:
+        // the next prayer's start, the count so far, and the day's table from the prayer on now.
         val p = m.prayer
-        val name = "\u2068${if (feed.urduNames) p.name else p.nameEn}\u2069"
-        val line = momentLine(feed, p, m.kind)
-        val silentLine = silentLineFor(c, p.key)
-        val text = listOfNotNull(line, silentLine).joinToString("\n")
-        fun head(collapsed: Boolean) = headView(c, name, if (collapsed) (silentLine ?: line) else text, m.kind, feed, m.at, now, collapsed)
+        val next = feed.nextStart(now) ?: p
+        val nextName = "\u2068${if (feed.urduNames) next.name else next.nameEn}\u2069"
+        val title = feed.digits(feed.s("nextAt").ifEmpty { "Next: {prayer} at {time}" }.replace("{prayer}", nextName).replace("{time}", next.startAt))
+        val day = feed.today(now)
+        val done = day?.prayers?.count { feed.markOf(c, it) in setOf("jamaat", "ontime", "late", "madeup") } ?: 0
+        val line = feed.digits(feed.s("prayedCount").ifEmpty { "{n} of 5 prayed today" }.replace("{n}", done.toString()))
+        val text = line
+        fun head(collapsed: Boolean) = headView(c, title, line, "start", feed, next.start, now, collapsed)
         val big = android.widget.RemoteViews(c.packageName, R.layout.notif_day)
         big.removeAllViews(R.id.head)
         big.addView(R.id.head, head(collapsed = false))
+        // The strip of the prayer on now (or next), as on Today.
         val strip = p.strip
         if (strip == null) {
             big.setViewVisibility(R.id.strip, android.view.View.GONE)
@@ -381,11 +390,11 @@ object Notifier {
         )
         val b = builder(c, CH_ALWAYS)
             .setGroup("always")
-            .setColor(momentColor(c, m.kind))
-            .setContentTitle(name)
+            .setColor(momentColor(c, "start"))
+            .setContentTitle(title)
             .setContentText(text)
             .setSubText(listOfNotNull(
-                feed.s("in").replace("{duration}", feed.duration(m.at - now)),
+                feed.s("in").replace("{duration}", feed.duration(next.start - now)),
                 feed.place.ifEmpty { null },
                 feed.today(now)?.hijri?.ifEmpty { null },
             ).joinToString(" · "))
@@ -535,7 +544,7 @@ object Notifier {
      * (preferred, disliked, ending soon, late), filled up to now and faded after it. No points: Android
      * draws them as blocks that break the bar up and make it hard to read.
      */
-    private fun liveUpdate(b: Notification.Builder, s: JSONObject) {
+    private fun liveUpdate(b: Notification.Builder, s: JSONObject, promote: Boolean = true) {
         if (Build.VERSION.SDK_INT < 36) return
         val start = s.optLong("start")
         val end = s.optLong("end").coerceAtLeast(start + 60_000)
@@ -569,6 +578,6 @@ object Notifier {
             .setStyledByProgress(true)
             .setProgress(((now - start) / 60_000).toInt())
         b.setStyle(style)
-        b.extras.putBoolean("android.requestPromotedOngoing", true)
+        if (promote) b.extras.putBoolean("android.requestPromotedOngoing", true)
     }
 }
