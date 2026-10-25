@@ -21,6 +21,7 @@ import '../settings/location_screens.dart';
 import '../settings/jamaat_screens.dart' show importTimetable;
 import '../settings/rules_screens.dart';
 import '../shell/simple_screens.dart';
+import '../../ui/widgets/top_scrim.dart';
 
 enum _JamaatPreset { timetable, common, self, home }
 
@@ -80,7 +81,7 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
         color: c.bg,
         child: Column(children: [
           Expanded(
-            child: ListView(
+            child: TopScrim(child: ListView(
               padding: EdgeInsets.fromLTRB(16, top + 24, 16, 24),
               children: [
                 if (step > 0)
@@ -90,7 +91,7 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
                   ),
                 ...body,
               ],
-            ),
+            )),
           ),
           Container(
             padding: EdgeInsets.fromLTRB(16, 12, 16, bottom + 16),

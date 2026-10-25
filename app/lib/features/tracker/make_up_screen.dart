@@ -90,7 +90,7 @@ class _OwedRow extends ConsumerWidget {
         if (urdu)
           SizedBox(
             width: 52,
-            child: Text(name, locale: const Locale('ur'), style: AppText.urduList.copyWith(fontSize: 18, color: c.ink)),
+            child: Text(name, locale: context.nameLocale, style: context.names(AppText.urduList).copyWith(fontSize: 18, color: c.ink)),
           ),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

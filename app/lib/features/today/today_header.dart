@@ -24,9 +24,21 @@ import 'today_model.dart';
 /// The one coloured surface on Today: place, date, the current prayer and
 /// its jamaat, the phase strip, the sun arc, alert status and Mark.
 class TodayHeader extends ConsumerStatefulWidget {
-  const TodayHeader({super.key, required this.model, required this.large, required this.topInset});
+  const TodayHeader({
+    super.key,
+    required this.model,
+    required this.large,
+    required this.topInset,
+    this.scrollCompact = false,
+    this.onScrollCompact,
+  });
 
   final TodayModel model;
+
+  /// Folded for now because the list below was scrolled (not the saved setting); [onScrollCompact]
+  /// clears it when the header is opened by hand.
+  final bool scrollCompact;
+  final ValueChanged<bool>? onScrollCompact;
 
   /// Above 130% text (DESIGN.md §7).
   final bool large;
@@ -150,7 +162,7 @@ class _TodayHeaderState extends ConsumerState<TodayHeader> {
     } else {
       final name = PrayerNames.en(hero.prayer.key, friday: hero.friday);
       final nameUr = PrayerNames.ar(hero.prayer.key, friday: hero.friday);
-      final compact = settings.todayCompact;
+      final compact = settings.todayCompact || widget.scrollCompact;
       children.addAll([
         _heroRow(context, hero, name, nameUr, urduNames),
         // Folded: the name, jamaat and Mark stay; the strip, the arc and the status line go.
@@ -168,7 +180,7 @@ class _TodayHeaderState extends ConsumerState<TodayHeader> {
         // Once the current prayer is marked the button goes until the next prayer; undo is on its row.
         if (hero.current && hero.status == Status.unmarked)
           Pressable(
-            onTap: () => _mark(hero, urduUi ? nameUr : name),
+            onTap: () => _mark(hero, urduNames ? '\u2068$nameUr\u2069' : name),
             child: Container(
               constraints: const BoxConstraints(minHeight: 48),
               width: double.infinity,
@@ -176,7 +188,8 @@ class _TodayHeaderState extends ConsumerState<TodayHeader> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               decoration: BoxDecoration(color: c.btnBg, borderRadius: BorderRadius.circular(16)),
               child: Text(
-                l.markPrayed(urduUi ? nameUr : name),
+                // The names setting decides, as in the notifications; isolated so it reads right in an English sentence.
+                l.markPrayed(urduNames ? '\u2068$nameUr\u2069' : name),
                 style: context.type.button.copyWith(color: c.btnInk),
                 textAlign: TextAlign.center,
               ),
@@ -204,7 +217,13 @@ class _TodayHeaderState extends ConsumerState<TodayHeader> {
           color: c.brand,
           borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
         ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 12, children: children),
+        // Folding and opening (by hand or by scrolling the list) animate together with the list.
+        child: AnimatedSize(
+          duration: Motion.reduced(context) ? Duration.zero : const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          alignment: Alignment.topCenter,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 12, children: children),
+        ),
       ),
       ),
     );
@@ -225,7 +244,11 @@ class _TodayHeaderState extends ConsumerState<TodayHeader> {
     );
   }
 
-  void _setCompact(bool v) => ref.read(settingsRepositoryProvider).set('todayCompact', v);
+  void _setCompact(bool v) {
+    if (!v && widget.scrollCompact) widget.onScrollCompact?.call(false);
+    if (!v && !ref.read(currentSettingsProvider).todayCompact) return;
+    ref.read(settingsRepositoryProvider).set('todayCompact', v);
+  }
 
   Widget _heroRow(BuildContext context, HeroModel hero, String name, String nameUr, bool urdu) {
     final c = context.c;
@@ -234,7 +257,7 @@ class _TodayHeaderState extends ConsumerState<TodayHeader> {
     // A fixed box for the title so the header doesn't jump between scripts.
     final heroSize = scaler.scale(34);
     final title = urdu
-        ? Text(nameUr, style: AppText.urduHero.copyWith(color: c.onBrand), textDirection: TextDirection.rtl, locale: const Locale('ur'))
+        ? Text(nameUr, style: context.names(AppText.urduHero).copyWith(color: c.onBrand), textDirection: TextDirection.rtl, locale: context.nameLocale)
         : Text(name, style: context.type.display.copyWith(fontSize: 34, height: 1.25, color: c.onBrand));
     final sub = hero.current ? l.started(ltr(fmtTime(hero.window.start))) : l.starts(ltr(fmtTime(hero.window.start)));
     return Row(
@@ -292,17 +315,26 @@ class _TodayHeaderState extends ConsumerState<TodayHeader> {
     final silent = hero.silent;
     final adhanOn = settings.adhanOn;
     final silentOn = settings.autoSilentOn && silent != null;
-    final short = widget.large;
-    return Wrap(
-        crossAxisAlignment: WrapCrossAlignment.center,
+    // One row: the pill at the start, Adhan and Silent at the end in their short form (the pill shrinks
+    // to fit before anything wraps).
+    return Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         spacing: 10,
         children: [
           if (countdown != null)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(color: c.signal, borderRadius: BorderRadius.circular(999)),
-              child: Text(countdown, style: style.copyWith(color: c.onSignal, fontWeight: FontWeight.w600)),
-            ),
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(color: c.signal, borderRadius: BorderRadius.circular(999)),
+                  child: Text(countdown, style: style.copyWith(color: c.onSignal, fontWeight: FontWeight.w600)),
+                ),
+              ),
+            )
+          else
+            const Spacer(),
           Row(
             mainAxisSize: MainAxisSize.min,
             spacing: 10,
@@ -317,7 +349,7 @@ class _TodayHeaderState extends ConsumerState<TodayHeader> {
                     if (!adhanOn) StrokeIcon(AppIcons.slash, color: c.onBrand2, size: 16),
                   ]),
                   Text(
-                    short ? (adhanOn ? l.adhanOnShort : l.adhanOffShort) : (adhanOn ? l.adhanOn : l.adhanOff),
+                    adhanOn ? l.adhanOnShort : l.adhanOffShort,
                     style: style.copyWith(color: adhanOn ? c.onBrand : c.onBrand2),
                   ),
                 ]),
@@ -335,10 +367,8 @@ class _TodayHeaderState extends ConsumerState<TodayHeader> {
                   ]),
                   Text(
                     silentOn
-                        ? (short
-                            ? l.silentWindowShort(ltr(fmtTimeShort(silent.from)), ltr(fmtTimeShort(silent.to)))
-                            : l.silentWindow(ltr(fmtTimeShort(silent.from)), ltr(fmtTimeShort(silent.to))))
-                        : (short ? l.adhanOffShort : l.silentOff),
+                        ? l.silentWindowShort(ltr(fmtTimeShort(silent.from)), ltr(fmtTimeShort(silent.to)))
+                        : l.adhanOffShort,
                     style: style.copyWith(color: silentOn ? c.onBrand : c.onBrand2),
                   ),
                 ]),

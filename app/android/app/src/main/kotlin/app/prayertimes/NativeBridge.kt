@@ -208,6 +208,7 @@ class NativeBridge(
         val cls = when (kind) {
             "next" -> NextWidget::class.java
             "countdown" -> CountdownWidget::class.java
+            "smart" -> SmartWidget::class.java
             "tracker" -> TrackerWidget::class.java
             else -> TodayWidget::class.java
         }

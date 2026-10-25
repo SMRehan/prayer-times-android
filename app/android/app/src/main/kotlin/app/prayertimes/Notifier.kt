@@ -236,16 +236,36 @@ object Notifier {
             .setCategory(Notification.CATEGORY_STATUS)
         addActions(c, b, e, id)
         val strip = data.optJSONObject("strip")
+        // While the phone is silenced for this prayer, the notification says so (no second notification).
+        val silentLine = silentLineFor(c, e.optString("key"))
+        val text = listOfNotNull(e.optString("text").ifEmpty { null }, silentLine).joinToString("\n")
+        b.setContentText(text)
+        val marks = feed?.let { stripMarks(it, e.optString("key")) }
         if (live && Build.VERSION.SDK_INT >= 36 && strip != null) {
             liveUpdate(b, strip)
             // The status-bar chip: minutes left, as "45m" or "1h 5m".
             if (countTo > now) b.setShortCriticalText(shortLeft(countTo - now, feed))
+            // Where the preferred time and the time end, under the bar.
+            if (marks != null) b.setContentText(listOf(text, marks.joinToString("  ·  ")).filter { it.isNotEmpty() }.joinToString("\n"))
         } else if (strip != null) {
-            // Quiet phases, expanded: the strip and the rest of the day, in a view of our own.
+            // Quiet phases: our own views. Collapsed, the main row with the countdown block; expanded, that
+            // row, this prayer's strip (zoomed to the prayer, not the whole day) with where its preferred
+            // time and its time end, then the rest of the day.
+            fun head() = headView(c, e.optString("title"), text, data, feed, countTo, now)
             val big = android.widget.RemoteViews(c.packageName, R.layout.notif_day)
-            big.setTextViewText(R.id.title, e.optString("title"))
-            big.setTextViewText(R.id.text, e.optString("text"))
-            big.setImageViewBitmap(R.id.strip, PhaseStripPainter.bitmap(strip, now, feed, 1000, 78, background = true))
+            big.removeAllViews(R.id.head)
+            big.addView(R.id.head, head())
+            val zoomed = JSONObject(strip.toString()).apply {
+                remove("spanFrom")
+                remove("spanTo")
+            }
+            big.setImageViewBitmap(R.id.strip, PhaseStripPainter.bitmap(zoomed, now, feed, 1000, 78, background = true))
+            if (marks == null) {
+                big.setViewVisibility(R.id.marks, android.view.View.GONE)
+            } else {
+                big.setTextViewText(R.id.prefMark, marks.first())
+                big.setTextViewText(R.id.endMark, marks.last())
+            }
             val rest = feed?.restOfDay(e.optString("key"), now).orEmpty()
             big.removeAllViews(R.id.day)
             if (rest.isEmpty()) {
@@ -269,12 +289,53 @@ object Notifier {
                         feed.digits(p.jamaatLabel.ifEmpty { "–" }), feed.digits(p.endLabel), heading = false))
                 }
             }
-            b.setStyle(Notification.DecoratedCustomViewStyle()).setCustomBigContentView(big)
+            b.setStyle(Notification.DecoratedCustomViewStyle()).setCustomContentView(head()).setCustomBigContentView(big)
         } else {
             b.setStyle(Notification.BigTextStyle().bigText(e.optString("text")))
         }
         nm(c).notify(id, b.build())
         WidgetUpdater.schedule(c)
+    }
+
+    /**
+     * The main row: title and detail on the left, the countdown on the right in a block of the phase's
+     * colour ("25 min" over "to jamaat").
+     */
+    private fun headView(c: Context, title: String, text: String, data: JSONObject, feed: WidgetFeed?, countTo: Long, now: Long) =
+        android.widget.RemoteViews(c.packageName, R.layout.notif_head).apply {
+            setTextViewText(R.id.title, title)
+            setTextViewText(R.id.text, text)
+            val showBlock = feed != null && countTo > now
+            setViewVisibility(R.id.block, if (showBlock) android.view.View.VISIBLE else android.view.View.GONE)
+            if (showBlock) {
+                val tone = tone(c, data.optString("tone"))
+                // Dark text on the light phases (start, preferred), white on the rest.
+                val ink = if (android.graphics.Color.luminance(tone) > 0.5f) Color.rgb(0x15, 0x22, 0x1F) else Color.WHITE
+                setTextViewText(R.id.left, feed!!.duration(countTo - now))
+                setTextColor(R.id.left, ink)
+                setTextViewText(R.id.leftLabel, data.optString("chip"))
+                setTextColor(R.id.leftLabel, ink)
+                if (Build.VERSION.SDK_INT >= 31) {
+                    setColorStateList(R.id.block, "setBackgroundTintList", android.content.res.ColorStateList.valueOf(tone))
+                } else {
+                    setInt(R.id.block, "setBackgroundColor", tone)
+                }
+            }
+        }
+
+    /** "Preferred until 03:00" and "Ends 04:32" for a prayer, as under Today's strip. */
+    private fun stripMarks(feed: WidgetFeed, key: String): List<String>? {
+        val p = feed.all.firstOrNull { it.key == key } ?: return null
+        val first = if (p.prefAt.isNotEmpty()) "${feed.s("preferredUntil")} ${p.prefAt}" else "${feed.s("onTimeUntil")} ${p.endAt}"
+        return listOf(feed.digits(first), feed.digits("${feed.s("ends")} ${p.endAt}"))
+    }
+
+    /** "Silent 01:28 to 01:58" while auto-silent is on for this prayer. */
+    private fun silentLineFor(c: Context, key: String): String? {
+        val sid = SilentController.active(c) ?: return null
+        return AlertStore.events(c).firstOrNull {
+            it.optString("kind") == "silentStart" && it.optString("key") == key && it.optJSONObject("data")?.optString("silentId") == sid
+        }?.optString("title")?.ifEmpty { null }
     }
 
     private fun shortLeft(ms: Long, feed: WidgetFeed?): String {
@@ -307,9 +368,14 @@ object Notifier {
             .setProgressSegments(segments)
             .setStyledByProgress(false)
             .setProgress(((now - start) / 60_000).toInt())
-        if (jamaat != null) {
-            style.setProgressPoints(listOf(Notification.ProgressStyle.Point(((jamaat - start) / 60_000).toInt()).setColor(Color.rgb(0x3E, 0x7A, 0x63))))
+        // Points: the jamaat (green), where the preferred time ends (yellow) and where it turns late (red),
+        // so the bar shows those moments and not only the colours.
+        val points = buildList {
+            if (jamaat != null) add(Notification.ProgressStyle.Point(((jamaat - start) / 60_000).toInt()).setColor(Color.rgb(0x3E, 0x7A, 0x63)))
+            if (pref != null) add(Notification.ProgressStyle.Point(((pref - start) / 60_000).toInt()).setColor(Color.rgb(0xED, 0xBB, 0x64)))
+            if (ending in (start + 1) until end) add(Notification.ProgressStyle.Point(((ending - start) / 60_000).toInt()).setColor(Color.rgb(0xEF, 0x80, 0x6F)))
         }
+        if (points.isNotEmpty()) style.setProgressPoints(points)
         b.setStyle(style)
         b.extras.putBoolean("android.requestPromotedOngoing", true)
     }

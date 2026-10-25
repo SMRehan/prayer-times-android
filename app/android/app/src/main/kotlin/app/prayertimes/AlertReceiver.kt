@@ -69,12 +69,14 @@ class AlertReceiver : BroadcastReceiver() {
                 "silentStart" -> {
                     val sid = data.optString("silentId")
                     if (!AlertStore.isSkipped(c, sid) && SilentController.start(c, data.optString("mode"), sid)) {
-                        Notifier.postSilent(c, e)
+                        // The prayer's own notification says so when it is on screen; else a notification of its own.
+                        if (Notifier.barShowing(c)) Notifier.applyCurrentBar(c, onlyShown = true) else Notifier.postSilent(c, e)
                     }
                 }
                 "silentEnd" -> {
                     SilentController.end(c, data.optString("silentId"))
                     Notifier.cancel(c, Notifier.ID_SILENT)
+                    Notifier.applyCurrentBar(c, onlyShown = true)
                 }
                 "didYouPray", "endingSoon" -> if (!AlertStore.isMarked(c, key)) {
                     Notifier.post(c, e, Notifier.CH_PROMPTS, Notifier.idFor(e))

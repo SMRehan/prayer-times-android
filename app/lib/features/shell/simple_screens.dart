@@ -12,6 +12,7 @@ import '../../ui/icons.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/pressable.dart';
 import '../../ui/widgets/settings_rows.dart';
+import '../../ui/widgets/top_scrim.dart';
 
 /// A page with a title and content, on the page colour.
 class PageScaffold extends StatelessWidget {
@@ -31,7 +32,7 @@ class PageScaffold extends StatelessWidget {
       value: overlayFor(c.bg),
       child: Material(
         color: c.bg,
-        child: ListView(
+        child: TopScrim(child: ListView(
           padding: EdgeInsets.fromLTRB(16, top + 8, 16, 24),
           children: [
             Row(children: [
@@ -55,7 +56,7 @@ class PageScaffold extends StatelessWidget {
             const SizedBox(height: 8),
             ...children,
           ],
-        ),
+        )),
       ),
     );
   }
@@ -182,14 +183,20 @@ class LinkRow extends StatelessWidget {
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Row(spacing: 12, children: [
-          Expanded(child: Text(label, style: context.type.body.copyWith(color: c.ink))),
-          if (value != null)
-            Flexible(
-              child: Text(value!, style: context.type.secondary.copyWith(color: c.ink2), overflow: TextOverflow.ellipsis),
-            ),
-          StrokeIcon(AppIcons.chevronEnd, color: c.ink2, size: 18, mirror: true),
-        ]),
+        // The label takes the room; the value sits by the arrow (at most 45% of the row), so every
+        // arrow lines up at the end.
+        child: LayoutBuilder(
+          builder: (context, box) => Row(spacing: 12, children: [
+            Expanded(child: Text(label, style: context.type.body.copyWith(color: c.ink))),
+            if (value != null)
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: box.maxWidth * 0.45),
+                child: Text(value!,
+                    style: context.type.secondary.copyWith(color: c.ink2), overflow: TextOverflow.ellipsis, textAlign: TextAlign.end),
+              ),
+            StrokeIcon(AppIcons.chevronEnd, color: c.ink2, size: 18, mirror: true),
+          ]),
+        ),
       ),
     );
   }

@@ -56,6 +56,9 @@ class Feed(json: JSONObject, private val localMarks: Map<String, String> = empty
     }
     private val strings = json.optJSONObject("strings") ?: JSONObject()
     private val watch = json.optJSONObject("watch") ?: JSONObject()
+
+    /** The phone's interface is Urdu: Arabic-script names in Nastaliq; else in Naskh, keeping Arabic letter shapes. */
+    val urduUi: Boolean = json.optBoolean("rtl").also { W.nastaliqNames = it }
     private val wStrings = watch.optJSONObject("strings") ?: JSONObject()
 
     /** The phone's palette for the theme in use; the watch follows it (see [W.apply]). */

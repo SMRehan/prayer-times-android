@@ -28,6 +28,27 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   final _scroll = ScrollController();
   bool _scrolled = false;
 
+  /// The overview folds while the list is scrolled up and opens again at the top (or on a pull down).
+  bool _scrollCompact = false;
+
+  bool _onScroll(ScrollNotification n) {
+    if (n.metrics.axis != Axis.vertical) return false;
+    var fold = _scrollCompact;
+    if (n is ScrollUpdateNotification && n.dragDetails != null) {
+      final d = n.scrollDelta ?? 0;
+      if (d > 2) fold = true;
+      if (d < -2 && n.metrics.pixels <= 8) fold = false;
+    } else if (n is OverscrollNotification && n.dragDetails != null) {
+      // A list too short to scroll still folds and opens with the gesture.
+      if (n.overscroll > 0) fold = true;
+      if (n.overscroll < 0) fold = false;
+    } else if (n is ScrollEndNotification && n.metrics.pixels <= 0) {
+      fold = false;
+    }
+    if (fold != _scrollCompact) setState(() => _scrollCompact = fold);
+    return false;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -54,7 +75,13 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final top = MediaQuery.paddingOf(context).top;
 
     final nextReminder = ref.watch(nextReminderProvider);
-    final header = TodayHeader(model: model, large: large, topInset: large ? 0 : top);
+    final header = TodayHeader(
+      model: model,
+      large: large,
+      topInset: large ? 0 : top,
+      scrollCompact: _scrollCompact && !large,
+      onScrollCompact: (v) => setState(() => _scrollCompact = v),
+    );
     final rows = <Widget>[
       for (final r in model.rows) ...[
         if (r.tomorrow) const TomorrowDivider(),
@@ -87,6 +114,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
 
     final list = CustomScrollView(
       controller: _scroll,
+      physics: const AlwaysScrollableScrollPhysics(),
       slivers: [
         if (large) SliverToBoxAdapter(child: header),
         PinnedHeaderSliver(child: TodayColumnHeader(showFade: _scrolled && (!large || _headerGone()))),
@@ -103,7 +131,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
 
     final scrollArea = Stack(
       children: [
-        Semantics(label: 'Today', container: true, child: list),
+        Semantics(label: 'Today', container: true, child: NotificationListener<ScrollNotification>(onNotification: _onScroll, child: list)),
         // 24px fade above the nav: there is more below.
         Positioned(
           left: 0,

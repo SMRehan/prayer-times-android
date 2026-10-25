@@ -10,6 +10,7 @@ import '../../core/places/cities.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/settings_rows.dart';
+import '../../ui/widgets/top_scrim.dart';
 
 /// One compass reading.
 class CompassReading {
@@ -96,7 +97,7 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
       value: overlayFor(c.bg),
       child: Material(
         color: c.bg,
-        child: ListView(
+        child: TopScrim(child: ListView(
           padding: EdgeInsets.fromLTRB(16, top + 8, 16, 24),
           children: [
             Padding(
@@ -148,7 +149,7 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
             Text(l.kmToKaaba(urduUi ? place.nameUr : place.name, _thousands(km)),
                 style: context.type.secondary.copyWith(color: c.ink2), textAlign: TextAlign.center),
           ],
-        ),
+        )),
       ),
     );
   }

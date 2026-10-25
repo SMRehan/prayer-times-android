@@ -437,17 +437,17 @@
   "chipTo": "to {prayer}",
   "adhanPlaying": "Adhan playing",
   "flipHint": "Or turn the phone face down to stop",
-  "actionSnooze": "Snooze 5 min",
-  "actionSkipSilence": "Skip silence today",
-  "actionWithJamaat": "With jamaat",
+  "actionSnooze": "Snooze",
+  "actionSkipSilence": "No silence",
+  "actionWithJamaat": "Jamaat",
   "actionOnTime": "On time",
   "actionNotYet": "Not yet",
   "actionPrayed": "Prayed",
-  "actionPrayedLate": "Prayed late",
-  "actionStop": "Stop adhan",
-  "actionAlreadyPrayed": "Already prayed",
+  "actionPrayedLate": "Late",
+  "actionStop": "Stop",
+  "actionAlreadyPrayed": "Prayed",
   "actionQibla": "Qibla",
-  "actionOpenToday": "Open Today",
+  "actionOpenToday": "Today",
   "statusJamaat": "With jamaat",
   "statusOnTime": "On time",
   "statusLate": "Late",
@@ -2250,5 +2250,7 @@
       }
     }
   },
-  "wStale": "Open the app to update"
+  "wStale": "Open the app to update",
+  "widgetSmart": "Smart countdown",
+  "widgetSmartNote": "3 by 2: to the start, jamaat, preferred end and end"
 }

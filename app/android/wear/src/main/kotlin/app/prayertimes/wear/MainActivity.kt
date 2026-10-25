@@ -121,10 +121,15 @@ fun RoundList(content: ScalingLazyListScope.() -> Unit) {
     )
 }
 
-/** Prayer names: Nastaliq for Urdu, Plex for English. */
+/** Prayer names: Nastaliq for Urdu, the system's Arabic face for Arabic names, Plex for English. */
 @Composable
 fun Name(text: String, size: Int, color: Color = W.ink) {
-    val urdu = text.any { it in '؀'..'ۿ' }
+    val arabicScript = text.any { it in '؀'..'ۿ' }
+    if (arabicScript && !W.nastaliqNames) {
+        Text(text, style = t(size, color, FontWeight.SemiBold, family = FontFamily.Default))
+        return
+    }
+    val urdu = arabicScript
     // Nastaliq reaches well above and below its line: centre the glyphs in a generous
     // line and never trim it, so a name is not cut off or pushed low in a row.
     Text(

@@ -484,13 +484,13 @@ class LEn extends L {
   String get flipHint => 'Or turn the phone face down to stop';
 
   @override
-  String get actionSnooze => 'Snooze 5 min';
+  String get actionSnooze => 'Snooze';
 
   @override
-  String get actionSkipSilence => 'Skip silence today';
+  String get actionSkipSilence => 'No silence';
 
   @override
-  String get actionWithJamaat => 'With jamaat';
+  String get actionWithJamaat => 'Jamaat';
 
   @override
   String get actionOnTime => 'On time';
@@ -502,19 +502,19 @@ class LEn extends L {
   String get actionPrayed => 'Prayed';
 
   @override
-  String get actionPrayedLate => 'Prayed late';
+  String get actionPrayedLate => 'Late';
 
   @override
-  String get actionStop => 'Stop adhan';
+  String get actionStop => 'Stop';
 
   @override
-  String get actionAlreadyPrayed => 'Already prayed';
+  String get actionAlreadyPrayed => 'Prayed';
 
   @override
   String get actionQibla => 'Qibla';
 
   @override
-  String get actionOpenToday => 'Open Today';
+  String get actionOpenToday => 'Today';
 
   @override
   String get statusJamaat => 'With jamaat';
@@ -2986,4 +2986,11 @@ class LEn extends L {
 
   @override
   String get wStale => 'Open the app to update';
+
+  @override
+  String get widgetSmart => 'Smart countdown';
+
+  @override
+  String get widgetSmartNote =>
+      '3 by 2: to the start, jamaat, preferred end and end';
 }

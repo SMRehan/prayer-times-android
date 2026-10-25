@@ -49,10 +49,15 @@ class WidgetSettingsScreen extends ConsumerWidget {
             Pressable(
               onTap: () => pin(kind),
               semanticLabel: '${l.addWidget}: $title',
+              // Centred in a fixed-height pill: even leading, so Plex's tall ascent doesn't push the label low.
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                height: 40,
+                alignment: Alignment.center,
+                padding: const EdgeInsets.symmetric(horizontal: 14),
                 decoration: BoxDecoration(color: c.btnBg, borderRadius: BorderRadius.circular(20)),
-                child: Text(l.addWidget, style: context.type.button.copyWith(color: c.btnInk, fontSize: 13)),
+                child: Text(l.addWidget,
+                    style: context.type.button
+                        .copyWith(color: c.btnInk, fontSize: 13, height: 1.2, leadingDistribution: TextLeadingDistribution.even)),
               ),
             ),
           ]),
@@ -64,6 +69,7 @@ class WidgetSettingsScreen extends ConsumerWidget {
         widgetRow(l.widgetNext, l.widgetNextNote, 'next'),
         widgetRow(l.widgetToday, l.widgetTodayNote, 'today'),
         widgetRow(l.widgetCountdown, l.widgetCountdownNote, 'countdown'),
+        widgetRow(l.widgetSmart, l.widgetSmartNote, 'smart'),
         widgetRow(l.widgetTracker, l.widgetTrackerNote, 'tracker'),
       ]),
       SettingsGroup(title: l.widgetLook, children: [

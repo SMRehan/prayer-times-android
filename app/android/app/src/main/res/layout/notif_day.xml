@@ -1,20 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The ongoing prayer notification, expanded, outside its live windows (NotifBar board):
-     what matters now, the phase strip, then the rest of the day. -->
+<!-- The prayer notification, expanded, outside its live windows (NotifBar board): the main row with the
+     countdown block, this prayer's strip with where its preferred time and its time end, then the rest
+     of the day. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical">
-    <TextView
-        android:id="@+id/title"
+    <FrameLayout
+        android:id="@+id/head"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:textAppearance="@android:style/TextAppearance.Material.Notification.Title"/>
-    <TextView
-        android:id="@+id/text"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:textAppearance="@android:style/TextAppearance.Material.Notification"/>
+        android:layout_height="wrap_content"/>
     <ImageView
         android:id="@+id/strip"
         android:layout_width="match_parent"
@@ -23,6 +18,30 @@
         android:adjustViewBounds="true"
         android:scaleType="fitCenter"
         android:importantForAccessibility="no"/>
+    <LinearLayout
+        android:id="@+id/marks"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:orientation="horizontal">
+        <TextView
+            android:id="@+id/prefMark"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFeatureSettings="tnum"
+            android:maxLines="1"
+            android:textAppearance="@android:style/TextAppearance.Material.Notification"
+            android:textSize="12sp"/>
+        <TextView
+            android:id="@+id/endMark"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFeatureSettings="tnum"
+            android:maxLines="1"
+            android:textAppearance="@android:style/TextAppearance.Material.Notification"
+            android:textSize="12sp"/>
+    </LinearLayout>
     <LinearLayout
         android:id="@+id/day"
         android:layout_width="match_parent"

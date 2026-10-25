@@ -18,6 +18,7 @@ import '../../ui/widgets/pressable.dart';
 import '../../ui/widgets/settings_rows.dart';
 import '../shell/simple_screens.dart';
 import 'reminder_text.dart';
+import '../../ui/widgets/top_scrim.dart';
 
 bool _urdu(AppSettings s) => s.urduInterface || s.names == PrayerNameScript.arabic;
 
@@ -65,7 +66,7 @@ class RemindersScreen extends ConsumerWidget {
       value: overlayFor(c.bg),
       child: Material(
         color: c.bg,
-        child: ListView(
+        child: TopScrim(child: ListView(
           padding: EdgeInsets.fromLTRB(16, top + 8, 16, 24),
           children: [
             Padding(
@@ -122,7 +123,7 @@ class RemindersScreen extends ConsumerWidget {
                   }(),
               ]),
           ],
-        ),
+        )),
       ),
     );
   }

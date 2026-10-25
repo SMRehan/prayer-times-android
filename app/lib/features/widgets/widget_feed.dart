@@ -168,6 +168,10 @@ Map<String, String> _widgetStrings(L l, AppSettings settings) => {
   'in': l.wIn('{duration}'),
   'toJamaat': l.wToJamaat,
   'stale': l.wStale,
+  // The notification's strip labels, as under Today's strip.
+  'preferredUntil': l.preferredUntil,
+  'onTimeUntil': l.onTimeUntil,
+  'ends': l.ends,
   'smartStarts': l.wSmartStarts,
   'smartJamaat': l.wSmartJamaat,
   'smartPreferred': l.wSmartPreferred,

@@ -790,19 +790,19 @@ abstract class L {
   /// No description provided for @actionSnooze.
   ///
   /// In en, this message translates to:
-  /// **'Snooze 5 min'**
+  /// **'Snooze'**
   String get actionSnooze;
 
   /// No description provided for @actionSkipSilence.
   ///
   /// In en, this message translates to:
-  /// **'Skip silence today'**
+  /// **'No silence'**
   String get actionSkipSilence;
 
   /// No description provided for @actionWithJamaat.
   ///
   /// In en, this message translates to:
-  /// **'With jamaat'**
+  /// **'Jamaat'**
   String get actionWithJamaat;
 
   /// No description provided for @actionOnTime.
@@ -826,19 +826,19 @@ abstract class L {
   /// No description provided for @actionPrayedLate.
   ///
   /// In en, this message translates to:
-  /// **'Prayed late'**
+  /// **'Late'**
   String get actionPrayedLate;
 
   /// No description provided for @actionStop.
   ///
   /// In en, this message translates to:
-  /// **'Stop adhan'**
+  /// **'Stop'**
   String get actionStop;
 
   /// No description provided for @actionAlreadyPrayed.
   ///
   /// In en, this message translates to:
-  /// **'Already prayed'**
+  /// **'Prayed'**
   String get actionAlreadyPrayed;
 
   /// No description provided for @actionQibla.
@@ -850,7 +850,7 @@ abstract class L {
   /// No description provided for @actionOpenToday.
   ///
   /// In en, this message translates to:
-  /// **'Open Today'**
+  /// **'Today'**
   String get actionOpenToday;
 
   /// No description provided for @statusJamaat.
@@ -5022,6 +5022,18 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Open the app to update'**
   String get wStale;
+
+  /// No description provided for @widgetSmart.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart countdown'**
+  String get widgetSmart;
+
+  /// No description provided for @widgetSmartNote.
+  ///
+  /// In en, this message translates to:
+  /// **'3 by 2: to the start, jamaat, preferred end and end'**
+  String get widgetSmartNote;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

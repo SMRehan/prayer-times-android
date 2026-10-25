@@ -27,9 +27,9 @@ class PrayerNameLabel extends StatelessWidget {
         alignment: AlignmentDirectional.centerStart,
         widthFactor: 1,
         child: Text(name,
-            locale: const Locale('ur'),
+            locale: context.nameLocale,
             textDirection: TextDirection.rtl,
-            style: AppText.urduList.copyWith(fontSize: 18, color: color)),
+            style: context.names(AppText.urduList).copyWith(fontSize: 18, color: color)),
       );
     }
     return Text(name, style: context.type.body.copyWith(color: color, fontWeight: FontWeight.w600));

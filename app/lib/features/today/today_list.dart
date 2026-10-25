@@ -189,9 +189,9 @@ class TodayRowTile extends StatelessWidget {
             children: [
               Text(
                 ur,
-                locale: const Locale('ur'),
+                locale: context.nameLocale,
                 textDirection: TextDirection.rtl,
-                style: AppText.urduList.copyWith(fontSize: extra ? 16 : 20, color: nameInk),
+                style: context.names(AppText.urduList).copyWith(fontSize: extra ? 16 : 20, color: nameInk),
               ),
               if (showEnglishSub) Flexible(child: Text(en, style: context.type.label.copyWith(color: c.ink2))),
             ],

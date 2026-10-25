@@ -43,7 +43,7 @@ object WidgetRenderer {
      * will (fallback fonts for Urdu digits and Latin in Nastaliq, line spacing, font padding). Raw font
      * metrics come out several dp short, which is enough to cut a line.
      */
-    private fun measure(c: Context, text: String, font: Int, size: Float, pad: Boolean = true): Pair<Float, Float> {
+    private fun measure(c: Context, text: CharSequence, font: Int, size: Float, pad: Boolean = true): Pair<Float, Float> {
         // Layout params: a TextView without them throws when its text changes after a layout.
         val tv = probe ?: TextView(c.applicationContext).also {
             it.layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
@@ -54,18 +54,18 @@ object WidgetRenderer {
         tv.setTextSize(TypedValue.COMPLEX_UNIT_DIP, size)
         tv.includeFontPadding = pad
         tv.isSingleLine = true
-        tv.text = text.ifEmpty { " " }
+        tv.text = if (text.isEmpty()) " " else text
         val any = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
         tv.measure(any, any)
         return tv.measuredWidth / d to tv.measuredHeight / d
     }
 
-    private fun widthOf(c: Context, text: String, font: Int, size: Float) = measure(c, text, font, size).first
+    private fun widthOf(c: Context, text: CharSequence, font: Int, size: Float) = measure(c, text, font, size).first
 
-    private fun heightOf(c: Context, text: String, font: Int, size: Float, pad: Boolean = true) = measure(c, text, font, size, pad).second
+    private fun heightOf(c: Context, text: CharSequence, font: Int, size: Float, pad: Boolean = true) = measure(c, text, font, size, pad).second
 
     /** The largest size up to [want] at which [text] fits [avail] dp, but not below [floor] (it ellipsizes there). */
-    private fun fit(c: Context, text: String, font: Int, want: Float, avail: Float, floor: Float = 8f): Float {
+    private fun fit(c: Context, text: CharSequence, font: Int, want: Float, avail: Float, floor: Float = 8f): Float {
         if (text.isEmpty() || avail <= 0f) return want
         var size = want
         repeat(4) {
@@ -78,8 +78,21 @@ object WidgetRenderer {
     }
 
     /** Whether [text] fits [avail] dp at [want] dp or less without going below [min]. */
-    private fun fits(c: Context, text: String, font: Int, want: Float, avail: Float, min: Float) =
+    private fun fits(c: Context, text: CharSequence, font: Int, want: Float, avail: Float, min: Float) =
         fit(c, text, font, want, avail, min).let { it > min || widthOf(c, text, font, it) <= avail - 3f }
+
+    /**
+     * A prayer name as the widget shows it. Arabic names with the English interface get the system's
+     * Arabic (Naskh) face: the layouts use Nastaliq, which gives Arabic letters their Urdu shapes.
+     */
+    private fun nameText(feed: WidgetFeed, p: WPrayer): CharSequence {
+        if (!feed.urduNames) return p.nameEn
+        if (feed.rtl) return p.name
+        return android.text.SpannableString(p.name).apply {
+            setSpan(android.text.style.TypefaceSpan("sans-serif"), 0, length, 0)
+            setSpan(android.text.style.LocaleSpan(java.util.Locale("ar")), 0, length, 0)
+        }
+    }
 
     /** Shrinks [k] until [height] at that scale fits [avail] dp (a few rounds; text sizes don't scale exactly). */
     private fun solve(k0: Float, avail: Float, min: Float, height: (Float) -> Float): Float {
@@ -165,7 +178,7 @@ object WidgetRenderer {
         val ink2 = feed.color("onBrand2")
         val t = feed.target(now) ?: return stale(c, v, feed, R.id.title, ink, sz.w - 40f, sz.h - 8f)
         val (p, hasJamaat) = t
-        val name = if (feed.urduNames) p.name else p.nameEn
+        val name = nameText(feed, p)
         val fullTitle = feed.digits(if (hasJamaat) p.jamaatFull else p.startFull)
         // Narrow: just the time ("01:30 PM"), and "In 2 h 5 min" without the masjid.
         val shortTitle = feed.digits(if (hasJamaat) p.jamaatAt else p.startAt)
@@ -264,7 +277,7 @@ object WidgetRenderer {
         val nameBase = if (feed.urduNames) 16f else 13f
         val colH = sz.h - 24f - headerH
         val colText = (sz.w - 24f) / 5f - 6f
-        val shown = day.prayers.map { if (feed.urduNames) it.name else it.nameEn }
+        val shown = day.prayers.map { nameText(feed, it) }
         val startTexts = day.prayers.map { feed.digits(it.startLabel) }
         val jamTexts = day.prayers.map { feed.digits(it.jamaatLabel) }
         val anyJamaat = jamTexts.any { it.isNotEmpty() }
@@ -330,7 +343,7 @@ object WidgetRenderer {
         val (p, hasJamaat) = t
         val at = if (hasJamaat) p.jamaat!! else p.start
         val left = at - now
-        val name = if (feed.urduNames) p.name else p.nameEn
+        val name = nameText(feed, p)
         val mins = feed.duration(left)
         val to = if (hasJamaat) feed.s("toJamaat") else p.toStart
         // Everything sits inside the ring: its inner square is about 70% of the ring. A small ring keeps
@@ -457,7 +470,7 @@ object WidgetRenderer {
         val p = m.prayer
         val ink = feed.color("onBrand")
         val ink2 = feed.color("onBrand2")
-        val name = if (feed.urduNames) p.name else p.nameEn
+        val name = nameText(feed, p)
         val word = when (m.kind) {
             "start" -> feed.s("smartStarts")
             "jamaat" -> feed.s("smartJamaat")

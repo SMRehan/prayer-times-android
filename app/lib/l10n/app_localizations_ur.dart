@@ -481,10 +481,10 @@ class LUr extends L {
   String get actionSnooze => '5 منٹ بعد';
 
   @override
-  String get actionSkipSilence => 'آج خاموشی نہیں';
+  String get actionSkipSilence => 'خاموشی نہیں';
 
   @override
-  String get actionWithJamaat => 'جماعت کے ساتھ';
+  String get actionWithJamaat => 'جماعت';
 
   @override
   String get actionOnTime => 'وقت پر';
@@ -496,19 +496,19 @@ class LUr extends L {
   String get actionPrayed => 'پڑھ لی';
 
   @override
-  String get actionPrayedLate => 'دیر سے پڑھی';
+  String get actionPrayedLate => 'دیر سے';
 
   @override
-  String get actionStop => 'اذان بند کریں';
+  String get actionStop => 'بند';
 
   @override
-  String get actionAlreadyPrayed => 'پڑھ چکا ہوں';
+  String get actionAlreadyPrayed => 'پڑھ لی';
 
   @override
   String get actionQibla => 'قبلہ';
 
   @override
-  String get actionOpenToday => 'آج کھولیں';
+  String get actionOpenToday => 'آج';
 
   @override
   String get statusJamaat => 'جماعت کے ساتھ';
@@ -2955,4 +2955,10 @@ class LUr extends L {
 
   @override
   String get wStale => 'اوقات کے لیے ایپ کھولیں';
+
+  @override
+  String get widgetSmart => 'اسمارٹ الٹی گنتی';
+
+  @override
+  String get widgetSmartNote => '3×2: شروع، جماعت، افضل وقت اور اختتام تک';
 }

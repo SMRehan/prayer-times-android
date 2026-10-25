@@ -19,6 +19,7 @@ import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/pressable.dart';
 import '../../ui/widgets/status_glyph.dart';
 import 'mark_sheet.dart';
+import '../../ui/widgets/top_scrim.dart';
 
 /// Marks between two ISO dates, live.
 final marksRangeProvider = StreamProvider.family<Map<String, String>, (String, String)>(
@@ -103,7 +104,7 @@ class CalendarScreen extends ConsumerWidget {
       value: overlayFor(c.bg),
       child: Material(
         color: c.bg,
-        child: ListView(
+        child: TopScrim(child: ListView(
           padding: EdgeInsets.fromLTRB(16, top + 8, 16, 24),
           children: [
             Padding(
@@ -119,7 +120,7 @@ class CalendarScreen extends ConsumerWidget {
               CalendarMode.year => const _YearView(),
             },
           ],
-        ),
+        )),
       ),
     );
   }
@@ -158,9 +159,9 @@ class _OwedLine extends StatelessWidget {
                 Text(l.owedLine(owed.length), style: context.type.body.copyWith(color: c.ink, fontWeight: FontWeight.w600)),
                 _urduNames(settings)
                     ? Text(names.join('، '),
-                        locale: const Locale('ur'),
+                        locale: context.nameLocale,
                         textDirection: TextDirection.rtl,
-                        style: AppText.urduList.copyWith(fontSize: 15, color: c.ink2, height: 1.9))
+                        style: context.names(AppText.urduList).copyWith(fontSize: 15, color: c.ink2, height: 1.9))
                     : Text(names.join(', '), style: context.type.secondary.copyWith(color: c.ink2)),
               ]),
             ),
@@ -324,7 +325,7 @@ class _WeekView extends ConsumerWidget {
         : l.rangeTo('${h1.day} ${hName(h1)}', '${h2.day} ${hName(h2)} ${h2.year}');
 
     final nameStyle = _urduNames(settings)
-        ? AppText.urduList.copyWith(fontSize: 14, color: c.ink2, height: 1.8)
+        ? context.names(AppText.urduList).copyWith(fontSize: 14, color: c.ink2, height: 1.8)
         : context.type.caption.copyWith(color: c.ink2, fontWeight: FontWeight.w600);
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -703,7 +704,7 @@ class _DayPanel extends ConsumerWidget {
                   StatusGlyph(day.statuses[i], size: 22),
                   Expanded(
                     child: _urduNames(settings)
-                        ? Text(name, locale: const Locale('ur'), style: AppText.urduList.copyWith(fontSize: 18, color: c.ink))
+                        ? Text(name, locale: context.nameLocale, style: context.names(AppText.urduList).copyWith(fontSize: 18, color: c.ink))
                         : Text(name, style: context.type.body.copyWith(color: c.ink, fontWeight: FontWeight.w500)),
                   ),
                   Text(ltr(fmtTime(w.start)), style: context.type.time.copyWith(color: c.ink2, fontSize: 14)),
@@ -930,7 +931,7 @@ class _PrayerBars extends ConsumerWidget {
                 Row(children: [
                   Expanded(
                     child: _urduNames(s)
-                        ? Text(name, locale: const Locale('ur'), style: AppText.urduList.copyWith(fontSize: 18, color: c.ink, height: 1.8))
+                        ? Text(name, locale: context.nameLocale, style: context.names(AppText.urduList).copyWith(fontSize: 18, color: c.ink, height: 1.8))
                         : Text(name, style: context.type.body.copyWith(color: c.ink, fontWeight: FontWeight.w600)),
                   ),
                   Text(t.total == 0 ? '—' : l.withJamaatShare('${(t.share(t.jamaat) * 100).round()}%'),

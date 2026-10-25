@@ -13,6 +13,7 @@ import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/pressable.dart';
 import '../alerts/alert_controller.dart';
 import 'timetable_model.dart';
+import '../../ui/widgets/top_scrim.dart';
 
 /// Monthly timetable (Monthly board): every day of a month with start or
 /// jamaat times, shareable as a PDF.
@@ -80,7 +81,7 @@ class _TimetableState extends ConsumerState<TimetableScreen> {
 
     return Material(
       color: c.bg,
-      child: ListView(
+      child: TopScrim(child: ListView(
         padding: EdgeInsets.fromLTRB(12, top + 8, 12, 24),
         children: [
           Row(children: [
@@ -182,7 +183,7 @@ class _TimetableState extends ConsumerState<TimetableScreen> {
             child: Text(l.timetableNote, style: context.type.secondary.copyWith(color: c.ink2)),
           ),
         ],
-      ),
+      )),
     );
   }
 }
