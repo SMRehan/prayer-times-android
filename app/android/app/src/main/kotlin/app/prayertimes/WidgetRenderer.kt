@@ -346,8 +346,8 @@ object WidgetRenderer {
         val name = nameText(feed, p)
         val mins = feed.duration(left)
         val to = if (hasJamaat) feed.s("toJamaat") else p.toStart
-        // Everything sits inside the ring: its inner square is about 70% of the ring. A small ring keeps
-        // just the minutes.
+        // Everything sits inside the ring: its inner square is about 70% of the ring. A small ring keeps the
+        // name and the minutes and drops "to jamaat".
         val ring = (minOf(sz.w, sz.h) - 20f).coerceAtLeast(40f)
         val inside = ring * 0.7f
         val full = ring >= 90f
@@ -359,14 +359,13 @@ object WidgetRenderer {
             nameSize = fit(c, name, R.font.nastaliq, nameBase * k, inside * 0.9f, READABLE)
             minsSize = fit(c, mins, R.font.plex_semibold, 26f * k, inside, READABLE)
             toSize = fit(c, to, R.font.plex, 12f * k, inside * 0.9f, READABLE)
-            return heightOf(c, mins, R.font.plex_semibold, minsSize) +
-                (if (full) heightOf(c, name, R.font.nastaliq, nameSize, pad = false) + heightOf(c, to, R.font.plex, toSize) else 0f)
+            return heightOf(c, name, R.font.nastaliq, nameSize, pad = false) + heightOf(c, mins, R.font.plex_semibold, minsSize) +
+                (if (full) heightOf(c, to, R.font.plex, toSize) else 0f)
         }
         solve((ring / 130f).coerceIn(0.45f, 2.6f), inside, 0.4f, ::layout)
         v.setTextViewText(R.id.name, name)
         v.setTextColor(R.id.name, ink)
         size(v, R.id.name, nameSize)
-        WidgetUpdater.hidden(v, R.id.name, !full)
         v.setTextViewText(R.id.mins, mins)
         v.setTextColor(R.id.mins, ink)
         size(v, R.id.mins, minsSize)
@@ -391,11 +390,14 @@ object WidgetRenderer {
         val count = feed.digits(feed.s("ofFive").replace("{n}", done.toString()))
         val target = feed.markTarget(c, now)
         val anyStarted = day.prayers.any { it.start <= now }
-        val button = when {
-            // Nothing to mark yet: say when the first prayer starts.
-            target == null && !anyStarted -> feed.digits(feed.nextStart(now)?.let { "${if (feed.rtl) it.name else it.nameEn} · ${it.startLabel}" } ?: "")
-            target == null -> feed.s("allMarked")
-            else -> target.markLabel
+        // Nothing to mark now: the next prayer and its start ("Asr · 15:44"); "All marked today" only once all
+        // five are done.
+        val next = feed.nextStart(now)
+        val button: CharSequence = when {
+            target != null -> target.markLabel
+            done >= 5 || next == null -> feed.s("allMarked")
+            // The name isolated, so an Arabic name doesn't turn the line around ("15:44 · عصر").
+            else -> android.text.SpannableStringBuilder("\u2068").append(nameText(feed, next)).append("\u2069").append(feed.digits(" · ${next.startLabel}"))
         }
         // Short: the "Today" label goes first, then the row of glyphs (the count still says it).
         var showLabel = sz.h >= 130f
@@ -440,7 +442,8 @@ object WidgetRenderer {
             }
         }
         if (target == null) {
-            v.setTextColor(R.id.button, feed.color("ink2"))
+            // Readable on the pale button (grey there falls short of AA contrast); it opens Today.
+            v.setTextColor(R.id.button, feed.color("btnInk"))
             v.setOnClickPendingIntent(R.id.button, openToday(c))
         } else {
             v.setTextColor(R.id.button, feed.color("btnInk"))
@@ -543,7 +546,12 @@ object WidgetRenderer {
         WidgetUpdater.hidden(v, R.id.strip, !showStrip)
         if (showStrip) {
             val hDp = 16f * k
-            v.setImageViewBitmap(R.id.strip, PhaseStripPainter.bitmap(strip!!, now, feed, dp(c, inner), dp(c, hDp), background = false))
+            // Zoomed to the prayer (not the whole day or night), as in the notification.
+            val zoomed = org.json.JSONObject(strip!!.toString()).apply {
+                remove("spanFrom")
+                remove("spanTo")
+            }
+            v.setImageViewBitmap(R.id.strip, PhaseStripPainter.bitmap(zoomed, now, feed, dp(c, inner), dp(c, hDp), background = false))
             box(v, R.id.strip, inner, hDp)
         }
         return v
