@@ -1372,7 +1372,7 @@
   "lookClear": "See-through",
   "widgetHijri": "Hijri date",
   "widgetHijriNote": "Dropped first when the widget is narrow",
-  "widgetsIntro": "Four widgets: Next jamaat, Today, Countdown and Tracker with a Mark prayed button. Long-press the home screen, then Widgets, to add one.",
+  "widgetsIntro": "Five widgets: Next jamaat, Today, Countdown, Smart countdown and Tracker with a Mark prayed button. Add one here, or long-press the home screen, then Widgets. The home screen needs a free space for it.",
   "addWidget": "Add to home screen",
   "widgetNext": "Next jamaat",
   "widgetToday": "Today",

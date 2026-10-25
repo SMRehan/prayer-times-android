@@ -3184,7 +3184,7 @@ abstract class L {
   /// No description provided for @widgetsIntro.
   ///
   /// In en, this message translates to:
-  /// **'Four widgets: Next jamaat, Today, Countdown and Tracker with a Mark prayed button. Long-press the home screen, then Widgets, to add one.'**
+  /// **'Five widgets: Next jamaat, Today, Countdown, Smart countdown and Tracker with a Mark prayed button. Add one here, or long-press the home screen, then Widgets. The home screen needs a free space for it.'**
   String get widgetsIntro;
 
   /// No description provided for @addWidget.

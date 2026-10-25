@@ -216,12 +216,17 @@ object Notifier {
         val live = data.optBoolean("live")
         val feed = WidgetFeed.load(c)
         val now = System.currentTimeMillis()
+        val strip = data.optJSONObject("strip")
+        // The moment the countdown aims at (start, jamaat, preferred end or end) decides the line under the
+        // title, the block's word and its colour: one time at a time, not all of them.
+        val moment = momentOf(strip, countTo)
+        val prayer = feed?.all?.firstOrNull { it.key == e.optString("key") }
         // Every phase on the live channel (default importance, silent): on the low one Android files it under
         // Silent and can fold it into the icon row at the bottom, where it looks missing.
         val b = builder(c, CH_LIVE)
             // Its own group, so Android's auto-bundling never hides it (and its buttons) inside a stack.
             .setGroup("prayer/" + e.optString("key"))
-            .setColor(tone(c, data.optString("tone")))
+            .setColor(momentColor(c, moment))
             .setContentTitle(e.optString("title"))
             .setContentText(e.optString("text"))
             // Header: the time left to the next moment in whole minutes (no ticking seconds; redrawn each
@@ -237,10 +242,10 @@ object Notifier {
             .setContentIntent(openApp(c, "/today"))
             .setCategory(Notification.CATEGORY_STATUS)
         addActions(c, b, e, id)
-        val strip = data.optJSONObject("strip")
         // While the phone is silenced for this prayer, the notification says so (no second notification).
         val silentLine = silentLineFor(c, e.optString("key"))
-        val text = listOfNotNull(e.optString("text").ifEmpty { null }, silentLine).joinToString("\n")
+        val momentLine = if (feed != null && prayer != null && countTo > now) momentLine(feed, prayer, moment) else null
+        val text = listOfNotNull(momentLine ?: e.optString("text").ifEmpty { null }, silentLine).joinToString("\n")
         b.setContentText(text)
         val marks = feed?.let { stripMarks(it, e.optString("key")) }
         if (live && Build.VERSION.SDK_INT >= 36 && strip != null) {
@@ -251,11 +256,8 @@ object Notifier {
             // Quiet phases: our own views. Collapsed, the main row with the countdown block; expanded, that
             // row, this prayer's strip (zoomed to the prayer, not the whole day) with where its preferred
             // time and its time end, then the rest of the day.
-            // Collapsed: one short line (the times once the prayer has started, else the plan's text).
-            val started = now >= strip.optLong("start")
-            val shortMarks = feed?.let { shortMarks(it, e.optString("key")) }
-            val collapsedText = silentLine ?: (if (started && shortMarks != null) shortMarks else e.optString("text"))
-            fun head(collapsed: Boolean) = headView(c, e.optString("title"), if (collapsed) collapsedText else text, data, feed, countTo, now, collapsed)
+            val collapsedText = silentLine ?: momentLine ?: e.optString("text")
+            fun head(collapsed: Boolean) = headView(c, e.optString("title"), if (collapsed) collapsedText else text, moment, feed, countTo, now, collapsed)
             val big = android.widget.RemoteViews(c.packageName, R.layout.notif_day)
             big.removeAllViews(R.id.head)
             big.addView(R.id.head, head(collapsed = false))
@@ -270,27 +272,38 @@ object Notifier {
                 big.setTextViewText(R.id.prefMark, marks.first())
                 big.setTextViewText(R.id.endMark, marks.last())
             }
-            val rest = feed?.restOfDay(e.optString("key"), now).orEmpty()
+            // This prayer first, highlighted, then the ones after it.
+            val rest = feed?.dayFrom(e.optString("key")).orEmpty()
             big.removeAllViews(R.id.day)
             if (rest.isEmpty()) {
                 big.setViewVisibility(R.id.day, android.view.View.GONE)
             } else {
                 // A heading row, then one row per prayer: aligned columns, as on Today.
-                fun row(name: String, start: String, jamaat: String, ends: String, heading: Boolean) =
+                val ids = intArrayOf(R.id.name, R.id.start, R.id.jamaat, R.id.ends)
+                fun row(name: CharSequence, start: String, jamaat: String, ends: String, heading: Boolean, current: Boolean = false) =
                     android.widget.RemoteViews(c.packageName, R.layout.notif_row).apply {
                         setTextViewText(R.id.name, name)
                         setTextViewText(R.id.start, start)
                         setTextViewText(R.id.jamaat, jamaat)
                         setTextViewText(R.id.ends, ends)
-                        if (heading) for (id in intArrayOf(R.id.name, R.id.start, R.id.jamaat, R.id.ends)) {
-                            setTextViewTextSize(id, android.util.TypedValue.COMPLEX_UNIT_SP, 12f)
+                        if (heading) for (v in ids) setTextViewTextSize(v, android.util.TypedValue.COMPLEX_UNIT_SP, 12f)
+                        if (current) {
+                            // Highlighted: a band in the moment's colour, as Today marks the prayer on now.
+                            val band = momentColor(c, moment)
+                            setInt(R.id.row, "setBackgroundColor", Color.argb(56, Color.red(band), Color.green(band), Color.blue(band)))
+                            fun bold(t: CharSequence) = android.text.SpannableString(t).apply {
+                                setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, length, 0)
+                            }
+                            setTextViewText(R.id.name, bold(name))
+                            setTextViewText(R.id.start, bold(start))
+                            setTextViewText(R.id.ends, bold(ends))
                         }
                     }
                 big.addView(R.id.day, row(feed!!.s("colPrayer").ifEmpty { "Prayer" }, feed.s("colStart").ifEmpty { "Start" },
                     feed.s("colJamaat").ifEmpty { "Jamaat" }, feed.s("colEnds").ifEmpty { "Ends" }, heading = true))
-                for (p in rest) {
+                rest.forEachIndexed { i, p ->
                     big.addView(R.id.day, row(if (feed.urduNames) p.name else p.nameEn, feed.digits(p.startLabel),
-                        feed.digits(p.jamaatLabel.ifEmpty { "–" }), feed.digits(p.endLabel), heading = false))
+                        feed.digits(p.jamaatLabel.ifEmpty { "–" }), feed.digits(p.endLabel), heading = false, current = i == 0))
                 }
             }
             b.setStyle(Notification.DecoratedCustomViewStyle()).setCustomContentView(head(collapsed = true)).setCustomBigContentView(big)
@@ -305,7 +318,7 @@ object Notifier {
      * The main row: title and detail on the left, the countdown on the right in a block of the phase's
      * colour ("25 min" over "to jamaat").
      */
-    private fun headView(c: Context, title: String, text: String, data: JSONObject, feed: WidgetFeed?, countTo: Long, now: Long, collapsed: Boolean) =
+    private fun headView(c: Context, title: String, text: String, moment: String, feed: WidgetFeed?, countTo: Long, now: Long, collapsed: Boolean) =
         android.widget.RemoteViews(c.packageName, R.layout.notif_head).apply {
             setTextViewText(R.id.title, title)
             setTextViewText(R.id.text, text)
@@ -314,12 +327,14 @@ object Notifier {
             val showBlock = feed != null && countTo > now
             setViewVisibility(R.id.block, if (showBlock) android.view.View.VISIBLE else android.view.View.GONE)
             if (showBlock) {
-                val tone = tone(c, data.optString("tone"))
+                val tone = momentColor(c, moment)
                 // Dark text on the light phases (start, preferred), white on the rest.
                 val ink = if (android.graphics.Color.luminance(tone) > 0.5f) Color.rgb(0x15, 0x22, 0x1F) else Color.WHITE
                 setTextViewText(R.id.left, feed!!.duration(countTo - now))
                 setTextColor(R.id.left, ink)
-                setTextViewText(R.id.leftLabel, data.optString("chip"))
+                // The moment's word only ("Ends", "Jamaat"): the title already names the prayer, and a name this
+                // small doesn't render well in Arabic script.
+                setTextViewText(R.id.leftLabel, momentWord(feed, moment))
                 setTextColor(R.id.leftLabel, ink)
                 if (Build.VERSION.SDK_INT >= 31) {
                     setColorStateList(R.id.block, "setBackgroundTintList", android.content.res.ColorStateList.valueOf(tone))
@@ -335,6 +350,42 @@ object Notifier {
         val first = if (p.prefAt.isNotEmpty()) "${feed.s("preferredUntil")} ${p.prefAt}" else "${feed.s("onTimeUntil")} ${p.endAt}"
         return listOf(feed.digits(first), feed.digits("${feed.s("ends")} ${p.endAt}"))
     }
+
+    /** Which moment [countTo] is in the prayer's strip: start, jamaat, preferred or end. */
+    private fun momentOf(strip: JSONObject?, countTo: Long): String = when {
+        strip == null -> "end"
+        countTo == strip.optLong("start") -> "start"
+        !strip.isNull("jamaat") && countTo == strip.optLong("jamaat") -> "jamaat"
+        !strip.isNull("preferred") && countTo == strip.optLong("preferred") -> "preferred"
+        countTo <= strip.optLong("start") -> "start"
+        else -> "end"
+    }
+
+    /**
+     * The moment's colour, the scheme shared with the Raycast menu bar and the watch: start very light green,
+     * jamaat the app's own colour, the preferred end yellow, the end red.
+     */
+    private fun momentColor(c: Context, moment: String): Int = when (moment) {
+        "start" -> tone(c, "start")
+        "jamaat" -> AlertStore.look(c).optInt("brand", Color.rgb(0x22, 0x3A, 0x34))
+        "preferred" -> tone(c, "preferred")
+        else -> tone(c, "ending")
+    }
+
+    private fun momentWord(feed: WidgetFeed, moment: String): String = when (moment) {
+        "start" -> feed.s("smartStarts")
+        "jamaat" -> feed.s("smartJamaat")
+        "preferred" -> feed.s("smartPreferred")
+        else -> feed.s("smartEnds")
+    }
+
+    /** "Starts 15:44", "Jamaat 15:55", "Preferred until 14:58" or "Ends 15:44": the one time that matters now. */
+    private fun momentLine(feed: WidgetFeed, p: WPrayer, moment: String): String = feed.digits(when (moment) {
+        "start" -> "${feed.s("smartStarts")} ${p.startAt}"
+        "jamaat" -> "${feed.s("smartJamaat")} ${p.jamaatAt}"
+        "preferred" -> "${feed.s("preferredUntil")} ${p.prefAt}"
+        else -> "${feed.s("ends")} ${p.endAt}"
+    })
 
     /** "Preferred 14:58 · Ends 15:44": the strip's times in one short line for the collapsed view. */
     private fun shortMarks(feed: WidgetFeed, key: String): String? {

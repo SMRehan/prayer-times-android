@@ -1872,7 +1872,7 @@ class LEn extends L {
 
   @override
   String get widgetsIntro =>
-      'Four widgets: Next jamaat, Today, Countdown and Tracker with a Mark prayed button. Long-press the home screen, then Widgets, to add one.';
+      'Five widgets: Next jamaat, Today, Countdown, Smart countdown and Tracker with a Mark prayed button. Add one here, or long-press the home screen, then Widgets. The home screen needs a free space for it.';
 
   @override
   String get addWidget => 'Add to home screen';

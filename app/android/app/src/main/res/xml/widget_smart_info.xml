@@ -3,6 +3,7 @@
     android:description="@string/widget_smart_desc"
     android:initialLayout="@layout/widget_smart"
     android:previewImage="@drawable/widget_preview_smart"
+    android:previewLayout="@layout/widget_smart_preview"
     android:minWidth="180dp"
     android:minHeight="110dp"
     android:targetCellWidth="3"
