@@ -17,6 +17,7 @@ import '../../data/marks_repository.dart';
 import '../../data/settings_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../platform/native_api.dart';
+import '../../ui/format.dart';
 import '../calendar_events/calendar_plan.dart';
 import '../reminders/reminder_text.dart';
 import '../widgets/widget_feed.dart';
@@ -139,7 +140,12 @@ class AlertSync {
     final schedule = scheduleFor(s);
     final marked = await marks.between(today.addDays(-1).iso, today.addDays(planDays).iso);
     final l = lookupL(Locale(s.urduInterface ? 'ur' : 'en'));
-    final texts = LocalizedAlertTexts(l, urduNames: s.urduInterface || s.names == PrayerNameScript.arabic);
+    // Times in notifications follow the app's clock setting, as on Today.
+    final texts = LocalizedAlertTexts(
+      l,
+      urduNames: s.urduInterface || s.names == PrayerNameScript.arabic,
+      format: TimeFormat(h24: s.clock24, urduDigits: s.urduDigits),
+    );
     final plan = buildAlertPlan(PlanInput(
       days: days,
       jamaat: JamaatResolver(schedule, times),

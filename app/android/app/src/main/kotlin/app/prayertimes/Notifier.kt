@@ -242,7 +242,28 @@ object Notifier {
             big.setTextViewText(R.id.text, e.optString("text"))
             big.setImageViewBitmap(R.id.strip, stripBitmap(strip, now))
             val rest = feed?.restOfDay(e.optString("key"), now).orEmpty()
-            if (rest.isEmpty()) big.setViewVisibility(R.id.day, android.view.View.GONE) else big.setTextViewText(R.id.day, rest)
+            big.removeAllViews(R.id.day)
+            if (rest.isEmpty()) {
+                big.setViewVisibility(R.id.day, android.view.View.GONE)
+            } else {
+                // A heading row, then one row per prayer: aligned columns, as on Today.
+                fun row(name: String, start: String, jamaat: String, ends: String, heading: Boolean) =
+                    android.widget.RemoteViews(c.packageName, R.layout.notif_row).apply {
+                        setTextViewText(R.id.name, name)
+                        setTextViewText(R.id.start, start)
+                        setTextViewText(R.id.jamaat, jamaat)
+                        setTextViewText(R.id.ends, ends)
+                        if (heading) for (id in intArrayOf(R.id.name, R.id.start, R.id.jamaat, R.id.ends)) {
+                            setTextViewTextSize(id, android.util.TypedValue.COMPLEX_UNIT_SP, 12f)
+                        }
+                    }
+                big.addView(R.id.day, row(feed!!.s("colPrayer").ifEmpty { "Prayer" }, feed.s("colStart").ifEmpty { "Start" },
+                    feed.s("colJamaat").ifEmpty { "Jamaat" }, feed.s("colEnds").ifEmpty { "Ends" }, heading = true))
+                for (p in rest) {
+                    big.addView(R.id.day, row(if (feed.urduNames) p.name else p.nameEn, feed.digits(p.startLabel),
+                        feed.digits(p.jamaatLabel.ifEmpty { "–" }), feed.digits(p.endLabel), heading = false))
+                }
+            }
             b.setStyle(Notification.DecoratedCustomViewStyle()).setCustomBigContentView(big)
         } else {
             b.setStyle(Notification.BigTextStyle().bigText(e.optString("text")))

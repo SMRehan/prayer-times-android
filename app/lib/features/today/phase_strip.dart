@@ -33,10 +33,14 @@ class PhaseStrip extends StatelessWidget {
     final pref = window.preferredUntil;
     final label = context.type.label.copyWith(color: c.onBrand2);
 
+    // The strip always ends in red: the last stretch before the prayer's time is over. With "late after
+    // the preferred end", the warning before it counts as late is yellow and the late stretch red.
+    final hasLate = window.lateAt.isBefore(window.end);
     Color colour(PhaseKind k) => switch (k) {
           PhaseKind.preferred => c.onBrand2,
-          PhaseKind.disliked || PhaseKind.late => c.signal,
-          PhaseKind.endingSoon => c.phaseEnd,
+          PhaseKind.disliked => c.signal,
+          PhaseKind.endingSoon => hasLate ? c.signal : c.phaseEnd,
+          PhaseKind.late => c.phaseEnd,
         };
 
 

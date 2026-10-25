@@ -23,6 +23,7 @@ data class WPrayer(
     val mark: String?,
     val markLabel: String,
     val toStart: String,
+    val endLabel: String = "",
 )
 
 data class WDay(val date: String, val dayStart: Long, val label: String, val hijri: String, val prayers: List<WPrayer>)
@@ -95,6 +96,7 @@ class WidgetFeed(val json: JSONObject) {
                         mark = if (p.isNull("mark")) null else p.optString("mark").ifEmpty { null },
                         markLabel = p.optString("markLabel"),
                         toStart = p.optString("toStart"),
+                        endLabel = p.optString("endLabel"),
                     )
                 },
             )
@@ -106,14 +108,9 @@ class WidgetFeed(val json: JSONObject) {
     /** The day whose midnight has passed most recently. */
     fun today(now: Long): WDay? = days.lastOrNull { it.dayStart <= now } ?: days.firstOrNull()
 
-    /** The prayers after [key] today, one per line: "Maghrib  06:11 PM · jamaat 06:16 PM". */
-    fun restOfDay(key: String, now: Long): String {
-        val after = all.dropWhile { it.key != key }.drop(1).filter { it.start <= now + 24 * 3_600_000L }.take(4)
-        return after.joinToString("\n") { p ->
-            val name = if (urduNames) p.name else p.nameEn
-            if (p.jamaatLabel.isNotEmpty()) "\u2068$name\u2069  ${p.startLabel} · ${p.jamaatFull}" else "\u2068$name\u2069  ${p.startLabel}"
-        }
-    }
+    /** The next prayers after [key], for the expanded notification's table (at most four). */
+    fun restOfDay(key: String, now: Long): List<WPrayer> =
+        all.dropWhile { it.key != key }.drop(1).filter { it.start <= now + 24 * 3_600_000L }.take(4)
 
     fun current(now: Long): WPrayer? = all.firstOrNull { now >= it.start && now < it.end }
 

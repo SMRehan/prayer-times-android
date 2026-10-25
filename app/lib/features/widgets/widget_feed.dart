@@ -127,6 +127,7 @@ Map<String, Object?> buildWidgetFeed({
                   'lateAt': ms(w.lateAt),
                   'jamaat': j == null ? null : ms(j),
                   'startLabel': f.short(w.start),
+                  'endLabel': f.short(w.end),
                   // The preferred end: the school's earlier one, else the end itself (every prayer has one).
                   'prefLabel': f.short(w.preferredEnd),
                   'jamaatLabel': j == null ? '' : f.short(j),
