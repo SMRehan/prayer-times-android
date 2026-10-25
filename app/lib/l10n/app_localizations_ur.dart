@@ -2666,7 +2666,7 @@ class LUr extends L {
   }
 
   @override
-  String get liveEndedText => 'نشان نہیں لگا۔ دیر سے یا قضا کا نشان لگائیں۔';
+  String get liveEndedText => 'نشان نہیں لگا۔ قضا یا چھوٹ گئی کا نشان لگائیں۔';
 
   @override
   String get liveTitle => 'لائیو اطلاع';
@@ -2684,7 +2684,7 @@ class LUr extends L {
   String get liveJamaatBefore => 'جماعت سے پہلے';
 
   @override
-  String get livePreferredBefore => 'بہتر وقت ختم ہونے سے پہلے';
+  String get livePreferredBefore => 'افضل وقت ختم ہونے سے پہلے';
 
   @override
   String get liveEndBefore => 'وقت ختم ہونے سے پہلے';
@@ -2710,12 +2710,12 @@ class LUr extends L {
 
   @override
   String livePreferredBeforeNote(String n) {
-    return 'بہتر وقت ختم ہونے سے $n منٹ پہلے: پیلا';
+    return 'افضل وقت ختم ہونے سے $n منٹ پہلے بیپ';
   }
 
   @override
   String liveEndBeforeNote(String n) {
-    return 'وقت ختم ہونے سے $n منٹ پہلے: سرخ';
+    return 'وقت ختم ہونے سے $n منٹ پہلے: سرخ، بیپ کے ساتھ';
   }
 
   @override
@@ -2991,4 +2991,148 @@ class LUr extends L {
   String wPrayerStarted(String prayer) {
     return '$prayer شروع';
   }
+
+  @override
+  String get azanWithoutJamaat => 'جماعت کے وقت کے بغیر شروع پر اذان';
+
+  @override
+  String get azanWithoutJamaatNote =>
+      'جس نماز کی جماعت کا وقت نہ ہو اس کی اذان شروع ہوتے ہی چلتی ہے۔ بند ہو تو بیپ بجتا ہے۔';
+
+  @override
+  String get tgtPref => 'افضل وقت ختم';
+
+  @override
+  String get tgtSoon => 'ختم ہونے کو';
+
+  @override
+  String get wChipSoon => 'جلد';
+
+  @override
+  String get timeStart => 'شروع';
+
+  @override
+  String get timeJamaat => 'جماعت';
+
+  @override
+  String get timePref => 'افضل';
+
+  @override
+  String get timeSoon => 'جلد';
+
+  @override
+  String get timeEnd => 'ختم';
+
+  @override
+  String phaseSoonIn(String duration) {
+    return '$duration میں ختم ہونے کو';
+  }
+
+  @override
+  String get kindExpression => 'فارمولا';
+
+  @override
+  String get kindExpressionNote => 'اپنا فارمولا، مثلاً ceil(start, 15) + 15';
+
+  @override
+  String get exprFormula => 'فارمولا';
+
+  @override
+  String get exprHint => 'ceil(start, 15) + 15';
+
+  @override
+  String get exprNoTime => 'آج اس فارمولے سے کوئی وقت نہیں نکلتا';
+
+  @override
+  String get fdTitle => 'فارمولے کی رہنمائی';
+
+  @override
+  String get fdIntro =>
+      'فارمولا جماعت کا وقت نکالتا ہے۔ وقت آدھی رات کے بعد کے منٹ ہوتے ہیں، یعنی 13:30 کا مطلب 810؛ گھڑی کا وقت لکھنے کے لیے at(13, 30) لکھیں۔ لکھتے ہی اگلے 14 دن بدل جاتے ہیں۔';
+
+  @override
+  String get fdNames => 'نام';
+
+  @override
+  String get fdStart => 'اس نماز کا آغاز';
+
+  @override
+  String get fdEnd => 'اس نماز کا اختتام';
+
+  @override
+  String get fdPreferredEnd =>
+      'اس کا افضل وقت کا اختتام (جہاں نہ ہو وہاں اختتام)';
+
+  @override
+  String get fdSun => 'طلوع، غروب اور آدھی رات';
+
+  @override
+  String get fdLatestStart =>
+      'اس ہفتے اس نماز کا سب سے دیر کا آغاز (ہفتہ وار قاعدے کے لیے)';
+
+  @override
+  String get fdWeekday => 'ہفتے کا دن، پیر 1 تا اتوار 7';
+
+  @override
+  String get fdFriday => 'جمعہ کو 1، ورنہ 0';
+
+  @override
+  String get fdDate => 'مہینے کی تاریخ اور مہینے کا نمبر';
+
+  @override
+  String get fdPrayerTimes =>
+      'ہر نماز کا آغاز اور اختتام، مثلاً asr_start، isha_end';
+
+  @override
+  String get fdJamaats =>
+      'پہلی نماز کی جماعت: fajr_jamaat، dhuhr_jamaat، asr_jamaat، maghrib_jamaat';
+
+  @override
+  String get fdFunctions => 'فنکشن';
+
+  @override
+  String get fdRound =>
+      'step کے مضرب تک اوپر، نیچے یا قریب ترین (چھوڑ دیں تو 1)';
+
+  @override
+  String get fdMinMax =>
+      'سب سے چھوٹا، سب سے بڑا، x کی مقدار، اور x کو low اور high کے درمیان رکھنا';
+
+  @override
+  String get fdAt => 'گھڑی کا وقت منٹوں میں: at(13, 30) یعنی 810';
+
+  @override
+  String get fdOperators => 'علامات';
+
+  @override
+  String get fdMath =>
+      'جمع، تفریق، ضرب، تقسیم؛ // تقسیم کر کے نیچے گول کرتا ہے؛ % باقی؛ ** طاقت';
+
+  @override
+  String get fdCompare => 'موازنہ، اور شرطوں کو ملانا';
+
+  @override
+  String get fdIf => 'ایک قدر یا دوسری، جیسے Python میں';
+
+  @override
+  String get fdExamples => 'مثالیں (استعمال کے لیے دبائیں)';
+
+  @override
+  String get fdEx1 => 'آغاز کو 15 منٹ تک اوپر گول کریں، پھر 15 جوڑیں';
+
+  @override
+  String get fdEx2 => 'اختتام سے ایک گھنٹہ پہلے، 5 تک نیچے گول (فجر)';
+
+  @override
+  String get fdEx3 => 'مغرب کی جماعت کے 10 منٹ بعد عشاء';
+
+  @override
+  String get fdEx4 => 'جمعہ کو مقررہ وقت، باقی دنوں گول کیا ہوا';
+
+  @override
+  String get fdEx5 => 'ہفتہ وار: ہفتے کا دیر کا آغاز 5 تک نیچے گول، جمع 10';
+
+  @override
+  String get fdNote =>
+      'حدیں (اس سے پہلے نہیں، اس کے بعد نہیں، اذان کے کم از کم N منٹ بعد) نتیجے پر پھر بھی لاگو ہوتی ہیں۔ ناکام فارمولا جماعت کا وقت نہیں دیتا اور ایڈیٹر وجہ بتاتا ہے۔';
 }

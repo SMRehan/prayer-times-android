@@ -155,8 +155,19 @@ class NotificationsScreen extends ConsumerWidget {
               moreLabel: l.increase,
               onChanged: (v) => save(a.copyWith(live: a.live.copyWith(startBefore: v))),
             ),
-            // Live from these minutes before the start until the end, red for the minutes before the end;
-            // the jamaat and preferred-end moments need no settings of their own.
+            // The beep before the preferred time ends.
+            StepperRow(
+              label: l.livePreferredBefore,
+              note: l.livePreferredBeforeNote('${a.live.preferredBefore}'),
+              value: a.live.preferredBefore,
+              min: 0,
+              max: 90,
+              lessLabel: l.decrease,
+              moreLabel: l.increase,
+              onChanged: (v) => save(a.copyWith(live: a.live.copyWith(preferredBefore: v))),
+            ),
+            // Live from these minutes before the start until the end, red for the minutes before the end,
+            // with a beep as it turns red; the jamaat and preferred-end moments need no settings of their own.
             StepperRow(
               label: l.liveEndBefore,
               note: l.liveEndBeforeNote('${a.live.endBefore}'),
@@ -170,6 +181,12 @@ class NotificationsScreen extends ConsumerWidget {
           ],
         ]),
         SettingsGroup(title: l.notifications, children: [
+          SwitchRow(
+            label: l.azanWithoutJamaat,
+            note: l.azanWithoutJamaatNote,
+            value: a.azanWithoutJamaat,
+            onChanged: (v) => save(a.copyWith(azanWithoutJamaat: v)),
+          ),
           SwitchRow(
             label: l.fullScreen,
             note: l.fullScreenNote,

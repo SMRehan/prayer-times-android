@@ -126,6 +126,7 @@ final todayModelProvider = Provider<TodayModel>((ref) {
     today: today,
     silentSettings: ref.watch(currentSettingsProvider.select((s) => s.silent)),
     autoSilentOn: ref.watch(currentSettingsProvider.select((s) => s.autoSilentOn)),
+    live: ref.watch(currentSettingsProvider.select((s) => s.alerts.live)),
     hijri: ref.watch(hijriProvider),
     hijriAtMaghrib: ref.watch(currentSettingsProvider.select((s) => s.hijriAtMaghrib)),
     extras: {

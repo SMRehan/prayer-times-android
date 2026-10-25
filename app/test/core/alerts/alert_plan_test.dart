@@ -51,16 +51,17 @@ void main() {
 
     test('Asr is live from 15 min before its start until its end, then a normal notice', () {
       final p = asr(plan(now: '2026-10-09T12:00:00+05:00', live: true));
-      expect(p.map(phase), ['approach', 'started', 'afterJamaat', 'disliked', 'ending', 'ended']);
-      expect(p.map((e) => hm(e.at)), ['03:26 PM', '03:41 PM', '03:55 PM', '04:32 PM', '05:41 PM', '06:11 PM']);
-      expect(p.map((e) => e.data['tone']), ['start', 'start', 'jamaat', 'preferred', 'ending', 'plain']);
-      expect(p.map((e) => e.data['live']), [true, true, true, true, true, false]);
-      // The countdown aims at each moment in turn: the start, jamaat, the preferred end, the end.
+      expect(p.map(phase), ['approach', 'started', 'afterJamaat', 'warn', 'disliked', 'ending', 'ended']);
+      expect(p.map((e) => hm(e.at)), ['03:26 PM', '03:41 PM', '03:55 PM', '04:17 PM', '04:32 PM', '05:41 PM', '06:11 PM']);
+      // The period colours: dark green, light green 15 min before the preferred end, yellow, red from Ending soon.
+      expect(p.map((e) => e.data['tone']), ['dark', 'dark', 'dark', 'light', 'yellow', 'red', 'plain']);
+      expect(p.map((e) => e.data['live']), [true, true, true, true, true, true, false]);
+      // The countdown aims at each moment in turn: the start, jamaat, the preferred end, Ending soon, the end.
       int ms(int i) => p[i].at.millisecondsSinceEpoch;
-      expect(p.map((e) => e.data['countTo']), [ms(1), ms(2), ms(3), ms(5), ms(5), ms(5)]);
+      expect(p.map((e) => e.data['countTo']), [ms(1), ms(2), ms(4), ms(4), ms(5), ms(6), ms(6)]);
       expect(p.every((e) => e.data['perPrayer'] == true), isTrue);
       expect(p.last.data['ongoing'], isFalse, reason: 'after the end it is an ordinary notification');
-      expect(p.last.actions.map((a) => a.action), ['mark:late', 'mark:madeup']);
+      expect(p.last.actions.map((a) => a.action), ['mark:madeup', 'mark:missed']);
       expect(p.first.title, 'Asr at \u206603:41 PM\u2069');
     });
 
@@ -148,6 +149,43 @@ void main() {
     final heads = byId(p, 'headsUp/2026-10-09/maghrib');
     expect(hm(heads.at), '06:11 PM');
     expect(heads.title, 'Maghrib jamaat in 5 min');
+  });
+
+  group('sounds', () {
+    const asr = '2026-10-09/asr';
+    List<AlertEvent> sounds(List<AlertEvent> p) => p.where((e) => e.key == asr && e.kind == AlertKind.adhan).toList();
+
+    test('Asr: a beep at the start, the azan before jamaat, then a beep before the preferred end and the end', () {
+      final p = sounds(plan(now: '2026-10-09T12:00:00+05:00'));
+      expect(p.map((e) => e.data['moment']), ['start', 'azan', 'prefBeep', 'endBeep']);
+      expect(p.map((e) => hm(e.at)), ['03:41 PM', '03:45 PM', '04:17 PM', '05:41 PM']);
+      expect(p.map((e) => e.data['type']), ['beep', 'adhan', 'beep', 'beep']);
+      // Only the azan has actions and takes the screen.
+      expect(p.map((e) => e.actions.isNotEmpty), [false, true, false, false]);
+      expect(p.map((e) => e.data['fullScreen']), [false, true, false, false]);
+    });
+
+    test('a prayer marked before its azan gets only its start sound', () {
+      final p = sounds(plan(now: '2026-10-09T12:00:00+05:00', marks: {asr: 'jamaat'}));
+      expect(p.map((e) => e.data['moment']), ['start']);
+    });
+
+    test('a prayer set to vibrate vibrates at every moment', () {
+      final p = sounds(plan(
+        now: '2026-10-09T12:00:00+05:00',
+        alerts: const AlertSettings().withSlot(AlertSlot.asr, const SlotAlert(type: AlertType.vibrate)),
+      ));
+      expect(p.map((e) => e.data['type']).toSet(), {'vibrate'});
+    });
+
+    test('the beeps follow the minutes set for the card', () {
+      final p = sounds(plan(
+        now: '2026-10-09T12:00:00+05:00',
+        alerts: const AlertSettings(live: LiveWindows(preferredBefore: 5, endBefore: 10)),
+      ));
+      expect(hm(p.firstWhere((e) => e.data['moment'] == 'prefBeep').at), '04:27 PM');
+      expect(hm(p.firstWhere((e) => e.data['moment'] == 'endBeep').at), '06:01 PM');
+    });
   });
 
   test('the adhan event carries the chosen style for the native player', () {

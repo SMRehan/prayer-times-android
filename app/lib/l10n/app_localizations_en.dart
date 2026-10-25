@@ -2693,7 +2693,7 @@ class LEn extends L {
   }
 
   @override
-  String get liveEndedText => 'Not marked. Mark it prayed late or made up.';
+  String get liveEndedText => 'Not marked. Mark it made up or missed.';
 
   @override
   String get liveTitle => 'Live notification';
@@ -2737,12 +2737,12 @@ class LEn extends L {
 
   @override
   String livePreferredBeforeNote(String n) {
-    return '$n min before the preferred time ends: yellow';
+    return 'Beeps $n min before the preferred time ends';
   }
 
   @override
   String liveEndBeforeNote(String n) {
-    return '$n min before the time ends: red';
+    return '$n min before the time ends: red, with a beep';
   }
 
   @override
@@ -3023,4 +3023,150 @@ class LEn extends L {
   String wPrayerStarted(String prayer) {
     return '$prayer started';
   }
+
+  @override
+  String get azanWithoutJamaat => 'Azan at the start with no jamaat time';
+
+  @override
+  String get azanWithoutJamaatNote =>
+      'A prayer with no jamaat time plays its azan when it starts. Off, it beeps instead.';
+
+  @override
+  String get tgtPref => 'Pref. ends';
+
+  @override
+  String get tgtSoon => 'Ending soon';
+
+  @override
+  String get wChipSoon => 'Soon';
+
+  @override
+  String get timeStart => 'Start';
+
+  @override
+  String get timeJamaat => 'Jamaat';
+
+  @override
+  String get timePref => 'Pref.';
+
+  @override
+  String get timeSoon => 'Soon';
+
+  @override
+  String get timeEnd => 'End';
+
+  @override
+  String phaseSoonIn(String duration) {
+    return 'Ending soon in $duration';
+  }
+
+  @override
+  String get kindExpression => 'Formula';
+
+  @override
+  String get kindExpressionNote =>
+      'Your own formula, for example ceil(start, 15) + 15';
+
+  @override
+  String get exprFormula => 'Formula';
+
+  @override
+  String get exprHint => 'ceil(start, 15) + 15';
+
+  @override
+  String get exprNoTime => 'This formula gives no time today';
+
+  @override
+  String get fdTitle => 'Formula guide';
+
+  @override
+  String get fdIntro =>
+      'A formula works out the jamaat time. Times are minutes after midnight, so 13:30 is 810; write at(13, 30) to type a clock time. The next 14 days update as you type.';
+
+  @override
+  String get fdNames => 'Names';
+
+  @override
+  String get fdStart => 'This prayer\'s start';
+
+  @override
+  String get fdEnd => 'This prayer\'s end';
+
+  @override
+  String get fdPreferredEnd =>
+      'Its preferred end (the end itself where the school has none)';
+
+  @override
+  String get fdSun => 'Sunrise, sunset and midnight';
+
+  @override
+  String get fdLatestStart =>
+      'This prayer\'s latest start this week (for weekly rules)';
+
+  @override
+  String get fdWeekday => 'Day of the week, Monday 1 to Sunday 7';
+
+  @override
+  String get fdFriday => '1 on Friday, otherwise 0';
+
+  @override
+  String get fdDate => 'Day of the month and month number';
+
+  @override
+  String get fdPrayerTimes =>
+      'Each prayer\'s start and end, for example asr_start, isha_end';
+
+  @override
+  String get fdJamaats =>
+      'An earlier prayer\'s jamaat: fajr_jamaat, dhuhr_jamaat, asr_jamaat, maghrib_jamaat';
+
+  @override
+  String get fdFunctions => 'Functions';
+
+  @override
+  String get fdRound =>
+      'Round up, down or to the nearest multiple of step (1 if left out)';
+
+  @override
+  String get fdMinMax =>
+      'The smallest, the largest, the size of x, and x kept between low and high';
+
+  @override
+  String get fdAt => 'A clock time as minutes: at(13, 30) is 810';
+
+  @override
+  String get fdOperators => 'Operators';
+
+  @override
+  String get fdMath =>
+      'Add, subtract, multiply, divide; // divides and rounds down; % is the remainder; ** is the power';
+
+  @override
+  String get fdCompare => 'Compare, and combine conditions';
+
+  @override
+  String get fdIf => 'One value or another, as in Python';
+
+  @override
+  String get fdExamples => 'Examples (tap one to use it)';
+
+  @override
+  String get fdEx1 => 'Round the start up to 15 minutes, then add 15';
+
+  @override
+  String get fdEx2 => 'An hour before the end, rounded down to 5 (Fajr)';
+
+  @override
+  String get fdEx3 => 'Isha 10 minutes after Maghrib\'s jamaat';
+
+  @override
+  String get fdEx4 => 'A fixed time on Fridays, a rounded one on other days';
+
+  @override
+  String get fdEx5 =>
+      'Weekly: the week\'s latest start rounded down to 5, plus 10';
+
+  @override
+  String get fdNote =>
+      'The limits (never before, never after, at least N min after the adhan) still apply to the result. A formula that fails gives no jamaat time and the editor says why.';
 }

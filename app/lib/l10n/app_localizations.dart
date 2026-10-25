@@ -4570,7 +4570,7 @@ abstract class L {
   /// No description provided for @liveEndedText.
   ///
   /// In en, this message translates to:
-  /// **'Not marked. Mark it prayed late or made up.'**
+  /// **'Not marked. Mark it made up or missed.'**
   String get liveEndedText;
 
   /// No description provided for @liveTitle.
@@ -4642,13 +4642,13 @@ abstract class L {
   /// No description provided for @livePreferredBeforeNote.
   ///
   /// In en, this message translates to:
-  /// **'{n} min before the preferred time ends: yellow'**
+  /// **'Beeps {n} min before the preferred time ends'**
   String livePreferredBeforeNote(String n);
 
   /// No description provided for @liveEndBeforeNote.
   ///
   /// In en, this message translates to:
-  /// **'{n} min before the time ends: red'**
+  /// **'{n} min before the time ends: red, with a beep'**
   String liveEndBeforeNote(String n);
 
   /// No description provided for @aboutApp.
@@ -5082,6 +5082,270 @@ abstract class L {
   /// In en, this message translates to:
   /// **'{prayer} started'**
   String wPrayerStarted(String prayer);
+
+  /// No description provided for @azanWithoutJamaat.
+  ///
+  /// In en, this message translates to:
+  /// **'Azan at the start with no jamaat time'**
+  String get azanWithoutJamaat;
+
+  /// No description provided for @azanWithoutJamaatNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A prayer with no jamaat time plays its azan when it starts. Off, it beeps instead.'**
+  String get azanWithoutJamaatNote;
+
+  /// No description provided for @tgtPref.
+  ///
+  /// In en, this message translates to:
+  /// **'Pref. ends'**
+  String get tgtPref;
+
+  /// No description provided for @tgtSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Ending soon'**
+  String get tgtSoon;
+
+  /// No description provided for @wChipSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Soon'**
+  String get wChipSoon;
+
+  /// No description provided for @timeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get timeStart;
+
+  /// No description provided for @timeJamaat.
+  ///
+  /// In en, this message translates to:
+  /// **'Jamaat'**
+  String get timeJamaat;
+
+  /// No description provided for @timePref.
+  ///
+  /// In en, this message translates to:
+  /// **'Pref.'**
+  String get timePref;
+
+  /// No description provided for @timeSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Soon'**
+  String get timeSoon;
+
+  /// No description provided for @timeEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get timeEnd;
+
+  /// No description provided for @phaseSoonIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Ending soon in {duration}'**
+  String phaseSoonIn(String duration);
+
+  /// No description provided for @kindExpression.
+  ///
+  /// In en, this message translates to:
+  /// **'Formula'**
+  String get kindExpression;
+
+  /// No description provided for @kindExpressionNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own formula, for example ceil(start, 15) + 15'**
+  String get kindExpressionNote;
+
+  /// No description provided for @exprFormula.
+  ///
+  /// In en, this message translates to:
+  /// **'Formula'**
+  String get exprFormula;
+
+  /// No description provided for @exprHint.
+  ///
+  /// In en, this message translates to:
+  /// **'ceil(start, 15) + 15'**
+  String get exprHint;
+
+  /// No description provided for @exprNoTime.
+  ///
+  /// In en, this message translates to:
+  /// **'This formula gives no time today'**
+  String get exprNoTime;
+
+  /// No description provided for @fdTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Formula guide'**
+  String get fdTitle;
+
+  /// No description provided for @fdIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'A formula works out the jamaat time. Times are minutes after midnight, so 13:30 is 810; write at(13, 30) to type a clock time. The next 14 days update as you type.'**
+  String get fdIntro;
+
+  /// No description provided for @fdNames.
+  ///
+  /// In en, this message translates to:
+  /// **'Names'**
+  String get fdNames;
+
+  /// No description provided for @fdStart.
+  ///
+  /// In en, this message translates to:
+  /// **'This prayer\'s start'**
+  String get fdStart;
+
+  /// No description provided for @fdEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'This prayer\'s end'**
+  String get fdEnd;
+
+  /// No description provided for @fdPreferredEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Its preferred end (the end itself where the school has none)'**
+  String get fdPreferredEnd;
+
+  /// No description provided for @fdSun.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunrise, sunset and midnight'**
+  String get fdSun;
+
+  /// No description provided for @fdLatestStart.
+  ///
+  /// In en, this message translates to:
+  /// **'This prayer\'s latest start this week (for weekly rules)'**
+  String get fdLatestStart;
+
+  /// No description provided for @fdWeekday.
+  ///
+  /// In en, this message translates to:
+  /// **'Day of the week, Monday 1 to Sunday 7'**
+  String get fdWeekday;
+
+  /// No description provided for @fdFriday.
+  ///
+  /// In en, this message translates to:
+  /// **'1 on Friday, otherwise 0'**
+  String get fdFriday;
+
+  /// No description provided for @fdDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Day of the month and month number'**
+  String get fdDate;
+
+  /// No description provided for @fdPrayerTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Each prayer\'s start and end, for example asr_start, isha_end'**
+  String get fdPrayerTimes;
+
+  /// No description provided for @fdJamaats.
+  ///
+  /// In en, this message translates to:
+  /// **'An earlier prayer\'s jamaat: fajr_jamaat, dhuhr_jamaat, asr_jamaat, maghrib_jamaat'**
+  String get fdJamaats;
+
+  /// No description provided for @fdFunctions.
+  ///
+  /// In en, this message translates to:
+  /// **'Functions'**
+  String get fdFunctions;
+
+  /// No description provided for @fdRound.
+  ///
+  /// In en, this message translates to:
+  /// **'Round up, down or to the nearest multiple of step (1 if left out)'**
+  String get fdRound;
+
+  /// No description provided for @fdMinMax.
+  ///
+  /// In en, this message translates to:
+  /// **'The smallest, the largest, the size of x, and x kept between low and high'**
+  String get fdMinMax;
+
+  /// No description provided for @fdAt.
+  ///
+  /// In en, this message translates to:
+  /// **'A clock time as minutes: at(13, 30) is 810'**
+  String get fdAt;
+
+  /// No description provided for @fdOperators.
+  ///
+  /// In en, this message translates to:
+  /// **'Operators'**
+  String get fdOperators;
+
+  /// No description provided for @fdMath.
+  ///
+  /// In en, this message translates to:
+  /// **'Add, subtract, multiply, divide; // divides and rounds down; % is the remainder; ** is the power'**
+  String get fdMath;
+
+  /// No description provided for @fdCompare.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare, and combine conditions'**
+  String get fdCompare;
+
+  /// No description provided for @fdIf.
+  ///
+  /// In en, this message translates to:
+  /// **'One value or another, as in Python'**
+  String get fdIf;
+
+  /// No description provided for @fdExamples.
+  ///
+  /// In en, this message translates to:
+  /// **'Examples (tap one to use it)'**
+  String get fdExamples;
+
+  /// No description provided for @fdEx1.
+  ///
+  /// In en, this message translates to:
+  /// **'Round the start up to 15 minutes, then add 15'**
+  String get fdEx1;
+
+  /// No description provided for @fdEx2.
+  ///
+  /// In en, this message translates to:
+  /// **'An hour before the end, rounded down to 5 (Fajr)'**
+  String get fdEx2;
+
+  /// No description provided for @fdEx3.
+  ///
+  /// In en, this message translates to:
+  /// **'Isha 10 minutes after Maghrib\'s jamaat'**
+  String get fdEx3;
+
+  /// No description provided for @fdEx4.
+  ///
+  /// In en, this message translates to:
+  /// **'A fixed time on Fridays, a rounded one on other days'**
+  String get fdEx4;
+
+  /// No description provided for @fdEx5.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly: the week\'s latest start rounded down to 5, plus 10'**
+  String get fdEx5;
+
+  /// No description provided for @fdNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The limits (never before, never after, at least N min after the adhan) still apply to the result. A formula that fails gives no jamaat time and the editor says why.'**
+  String get fdNote;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

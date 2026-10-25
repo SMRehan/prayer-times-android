@@ -9,30 +9,57 @@ import 'dart:io';
 
 import 'package:prayertimes/ui/theme/oklch.dart';
 
+/// The four period colours (dark green, light green, yellow, red) and the text on them (DESIGN.md §3.2), as
+/// hex because they were chosen as hex; the others are oklch.
 /// Component tokens the boards use that are not in themes.json yet.
 /// Sources: Main.dc.html (`phaseEnd`) and Nav.dc.html (`badge`, `onBadge`).
 const Map<String, Map<String, String>> componentTokens = {
   'classic': {
+    'periodDark': '#1E5C44',
+    'periodLight': '#3E9E6E',
+    'periodYellow': '#9A7B00',
+    'periodRed': '#C4302B',
+    'onPeriod': '#FFFFFF',
     'phaseEnd': 'oklch(72% 0.14 30)',
     'badge': 'oklch(52% 0.15 30)',
     'onBadge': 'oklch(98% 0.005 170)',
   },
   'white': {
+    'periodDark': '#1E5C44',
+    'periodLight': '#3E9E6E',
+    'periodYellow': '#9A7B00',
+    'periodRed': '#C4302B',
+    'onPeriod': '#FFFFFF',
     'phaseEnd': 'oklch(52% 0.15 30)',
     'badge': 'oklch(52% 0.15 30)',
     'onBadge': 'oklch(98% 0.005 170)',
   },
   'dynamic': {
+    'periodDark': '#1E5C44',
+    'periodLight': '#3E9E6E',
+    'periodYellow': '#9A7B00',
+    'periodRed': '#C4302B',
+    'onPeriod': '#FFFFFF',
     'phaseEnd': 'oklch(72% 0.14 30)',
     'badge': 'oklch(52% 0.15 30)',
     'onBadge': 'oklch(98% 0.005 125)',
   },
   'night': {
+    'periodDark': '#4E9C7E',
+    'periodLight': '#C6EFD6',
+    'periodYellow': '#F2D13B',
+    'periodRed': '#E5484D',
+    'onPeriod': '#06130D',
     'phaseEnd': 'oklch(72% 0.14 30)',
     'badge': 'oklch(72% 0.14 30)',
     'onBadge': 'oklch(20% 0.02 175)',
   },
   'black': {
+    'periodDark': '#4E9C7E',
+    'periodLight': '#C6EFD6',
+    'periodYellow': '#F2D13B',
+    'periodRed': '#E5484D',
+    'onPeriod': '#06130D',
     'phaseEnd': 'oklch(72% 0.14 30)',
     'badge': 'oklch(72% 0.14 30)',
     'onBadge': 'oklch(20% 0.02 175)',
@@ -101,7 +128,8 @@ void main(List<String> args) {
       ..writeln('  isDark: ${darkThemes.contains(t.key)},');
     for (final k in keys) {
       final css = t.value[k]!;
-      final argb = Oklch.parse(css).toArgb();
+      // A `#RRGGBB` value is used as it is; anything else is an oklch() colour.
+      final argb = css.startsWith('#') ? 0xFF000000 | int.parse(css.substring(1), radix: 16) : Oklch.parse(css).toArgb();
       out.writeln('  $k: Color(0x${argb.toRadixString(16).padLeft(8, '0').toUpperCase()}), // $css');
     }
     out

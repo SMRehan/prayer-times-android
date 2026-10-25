@@ -158,21 +158,6 @@ object Notifier {
     }
 
     /**
-     * The icon and accent colour for a phase. The live notification's phases, shared with the Raycast menu bar:
-     * start = very light green, jamaat = the app's own colour, preferred = yellow, ending = red.
-     */
-    private fun tone(c: Context, name: String): Int = when (name) {
-        "start" -> Color.rgb(0xB4, 0xE0, 0xC6)
-        "preferred" -> Color.rgb(0xE8, 0xB4, 0x20)
-        "ending" -> Color.rgb(0xC6, 0x3B, 0x2B)
-        "green" -> Color.rgb(0x2F, 0x6F, 0x58)
-        "blue" -> Color.rgb(0x2F, 0x5F, 0x8F)
-        "orange" -> Color.rgb(0xB0, 0x62, 0x10)
-        "red" -> Color.rgb(0xB3, 0x40, 0x2F)
-        else -> AlertStore.look(c).optInt("brand", Color.rgb(0x22, 0x3A, 0x34))
-    }
-
-    /**
      * Re-shows the latest bar state that has begun (after a new plan or a reboot): one per prayer with the
      * live notification on. Bar notifications the plan no longer has a state for (a prayer marked on
      * another device, the setting turned off) are taken down. A prayer's "time has ended" notice is only
@@ -231,18 +216,20 @@ object Notifier {
         // title, the block's word and its colour: one time at a time, not all of them.
         val moment = momentOf(strip, countTo)
         val prayer = feed?.all?.firstOrNull { it.key == e.optString("key") }
+        // The colour is the period's (dark green, light green, yellow, red), whatever the countdown aims at.
+        val period = if (feed != null && prayer != null) feed.period(prayer, now) else periodOf(strip, now)
+        val fill = feed?.periodColor(period) ?: fallbackPeriod(period)
+        val onFill = feed?.onPeriod() ?: Color.BLACK
         // Every phase on the live channel (default importance, silent): on the low one Android files it under
         // Silent and can fold it into the icon row at the bottom, where it looks missing.
         val b = builder(c, CH_LIVE)
             // Its own group, so Android's auto-bundling never hides it (and its buttons) inside a stack.
             .setGroup("prayer/" + e.optString("key"))
-            .setColor(momentColor(c, moment))
+            .setColor(fill)
             .setContentTitle(e.optString("title"))
             .setContentText(e.optString("text"))
-            // Header: the time left to the next moment in whole minutes (no ticking seconds; redrawn each
-            // minute, see WidgetUpdater.schedule), then the city and the Hijri date (NotifBar board).
+            // Header: the city and the Hijri date; the countdown is in the line below the title.
             .setSubText(listOfNotNull(
-                feed?.takeIf { countTo > now }?.let { it.s("in").replace("{duration}", it.duration(countTo - now)) },
                 feed?.place?.ifEmpty { null },
                 feed?.today(now)?.hijri?.ifEmpty { null },
             ).joinToString(" · ").ifEmpty { data.optString("chip") })
@@ -262,7 +249,7 @@ object Notifier {
         // a normal notification ("عصر started"), its times when expanded, and the same buttons; it turns
         // back into the live card when the next live window begins.
         if (live && Build.VERSION.SDK_INT >= 36 && strip != null) {
-            liveUpdate(b, strip)
+            liveUpdate(b, strip, feed)
             // The status-bar chip (and pill apps such as MT Capsule that show it): the moment's word and the
             // minutes left, "Pref 13m"; the chip fits eight characters and drops the text past that,
             // so the word goes whenever the line would be longer.
@@ -279,24 +266,23 @@ object Notifier {
             }
             // Expanded: jamaat, preferred until, ends (and the silent window while it is on).
             val details = if (feed != null && prayer != null) listOfNotNull(
-                prayer.jamaatAt.ifEmpty { null }?.let { "${feed.s("smartJamaat")} $it" },
-                prayer.prefAt.ifEmpty { null }?.let { "${feed.s("preferredUntil")} $it" },
-                "${feed.s("ends")} ${prayer.endAt}",
+                momentLine,
+                timesLine(feed, prayer),
                 silentLine,
             ).joinToString("\n").let { feed.digits(it) } else text
             b.setStyle(Notification.BigTextStyle().bigText(details))
         }
         // The timer box as the large icon: the minutes left over the moment's word, in the moment's colour.
         if (feed != null && countTo > now) {
-            b.setLargeIcon(timerBox(c, moment, shortLeft(countTo - now, feed), momentWord(feed, moment), chipWord(feed, moment)))
+            b.setLargeIcon(timerBox(fill, onFill, shortLeft(countTo - now, feed), momentWord(feed, moment), chipWord(feed, moment)))
         }
-        b.setColor(momentAccent(c, moment))
+        b.setColor(fill)
         nm(c).notify(id, b.build())
         WidgetUpdater.schedule(c)
     }
 
     /** The expanded table: a heading row, then [rows] with the first highlighted in [moment]'s colour. */
-    private fun fillDay(c: Context, big: android.widget.RemoteViews, feed: WidgetFeed, rows: List<WPrayer>, moment: String) {
+    private fun fillDay(c: Context, big: android.widget.RemoteViews, feed: WidgetFeed, rows: List<WPrayer>, band: Int) {
         big.removeAllViews(R.id.day)
         if (rows.isEmpty()) {
             big.setViewVisibility(R.id.day, android.view.View.GONE)
@@ -315,7 +301,6 @@ object Notifier {
                 if (heading) for (v in ids) setTextViewTextSize(v, android.util.TypedValue.COMPLEX_UNIT_SP, 12f)
                 if (current) {
                     // Highlighted: a band in the moment's colour, as Today marks the prayer on now.
-                    val band = momentColor(c, moment)
                     setInt(R.id.row, "setBackgroundColor", Color.argb(56, Color.red(band), Color.green(band), Color.blue(band)))
                 }
             }
@@ -346,9 +331,10 @@ object Notifier {
         val p = m.prayer
         val name = "\u2068${if (feed.urduNames) p.name else p.nameEn}\u2069"
         val line = momentLine(feed, p, m.kind)
+        val fill = feed.periodColor(feed.period(p, now))
         val silentLine = silentLineFor(c, p.key)
         val text = listOfNotNull(line, silentLine).joinToString("\n")
-        fun head(collapsed: Boolean) = headView(c, name, if (collapsed) (silentLine ?: line) else text, m.kind, feed, m.at, now, collapsed)
+        fun head(collapsed: Boolean) = headView(c, name, if (collapsed) (silentLine ?: line) else text, m.kind, fill, feed, m.at, now, collapsed)
         val big = android.widget.RemoteViews(c.packageName, R.layout.notif_day)
         big.removeAllViews(R.id.head)
         big.addView(R.id.head, head(collapsed = false))
@@ -368,18 +354,17 @@ object Notifier {
                 big.setTextViewText(R.id.endMark, marks.last())
             }
         }
-        fillDay(c, big, feed, feed.dayFrom(p.key), m.kind)
+        fillDay(c, big, feed, feed.dayFrom(p.key), fill)
         val markIntent = PendingIntent.getBroadcast(
             c, 7201, Intent(c, ActionReceiver::class.java).putExtra("action", "markClock"),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val b = builder(c, CH_ALWAYS)
             .setGroup("always")
-            .setColor(momentColor(c, m.kind))
+            .setColor(fill)
             .setContentTitle(name)
             .setContentText(text)
             .setSubText(listOfNotNull(
-                feed.s("in").replace("{duration}", feed.duration(m.at - now)),
                 feed.place.ifEmpty { null },
                 feed.today(now)?.hijri?.ifEmpty { null },
             ).joinToString(" · "))
@@ -406,7 +391,7 @@ object Notifier {
      * The main row: title and detail on the left, the countdown on the right in a block of the phase's
      * colour ("25 min" over "to jamaat").
      */
-    private fun headView(c: Context, title: String, text: String, moment: String, feed: WidgetFeed?, countTo: Long, now: Long, collapsed: Boolean) =
+    private fun headView(c: Context, title: String, text: String, moment: String, fill: Int, feed: WidgetFeed?, countTo: Long, now: Long, collapsed: Boolean) =
         android.widget.RemoteViews(c.packageName, R.layout.notif_head).apply {
             setTextViewText(R.id.title, title)
             setTextViewText(R.id.text, text)
@@ -415,9 +400,9 @@ object Notifier {
             val showBlock = feed != null && countTo > now
             setViewVisibility(R.id.block, if (showBlock) android.view.View.VISIBLE else android.view.View.GONE)
             if (showBlock) {
-                val tone = momentColor(c, moment)
-                // Dark text on the light phases (start, preferred), white on the rest.
-                val ink = if (android.graphics.Color.luminance(tone) > 0.5f) Color.rgb(0x15, 0x22, 0x1F) else Color.WHITE
+                val tone = fill
+                // The text colour made for the period colours (dark on the dark theme's, white on the light's).
+                val ink = feed!!.onPeriod()
                 setTextViewText(R.id.left, feed!!.duration(countTo - now))
                 setTextColor(R.id.left, ink)
                 // The moment's word only ("Ends", "Jamaat"): the title already names the prayer, and a name this
@@ -439,54 +424,43 @@ object Notifier {
         return listOf(feed.digits(first), feed.digits("${feed.s("ends")} ${p.endAt}"))
     }
 
-    /** Which moment [countTo] is in the prayer's strip: start, jamaat, preferred or end. */
-    private fun momentOf(strip: JSONObject?, countTo: Long): String = when {
-        strip == null -> "end"
-        countTo == strip.optLong("start") -> "start"
-        !strip.isNull("jamaat") && countTo == strip.optLong("jamaat") -> "jamaat"
-        !strip.isNull("preferred") && countTo == strip.optLong("preferred") -> "preferred"
-        countTo <= strip.optLong("start") -> "start"
-        else -> "end"
-    }
-
-    /**
-     * The moment's colour, the scheme shared with the Raycast menu bar and the watch: start very light green,
-     * jamaat the app's own colour, the preferred end yellow, the end red.
-     */
-    private fun momentColor(c: Context, moment: String): Int = when (moment) {
-        "start" -> tone(c, "start")
-        "jamaat" -> AlertStore.look(c).optInt("brand", Color.rgb(0x22, 0x3A, 0x34))
-        "preferred" -> tone(c, "preferred")
-        else -> tone(c, "ending")
-    }
-
-    /** The moment's colour on a dark pill or chip: the jamaat green brightened (the app's own is too dark there). */
-    private fun momentAccent(c: Context, moment: String): Int = if (moment == "jamaat") Color.rgb(0x4E, 0x9C, 0x7E) else momentColor(c, moment)
-
-    /** The masjid on a circle of the moment's colour, for the large icon. */
-    private fun momentIcon(c: Context, moment: String): android.graphics.drawable.Icon {
-        val size = 192
-        val bmp = android.graphics.Bitmap.createBitmap(size, size, android.graphics.Bitmap.Config.ARGB_8888)
-        val cv = android.graphics.Canvas(bmp)
-        val fill = momentAccent(c, moment)
-        cv.drawCircle(size / 2f, size / 2f, size / 2f, android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = fill })
-        c.getDrawable(R.drawable.ic_stat_prayer)?.mutate()?.let { d ->
-            d.setTint(if (Color.luminance(fill) > 0.5f) Color.rgb(0x15, 0x22, 0x1F) else Color.WHITE)
-            val pad = size / 5
-            d.setBounds(pad, pad, size - pad, size - pad)
-            d.draw(cv)
+    /** Which moment [countTo] is in the prayer's strip: start, jamaat, pref, soon or end. */
+    private fun momentOf(strip: JSONObject?, countTo: Long): String {
+        if (strip == null) return "end"
+        val start = strip.optLong("start")
+        val soon = strip.optLong("soon")
+        val prefEnd = strip.optLong("prefEnd")
+        return when {
+            countTo <= start -> "start"
+            !strip.isNull("jamaat") && countTo == strip.optLong("jamaat") -> "jamaat"
+            !strip.isNull("preferred") && prefEnd > start && prefEnd < strip.optLong("end") && countTo == prefEnd -> "pref"
+            soon > start && soon < strip.optLong("end") && countTo == soon -> "soon"
+            else -> "end"
         }
-        return android.graphics.drawable.Icon.createWithBitmap(bmp)
     }
 
-    /** A rounded box in the moment's colour with the time left ("56m") over the moment's word. */
-    private fun timerBox(c: Context, moment: String, left: String, word: String, shortWord: String): android.graphics.drawable.Icon {
+    /** The period [now] is in, from a strip's boundaries: dark, light, yellow or red. */
+    private fun periodOf(strip: JSONObject?, now: Long): String = when {
+        strip == null || strip.optLong("soon") == 0L -> "dark"
+        strip.optLong("soon") < strip.optLong("end") && now >= strip.optLong("soon") -> "red"
+        now >= strip.optLong("prefEnd") && strip.optLong("prefEnd") > strip.optLong("start") -> "yellow"
+        now >= strip.optLong("warn") -> "light"
+        else -> "dark"
+    }
+
+    /** The period colours when the feed is missing (dark theme values, DESIGN.md §3.2). */
+    private fun fallbackPeriod(period: String): Int = when (period) {
+        "light" -> Color.rgb(0xC6, 0xEF, 0xD6)
+        "yellow" -> Color.rgb(0xF2, 0xD1, 0x3B)
+        "red" -> Color.rgb(0xE5, 0x48, 0x4D)
+        else -> Color.rgb(0x4E, 0x9C, 0x7E)
+    }
+
+    /** A rounded box in the period's colour with the time left ("56m") over the moment's word. */
+    private fun timerBox(fill: Int, ink: Int, left: String, word: String, shortWord: String): android.graphics.drawable.Icon {
         val size = 256
         val bmp = android.graphics.Bitmap.createBitmap(size, size, android.graphics.Bitmap.Config.ARGB_8888)
         val cv = android.graphics.Canvas(bmp)
-        val fill = momentAccent(c, moment)
-        // Dark text on the light colours (start green, preferred yellow), white on jamaat green and red.
-        val ink = if (Color.luminance(fill) > 0.35f) Color.rgb(0x15, 0x22, 0x1F) else Color.WHITE
         val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = fill }
         cv.drawRoundRect(0f, 0f, size.toFloat(), size.toFloat(), size * 0.24f, size * 0.24f, paint)
         val text = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
@@ -512,24 +486,42 @@ object Notifier {
     private fun chipWord(feed: WidgetFeed, moment: String): String = when (moment) {
         "start" -> feed.s("chipStart")
         "jamaat" -> feed.s("chipJamaat")
-        "preferred" -> feed.s("chipPreferred")
+        "pref" -> feed.s("chipPreferred")
+        "soon" -> feed.s("chipSoon")
         else -> feed.s("chipEnds")
     }
 
     private fun momentWord(feed: WidgetFeed, moment: String): String = when (moment) {
         "start" -> feed.s("smartStarts")
         "jamaat" -> feed.s("smartJamaat")
-        "preferred" -> feed.s("smartPreferred")
+        "pref" -> feed.s("tgtPref")
+        "soon" -> feed.s("tgtSoon")
         else -> feed.s("smartEnds")
     }
 
-    /** "Starts 15:44", "Jamaat 15:55", "Preferred until 14:58" or "Ends 15:44": the one time that matters now. */
-    private fun momentLine(feed: WidgetFeed, p: WPrayer, moment: String): String = feed.digits(when (moment) {
-        "start" -> "${feed.s("smartStarts")} ${p.startAt}"
-        "jamaat" -> "${feed.s("smartJamaat")} ${p.jamaatAt}"
-        "preferred" -> "${feed.s("preferredUntil")} ${p.prefAt}"
-        else -> "${feed.s("ends")} ${p.endAt}"
-    })
+    /**
+     * "Jamaat 13:30", "Ends 15:56" or "Ending soon": what the countdown aims at and when. The time left is in
+     * the block and the chip, so it is not repeated here.
+     */
+    private fun momentLine(feed: WidgetFeed, p: WPrayer, moment: String): String {
+        val at = when (moment) {
+            "start" -> p.startAt
+            "jamaat" -> p.jamaatAt
+            "pref" -> p.prefAt
+            // Ending soon is a setting, not a time: no clock time is printed for it.
+            "soon" -> ""
+            else -> p.endAt
+        }
+        return feed.digits("${momentWord(feed, moment)} $at".trim())
+    }
+
+    /** "Start 12:05 · Jamaat 13:30 · Pref. 14:58 · End 15:56": the prayer's times in one line (never Ending soon's). */
+    private fun timesLine(feed: WidgetFeed, p: WPrayer): String = feed.digits(listOfNotNull(
+        p.startAt.takeIf { it.isNotEmpty() }?.let { "${feed.s("timeStart")} $it" },
+        p.jamaatAt.takeIf { it.isNotEmpty() }?.let { "${feed.s("timeJamaat")} $it" },
+        p.prefAt.takeIf { it.isNotEmpty() }?.let { "${feed.s("timePref")} $it" },
+        p.endAt.takeIf { it.isNotEmpty() }?.let { "${feed.s("timeEnd")} $it" },
+    ).joinToString(" · "))
 
     /** "Preferred 14:58 · Ends 15:44": the strip's times in one short line for the collapsed view. */
     private fun shortMarks(feed: WidgetFeed, key: String): String? {
@@ -558,37 +550,23 @@ object Notifier {
         nm(c).activeNotifications.any { it.id == ID_BAR || it.id in 70_000..135_535 }
 
     /**
-     * Android 16 Live Update: this prayer's strip as a progress bar, Today's segments and colours
-     * (preferred, disliked, ending soon, late), filled up to now and faded after it. No points: Android
+     * Android 16 Live Update: this prayer's strip as a progress bar in the period colours (dark green, light
+     * green, yellow, red), filled up to now and faded after it. No points: Android
      * draws them as blocks that break the bar up and make it hard to read.
      */
-    private fun liveUpdate(b: Notification.Builder, s: JSONObject) {
+    private fun liveUpdate(b: Notification.Builder, s: JSONObject, feed: WidgetFeed?) {
         if (Build.VERSION.SDK_INT < 36) return
         val start = s.optLong("start")
         val end = s.optLong("end").coerceAtLeast(start + 60_000)
         fun min(a: Long, b: Long) = ((b - a) / 60_000).toInt().coerceAtLeast(1)
-        val pale = Color.rgb(0x8F, 0xB8, 0xAA)
-        val yellow = Color.rgb(0xED, 0xBB, 0x64)
-        val red = Color.rgb(0xEF, 0x80, 0x6F)
-        val hasLate = s.optBoolean("late")
-        val fromToday = s.optJSONArray("segments")
-        val segments = if (fromToday != null && fromToday.length() > 0) {
-            (0 until fromToday.length()).mapNotNull { fromToday.optJSONArray(it) }.map { g ->
-                Notification.ProgressStyle.Segment(min(g.optLong(0), g.optLong(1))).setColor(when (g.optString(2)) {
-                    "preferred" -> pale
-                    "disliked" -> yellow
-                    "endingSoon" -> if (hasLate) yellow else red
-                    else -> red
-                })
+        fun colour(period: String) = feed?.periodColor(period) ?: fallbackPeriod(period)
+        val periods = s.optJSONArray("periods")
+        val segments = if (periods != null && periods.length() > 0) {
+            (0 until periods.length()).mapNotNull { periods.optJSONArray(it) }.map { g ->
+                Notification.ProgressStyle.Segment(min(g.optLong(0), g.optLong(1))).setColor(colour(g.optString(2)))
             }
         } else {
-            val pref = s.optLong("preferred").takeIf { it in (start + 1) until end }
-            val ending = s.optLong("endingSoon").coerceIn(start, end)
-            buildList {
-                add(Notification.ProgressStyle.Segment(min(start, pref ?: ending)).setColor(pale))
-                if (pref != null && ending > pref) add(Notification.ProgressStyle.Segment(min(pref, ending)).setColor(yellow))
-                if (end > ending) add(Notification.ProgressStyle.Segment(min(ending, end)).setColor(red))
-            }
+            listOf(Notification.ProgressStyle.Segment(min(start, end)).setColor(colour("dark")))
         }
         val now = System.currentTimeMillis().coerceIn(start, end)
         val style = Notification.ProgressStyle()

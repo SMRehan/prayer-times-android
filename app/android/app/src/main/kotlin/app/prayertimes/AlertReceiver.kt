@@ -30,6 +30,8 @@ class AlertReceiver : BroadcastReceiver() {
     }
 
     companion object {
+        private val LATER_SOUNDS = setOf("azan", "prefBeep", "endBeep")
+
         fun fireDue(c: Context) {
             val now = System.currentTimeMillis()
             val last = AlertStore.lastHandled(c)
@@ -57,9 +59,10 @@ class AlertReceiver : BroadcastReceiver() {
             val data = e.optJSONObject("data") ?: JSONObject()
             val key = e.optString("key").ifEmpty { null }
             when (e.optString("kind")) {
-                "adhan" -> when (data.optString("type")) {
+                // The later sounds (azan, preferred-end and end beeps) are for a prayer not marked yet.
+                "adhan" -> if (data.optString("moment") !in LATER_SOUNDS || !AlertStore.isMarked(c, key)) when (data.optString("type")) {
                     "vibrate" -> {
-                        vibrate(c)
+                        Haptics.play(c, data)
                         Notifier.post(c, e, Notifier.CH_HEADS_UP, Notifier.ID_ADHAN)
                     }
                     "silent" -> {}
@@ -87,16 +90,6 @@ class AlertReceiver : BroadcastReceiver() {
                 // The user's own reminder: an alarm sound, or a notification.
                 "reminder" -> if (data.optBoolean("alarm")) AdhanService.start(c, e) else Notifier.post(c, e, Notifier.CH_REMINDERS, Notifier.idFor(e))
             }
-        }
-
-        private fun vibrate(c: Context) {
-            val v = if (Build.VERSION.SDK_INT >= 31) {
-                c.getSystemService(VibratorManager::class.java).defaultVibrator
-            } else {
-                @Suppress("DEPRECATION")
-                c.getSystemService(Vibrator::class.java)
-            }
-            v?.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 400, 200, 400, 200, 400), -1))
         }
     }
 }

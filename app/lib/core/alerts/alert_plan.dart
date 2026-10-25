@@ -2,6 +2,7 @@ import 'package:timezone/timezone.dart' as tz;
 
 import '../engine/day_times.dart';
 import '../engine/jamaat.dart';
+import '../engine/periods.dart';
 import '../engine/prayer.dart';
 import 'alert_settings.dart';
 
@@ -213,39 +214,78 @@ List<AlertEvent> buildAlertPlan(PlanInput p) {
     final marked = p.marks[key];
     final id = key;
 
-    // Adhan.
+    // Sounds: a beep when the prayer starts, the azan (or takbeer) the prayer's heads-up minutes before
+    // jamaat, a beep the "before preferred ends" minutes before the preferred time ends and another the
+    // "before the time ends" minutes before the end. Each has its own vibration (AlertReceiver, AdhanService).
     if (p.adhanOn && pref.type != AlertType.silent) {
       final stream = p.alerts.streamFor(slot);
-      add(AlertEvent(
-        id: 'adhan/$id',
-        at: w.start,
-        kind: AlertKind.adhan,
-        key: key,
-        title: t.timeFor(name),
-        text: jamaat == null ? t.startedAt(name, t.time(w.start)) : t.jamaatAt(t.time(jamaat)),
-        actions: pref.type == AlertType.adhan
-            ? [
-                AlertAction('stop', t.actionStop()),
-                AlertAction('snooze', t.actionSnooze()),
-                AlertAction('mark:ontime', t.actionAlreadyPrayed()),
-              ]
-            : const [],
-        data: {
-          'type': pref.type.name,
-          'style': pref.style.name,
-          'stream': stream.name,
-          'sound': pref.sound,
-          'soundName': pref.soundName,
-          'fullScreen': p.alerts.fullScreen && pref.type == AlertType.adhan,
-          'flipToStop': p.alerts.flipToStop,
-          'nameUr': t.nameUr(prayer, friday: friday),
-          'subtitle': t.startedAt(name, t.time(w.start)),
-          'jamaatLine': jamaat == null ? null : t.jamaatAtIn(t.time(jamaat), t.duration(jamaat.difference(w.start))),
-          'jamaatAt': jamaat?.millisecondsSinceEpoch,
-          'playing': t.adhanPlaying(),
-          'flipHint': p.alerts.flipToStop ? t.flipHint() : null,
-        },
-      ));
+      final lw = p.alerts.live;
+      final isJumuah = friday && prayer == Prayer.dhuhr && p.jumuah != null;
+      // Before jamaat (before the khutbah on Jumu'ah); with no jamaat time, at the start when asked to.
+      DateTime? azanAt;
+      if (jamaat != null) {
+        final target = isJumuah ? _local(w, day, p.jumuah!.khutbah) : jamaat;
+        azanAt = target.subtract(Duration(minutes: pref.headsUp));
+        if (azanAt.isBefore(w.start)) azanAt = w.start;
+      } else if (p.alerts.azanWithoutJamaat) {
+        azanAt = w.start;
+      }
+      final beepType = pref.type == AlertType.vibrate ? AlertType.vibrate : AlertType.beep;
+
+      void sound(String moment, DateTime at, AlertType type, String title, String text) {
+        final azan = type == AlertType.adhan;
+        add(AlertEvent(
+          id: '${moment == 'start' ? 'adhan' : moment}/$id',
+          at: at,
+          kind: AlertKind.adhan,
+          key: key,
+          title: title,
+          text: text,
+          actions: azan
+              ? [
+                  AlertAction('stop', t.actionStop()),
+                  AlertAction('snooze', t.actionSnooze()),
+                  AlertAction('mark:ontime', t.actionAlreadyPrayed()),
+                ]
+              : const [],
+          data: {
+            'moment': moment,
+            'type': type.name,
+            'style': pref.style.name,
+            'stream': stream.name,
+            'sound': pref.sound,
+            'soundName': pref.soundName,
+            'fullScreen': p.alerts.fullScreen && azan,
+            'flipToStop': p.alerts.flipToStop,
+            'nameUr': t.nameUr(prayer, friday: friday),
+            'subtitle': t.startedAt(name, t.time(w.start)),
+            'jamaatLine': jamaat == null ? null : t.jamaatAtIn(t.time(jamaat), t.duration(jamaat.difference(w.start))),
+            'jamaatAt': jamaat?.millisecondsSinceEpoch,
+            'playing': t.adhanPlaying(),
+            'flipHint': p.alerts.flipToStop ? t.flipHint() : null,
+          },
+        ));
+      }
+
+      final jamaatText = jamaat == null ? t.startedAt(name, t.time(w.start)) : t.jamaatAt(t.time(jamaat));
+      // The start: a beep, or the azan itself when it is due at once.
+      sound('start', w.start, azanAt == w.start ? pref.type : beepType, t.timeFor(name), jamaatText);
+      if (azanAt != null && azanAt.isAfter(w.start) && marked == null) {
+        sound('azan', azanAt, pref.type, t.timeFor(name), jamaatText);
+      }
+      final prefEnd = w.preferredUntil;
+      if (prefEnd != null && marked == null) {
+        final at = prefEnd.subtract(Duration(minutes: lw.preferredBefore));
+        if (at.isAfter(w.start) && at.isBefore(prefEnd)) {
+          sound('prefBeep', at, beepType, t.barDislikedTitle(name), t.barNowText(t.time(prefEnd), t.time(w.end)));
+        }
+      }
+      if (marked == null) {
+        final at = w.end.subtract(Duration(minutes: lw.endBefore));
+        if (at.isAfter(w.start) && at.isBefore(w.end)) {
+          sound('endBeep', at, beepType, t.endingSoonTitle(name), t.endingSoonText(t.time(w.lateAt)));
+        }
+      }
     }
 
     // Silent window and the heads-up that announces it.
@@ -396,7 +436,7 @@ void _barStates(
   final nextName = next == null ? null : t.name(next.w.prayer, friday: next.day.date.isFriday);
   final nextJamaat = next == null ? null : p.jamaat.jamaat(next.day, next.w.prayer);
 
-  Map<String, Object?> strip() => stripData(p.days, w, jamaat, w.start);
+  Map<String, Object?> strip() => stripData(p.days, w, jamaat, w.start, p.alerts.live);
 
   // With the notification kept, every phase is a live update (Android 16's status-bar chip counting down),
   // as the Raycast menu bar always counts to the next moment; without it only the live moments show.
@@ -552,23 +592,13 @@ void _liveStates(
   final jam = jamaat != null && jamaat.isAfter(w.start) && jamaat.isBefore(w.end) ? jamaat : null;
   final pref = w.preferredUntil;
 
-  /// The next moment after [from] worth counting down to: jamaat, the preferred end, the end.
-  DateTime nextMoment(DateTime from) {
-    final moments = [
-      if (jam != null && jam.isAfter(from)) jam,
-      if (pref != null && pref.isAfter(from)) pref,
-      w.end,
-    ]..sort();
-    return moments.first;
-  }
+  final periods = PrayerPeriods(w, jamaat: jam, warnMinutes: lw.preferredBefore, soonMinutes: lw.endBefore);
 
-  final strip = stripData(p.days, w, jam, upcomingFrom ?? w.start);
+  /// The next moment after [from] the countdown aims at: jamaat, the preferred end, Ending soon, the end.
+  DateTime nextMoment(DateTime from) => (periods.next(from) ?? (target: Target.end, at: w.end)).at;
+
+  final strip = stripData(p.days, w, jam, upcomingFrom ?? w.start, lw);
   final prayedActions = [AlertAction('mark:clock', t.actionPrayed()), AlertAction('qibla', t.actionQibla())];
-  final jamaatActions = [
-    AlertAction('mark:jamaat', t.actionWithJamaat()),
-    AlertAction('mark:ontime', t.actionOnTime()),
-    if (silent != null) AlertAction('skipSilence', t.actionSkipSilence()),
-  ];
   final nowTitle = t.barNowTitle(name);
   final nowText = t.barNowText(pref == null ? null : t.time(pref), t.time(w.end));
 
@@ -595,34 +625,29 @@ void _liveStates(
         },
       );
 
-  // Live from the user's minutes before its start until its time ends, counting down to each moment in
-  // turn: the start, jamaat, the preferred end, then the end (the red stretch before it). Nothing before
-  // that: the always-on notification shows what's next. Marking it anywhere ends it.
-  // The red stretch: the user's minutes before the end.
-  final endingFrom = w.end.subtract(mins(lw.endBefore));
+  // Live from the user's minutes before its start until its time ends, in the period's colour (dark green,
+  // light green from "before the preferred end", yellow from the preferred end, red from Ending soon),
+  // counting down to each moment in turn: the start, jamaat, the preferred end, Ending soon, the end.
+  // Nothing before that: the always-on notification shows what's next. Marking it anywhere ends it.
   final out = <AlertEvent>[
     if (lw.startBefore > 0)
-      phase('approach', w.start.subtract(mins(lw.startBefore)), 'start', t.liveStartsAt(name, t.time(w.start)),
+      phase('approach', w.start.subtract(mins(lw.startBefore)), 'dark', t.liveStartsAt(name, t.time(w.start)),
           jam == null ? '' : t.jamaatAt(t.time(jam)), w.start, [AlertAction('qibla', t.actionQibla())],
           live: true, chip: t.chipTo(name)),
-    phase('started', w.start, 'start', jam != null ? t.barJamaatTitle(name, t.time(jam)) : nowTitle,
-        jam != null
-            ? t.barJamaatText(t.time(jam), silent == null ? null : t.timeShort(silent.from), silent == null ? null : t.timeShort(silent.to))
-            : nowText,
-        nextMoment(w.start), jam != null ? jamaatActions : prayedActions,
-        live: true, chip: jam != null ? t.chipToJamaat() : t.chipEnds(name)),
+    phase('started', w.start, 'dark', nowTitle, nowText, nextMoment(w.start), prayedActions, live: true, chip: t.chipEnds(name)),
     if (jam != null)
-      phase('afterJamaat', jam, 'jamaat', nowTitle, nowText, nextMoment(jam), prayedActions, live: true, chip: t.chipEnds(name)),
-    if (pref != null && pref.isBefore(endingFrom))
-      phase('disliked', pref, 'preferred', t.barDislikedTitle(name), t.barNotMarkedEnds(name, t.time(w.end)), w.end, prayedActions,
-          live: true, chip: t.chipEnds(name)),
-    if (endingFrom.isAfter(w.start) && endingFrom.isBefore(w.end))
-      phase('ending', endingFrom, 'ending', t.endingSoonTitle(name), t.barNotMarkedEnds(name, t.time(w.end)), w.end,
-          [AlertAction('mark:clock', t.actionPrayed()), AlertAction('mark:late', t.actionPrayedLate())],
+      phase('afterJamaat', jam, 'dark', nowTitle, nowText, nextMoment(jam), prayedActions, live: true, chip: t.chipEnds(name)),
+    if (periods.warn.isAfter(w.start) && periods.warn.isBefore(periods.prefEnd))
+      phase('warn', periods.warn, 'light', nowTitle, nowText, nextMoment(periods.warn), prayedActions, live: true, chip: t.chipEnds(name)),
+    if (periods.hasPref && periods.prefEnd.isAfter(w.start) && periods.prefEnd.isBefore(w.end))
+      phase('disliked', periods.prefEnd, 'yellow', nowTitle, t.barNotMarkedEnds(name, t.time(w.end)), nextMoment(periods.prefEnd),
+          prayedActions, live: true, chip: t.chipEnds(name)),
+    if (periods.soon.isAfter(w.start) && periods.soon.isBefore(w.end))
+      phase('ending', periods.soon, 'red', nowTitle, t.barNotMarkedEnds(name, t.time(w.end)), w.end, prayedActions,
           live: true, chip: t.chipEnds(name)),
     // After the time ends: a normal notification, never live.
     phase('ended', w.end, 'plain', t.liveEnded(name), t.liveEndedText(), w.end,
-        [AlertAction('mark:late', t.actionPrayedLate()), AlertAction('mark:madeup', t.actionMadeUp())],
+        [AlertAction('mark:madeup', t.actionMadeUp()), AlertAction('mark:missed', t.statusLabel('missed'))],
         ongoing: false),
   ];
 
@@ -663,8 +688,9 @@ void _liveStates(
 
 /// The phase strip for a notification, drawn natively as Today draws it: the span it covers ([skySpan],
 /// as seen at [seenFrom]), the prayer's own segments with their kinds, and the jamaat.
-Map<String, Object?> stripData(List<DayTimes> days, PrayerWindow w, DateTime? jamaat, DateTime seenFrom) {
+Map<String, Object?> stripData(List<DayTimes> days, PrayerWindow w, DateTime? jamaat, DateTime seenFrom, LiveWindows live) {
   final span = skySpan(days, w, seenFrom);
+  final periods = PrayerPeriods(w, jamaat: jamaat, warnMinutes: live.preferredBefore, soonMinutes: live.endBefore);
   return {
     'start': w.start.millisecondsSinceEpoch,
     'end': w.end.millisecondsSinceEpoch,
@@ -674,8 +700,12 @@ Map<String, Object?> stripData(List<DayTimes> days, PrayerWindow w, DateTime? ja
     'spanFrom': span.from.millisecondsSinceEpoch,
     'spanTo': span.to.millisecondsSinceEpoch,
     'late': w.lateAt.isBefore(w.end),
-    'segments': [
-      for (final s in w.segments) [s.from.millisecondsSinceEpoch, s.to.millisecondsSinceEpoch, s.kind.name],
+    // The four stretches (dark, light, yellow, red) as the strips draw them, and the jamaat marker.
+    'warn': periods.warn.millisecondsSinceEpoch,
+    'prefEnd': periods.prefEnd.millisecondsSinceEpoch,
+    'soon': periods.soon.millisecondsSinceEpoch,
+    'periods': [
+      for (final s in periods.segments) [s.from.millisecondsSinceEpoch, s.to.millisecondsSinceEpoch, s.period.name],
     ],
   };
 }

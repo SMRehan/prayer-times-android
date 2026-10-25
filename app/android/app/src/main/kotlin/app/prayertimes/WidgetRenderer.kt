@@ -311,9 +311,11 @@ object WidgetRenderer {
         day.prayers.forEachIndexed { i, p ->
             val status = feed.status(c, p, now)
             val isNow = status == "now" || (now >= p.start && now < p.end)
-            val fg = if (isNow) feed.color("onSignal") else ink
-            val sub = if (isNow) feed.color("onSignal") else ink2
-            tint(v, cols[i], if (isNow) feed.color("signal") else 0)
+            // The prayer on now takes its period's colour (dark green, light green, yellow, red).
+            val surfaceDark = Color.luminance(feed.color("surface")) < 0.4f
+            val fg = if (isNow) feed.onPeriod(surfaceDark) else ink
+            val sub = if (isNow) feed.onPeriod(surfaceDark) else ink2
+            tint(v, cols[i], if (isNow) feed.periodColor(feed.period(p, now), surfaceDark) else 0)
             v.setTextViewText(names[i], shown[i])
             size(v, names[i], nameSize)
             v.setTextColor(names[i], fg)
@@ -368,7 +370,8 @@ object WidgetRenderer {
         v.setTextColor(R.id.name, ink)
         size(v, R.id.name, nameSize)
         v.setTextViewText(R.id.mins, mins)
-        v.setTextColor(R.id.mins, ink)
+        // Once the prayer has started, the countdown takes the period's colour.
+        v.setTextColor(R.id.mins, if (now >= p.start) feed.periodColor(feed.period(p, now), Color.luminance(feed.color("surface")) < 0.4f) else ink)
         size(v, R.id.mins, minsSize)
         v.setTextViewText(R.id.to, to)
         v.setTextColor(R.id.to, feed.color("ink2"))
@@ -506,7 +509,8 @@ object WidgetRenderer {
         val word = when (m.kind) {
             "start" -> feed.s("smartStarts")
             "jamaat" -> feed.s("smartJamaat")
-            "preferred" -> feed.s("smartPreferred")
+            "pref" -> feed.s("tgtPref")
+            "soon" -> feed.s("tgtSoon")
             else -> feed.s("smartEnds")
         }
         val fullLeft = feed.duration(m.at - now)
@@ -516,17 +520,19 @@ object WidgetRenderer {
         val atTime = when (m.kind) {
             "start" -> p.startAt
             "jamaat" -> p.jamaatAt
-            "preferred" -> p.prefAt
+            "pref" -> p.prefAt
+            // Ending soon is a setting, not a time: no clock time is printed for it.
+            "soon" -> ""
             else -> p.endAt
         }
-        val atText = feed.digits(feed.s("smartAt").replace("{time}", atTime))
+        val atText = if (atTime.isEmpty()) "" else feed.digits(feed.s("smartAt").replace("{time}", atTime))
         val strip = p.strip
         // The four moments of the prayer, labelled, with the coming one marked.
         val cells = buildList {
-            if (p.startAt.isNotEmpty()) add(Triple("start", feed.s("smartStarts"), p.startAt))
-            if (p.jamaat != null && p.jamaatAt.isNotEmpty()) add(Triple("jamaat", feed.s("smartJamaat"), p.jamaatAt))
-            if (p.preferred != null && p.prefAt.isNotEmpty()) add(Triple("preferred", feed.s("preferred"), p.prefAt))
-            if (p.endAt.isNotEmpty()) add(Triple("end", feed.s("smartEnds"), p.endAt))
+            if (p.startAt.isNotEmpty()) add(Triple("start", feed.s("timeStart"), p.startAt))
+            if (p.jamaat != null && p.jamaatAt.isNotEmpty()) add(Triple("jamaat", feed.s("timeJamaat"), p.jamaatAt))
+            if (p.prefAt.isNotEmpty()) add(Triple("pref", feed.s("timePref"), p.prefAt))
+            if (p.endAt.isNotEmpty()) add(Triple("end", feed.s("timeEnd"), p.endAt))
         }
 
         // The width sets the scale; each line shrinks to its room and the height caps the lot. When that
@@ -560,7 +566,12 @@ object WidgetRenderer {
             leftSize = fit(c, leftText, R.font.plex_semibold, 30f * k, inner, 9f)
             // The time line runs the full width under the ring. With no room for the pill, the moment's word
             // goes in front of the time: "Jamaat at 18:55".
-            atLine = if (wordSize >= READABLE) atText else "$word $atText"
+            val pillShown = wordSize >= READABLE
+            atLine = when {
+                atText.isEmpty() -> if (pillShown) "" else word
+                pillShown -> atText
+                else -> "$word $atText"
+            }
             atSize = fit(c, atLine, R.font.plex, 13f * k, outer, READABLE)
             if (showTimes) {
                 timesSize = cells.minOf { (_, label, time) ->
@@ -573,7 +584,7 @@ object WidgetRenderer {
             val rowH = maxOf(heightOf(c, name, R.font.nastaliq, nameSize, pad = false), heightOf(c, word, R.font.plex_semibold, wordSize) + 4f) +
                 heightOf(c, leftText, R.font.plex_semibold, leftSize, pad = false)
             return maxOf(if (showRing) ringDp else 0f, rowH) +
-                (if (showAt) 2f + heightOf(c, atLine, R.font.plex, atSize) else 0f) + (if (showStrip) 8f + 16f * k else 0f) +
+                (if (showAt && atLine.isNotEmpty()) 2f + heightOf(c, atLine, R.font.plex, atSize) else 0f) + (if (showStrip) 8f + 16f * k else 0f) +
                 (if (showTimes) 6f + 2f * heightOf(c, "Ag", R.font.plex, timesSize, pad = false) else 0f)
         }
         val kw = (outer / 220f).coerceIn(0.8f, 2.4f)
@@ -601,14 +612,11 @@ object WidgetRenderer {
         v.setTextViewText(R.id.word, word)
         // The pill takes the moment's colour (start light green, jamaat green, preferred yellow, end red), with
         // dark or light text for contrast.
-        val pill = when (m.kind) {
-            "start" -> Color.rgb(0xB4, 0xE0, 0xC6)
-            "jamaat" -> Color.rgb(0x4E, 0x9C, 0x7E)
-            "preferred" -> feed.color("signal")
-            else -> feed.color("phaseEnd")
-        }
+        // The pill takes the period's colour (dark green, light green, yellow, red), whatever it counts to.
+        val cardDark = Color.luminance(feed.color("brand")) < 0.4f
+        val pill = feed.periodColor(feed.period(p, now), cardDark)
         tint(v, R.id.word, pill)
-        v.setTextColor(R.id.word, if (Color.luminance(pill) > 0.35f) Color.rgb(0x15, 0x22, 0x1F) else Color.WHITE)
+        v.setTextColor(R.id.word, feed.onPeriod(cardDark))
         size(v, R.id.word, wordSize)
         WidgetUpdater.hidden(v, R.id.word, !showWord)
         v.setTextViewText(R.id.left, leftText)
@@ -617,7 +625,7 @@ object WidgetRenderer {
         v.setTextViewText(R.id.at, atLine)
         v.setTextColor(R.id.at, ink2)
         size(v, R.id.at, atSize)
-        WidgetUpdater.hidden(v, R.id.at, !showAt)
+        WidgetUpdater.hidden(v, R.id.at, !showAt || atLine.isEmpty())
         WidgetUpdater.hidden(v, R.id.ring, !showRing)
         if (showRing) {
             // Fills as the moment comes closer, over the stretch since the one before it.
@@ -639,10 +647,10 @@ object WidgetRenderer {
         }
         WidgetUpdater.hidden(v, R.id.times, !showTimes)
         if (showTimes) {
-            val ids = intArrayOf(R.id.t1, R.id.t2, R.id.t3, R.id.t4)
-            // Four cells, or three when the prayer has no jamaat or preferred time: the first at the start edge,
-            // the last at the end edge.
-            val slots = if (cells.size == 4) ids.toList() else listOf(ids[0]) + ids.slice(1..cells.size - 2) + ids[3]
+            val ids = intArrayOf(R.id.t1, R.id.t2, R.id.t3, R.id.t4, R.id.t5)
+            // Up to five cells (start, jamaat, pref., soon, end); with fewer, the first sits at the start edge
+            // and the last at the end edge.
+            val slots = if (cells.size == 5) ids.toList() else listOf(ids[0]) + ids.slice(1..cells.size - 2) + ids[4]
             ids.forEach { WidgetUpdater.hidden(v, it, it !in slots) }
             cells.forEachIndexed { i, (kind, label, time) ->
                 val id = slots[i]

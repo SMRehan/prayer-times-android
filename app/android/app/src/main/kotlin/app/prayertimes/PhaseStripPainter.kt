@@ -9,10 +9,13 @@ import org.json.JSONObject
 /**
  * The phase strip drawn as Today's header draws it (lib/features/today/phase_strip.dart): the span it
  * covers (a full day, a full night or half and half) with muted "not yet" and "over" stretches around
- * the prayer's own segments (preferred, disliked, ending soon, late), and the marker at now. The strip
+ * the prayer's own stretches (dark green, light green, yellow, red) with the masjid at jamaat, and the marker at now. The strip
  * data comes from Dart (`stripData` in alert_plan.dart), so the notification and widgets match Today.
  */
 object PhaseStripPainter {
+    /** The masjid mark on a 24-unit square (lib/ui/icons.dart `masjidPathData`). */
+    private const val MASJID_PATH = "M3 20V7.2L3.8 1.6L4.6 7.2V20ZM19.4 20V7.2L20.2 1.6L21 7.2V20ZM5.4 19.2L12 11L18.6 19.2ZM11.6 11.4V9.6H12.4V11.4ZM1.8 19.4H22.2V21.2H1.8Z"
+
     /** [background]: on a rounded block in the header's colour (the notification); else bare (a widget card). */
     fun bitmap(s: JSONObject, now: Long, feed: WidgetFeed?, width: Int, height: Int, background: Boolean): Bitmap {
         val w = width.coerceAtLeast(8)
@@ -23,8 +26,6 @@ object PhaseStripPainter {
         val brand = col("brand", Color.rgb(0x21, 0x3B, 0x34))
         val onBrand = col("onBrand", Color.rgb(0xF0, 0xF7, 0xF4))
         val onBrand2 = col("onBrand2", Color.rgb(0xC5, 0xD5, 0xCF))
-        val signal = col("signal", Color.rgb(0xED, 0xBB, 0x64))
-        val phaseEnd = col("phaseEnd", Color.rgb(0xEF, 0x80, 0x6F))
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
 
         // The marker is the tallest thing; the bar is a third of it (Today: 18 and 6).
@@ -54,26 +55,51 @@ object PhaseStripPainter {
         }
         val outside = Color.argb(56, Color.red(onBrand2), Color.green(onBrand2), Color.blue(onBrand2))
         seg(from, start, outside)
-        val hasLate = s.optBoolean("late")
-        val segments = s.optJSONArray("segments")
-        if (segments != null && segments.length() > 0) {
-            for (i in 0 until segments.length()) {
-                val g = segments.optJSONArray(i) ?: continue
-                seg(g.optLong(0), g.optLong(1), when (g.optString(2)) {
-                    "preferred" -> onBrand2
-                    "disliked" -> signal
-                    "endingSoon" -> if (hasLate) signal else phaseEnd
-                    else -> phaseEnd
-                })
+        // The four stretches (dark green, light green, yellow, red), the part before now in full and the part
+        // still to come at 45%.
+        // On the header's colour (dark green in Classic) the dark theme's set reads, on white the light one's.
+        val onDark = Color.luminance(brand) < 0.4f
+        fun period(name: String) = feed?.periodColor(name, onDark) ?: when (name) {
+            "light" -> Color.rgb(0xC6, 0xEF, 0xD6)
+            "yellow" -> Color.rgb(0xF2, 0xD1, 0x3B)
+            "red" -> Color.rgb(0xE5, 0x48, 0x4D)
+            else -> Color.rgb(0x4E, 0x9C, 0x7E)
+        }
+        fun faded(c: Int) = Color.argb(115, Color.red(c), Color.green(c), Color.blue(c))
+        val periods = s.optJSONArray("periods")
+        if (periods != null && periods.length() > 0) {
+            for (i in 0 until periods.length()) {
+                val g = periods.optJSONArray(i) ?: continue
+                val a = g.optLong(0)
+                val z = g.optLong(1)
+                val colour = period(g.optString(2))
+                when {
+                    now >= z -> seg(a, z, colour)
+                    now <= a -> seg(a, z, faded(colour))
+                    else -> {
+                        seg(a, now, colour)
+                        seg(now, z, faded(colour))
+                    }
+                }
             }
         } else {
-            val pref = s.optLong("preferred").takeIf { it in (start + 1) until end }
-            val ending = s.optLong("endingSoon").coerceIn(start, end)
-            seg(start, pref ?: ending, onBrand2)
-            if (pref != null) seg(pref, ending, signal)
-            seg(ending, end, phaseEnd)
+            seg(start, end, period("dark"))
         }
         seg(end, to, outside)
+        // Jamaat: a masjid in a disc on the strip.
+        if (!s.isNull("jamaat")) {
+            val jx = x(s.optLong("jamaat"))
+            val r = m * 0.34f
+            paint.color = onBrand
+            cv.drawCircle(jx, mid, r, paint)
+            // The app icon's masjid (the same path as the app's own mark), shrunk into the disc.
+            val path = androidx.core.graphics.PathParser.createPathFromPathData(MASJID_PATH)
+            val sc = r * 1.35f / 24f
+            val mx = android.graphics.Matrix().apply { setScale(sc, sc); postTranslate(jx - 12f * sc, mid - 12f * sc) }
+            path.transform(mx)
+            paint.color = brand
+            cv.drawPath(path, paint)
+        }
         // The marker: a bar in the header's colour with a lighter core.
         val nx = x(now.coerceIn(from, to))
         val mw = m * 0.22f

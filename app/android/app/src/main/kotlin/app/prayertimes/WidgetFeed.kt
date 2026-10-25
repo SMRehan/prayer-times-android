@@ -29,11 +29,16 @@ data class WPrayer(
     val jamaatAt: String = "",
     val prefAt: String = "",
     val endAt: String = "",
+    /** Ending soon's time, and where the periods turn: light green (warn), yellow (prefEnd), red (soon). */
+    val soonAt: String = "",
+    val warn: Long = 0,
+    val prefEnd: Long = 0,
+    val soon: Long = 0,
     /** Today's strip for this prayer (alert_plan.dart `stripData`). */
     val strip: JSONObject? = null,
 )
 
-/** What Smart countdown counts to: [kind] is start, jamaat, preferred or end, at [at], since [from]. */
+/** What Smart countdown counts to: [kind] is start, jamaat, pref, soon or end, at [at], since [from]. */
 data class WMoment(val prayer: WPrayer, val kind: String, val at: Long, val from: Long)
 
 data class WDay(val date: String, val dayStart: Long, val label: String, val hijri: String, val prayers: List<WPrayer>)
@@ -113,6 +118,10 @@ class WidgetFeed(val json: JSONObject) {
                         jamaatAt = p.optString("jamaatAt"),
                         prefAt = p.optString("prefAt"),
                         endAt = p.optString("endAt"),
+                        soonAt = p.optString("soonAt"),
+                        warn = p.optLong("warn"),
+                        prefEnd = p.optLong("prefEnd"),
+                        soon = p.optLong("soon"),
                         strip = p.optJSONObject("strip"),
                     )
                 },
@@ -155,14 +164,42 @@ class WidgetFeed(val json: JSONObject) {
     fun smart(c: Context, now: Long): WMoment? {
         val p = current(now)?.takeIf { markOf(c, it) == null } ?: all.firstOrNull { it.start > now } ?: return null
         val jam = p.jamaat?.takeIf { it > p.start && it < p.end }
-        val pref = p.preferred?.takeIf { it > p.start && it < p.end }
+        // The school's earlier preferred end is a moment of its own; Ending soon too, where red begins there.
+        val pref = p.prefEnd.takeIf { p.prefAt.isNotEmpty() && it > p.start && it < p.end }
         return when {
             now < p.start -> WMoment(p, "start", p.start, all.lastOrNull { it.end <= p.start }?.end?.coerceAtMost(p.start - 60_000) ?: (p.start - 3_600_000))
             jam != null && now < jam -> WMoment(p, "jamaat", jam, p.start)
-            pref != null && now < pref -> WMoment(p, "preferred", pref, jam?.takeIf { it < pref } ?: p.start)
-            else -> WMoment(p, "end", p.end, pref ?: jam ?: p.start)
+            pref != null && now < pref -> WMoment(p, "pref", pref, jam ?: p.start)
+            p.soon > p.start && p.soon < p.end && now < p.soon -> WMoment(p, "soon", p.soon, pref ?: jam ?: p.start)
+            else -> WMoment(p, "end", p.end, p.soon.takeIf { it > p.start && it < p.end } ?: pref ?: jam ?: p.start)
         }
     }
+
+    /** The period [now] is in for [p]: dark, light, yellow or red (the first before the start). */
+    fun period(p: WPrayer, now: Long): String = when {
+        p.soon == 0L -> "dark"
+        p.soon < p.end && now >= p.soon -> "red"
+        now >= p.prefEnd && p.prefEnd > p.start -> "yellow"
+        now >= p.warn -> "light"
+        else -> "dark"
+    }
+
+    /** Whether the app's theme is dark (what the notifications are drawn for). */
+    val isDark: Boolean get() = colors.optBoolean("isDark")
+
+    /** The period's colour for a dark or a light background: the theme set that reads on it. */
+    fun periodColor(period: String, onDark: Boolean = isDark): Int {
+        val name = when (period) {
+            "light" -> "periodLight"
+            "yellow" -> "periodYellow"
+            "red" -> "periodRed"
+            else -> "periodDark"
+        }
+        return color(name + if (onDark) "OnDark" else "OnLight", Color.GRAY)
+    }
+
+    /** The text on a block, pill or chip in a period colour. */
+    fun onPeriod(onDark: Boolean = isDark): Int = color(if (onDark) "onPeriodOnDark" else "onPeriodOnLight", Color.BLACK)
 
     /** "7 min" or "1 h 5 min", in the feed's digits. */
     fun duration(ms: Long): String {

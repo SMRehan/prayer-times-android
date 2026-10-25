@@ -2,7 +2,7 @@
 <!-- Smart countdown, 3 by 2: the prayer Today shows, counting to its next moment (start, jamaat,
      preferred end, end). A ring that fills as the moment comes closer, with the masjid in its centre, beside
      the name, the moment's pill, the countdown and its time; Today's strip below, then the four moments
-     (Starts, Jamaat, Preferred, Ends) with their times, the coming one in bold. Sizes are set in code. -->
+     (Start, Jamaat, Pref., Soon, End) with their times, the coming one in bold. Sizes are set in code. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/root"
     android:layout_width="match_parent"
@@ -143,6 +143,16 @@
                 android:maxLines="2"/>
             <TextView
                 android:id="@+id/t4"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center_horizontal"
+                android:fontFamily="@font/plex"
+                android:fontFeatureSettings="tnum"
+                android:includeFontPadding="false"
+                android:maxLines="2"/>
+            <TextView
+                android:id="@+id/t5"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"

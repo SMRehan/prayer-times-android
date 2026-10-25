@@ -135,12 +135,13 @@ void main() {
     expect(m.hero!.next!.kind, NextPhaseKind.start);
   });
 
-  test('the pill counts to the next phase: jamaat, then the preferred end, then the end', () {
+  test('the pill counts to the next phase: jamaat, the preferred end, Ending soon, then the end', () {
     NextPhaseKind kind(String iso) => at(iso, marks: {'fajr': 'ontime', 'dhuhr': 'jamaat'}).hero!.next!.kind;
     expect(kind('2026-10-09T15:48:00+05:00'), NextPhaseKind.jamaat);
     expect(kind('2026-10-09T15:57:00+05:00'), NextPhaseKind.jamaatNow);
     expect(kind('2026-10-09T16:10:00+05:00'), NextPhaseKind.preferredEnd);
-    expect(kind('2026-10-09T17:00:00+05:00'), NextPhaseKind.end);
+    expect(kind('2026-10-09T17:00:00+05:00'), NextPhaseKind.endingSoon);
+    expect(kind('2026-10-09T17:50:00+05:00'), NextPhaseKind.end);
   });
 
 

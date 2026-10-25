@@ -1985,7 +1985,7 @@
       }
     }
   },
-  "liveEndedText": "Not marked. Mark it prayed late or made up.",
+  "liveEndedText": "Not marked. Mark it made up or missed.",
   "liveTitle": "Live notification",
   "liveOnLabel": "One live notification per prayer",
   "liveStartBefore": "Before the start",
@@ -2018,7 +2018,7 @@
       }
     }
   },
-  "livePreferredBeforeNote": "{n} min before the preferred time ends: yellow",
+  "livePreferredBeforeNote": "Beeps {n} min before the preferred time ends",
   "@livePreferredBeforeNote": {
     "placeholders": {
       "n": {
@@ -2026,7 +2026,7 @@
       }
     }
   },
-  "liveEndBeforeNote": "{n} min before the time ends: red",
+  "liveEndBeforeNote": "{n} min before the time ends: red, with a beep",
   "@liveEndBeforeNote": {
     "placeholders": {
       "n": {
@@ -2284,5 +2284,56 @@
         "type": "String"
       }
     }
-  }
+  },
+  "azanWithoutJamaat": "Azan at the start with no jamaat time",
+  "azanWithoutJamaatNote": "A prayer with no jamaat time plays its azan when it starts. Off, it beeps instead.",
+  "tgtPref": "Pref. ends",
+  "tgtSoon": "Ending soon",
+  "wChipSoon": "Soon",
+  "timeStart": "Start",
+  "timeJamaat": "Jamaat",
+  "timePref": "Pref.",
+  "timeSoon": "Soon",
+  "timeEnd": "End",
+  "phaseSoonIn": "Ending soon in {duration}",
+  "@phaseSoonIn": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "kindExpression": "Formula",
+  "kindExpressionNote": "Your own formula, for example ceil(start, 15) + 15",
+  "exprFormula": "Formula",
+  "exprHint": "ceil(start, 15) + 15",
+  "exprNoTime": "This formula gives no time today",
+  "fdTitle": "Formula guide",
+  "fdIntro": "A formula works out the jamaat time. Times are minutes after midnight, so 13:30 is 810; write at(13, 30) to type a clock time. The next 14 days update as you type.",
+  "fdNames": "Names",
+  "fdStart": "This prayer's start",
+  "fdEnd": "This prayer's end",
+  "fdPreferredEnd": "Its preferred end (the end itself where the school has none)",
+  "fdSun": "Sunrise, sunset and midnight",
+  "fdLatestStart": "This prayer's latest start this week (for weekly rules)",
+  "fdWeekday": "Day of the week, Monday 1 to Sunday 7",
+  "fdFriday": "1 on Friday, otherwise 0",
+  "fdDate": "Day of the month and month number",
+  "fdPrayerTimes": "Each prayer's start and end, for example asr_start, isha_end",
+  "fdJamaats": "An earlier prayer's jamaat: fajr_jamaat, dhuhr_jamaat, asr_jamaat, maghrib_jamaat",
+  "fdFunctions": "Functions",
+  "fdRound": "Round up, down or to the nearest multiple of step (1 if left out)",
+  "fdMinMax": "The smallest, the largest, the size of x, and x kept between low and high",
+  "fdAt": "A clock time as minutes: at(13, 30) is 810",
+  "fdOperators": "Operators",
+  "fdMath": "Add, subtract, multiply, divide; // divides and rounds down; % is the remainder; ** is the power",
+  "fdCompare": "Compare, and combine conditions",
+  "fdIf": "One value or another, as in Python",
+  "fdExamples": "Examples (tap one to use it)",
+  "fdEx1": "Round the start up to 15 minutes, then add 15",
+  "fdEx2": "An hour before the end, rounded down to 5 (Fajr)",
+  "fdEx3": "Isha 10 minutes after Maghrib's jamaat",
+  "fdEx4": "A fixed time on Fridays, a rounded one on other days",
+  "fdEx5": "Weekly: the week's latest start rounded down to 5, plus 10",
+  "fdNote": "The limits (never before, never after, at least N min after the adhan) still apply to the result. A formula that fails gives no jamaat time and the editor says why."
 }

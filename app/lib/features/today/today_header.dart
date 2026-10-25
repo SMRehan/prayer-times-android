@@ -20,6 +20,8 @@ import 'date_picker_sheet.dart';
 import 'phase_strip.dart';
 import 'sun_arc.dart';
 import 'today_model.dart';
+import '../../ui/theme/period_colours.dart';
+import '../../core/engine/periods.dart';
 
 /// The one coloured surface on Today: place, date, the current prayer and
 /// its jamaat, the phase strip, the sun arc, alert status and Mark.
@@ -188,7 +190,20 @@ class _TodayHeaderState extends ConsumerState<TodayHeader> {
               child: Opacity(
                 opacity: (1 - widget.collapse * 1.6).clamp(0.0, 1.0),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 12, children: [
-                  PhaseStrip(window: hero.window, now: m.now, prayerName: urduUi ? nameUr : name, span: hero.span),
+                  PhaseStrip(
+                    window: hero.window,
+                    periods: hero.periods,
+                    now: m.now,
+                    prayerName: urduUi ? nameUr : name,
+                    target: switch (hero.next?.kind) {
+                      NextPhaseKind.start => Target.start,
+                      NextPhaseKind.jamaat || NextPhaseKind.jamaatNow => Target.jamaat,
+                      NextPhaseKind.preferredEnd => Target.pref,
+                      NextPhaseKind.endingSoon => Target.soon,
+                      NextPhaseKind.end => Target.end,
+                      null => null,
+                    },
+                  ),
                   // In landscape the arc goes, so Mark fits beside the list without scrolling.
                   if (!widget.large && MediaQuery.sizeOf(context).width <= MediaQuery.sizeOf(context).height)
                     SunArc(from: hero.span?.from ?? hero.window.start, to: hero.span?.to ?? hero.window.end, now: m.now, place: m.place, onTap: () => context.push('/more/sky')),
@@ -356,11 +371,11 @@ class _TodayHeaderState extends ConsumerState<TodayHeader> {
             NextPhaseKind.jamaat => l.jamaatIn(left()),
             NextPhaseKind.jamaatNow => l.jamaatNow,
             NextPhaseKind.preferredEnd => l.phasePreferredEndsIn(left()),
-            // In the disliked time the pill says so (the strip has no pill of its own).
-            NextPhaseKind.end => hero.window.preferredUntil != null && !widget.model.now.isBefore(hero.window.preferredUntil!)
-                ? l.dislikedEndsIn(left())
-                : l.phaseEndsIn(left()),
+            NextPhaseKind.endingSoon => l.phaseSoonIn(left()),
+            NextPhaseKind.end => l.phaseEndsIn(left()),
           };
+    // The pill is in the colour of the period it is in, with the text made for it.
+    final pill = periodColor(hero.periods.at(widget.model.now), c.brand);
     final silent = hero.silent;
     final adhanOn = settings.adhanOn;
     final silentOn = settings.autoSilentOn && silent != null;
@@ -377,8 +392,8 @@ class _TodayHeaderState extends ConsumerState<TodayHeader> {
                 alignment: AlignmentDirectional.centerStart,
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(color: c.signal, borderRadius: BorderRadius.circular(999)),
-                  child: Text(countdown, style: style.copyWith(color: c.onSignal, fontWeight: FontWeight.w600)),
+                  decoration: BoxDecoration(color: pill, borderRadius: BorderRadius.circular(999)),
+                  child: Text(countdown, style: style.copyWith(color: onPeriodColor(c.brand), fontWeight: FontWeight.w600)),
                 ),
               ),
             )

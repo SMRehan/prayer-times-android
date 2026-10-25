@@ -91,8 +91,37 @@ Components never use primitives directly. Source of truth: `design/tokens/themes
 Rules:
 
 - **No pure black.** Black theme's floor is `oklch(14% …)`; the watch uses `oklch(15% 0.01 175)`.
-- **Amber means "now" and "best time over"**: the current prayer, the next jamaat pill, the countdown,
-  and the disliked part of a prayer's time on the phase strip. Never decoration, never a switch.
+- **A prayer's time has four colours, by period** (the same on Today, the live and always-on
+  notifications, the widgets, the watch and the Raycast menu bar): dark green from the start until the
+  "before the preferred end" minutes (default 15) ahead of the preferred end; light green from there to the
+  preferred end; yellow from the preferred end; red for the last "Ending soon" minutes (`live.endBefore`,
+  default 30). The masjid mark sits on the strip at jamaat: jamaat is a marker, not a colour.
+  A school's earlier preferred end always stands, even inside the Ending soon stretch: yellow then runs
+  from it to the end, and red begins only where Ending soon is later than the preferred end. With no
+  earlier preferred end the preferred time is taken to end where Ending soon begins: dark green, light
+  green, red. A window shorter than Ending soon is red throughout.
+  **Ending soon is a setting, not a time**: it is never a cell in a table or times row and its clock time is
+  never printed. The rows are Start, Jamaat, Pref. (only when the school has an earlier preferred end) and
+  End.
+
+  | Token | Dark backgrounds (Night, Black, a dark card) | Light backgrounds (Classic, White, a light card) |
+  | --- | --- | --- |
+  | `periodDark` | `#4E9C7E` | `#1E5C44` |
+  | `periodLight` | `#C6EFD6` | `#3E9E6E` |
+  | `periodYellow` | `#F2D13B` | `#9A7B00` |
+  | `periodRed` | `#E5484D` | `#C4302B` |
+  | `onPeriod` (text on them) | `#06130D` | `#FFFFFF` |
+
+  Today's header and the Smart countdown card are dark in Classic, so they use the dark set; the set is
+  chosen by the background's lightness (`period_colours.dart`, `periodColor` in the widget feed). The
+  part of a strip still to come is drawn at 45%.
+- **A countdown aims at one thing at a time and says which**: Starts, Jamaat, Pref. ends (only when the
+  school has an earlier preferred end), Ending soon (only where red begins there), Ends; no time cell is
+  highlighted while it counts to Ending soon; every block, pill and chip carries that word
+  ("Pref. ends · 8m"), never a bare time. Chips: Start, Jmt, Pref, Soon, End (the status-bar chip fits eight
+  characters).
+- **`signal` (amber) is not a period colour any more**: the strip, the Today pill, the notifications and the
+  widgets use `periodYellow` for the yellow stretch. Never decoration, never a switch.
 - **Widgets** follow the app theme. **The watch** always uses its own dark set (Black values).
 - **A day with no prayer** is red and has a second cue: a dashed ring in the month grid, stripes in the
   year heatmap. Red never carries the meaning alone.
@@ -253,14 +282,17 @@ Preferences people disagree about are settings, each previewed live where it is 
   `onControl` text. Amber text uses `prefText` (the bright amber stays for pills and marks), so it keeps its
   contrast on a light face. Brand green is never the face. Boards have a `theme` tweak (light = Classic, dark =
   Night) and use CSS variables for every colour.
-- Four screens: **Home, Today, Qibla (compass) and Day**, plus the result of a mark (with undo), how did you
+- Three screens: **Home, Today and Qibla (compass)**, plus the result of a mark (with undo), how did you
   pray, adhan alert (cover to stop), jamaat heads-up, settings, complication picker and the Tile (before and
   after marking). There is no week, Hijri month or make-up page on the watch; those live on the phone.
-- **Home shows three things**: the prayer's name, its jamaat time (or the adhan time when there is no
+- **Home is smart (changed 25 Oct)**: it leads with the prayer on now until it is marked, then the next one
+  (the tile and the smart countdown complication do the same). It shows the day's five marks, the name, what it
+  counts to (starts, jamaat, preferred ends, ends) with that time, then one button. Marking moves it on and leaves
+  the result as a chip (tap to change or undo). Originally: the prayer's name, its jamaat time (or the adhan time when there is no
   jamaat) and the countdown, then one button. The edge ring is the prayer's window filling up; an amber mark
   on it is where jamaat falls. No clock (the watch face has one), no list of next prayers, no silent line.
   Marked, Home shows the result glyph, the name, the status and the next prayer.
-- **Navigation is swipes**: from Home, up for Today, down for Day, right for Qibla. Small dots show where you are. There is no chip menu.
+- **Navigation is swipes**: from Home, up for Today (or turn the crown), right for Qibla. Small dots show where you are. There is no chip menu.
 - **Marking is one tap by default**: Prayed marks by the clock (jamaat or on time inside the window, late
   after the late time, made up once the window has ended; the silent window counts as jamaat). A
   four-second ring then counts down on the result with Undo and Change. Change opens up to four large tiles,
@@ -341,6 +373,15 @@ before sunrise for Fajr, weekly from the latest start, or the masjid's timetable
 the adhan) and exceptions (one day, date range, Ramadan, days of the week, clock change). Jumu'ah has a
 khutbah time and up to three jamaats. Every rule edit previews the next 14 days and shades the days the
 time changes.
+
+**Formula rule.** A prayer's base rule can be a formula in a small Python-like language with no way to run
+code (`lib/core/engine/rule_expr.dart`): `ceil(start, 15) + 15` rounds the start up to 15 minutes and adds 15.
+Values are minutes after midnight (`at(13, 30)` is 1:30 PM); names are `start`, `end`, `preferred_end`,
+`sunrise`, `sunset`, `midnight`, `latest_start_week`, `weekday`, `is_friday`, `day`, `month`, each prayer's
+`_start` and `_end`, and the jamaat of an earlier prayer (`dhuhr_jamaat`); functions are `ceil`, `floor`,
+`round` (with a step), `min`, `max`, `abs`, `clamp` and `at`; operators are `+ - * / // % **`, comparisons,
+`and or not` and `a if condition else b`. The limits still apply to the result; a formula that fails gives
+no jamaat time and the editor says why. The Raycast extension does not read formula rules.
 
 ## 16. Dark theme everywhere
 

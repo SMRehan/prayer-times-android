@@ -44,6 +44,11 @@ class AppPalette {
     required this.event,
     required this.zeroBg,
     required this.zeroInk,
+    required this.periodDark,
+    required this.periodLight,
+    required this.periodYellow,
+    required this.periodRed,
+    required this.onPeriod,
     required this.phaseEnd,
     required this.badge,
     required this.onBadge,
@@ -87,6 +92,11 @@ class AppPalette {
   final Color event;
   final Color zeroBg;
   final Color zeroInk;
+  final Color periodDark;
+  final Color periodLight;
+  final Color periodYellow;
+  final Color periodRed;
+  final Color onPeriod;
   final Color phaseEnd;
   final Color badge;
   final Color onBadge;
@@ -131,6 +141,11 @@ class AppPalette {
         event: Color.lerp(a.event, b.event, t)!,
         zeroBg: Color.lerp(a.zeroBg, b.zeroBg, t)!,
         zeroInk: Color.lerp(a.zeroInk, b.zeroInk, t)!,
+        periodDark: Color.lerp(a.periodDark, b.periodDark, t)!,
+        periodLight: Color.lerp(a.periodLight, b.periodLight, t)!,
+        periodYellow: Color.lerp(a.periodYellow, b.periodYellow, t)!,
+        periodRed: Color.lerp(a.periodRed, b.periodRed, t)!,
+        onPeriod: Color.lerp(a.onPeriod, b.onPeriod, t)!,
         phaseEnd: Color.lerp(a.phaseEnd, b.phaseEnd, t)!,
         badge: Color.lerp(a.badge, b.badge, t)!,
         onBadge: Color.lerp(a.onBadge, b.onBadge, t)!,
@@ -176,6 +191,11 @@ const AppPalette classicPalette = AppPalette(
   event: Color(0xFFC17A00), // oklch(64% 0.14 70)
   zeroBg: Color(0xFFFFDFD8), // oklch(93% 0.04 30)
   zeroInk: Color(0xFF97271B), // oklch(45% 0.15 30)
+  periodDark: Color(0xFF1E5C44), // #1E5C44
+  periodLight: Color(0xFF3E9E6E), // #3E9E6E
+  periodYellow: Color(0xFF9A7B00), // #9A7B00
+  periodRed: Color(0xFFC4302B), // #C4302B
+  onPeriod: Color(0xFFFFFFFF), // #FFFFFF
   phaseEnd: Color(0xFFEF806F), // oklch(72% 0.14 30)
   badge: Color(0xFFAF3E30), // oklch(52% 0.15 30)
   onBadge: Color(0xFFF5FAF8), // oklch(98% 0.005 170)
@@ -220,6 +240,11 @@ const AppPalette whitePalette = AppPalette(
   event: Color(0xFFC17A00), // oklch(64% 0.14 70)
   zeroBg: Color(0xFFFFDFD8), // oklch(93% 0.04 30)
   zeroInk: Color(0xFF97271B), // oklch(45% 0.15 30)
+  periodDark: Color(0xFF1E5C44), // #1E5C44
+  periodLight: Color(0xFF3E9E6E), // #3E9E6E
+  periodYellow: Color(0xFF9A7B00), // #9A7B00
+  periodRed: Color(0xFFC4302B), // #C4302B
+  onPeriod: Color(0xFFFFFFFF), // #FFFFFF
   phaseEnd: Color(0xFFAF3E30), // oklch(52% 0.15 30)
   badge: Color(0xFFAF3E30), // oklch(52% 0.15 30)
   onBadge: Color(0xFFF5FAF8), // oklch(98% 0.005 170)
@@ -264,6 +289,11 @@ const AppPalette dynamicPalette = AppPalette(
   event: Color(0xFFC17A00), // oklch(64% 0.14 70)
   zeroBg: Color(0xFFFFDFD8), // oklch(93% 0.04 30)
   zeroInk: Color(0xFF97271B), // oklch(45% 0.15 30)
+  periodDark: Color(0xFF1E5C44), // #1E5C44
+  periodLight: Color(0xFF3E9E6E), // #3E9E6E
+  periodYellow: Color(0xFF9A7B00), // #9A7B00
+  periodRed: Color(0xFFC4302B), // #C4302B
+  onPeriod: Color(0xFFFFFFFF), // #FFFFFF
   phaseEnd: Color(0xFFEF806F), // oklch(72% 0.14 30)
   badge: Color(0xFFAF3E30), // oklch(52% 0.15 30)
   onBadge: Color(0xFFF8F9F5), // oklch(98% 0.005 125)
@@ -308,6 +338,11 @@ const AppPalette nightPalette = AppPalette(
   event: Color(0xFFE9B452), // oklch(80% 0.13 80)
   zeroBg: Color(0xFF51231D), // oklch(32% 0.07 30)
   zeroInk: Color(0xFFFDCAC0), // oklch(88% 0.06 30)
+  periodDark: Color(0xFF4E9C7E), // #4E9C7E
+  periodLight: Color(0xFFC6EFD6), // #C6EFD6
+  periodYellow: Color(0xFFF2D13B), // #F2D13B
+  periodRed: Color(0xFFE5484D), // #E5484D
+  onPeriod: Color(0xFF06130D), // #06130D
   phaseEnd: Color(0xFFEF806F), // oklch(72% 0.14 30)
   badge: Color(0xFFEF806F), // oklch(72% 0.14 30)
   onBadge: Color(0xFF0C1915), // oklch(20% 0.02 175)
@@ -352,6 +387,11 @@ const AppPalette blackPalette = AppPalette(
   event: Color(0xFFE9B452), // oklch(80% 0.13 80)
   zeroBg: Color(0xFF4B1E18), // oklch(30% 0.07 30)
   zeroInk: Color(0xFFFDCAC0), // oklch(88% 0.06 30)
+  periodDark: Color(0xFF4E9C7E), // #4E9C7E
+  periodLight: Color(0xFFC6EFD6), // #C6EFD6
+  periodYellow: Color(0xFFF2D13B), // #F2D13B
+  periodRed: Color(0xFFE5484D), // #E5484D
+  onPeriod: Color(0xFF06130D), // #06130D
   phaseEnd: Color(0xFFEF806F), // oklch(72% 0.14 30)
   badge: Color(0xFFEF806F), // oklch(72% 0.14 30)
   onBadge: Color(0xFF0C1915), // oklch(20% 0.02 175)

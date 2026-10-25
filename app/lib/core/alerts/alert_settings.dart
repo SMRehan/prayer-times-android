@@ -149,6 +149,7 @@ class AlertSettings {
     this.flipToStop = true,
     this.keepNotification = false,
     this.didYouPray = true,
+    this.azanWithoutJamaat = true,
   });
 
   /// The Notifications board's defaults.
@@ -183,6 +184,9 @@ class AlertSettings {
   /// "Did you pray?" after the silent window, if not marked.
   final bool didYouPray;
 
+  /// A prayer with no jamaat time plays its azan at the start.
+  final bool azanWithoutJamaat;
+
   SlotAlert slot(AlertSlot s) => slots[s] ?? defaultSlots[s]!;
 
   /// The stream a slot plays on: Fajr can be forced to the alarm stream.
@@ -198,6 +202,7 @@ class AlertSettings {
     bool? flipToStop,
     bool? keepNotification,
     bool? didYouPray,
+    bool? azanWithoutJamaat,
   }) =>
       AlertSettings(
         live: live ?? this.live,
@@ -209,6 +214,7 @@ class AlertSettings {
         flipToStop: flipToStop ?? this.flipToStop,
         keepNotification: keepNotification ?? this.keepNotification,
         didYouPray: didYouPray ?? this.didYouPray,
+        azanWithoutJamaat: azanWithoutJamaat ?? this.azanWithoutJamaat,
       );
 
   AlertSettings withSlot(AlertSlot s, SlotAlert a) => copyWith(slots: {...slots, s: a});
@@ -223,6 +229,7 @@ class AlertSettings {
         'flipToStop': flipToStop,
         'keepNotification': keepNotification,
         'didYouPray': didYouPray,
+        'azanWithoutJamaat': azanWithoutJamaat,
       };
 
   factory AlertSettings.fromJson(Object? raw) {
@@ -242,6 +249,7 @@ class AlertSettings {
       flipToStop: raw['flipToStop'] as bool? ?? d.flipToStop,
       keepNotification: raw['keepNotification'] as bool? ?? d.keepNotification,
       didYouPray: raw['didYouPray'] as bool? ?? d.didYouPray,
+      azanWithoutJamaat: raw['azanWithoutJamaat'] as bool? ?? d.azanWithoutJamaat,
     );
   }
 }

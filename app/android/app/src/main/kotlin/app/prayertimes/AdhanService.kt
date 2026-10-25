@@ -120,14 +120,28 @@ class AdhanService : Service(), SensorEventListener {
         return if (id != 0) Uri.parse("android.resource://$packageName/$id") else null
     }
 
+    /** The beep for a moment (beep_start, beep_preferred, beep_end in res/raw), or null. */
+    private fun bundledBeep(moment: String): Uri? {
+        val name = when (moment) {
+            "prefBeep" -> "beep_preferred"
+            "endBeep" -> "beep_end"
+            else -> "beep_start"
+        }
+        val id = resources.getIdentifier(name, "raw", packageName)
+        return if (id != 0) Uri.parse("android.resource://$packageName/$id") else null
+    }
+
     private fun play(data: JSONObject, beep: Boolean) {
         val stream = data.optString("stream", "alarm")
         val am = getSystemService(AudioManager::class.java)!!
         // "Notification" follows the ringer: quiet on silent or vibrate.
         if (stream == "notification" && am.ringerMode != AudioManager.RINGER_MODE_NORMAL) {
+            // On vibrate the moment still vibrates; on silent it is quiet.
+            if (am.ringerMode == AudioManager.RINGER_MODE_VIBRATE) Haptics.play(this, data)
             if (beep) finishAlert()
             return
         }
+        Haptics.play(this, data)
         val usage = when (stream) {
             "media" -> AudioAttributes.USAGE_MEDIA
             "notification" -> AudioAttributes.USAGE_NOTIFICATION
@@ -143,7 +157,7 @@ class AdhanService : Service(), SensorEventListener {
         val bundled = if (picked == null && !beep) bundledAdhan(data.optString("style", "full")) else null
         val uri: Uri = picked?.let(Uri::parse)
             ?: bundled
-            ?: if (beep) RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+            ?: if (beep) bundledBeep(data.optString("moment", "start")) ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
             else RingtoneManager.getActualDefaultRingtoneUri(this, RingtoneManager.TYPE_ALARM)
                 ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
         if (stream == "media") {

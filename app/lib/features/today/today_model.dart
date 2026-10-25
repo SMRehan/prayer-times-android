@@ -5,6 +5,7 @@ import '../../core/alerts/alert_settings.dart';
 import '../../core/engine/day_times.dart';
 import '../../core/engine/hijri.dart';
 import '../../core/engine/jamaat.dart';
+import '../../core/engine/periods.dart';
 import '../../core/engine/prayer.dart';
 import '../../core/status.dart';
 
@@ -58,7 +59,7 @@ class JamaatWas extends JamaatCountdown {
 }
 
 /// What the header's pill counts down to: the next moment of the prayer it shows.
-enum NextPhaseKind { start, jamaat, jamaatNow, preferredEnd, end }
+enum NextPhaseKind { start, jamaat, jamaatNow, preferredEnd, endingSoon, end }
 
 class NextPhase {
   const NextPhase(this.kind, this.at, this.left);
@@ -66,18 +67,22 @@ class NextPhase {
   final DateTime at;
   final Duration left;
 
-  /// Before the start: the start; then the jamaat (and "now" for 5 min); then the preferred end; then the end.
-  static NextPhase? of(PrayerWindow w, DateTime? jamaat, DateTime now) {
+  /// Before the start: the start; then the jamaat (and "now" for 5 min); then the preferred end (when it comes
+  /// before Ending soon); then Ending soon; then the end.
+  static NextPhase? of(PrayerWindow w, DateTime? jamaat, DateTime now, PrayerPeriods periods) {
     NextPhase n(NextPhaseKind k, DateTime at) => NextPhase(k, at, at.difference(now));
-    if (now.isBefore(w.start)) return n(NextPhaseKind.start, w.start);
-    if (jamaat != null && jamaat.isAfter(w.start) && now.isBefore(jamaat)) return n(NextPhaseKind.jamaat, jamaat);
-    if (jamaat != null && now.isBefore(jamaat.add(const Duration(minutes: 5))) && !now.isBefore(jamaat)) {
+    if (jamaat != null && jamaat.isAfter(w.start) && !now.isBefore(jamaat) && now.isBefore(jamaat.add(const Duration(minutes: 5)))) {
       return n(NextPhaseKind.jamaatNow, jamaat);
     }
-    final pref = w.preferredUntil;
-    if (pref != null && now.isBefore(pref)) return n(NextPhaseKind.preferredEnd, pref);
-    if (now.isBefore(w.end)) return n(NextPhaseKind.end, w.end);
-    return null;
+    final next = periods.next(now);
+    if (next == null) return null;
+    return n(switch (next.target) {
+      Target.start => NextPhaseKind.start,
+      Target.jamaat => NextPhaseKind.jamaat,
+      Target.pref => NextPhaseKind.preferredEnd,
+      Target.soon => NextPhaseKind.endingSoon,
+      Target.end => NextPhaseKind.end,
+    }, next.at);
   }
 }
 
@@ -92,6 +97,7 @@ class HeroModel {
     required this.countdown,
     required this.silent,
     required this.status,
+    required this.periods,
     this.next,
     this.span,
   });
@@ -104,6 +110,9 @@ class HeroModel {
 
   final PrayerWindow window;
   final bool friday;
+
+  /// The prayer's stretches (dark green, light green, yellow, red) and what the countdown aims at.
+  final PrayerPeriods periods;
 
   /// False when the header shows the next prayer.
   final bool current;
@@ -203,6 +212,7 @@ TodayModel buildToday({
   bool hijriAtMaghrib = false,
   Set<TimeKey>? extras,
   bool tomorrowFajr = true,
+  LiveWindows live = const LiveWindows(),
 }) {
   final isToday = day.date == today;
   final friday = day.date.isFriday;
@@ -295,11 +305,13 @@ TodayModel buildToday({
       }
     }
     final m = source == yesterday ? yesterdayMarks : (source == day ? marks : const <String, String>{});
+    final periods = PrayerPeriods(w, jamaat: j, warnMinutes: live.preferredBefore, soonMinutes: live.endBefore);
     hero = HeroModel(
       window: w,
       friday: source.date.isFriday,
       current: w.contains(now),
-      next: NextPhase.of(w, j, now),
+      periods: periods,
+      next: NextPhase.of(w, j, now, periods),
       span: skySpan([yesterday, day, tomorrow], w, now),
       jamaat: j,
       countdown: countdown,
