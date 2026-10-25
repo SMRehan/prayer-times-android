@@ -116,7 +116,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
       controller: _scroll,
       physics: const AlwaysScrollableScrollPhysics(),
       slivers: [
-        if (large) SliverToBoxAdapter(child: header),
+        // In landscape the header sits beside the list instead.
+        if (large && MediaQuery.sizeOf(context).width <= MediaQuery.sizeOf(context).height) SliverToBoxAdapter(child: header),
         PinnedHeaderSliver(child: TodayColumnHeader(showFade: _scrolled && (!large || _headerGone()))),
         SliverPadding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -153,12 +154,30 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
       ],
     );
 
-    final body = large
-        ? Column(children: [
-            Container(height: top, color: c.brand),
-            Expanded(child: scrollArea),
-          ])
-        : Column(children: [header, Expanded(child: scrollArea)]);
+    // Landscape: the header is taller than the screen, so it sits beside the list (scrolling on its own
+    // if it must) instead of above it, where it left no room for the prayers.
+    final size = MediaQuery.sizeOf(context);
+    final landscape = size.width > size.height;
+    final body = landscape
+        ? SafeArea(
+            top: false,
+            bottom: false,
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              SizedBox(
+                width: (size.width * 0.46).clamp(300.0, 460.0),
+                child: SingleChildScrollView(
+                  child: TodayHeader(model: model, large: false, topInset: top),
+                ),
+              ),
+              Expanded(child: Padding(padding: EdgeInsets.only(top: top), child: scrollArea)),
+            ]),
+          )
+        : large
+            ? Column(children: [
+                Container(height: top, color: c.brand),
+                Expanded(child: scrollArea),
+              ])
+            : Column(children: [header, Expanded(child: scrollArea)]);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: overlayFor(c.brand),

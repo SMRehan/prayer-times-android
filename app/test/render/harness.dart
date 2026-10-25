@@ -63,10 +63,11 @@ Future<void> pumpApp(
   Map<String, Map<String, String>> marks = const {},
   Map<String, String> seedMarks = const {},
   double height = 2400,
+  double width = 1080,
 }) async {
   final at = now ?? boardNow;
   tester.view
-    ..physicalSize = Size(1080, height)
+    ..physicalSize = Size(width, height)
     ..devicePixelRatio = 2.625;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(ProviderScope(

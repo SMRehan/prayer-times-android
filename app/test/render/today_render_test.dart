@@ -68,4 +68,21 @@ void main() {
     );
     await expectLater(find.byType(PrayerApp), matchesGoldenFile('goldens/today_fajr_time.png'));
   });
+
+  // Landscape: the header beside the list, both readable (not a header filling the screen).
+  for (final theme in [AppThemeName.classic, AppThemeName.night]) {
+    final name = 'today_landscape_${theme.name}';
+    testWidgets(name, (tester) async {
+      await pumpApp(
+        tester,
+        settings: AppSettings(theme: theme, school: School.shafii),
+        marks: const {
+          '2026-10-09': {'fajr': 'ontime'},
+        },
+        width: 2400,
+        height: 1080,
+      );
+      await expectLater(find.byType(PrayerApp), matchesGoldenFile('goldens/$name.png'));
+    });
+  }
 }
