@@ -129,8 +129,8 @@ class WidgetFeed(val json: JSONObject) {
     fun restOfDay(key: String, now: Long): List<WPrayer> =
         all.dropWhile { it.key != key }.drop(1).filter { it.start <= now + 24 * 3_600_000L }.take(4)
 
-    /** The notification's table: [key]'s prayer first, then the four after it. */
-    fun dayFrom(key: String): List<WPrayer> = all.dropWhile { it.key != key }.take(5)
+    /** The notification's table: [key]'s prayer first, then three after it (four rows is what the height allows). */
+    fun dayFrom(key: String): List<WPrayer> = all.dropWhile { it.key != key }.take(4)
 
     fun current(now: Long): WPrayer? = all.firstOrNull { now >= it.start && now < it.end }
 
