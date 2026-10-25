@@ -14,6 +14,7 @@ import '../../ui/format.dart';
 import '../../ui/theme/app_theme.dart';
 import 'today_header.dart';
 import 'today_list.dart';
+import '../../ui/widgets/measure_size.dart';
 
 /// Today: the header stays put and the list scrolls under a pinned column
 /// header. Above 130% text the whole screen scrolls as one (DESIGN.md §7).
@@ -28,25 +29,29 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   final _scroll = ScrollController();
   bool _scrolled = false;
 
-  /// The overview folds while the list is scrolled up and opens again at the top (or on a pull down).
-  bool _scrollCompact = false;
+  /// The overview's height open and folded (measured from an unseen copy), for the pinned header that
+  /// shrinks with the list's scroll.
+  double? _openH, _foldedH;
+  double get _range => _openH != null && _foldedH != null ? (_openH! - _foldedH!).clamp(0.0, double.infinity) : 0;
 
   bool _onScroll(ScrollNotification n) {
-    if (n.metrics.axis != Axis.vertical) return false;
-    var fold = _scrollCompact;
-    if (n is ScrollUpdateNotification && n.dragDetails != null) {
-      final d = n.scrollDelta ?? 0;
-      if (d > 2) fold = true;
-      if (d < -2 && n.metrics.pixels <= 8) fold = false;
-    } else if (n is OverscrollNotification && n.dragDetails != null) {
-      // A list too short to scroll still folds and opens with the gesture.
-      if (n.overscroll > 0) fold = true;
-      if (n.overscroll < 0) fold = false;
-    } else if (n is ScrollEndNotification && n.metrics.pixels <= 0) {
-      fold = false;
+    // A scroll let go halfway settles open or folded.
+    if (n is ScrollEndNotification && n.metrics.axis == Axis.vertical && _range > 0) {
+      final px = n.metrics.pixels;
+      if (px > 0.5 && px < _range - 0.5) {
+        final to = px < _range / 2 ? 0.0 : _range;
+        Future.microtask(() {
+          if (_scroll.hasClients) _scroll.animateTo(to, duration: const Duration(milliseconds: 220), curve: Curves.easeOutCubic);
+        });
+      }
     }
-    if (fold != _scrollCompact) setState(() => _scrollCompact = fold);
     return false;
+  }
+
+  /// The fold arrow: scrolls the overview folded or open.
+  void _fold(bool fold) {
+    if (!_scroll.hasClients) return;
+    _scroll.animateTo(fold ? _range : 0, duration: const Duration(milliseconds: 280), curve: Curves.easeOutCubic);
   }
 
   @override
@@ -75,13 +80,11 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final top = MediaQuery.paddingOf(context).top;
 
     final nextReminder = ref.watch(nextReminderProvider);
-    final header = TodayHeader(
-      model: model,
-      large: large,
-      topInset: large ? 0 : top,
-      scrollCompact: _scrollCompact && !large,
-      onScrollCompact: (v) => setState(() => _scrollCompact = v),
-    );
+    final header = TodayHeader(model: model, large: large, topInset: large ? 0 : top);
+    final size = MediaQuery.sizeOf(context);
+    final landscape = size.width > size.height;
+    // Portrait at normal text sizes: the overview is pinned in the list and folds with its scroll.
+    final pinned = !large && !landscape && _openH != null && _foldedH != null;
     final rows = <Widget>[
       for (final r in model.rows) ...[
         if (r.tomorrow) const TomorrowDivider(),
@@ -116,6 +119,15 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
       controller: _scroll,
       physics: const AlwaysScrollableScrollPhysics(),
       slivers: [
+        if (pinned)
+          SliverPersistentHeader(
+            pinned: true,
+            delegate: _FoldingHeader(
+              min: _foldedH!,
+              max: _openH! < _foldedH! ? _foldedH! : _openH!,
+              child: (t) => TodayHeader(model: model, large: false, topInset: top, collapse: t, inSliver: true, onFold: _fold),
+            ),
+          ),
         // In landscape the header sits beside the list instead.
         if (large && MediaQuery.sizeOf(context).width <= MediaQuery.sizeOf(context).height) SliverToBoxAdapter(child: header),
         PinnedHeaderSliver(child: TodayColumnHeader(showFade: _scrolled && (!large || _headerGone()))),
@@ -133,6 +145,29 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final scrollArea = Stack(
       children: [
         Semantics(label: 'Today', container: true, child: NotificationListener<ScrollNotification>(onNotification: _onScroll, child: list)),
+        // Unseen copies of the overview, open and folded, to size the pinned header.
+        if (!large && !landscape)
+          Positioned(
+            left: 0,
+            right: 0,
+            top: 0,
+            child: Offstage(
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                MeasureSize(
+                  onChange: (s) {
+                    if (mounted && s.height != _openH) setState(() => _openH = s.height);
+                  },
+                  child: TodayHeader(model: model, large: false, topInset: top, inSliver: true),
+                ),
+                MeasureSize(
+                  onChange: (s) {
+                    if (mounted && s.height != _foldedH) setState(() => _foldedH = s.height);
+                  },
+                  child: TodayHeader(model: model, large: false, topInset: top, collapse: 1, inSliver: true),
+                ),
+              ]),
+            ),
+          ),
         // 24px fade above the nav: there is more below.
         Positioned(
           left: 0,
@@ -156,8 +191,6 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
 
     // Landscape: the header is taller than the screen, so it sits beside the list (scrolling on its own
     // if it must) instead of above it, where it left no room for the prayers.
-    final size = MediaQuery.sizeOf(context);
-    final landscape = size.width > size.height;
     final body = landscape
         ? SafeArea(
             top: false,
@@ -177,7 +210,9 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                 Container(height: top, color: c.brand),
                 Expanded(child: scrollArea),
               ])
-            : Column(children: [header, Expanded(child: scrollArea)]);
+            : pinned
+                ? scrollArea
+                : Column(children: [header, Expanded(child: scrollArea)]);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: overlayFor(c.brand),
@@ -197,4 +232,31 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   }
 
   bool _headerGone() => _scroll.hasClients && _scroll.offset > 200;
+}
+
+/// The overview pinned at the top of the list: open at the top of the list, folding with the scroll down
+/// to the name, jamaat and Mark (min), in step with the finger.
+class _FoldingHeader extends SliverPersistentHeaderDelegate {
+  _FoldingHeader({required this.min, required this.max, required this.child});
+
+  final double min;
+  final double max;
+  final Widget Function(double collapse) child;
+
+  @override
+  double get minExtent => min;
+
+  @override
+  double get maxExtent => max;
+
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
+    final t = max > min ? (shrinkOffset / (max - min)).clamp(0.0, 1.0) : 0.0;
+    return ClipRect(
+      child: OverflowBox(alignment: Alignment.topCenter, minHeight: 0, maxHeight: double.infinity, child: child(t)),
+    );
+  }
+
+  @override
+  bool shouldRebuild(_FoldingHeader old) => true;
 }

@@ -31,7 +31,20 @@ class TodayHeader extends ConsumerStatefulWidget {
     required this.topInset,
     this.scrollCompact = false,
     this.onScrollCompact,
+    this.collapse = 0,
+    this.inSliver = false,
+    this.onFold,
   });
+
+  /// How far the overview is folded by the list's scroll, 0 open to 1 folded: the strip, the arc and the
+  /// status line shrink and fade with it, so the header moves with the finger.
+  final double collapse;
+
+  /// Pinned in the list (the list's scroll folds it): no swipe of its own and no size animation.
+  final bool inSliver;
+
+  /// The fold arrow in the list: open (false) or fold (true) by scrolling.
+  final ValueChanged<bool>? onFold;
 
   final TodayModel model;
 
@@ -165,13 +178,25 @@ class _TodayHeaderState extends ConsumerState<TodayHeader> {
       final compact = settings.todayCompact || widget.scrollCompact;
       children.addAll([
         _heroRow(context, hero, name, nameUr, urduNames),
-        // Folded: the name, jamaat and Mark stay; the strip, the arc and the status line go.
-        if (!compact) ...[
-          PhaseStrip(window: hero.window, now: m.now, prayerName: urduUi ? nameUr : name, span: hero.span),
-          // In landscape the arc goes, so Mark fits beside the list without scrolling.
-          if (!widget.large && MediaQuery.sizeOf(context).width <= MediaQuery.sizeOf(context).height) SunArc(from: hero.span?.from ?? hero.window.start, to: hero.span?.to ?? hero.window.end, now: m.now, place: m.place, onTap: () => context.push('/more/sky')),
-          _statusRow(context, hero, settings),
-        ],
+        // Folded: the name, jamaat and Mark stay; the strip, the arc and the status line go, shrinking and
+        // fading with the list's scroll.
+        if (!compact)
+          ClipRect(
+            child: Align(
+              alignment: Alignment.topCenter,
+              heightFactor: (1 - widget.collapse).clamp(0.0, 1.0),
+              child: Opacity(
+                opacity: (1 - widget.collapse * 1.6).clamp(0.0, 1.0),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 12, children: [
+                  PhaseStrip(window: hero.window, now: m.now, prayerName: urduUi ? nameUr : name, span: hero.span),
+                  // In landscape the arc goes, so Mark fits beside the list without scrolling.
+                  if (!widget.large && MediaQuery.sizeOf(context).width <= MediaQuery.sizeOf(context).height)
+                    SunArc(from: hero.span?.from ?? hero.window.start, to: hero.span?.to ?? hero.window.end, now: m.now, place: m.place, onTap: () => context.push('/more/sky')),
+                  _statusRow(context, hero, settings),
+                ]),
+              ),
+            ),
+          ),
         if (_reward != null)
           AnimatedOpacity(
             opacity: 1,
@@ -196,7 +221,7 @@ class _TodayHeaderState extends ConsumerState<TodayHeader> {
               ),
             ),
           ),
-        _foldHandle(context, compact),
+        _foldHandle(context, compact || widget.collapse > 0.5),
       ]);
     }
 
@@ -205,7 +230,7 @@ class _TodayHeaderState extends ConsumerState<TodayHeader> {
       label: hero?.current == false ? l.nextPrayer : l.currentPrayer,
       explicitChildNodes: true,
       child: GestureDetector(
-        onVerticalDragEnd: hero == null
+        onVerticalDragEnd: hero == null || widget.inSliver
             ? null
             : (d) {
                 final v = d.primaryVelocity ?? 0;
@@ -219,12 +244,15 @@ class _TodayHeaderState extends ConsumerState<TodayHeader> {
           borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
         ),
         // Folding and opening (by hand or by scrolling the list) animate together with the list.
-        child: AnimatedSize(
-          duration: Motion.reduced(context) ? Duration.zero : const Duration(milliseconds: 220),
-          curve: Curves.easeOutCubic,
-          alignment: Alignment.topCenter,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 12, children: children),
-        ),
+        // In the list the scroll drives the fold; elsewhere (landscape, large text) it animates on its own.
+        child: widget.inSliver
+            ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 12, children: children)
+            : AnimatedSize(
+                duration: Motion.reduced(context) ? Duration.zero : const Duration(milliseconds: 220),
+                curve: Curves.easeOutCubic,
+                alignment: Alignment.topCenter,
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 12, children: children),
+              ),
       ),
       ),
     );
@@ -246,6 +274,11 @@ class _TodayHeaderState extends ConsumerState<TodayHeader> {
   }
 
   void _setCompact(bool v) {
+    // In the list, the arrow folds and opens by scrolling (the saved fold stays for those who set it).
+    if (widget.inSliver && widget.onFold != null && !ref.read(currentSettingsProvider).todayCompact) {
+      widget.onFold!(v);
+      return;
+    }
     if (!v && widget.scrollCompact) widget.onScrollCompact?.call(false);
     if (!v && !ref.read(currentSettingsProvider).todayCompact) return;
     ref.read(settingsRepositoryProvider).set('todayCompact', v);
