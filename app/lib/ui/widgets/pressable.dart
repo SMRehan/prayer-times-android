@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import '../haptic.dart';
 
 /// Scales to 0.97 on press and back on release, 150ms (DESIGN.md §6).
 /// Keeps at least a 48×48 hit area.
@@ -12,6 +13,7 @@ class Pressable extends StatefulWidget {
     this.semanticLabel,
     this.button = true,
     this.minSize = 48,
+    this.haptic = true,
   });
 
   final Widget child;
@@ -19,6 +21,9 @@ class Pressable extends StatefulWidget {
   final String? semanticLabel;
   final bool button;
   final double minSize;
+
+  /// A light tick on tap; off for controls that give their own (switches).
+  final bool haptic;
 
   @override
   State<Pressable> createState() => _PressableState();
@@ -43,7 +48,12 @@ class _PressableState extends State<Pressable> {
         onTapDown: widget.onTap == null ? null : (_) => _set(true),
         onTapUp: (_) => _set(false),
         onTapCancel: () => _set(false),
-        onTap: widget.onTap,
+        onTap: widget.onTap == null
+            ? null
+            : () {
+                if (widget.haptic) Haptic.tap();
+                widget.onTap!();
+              },
         child: ConstrainedBox(
           constraints: BoxConstraints(minWidth: widget.minSize, minHeight: widget.minSize),
           child: AnimatedScale(

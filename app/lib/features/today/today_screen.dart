@@ -15,6 +15,7 @@ import '../../ui/theme/app_theme.dart';
 import 'today_header.dart';
 import 'today_list.dart';
 import '../../ui/widgets/measure_size.dart';
+import '../../ui/haptic.dart';
 
 /// Today: the header stays put and the list scrolls under a pinned column
 /// header. Above 130% text the whole screen scrolls as one (DESIGN.md §7).
@@ -40,6 +41,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
       final px = n.metrics.pixels;
       if (px > 0.5 && px < _range - 0.5) {
         final to = px < _range / 2 ? 0.0 : _range;
+        Haptic.settle();
         Future.microtask(() {
           if (_scroll.hasClients) _scroll.animateTo(to, duration: const Duration(milliseconds: 220), curve: Curves.easeOutCubic);
         });
@@ -51,6 +53,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   /// The fold arrow: scrolls the overview folded or open.
   void _fold(bool fold) {
     if (!_scroll.hasClients) return;
+    Haptic.settle();
     _scroll.animateTo(fold ? _range : 0, duration: const Duration(milliseconds: 280), curve: Curves.easeOutCubic);
   }
 

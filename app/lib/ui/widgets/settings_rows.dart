@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 import 'pressable.dart';
+import '../haptic.dart';
 
 /// Selected controls (switch track, radio ring): the brand colour, lifted to
 /// light teal on dark themes (DESIGN.md §16) so it stays visible.
@@ -54,7 +55,13 @@ class SwitchRow extends StatelessWidget {
       enabled: enabled,
       child: Pressable(
         button: false,
-        onTap: enabled ? () => onChanged!(!value) : null,
+        haptic: false,
+        onTap: enabled
+            ? () {
+                Haptic.toggle(!value);
+                onChanged!(!value);
+              }
+            : null,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           child: Row(spacing: 12, children: [
@@ -82,7 +89,11 @@ class SwitchRowCompact extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Pressable(
         button: false,
-        onTap: () => onChanged(!value),
+        haptic: false,
+        onTap: () {
+          Haptic.toggle(!value);
+          onChanged(!value);
+        },
         child: Center(child: _Switch(on: value, enabled: true)),
       );
 }

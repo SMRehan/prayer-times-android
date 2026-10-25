@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../core/status.dart';
 import '../icons.dart';
 import '../theme/app_theme.dart';
+import '../haptic.dart';
 
 export '../../core/status.dart';
 
@@ -50,7 +50,7 @@ class StatusGlyph extends StatelessWidget {
 
 /// Fires the light tick that goes with a mark (the only haptic in the app).
 void markHaptic({bool jamaat = false}) {
-  jamaat ? HapticFeedback.mediumImpact() : HapticFeedback.lightImpact();
+  jamaat ? Haptic.confirm() : Haptic.settle();
 }
 
 class _GlyphPainter extends CustomPainter {
