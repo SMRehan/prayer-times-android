@@ -69,7 +69,7 @@ Future<MarkStatus?> showMarkSheet(BuildContext context, WidgetRef ref, CivilDate
   final jamaat = ref.read(jamaatResolverProvider).jamaat(day, prayer);
   final now = ref.read(clockProvider).now();
   final marks = await ref.read(marksRepositoryProvider).between(date.iso, date.iso);
-  final current = MarkStatus.tryParse(marks[prayer.name]);
+  final current = MarkStatus.tryParse(marks['${date.iso}/${prayer.name}']);
   var choices = markChoices(w, jamaat, now);
   // A prayer marked by another device or an older rule keeps its choice.
   if (current != null && current != MarkStatus.none && !choices.contains(current)) choices = [...choices, current];

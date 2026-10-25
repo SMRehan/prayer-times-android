@@ -203,8 +203,23 @@ class _TodayHeaderState extends ConsumerState<TodayHeader> {
             duration: Motion.feedback,
             child: Text(_reward!, style: onBrand2.copyWith(color: c.onBrand)),
           ),
-        // Once the current prayer is marked the button goes until the next prayer; undo is on its row.
-        if (hero.current && hero.status == Status.unmarked)
+        // Once the current prayer is marked the button gives way to Remove mark, until the next prayer.
+        if (hero.current && hero.status != Status.unmarked)
+          Pressable(
+            onTap: () => _mark(hero, urduNames ? '\u2068$nameUr\u2069' : name),
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 48),
+              width: double.infinity,
+              alignment: Alignment.center,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: c.onBrand2.withValues(alpha: 0.5)),
+              ),
+              child: Text(l.removeMark, style: context.type.button.copyWith(color: c.onBrand), textAlign: TextAlign.center),
+            ),
+          )
+        else if (hero.current)
           Pressable(
             onTap: () => _mark(hero, urduNames ? '\u2068$nameUr\u2069' : name),
             child: Container(
