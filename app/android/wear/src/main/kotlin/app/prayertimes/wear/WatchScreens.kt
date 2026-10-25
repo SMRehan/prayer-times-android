@@ -183,7 +183,7 @@ private fun tapMark(ctx: android.content.Context, f: Feed, p: Prayer, now: Long,
 @Composable
 private fun PrayedButton(label: String, onClick: () -> Unit) {
     Row(
-        Modifier.width(156.dp).height(52.dp).clip(RoundedCornerShape(26.dp)).background(W.btn).clickable(onClick = onClick),
+        Modifier.width(176.dp).height(58.dp).clip(RoundedCornerShape(29.dp)).background(W.btn).clickable(onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
@@ -193,7 +193,7 @@ private fun PrayedButton(label: String, onClick: () -> Unit) {
             drawPath(path, W.btnInk, style = Stroke(2.6f * s, cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
         }
         Spacer(Modifier.width(8.dp))
-        Text(label, style = t(18, W.btnInk, FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(label, style = t(21, W.btnInk, FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -227,14 +227,14 @@ fun Home(f: Feed, now: Long, open: (Sheet) -> Unit) {
     val hero = f.hero(now) ?: return Message(f.s("noPhone"))
     val mark = f.markOf(hero)
     val target = f.markTarget(now)
+    // No ring round the edge: the words are larger instead.
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        WindowRing(hero, now, full = mark != null)
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             if (mark == null) {
-                Name(hero.name, 38)
+                Name(hero.name, 46)
                 Text(
                     f.digits(if (hero.jamaat != null) hero.jamaatLabel else hero.startLabel),
-                    style = t(56, W.ink, FontWeight.SemiBold),
+                    style = t(72, W.ink, FontWeight.SemiBold),
                     modifier = Modifier.semantics { contentDescription = "${hero.nameEn}, jamaat ${hero.jamaatLabel}" },
                 )
                 val line = if (hero.jamaat != null && hero.jamaat > now) {
@@ -244,9 +244,9 @@ fun Home(f: Feed, now: Long, open: (Sheet) -> Unit) {
                 } else {
                     f.s("adhanAt").replace("{time}", f.digits(hero.startLabel))
                 }
-                Text(line, style = t(16, W.amberText, FontWeight.SemiBold), textAlign = TextAlign.Center)
+                Text(line, style = t(21, W.amberText, FontWeight.SemiBold), textAlign = TextAlign.Center)
                 if (hero.prefLabel.isNotEmpty() && now < hero.lateAt) {
-                    Text(f.s("preferredUntil").replace("{time}", f.digits(hero.prefLabel)), style = t(14, W.ink2), textAlign = TextAlign.Center)
+                    Text(f.s("preferredUntil").replace("{time}", f.digits(hero.prefLabel)), style = t(18, W.ink2), textAlign = TextAlign.Center)
                 }
                 if (target != null) {
                     Spacer(Modifier.height(10.dp))
@@ -254,9 +254,9 @@ fun Home(f: Feed, now: Long, open: (Sheet) -> Unit) {
                     PrayedButton(if (target.key == hero.key) f.s("prayed") else "${f.s("prayed")} · ${target.name}") { tapMark(ctx, f, target, now, open) }
                 }
             } else {
-                Glyph(mark, 56.dp)
-                Name(hero.name, 32)
-                Text(f.label(mark), style = t(18, W.jamaat, FontWeight.SemiBold))
+                Glyph(mark, 64.dp)
+                Name(hero.name, 40)
+                Text(f.label(mark), style = t(22, W.jamaat, FontWeight.SemiBold))
                 f.after(hero, 1).firstOrNull()?.let { n ->
                     Spacer(Modifier.height(10.dp))
                     Row(
@@ -264,9 +264,9 @@ fun Home(f: Feed, now: Long, open: (Sheet) -> Unit) {
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Text(f.s("next"), style = t(14, W.ink2))
-                        Name(n.name, 18)
-                        Text(f.digits(if (n.jamaat != null) n.jamaatLabel else n.startLabel), style = t(18, W.ink, FontWeight.SemiBold))
+                        Text(f.s("next"), style = t(17, W.ink2))
+                        Name(n.name, 22)
+                        Text(f.digits(if (n.jamaat != null) n.jamaatLabel else n.startLabel), style = t(22, W.ink, FontWeight.SemiBold))
                     }
                 }
             }

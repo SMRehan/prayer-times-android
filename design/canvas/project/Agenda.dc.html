@@ -53,9 +53,9 @@ a{color:var(--link)}
 class Component extends DCLogic {
   _rv() {
     const items = [
-      { title: 'Leave for the masjid', rule: '10 min before Asr jamaat · every day', next: 'Next: today 3:45 PM', on: true },
-      { title: 'Suhoor', rule: '40 min before Fajr · Mon and Thu', next: 'Next: Mon 12 Oct, 4:33 AM', on: true },
-      { title: 'Surah Al-Kahf', rule: 'After Fajr · Fridays', next: 'Next: Fri 16 Oct, 5:40 AM', on: true },
+      { title: 'Leave for the masjid', rule: '10 min before Asr jamaat · every day', next: 'Next: today 03:45 PM', on: true },
+      { title: 'Suhoor', rule: '40 min before Fajr · Mon and Thu', next: 'Next: Mon 12 Oct, 04:33 AM', on: true },
+      { title: 'Surah Al-Kahf', rule: 'After Fajr · Fridays', next: 'Next: Fri 16 Oct, 05:40 AM', on: true },
       { title: 'Morning adhkar', rule: '15 min after sunrise · every day', next: 'Off', on: false }
     ].map((a) => ({ ...a, off: !a.on }));
     return { items };

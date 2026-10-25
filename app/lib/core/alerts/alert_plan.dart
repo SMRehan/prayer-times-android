@@ -144,6 +144,7 @@ abstract class AlertTexts {
   String livePreferredUntil(String prayer, String time);
   String liveEnded(String prayer);
   String liveEndedText();
+  String liveNextTitle(String prayer, String time);
 }
 
 /// Everything the planner needs; plain values so it can be unit-tested.
@@ -334,7 +335,12 @@ List<AlertEvent> buildAlertPlan(PlanInput p) {
     // The ongoing notification's states for this prayer.
     final next = i + 1 < windows.length ? windows[i + 1] : null;
     if (perPrayer) {
-      if (marked == null) _liveStates(p, add, w, jamaat, silent, key, name, friday);
+      // Always one notification: a prayer's flow begins when the one before it ends, or as soon as that
+      // one is marked, with a quiet "next" state until its own windows start.
+      final prev = i > 0 ? windows[i - 1] : null;
+      final prevMarked = prev != null && p.marks['${prev.day.date.iso}/${prev.w.prayer.name}'] != null;
+      final upcomingFrom = prev == null ? null : (prevMarked ? prev.w.start : prev.w.end);
+      if (marked == null) _liveStates(p, add, w, jamaat, silent, key, name, friday, upcomingFrom: upcomingFrom);
     } else {
       _barStates(p, add, day, w, jamaat, silent, marked, next, key, name, friday);
     }
@@ -542,8 +548,9 @@ void _liveStates(
   ({DateTime from, DateTime to})? silent,
   String key,
   String name,
-  bool friday,
-) {
+  bool friday, {
+  DateTime? upcomingFrom,
+}) {
   final t = p.texts;
   final lw = p.alerts.live;
   Duration mins(int m) => Duration(minutes: m);
@@ -645,6 +652,13 @@ void _liveStates(
   }
 
   final out = <AlertEvent>[for (final x in windows) x.e];
+  // Before its first window: "Next: Dhuhr at 12:16 PM", quiet, counting to the start.
+  final firstLive = windows.isEmpty ? w.start : windows.map((x) => x.e.at).reduce((a, b) => a.isBefore(b) ? a : b);
+  if (upcomingFrom != null && upcomingFrom.isBefore(firstLive)) {
+    out.add(phase('upcoming', upcomingFrom, 'plain', t.liveNextTitle(name, t.time(w.start)),
+        jam == null ? '' : t.jamaatAt(t.time(jam)), w.start, [AlertAction('qibla', t.actionQibla())],
+        chip: t.chipTo(name)));
+  }
   for (final x in windows) {
     if (x.after == 'ended' || !x.to.isBefore(w.end) || covered(x.to)) continue;
     out.add(quiet(x.after, x.to));

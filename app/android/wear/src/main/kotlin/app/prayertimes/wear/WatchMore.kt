@@ -281,7 +281,7 @@ fun DayScreen(f: Feed, now: Long) {
                 drawCircle(W.bg, 12f * u, n)
                 drawCircle(if (nowH in sunrise..sunset) W.signal else W.ink2, 9f * u, n)
             }
-            Column(Modifier.align(Alignment.Center).width(240.dp)) {
+            Column(Modifier.align(Alignment.Center).width(264.dp)) {
                 DayRow(f, first, now, first = true, current = cur != null)
                 Box(Modifier.fillMaxWidth().height(1.5.dp).background(W.track))
                 if (second != null) DayRow(f, second, now, first = false, current = false)
@@ -315,16 +315,16 @@ private fun DayRow(f: Feed, p: Prayer, now: Long, first: Boolean, current: Boole
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Column {
-            Name(p.name, 28)
-            Text(sub1, style = t(15, W.ink), maxLines = 1)
-            if (sub2.isNotEmpty()) Text(sub2, style = t(14, W.ink2), maxLines = 1)
+            Name(p.name, 32)
+            Text(sub1, style = t(19, W.ink), maxLines = 1)
+            if (sub2.isNotEmpty()) Text(sub2, style = t(17, W.ink2), maxLines = 1)
         }
         Box(
             Modifier.clip(RoundedCornerShape(50)).background(if (first) W.signal else Color.Transparent)
                 .then(if (first) Modifier else Modifier.border(1.5.dp, W.track, RoundedCornerShape(50)))
                 .padding(horizontal = 12.dp, vertical = 5.dp),
         ) {
-            Text(f.minutes(target - now), style = t(20, if (first) W.onSignal else W.ink, FontWeight.SemiBold), maxLines = 1)
+            Text(f.minutes(target - now), style = t(24, if (first) W.onSignal else W.ink, FontWeight.SemiBold), maxLines = 1)
         }
     }
 }

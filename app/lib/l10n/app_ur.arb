@@ -812,5 +812,6 @@
   "phaseStartsIn": "{duration} میں شروع",
   "phasePreferredEndsIn": "بہتر وقت {duration} میں ختم",
   "phaseEndsIn": "{duration} میں ختم",
-  "goToNextDay": "اگلا دن: {day}"
+  "goToNextDay": "اگلا دن: {day}",
+  "liveNextTitle": "اگلی: {prayer} {time} پر"
 }

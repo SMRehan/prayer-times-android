@@ -110,7 +110,7 @@ class Component extends DCLogic {
       pv: {
         date: `${n} ${months[m]} 1448`,
         ur: `${n} ${ur[m]} 1448`,
-        note: st.src === 'pk' ? 'Confirmed by the committee on 12 Sep. Changes to 27 at Maghrib, 6:11 PM.' : st.src === 'local' ? 'From your masjid’s timetable.' : 'Calculated in advance. Changes at Maghrib, 6:11 PM.'
+        note: st.src === 'pk' ? 'Confirmed by the committee on 12 Sep. Changes to 27 at Maghrib, 06:11 PM.' : st.src === 'local' ? 'From your masjid’s timetable.' : 'Calculated in advance. Changes at Maghrib, 06:11 PM.'
       },
       adjLabel: st.adj === 0 ? '0 days' : `${st.adj > 0 ? '+' : '−'}${Math.abs(st.adj)} ${Math.abs(st.adj) === 1 ? 'day' : 'days'}`,
       minus: () => this.setState({ adj: Math.max(-2, st.adj - 1) }),

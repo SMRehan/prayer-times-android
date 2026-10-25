@@ -19,11 +19,6 @@ body{margin:0}
   <div style="display: flex; flex-direction: column; align-items: center; gap: 12px">
     <span style="font-size: 14px; font-weight: 600">Home: one tap marks it; circles open Hijri and Qibla</span>
     <section aria-label="Watch home, current prayer" style="position: relative; width: 360px; height: 360px; box-sizing: border-box; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--ring); background: var(--bg); color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; overflow: hidden">
-      <svg width="360" height="360" viewBox="0 0 360 360" aria-hidden="true" style="position: absolute; left: 0; top: 0">
-        <circle cx="180" cy="180" r="170" fill="none" stroke="var(--ring)" stroke-width="4"/>
-        <circle cx="180" cy="180" r="170" fill="none" stroke="var(--ink2)" stroke-width="4" stroke-linecap="round" transform="rotate(-90 180 180)" style="stroke-dasharray: {{d.ring}}"/>
-        <circle cx="{{d.tickX}}" cy="{{d.tickY}}" r="7" fill="var(--signal)" stroke="var(--bg)" stroke-width="3"/>
-      </svg>
       <button aria-label="{{ d.hijriAria }}" style="position: absolute; left: 20px; top: 154px; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 52px; height: 52px; padding: 0; border: none; border-radius: 50%; background: var(--well); color: var(--ink); font: inherit; cursor: pointer; line-height: 1">
         <span style="font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums">{{ d.hijriDay }}</span>
         <span style="font-size: 12px; font-weight: 600; color: var(--ink2); margin-top: 2px">{{ d.hijriMon }}</span>
@@ -32,14 +27,14 @@ body{margin:0}
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l8-3 8 3v11l-8 3-8-3z"/><path d="M4 11l8 3 8-3M10 21v-5"/></svg>
       </button>
       <sc-if value="{{ urdu }}" hint-placeholder-val="{{ true }}">
-        <span lang="ur" dir="rtl" style="position: relative; font-family: 'Noto Nastaliq Urdu', serif; font-size: 40px; line-height: 1.7; font-weight: 600">{{ d.nameUr }}</span>
+        <span lang="ur" dir="rtl" style="position: relative; font-family: 'Noto Nastaliq Urdu', serif; font-size: 46px; line-height: 1.7; font-weight: 600">{{ d.nameUr }}</span>
       </sc-if>
       <sc-if value="{{ english }}" hint-placeholder-val="{{ false }}">
-        <span style="position: relative; font-size: 32px; line-height: 1.4; font-weight: 600; letter-spacing: -0.01em; padding-block: 6px">{{ d.nameEn }}</span>
+        <span style="position: relative; font-size: 38px; line-height: 1.4; font-weight: 600; letter-spacing: -0.01em; padding-block: 6px">{{ d.nameEn }}</span>
       </sc-if>
-      <span style="position: relative; font-size: 52px; line-height: 1; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums">{{ d.jam }}</span>
-      <span style="position: relative; font-size: 16px; font-weight: 600; color: var(--amberText); margin-top: 6px; font-variant-numeric: tabular-nums">{{ d.countdown }}</span>
-      <span style="position: relative; font-size: 14px; margin-top: 2px; color: var(--ink2); font-variant-numeric: tabular-nums">{{ d.pref }}</span>
+      <span style="position: relative; font-size: 68px; line-height: 1; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums">{{ d.jam }}</span>
+      <span style="position: relative; font-size: 20px; font-weight: 600; color: var(--amberText); margin-top: 6px; font-variant-numeric: tabular-nums">{{ d.countdown }}</span>
+      <span style="position: relative; font-size: 18px; margin-top: 2px; color: var(--ink2); font-variant-numeric: tabular-nums">{{ d.pref }}</span>
       <button style="position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; min-height: 52px; width: 156px; padding: 0; border: none; border-radius: 26px; background: var(--btn); color: var(--btnInk); font: inherit; font-size: 18px; font-weight: 600; cursor: pointer">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
         {{ d.button }}
@@ -50,9 +45,6 @@ body{margin:0}
   <div style="display: flex; flex-direction: column; align-items: center; gap: 12px">
     <span style="font-size: 14px; font-weight: 600">After marking</span>
     <section aria-label="Watch home, marked" style="position: relative; width: 360px; height: 360px; box-sizing: border-box; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--ring); background: var(--bg); color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; overflow: hidden">
-      <svg width="360" height="360" viewBox="0 0 360 360" aria-hidden="true" style="position: absolute; left: 0; top: 0">
-        <circle cx="180" cy="180" r="170" fill="none" stroke="var(--jamaat)" stroke-width="4"/>
-      </svg>
       <button aria-label="{{ d.hijriAria }}" style="position: absolute; left: 20px; top: 154px; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 52px; height: 52px; padding: 0; border: none; border-radius: 50%; background: var(--well); color: var(--ink); font: inherit; cursor: pointer; line-height: 1">
         <span style="font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums">{{ d.hijriDay }}</span>
         <span style="font-size: 12px; font-weight: 600; color: var(--ink2); margin-top: 2px">{{ d.hijriMon }}</span>
@@ -100,8 +92,8 @@ class Component extends DCLogic {
       return { x: +(180 + 170 * Math.cos(a)).toFixed(1), y: +(180 + 170 * Math.sin(a)).toFixed(1) };
     };
     // progress through the prayer's window, and where jamaat sits on it
-    const demo = { pref: '3:54', nameUr: 'ظهر', nameEn: 'Dhuhr', jam: '1:30', mins: 7, p: 66 / 247, j: 73 / 247, nextUr: 'عصر', nextEn: 'Asr', nextJam: '4:35' };
-    const bad = { pref: '3:54', nameUr: 'جمعة', nameEn: "Jumu'ah", jam: '12:45', mins: 59, p: 0.02, j: 65 / 245, nextUr: 'عصر', nextEn: 'Asr', nextJam: '4:30' };
+    const demo = { pref: '03:54', nameUr: 'ظهر', nameEn: 'Dhuhr', jam: '01:30', mins: 7, p: 66 / 247, j: 73 / 247, nextUr: 'عصر', nextEn: 'Asr', nextJam: '04:35' };
+    const bad = { pref: '03:54', nameUr: 'جمعة', nameEn: "Jumu'ah", jam: '12:45', mins: 59, p: 0.02, j: 65 / 245, nextUr: 'عصر', nextEn: 'Asr', nextJam: '04:30' };
     const s = worst ? bad : demo;
     const t = pt(s.j);
     return {

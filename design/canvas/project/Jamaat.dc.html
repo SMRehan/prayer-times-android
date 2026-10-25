@@ -82,17 +82,17 @@ class Component extends DCLogic {
     return {
       t,
       rules: [
-        { ur: 'فجر', rule: '60 min before sunrise', limit: 'Rounded down to 5; at least 10 min after the start', today: '5:25 AM' },
-        { ur: 'ظهر', rule: 'Fixed at 1:30 PM', limit: 'Sat to Thu', today: '1:30 PM' },
-        { ur: 'جمعة', rule: 'Khutbah 1:15, jamaat 1:30 and 2:15', limit: 'Silence from the khutbah to the first jamaat', today: '1:30 PM' },
-        { ur: 'عصر', rule: '15 min after the start', limit: 'Rounded down to 5', today: '3:55 PM' },
-        { ur: 'مغرب', rule: '5 min after sunset', limit: 'No rounding', today: '6:16 PM' },
-        { ur: 'عشاء', rule: 'Weekly, set on Saturday', limit: 'Latest start that week + 10, rounded down to 5', today: '7:40 PM' }
+        { ur: 'فجر', rule: '60 min before sunrise', limit: 'Rounded down to 5; at least 10 min after the start', today: '05:25 AM' },
+        { ur: 'ظهر', rule: 'Fixed at 01:30 PM', limit: 'Sat to Thu', today: '01:30 PM' },
+        { ur: 'جمعة', rule: 'Khutbah 1:15, jamaat 1:30 and 2:15', limit: 'Silence from the khutbah to the first jamaat', today: '01:30 PM' },
+        { ur: 'عصر', rule: '15 min after the start', limit: 'Rounded down to 5', today: '03:55 PM' },
+        { ur: 'مغرب', rule: '5 min after sunset', limit: 'No rounding', today: '06:16 PM' },
+        { ur: 'عشاء', rule: 'Weekly, set on Saturday', limit: 'Latest start that week + 10, rounded down to 5', today: '07:40 PM' }
       ],
       exceptions: [
-        { title: 'Ramadan: Isha and taraweeh 8:30 PM', when: 'First 15 nights; 8:45 PM after that', icon: 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z' },
-        { title: 'Winter: Dhuhr 1:15 PM', when: '1 Nov to 28 Feb', icon: 'M12 2v20M4.9 4.9l14.2 14.2M2 12h20M4.9 19.1L19.1 4.9' },
-        { title: 'One day: Isha 8:15 PM', when: 'Sat 17 Oct only', icon: 'M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM4 10h16M9 3v4M15 3v4' }
+        { title: 'Ramadan: Isha and taraweeh 08:30 PM', when: 'First 15 nights; 08:45 PM after that', icon: 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z' },
+        { title: 'Winter: Dhuhr 01:15 PM', when: '1 Nov to 28 Feb', icon: 'M12 2v20M4.9 4.9l14.2 14.2M2 12h20M4.9 19.1L19.1 4.9' },
+        { title: 'One day: Isha 08:15 PM', when: 'Sat 17 Oct only', icon: 'M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM4 10h16M9 3v4M15 3v4' }
       ]
     };
   }

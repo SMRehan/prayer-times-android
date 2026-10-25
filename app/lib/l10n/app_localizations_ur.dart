@@ -2930,4 +2930,9 @@ class LUr extends L {
   String goToNextDay(String day) {
     return 'اگلا دن: $day';
   }
+
+  @override
+  String liveNextTitle(String prayer, String time) {
+    return 'اگلی: $prayer $time پر';
+  }
 }

@@ -108,16 +108,16 @@ class Component extends DCLogic {
         aria: 'Watch, day countdown',
         now: worst ? 11.95 : 13.38,
         rows: worst
-          ? [row('Dhuhr', 'Jamaat 12:45', 'Preferred 3:54', 0, 59, true), row('Asr', 'Jamaat 4:35', 'Starts 4:24', 4, 29, false)]
-          : [row('Dhuhr', 'Jamaat 1:30', 'Preferred 3:54', 0, 7, true), row('Asr', 'Jamaat 4:35', 'Starts 4:24', 3, 1, false)]
+          ? [row('Dhuhr', 'Jamaat 12:45', 'Preferred 03:54', 0, 59, true), row('Asr', 'Jamaat 04:35', 'Starts 04:24', 4, 29, false)]
+          : [row('Dhuhr', 'Jamaat 01:30', 'Preferred 03:54', 0, 7, true), row('Asr', 'Jamaat 04:35', 'Starts 04:24', 3, 1, false)]
       },
       {
         title: 'Evening',
         aria: 'Watch, evening countdown',
         now: worst ? 18.1 : 19.5,
         rows: worst
-          ? [row('Maghrib', 'Jamaat 6:07', 'Preferred 6:37', 0, 1, true), row('Isha', 'Jamaat 8:00', 'Starts 7:18', 1, 12, false)]
-          : [row('Isha', 'Jamaat 8:00', 'Preferred 9:30', 0, 30, true), row('Fajr', 'Jamaat 5:30', 'Starts 5:16', 9, 46, false)]
+          ? [row('Maghrib', 'Jamaat 06:07', 'Preferred 06:37', 0, 1, true), row('Isha', 'Jamaat 08:00', 'Starts 07:18', 1, 12, false)]
+          : [row('Isha', 'Jamaat 08:00', 'Preferred 09:30', 0, 30, true), row('Fajr', 'Jamaat 05:30', 'Starts 05:16', 9, 46, false)]
       }
     ].map((f) => ({
       ...f,

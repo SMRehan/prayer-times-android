@@ -92,25 +92,25 @@ class Component extends DCLogic {
     // red twilight 15 deg 7:14, white twilight / Isha 7:27, first third of night 9:51, midnight 11:41.
     const S = {
       hanafi: { name: 'Hanafi', note: 'Asr at two shadow lengths; Maghrib until Isha starts',
-        rows: [['Asr starts at', 'Two shadow lengths', '4:32 PM'], ['Asr preferred until', 'Sun turns yellow, about 20 min before sunset', '5:51 PM'], ['Maghrib preferred until', 'Stars appear, about 35 min after sunset', '6:46 PM'], ['Maghrib ends at', 'Isha starts', '7:27 PM'], ['Isha preferred until', 'Islamic midnight', '11:41 PM']] },
+        rows: [['Asr starts at', 'Two shadow lengths', '04:32 PM'], ['Asr preferred until', 'Sun turns yellow, about 20 min before sunset', '05:51 PM'], ['Maghrib preferred until', 'Stars appear, about 35 min after sunset', '06:46 PM'], ['Maghrib ends at', 'Isha starts', '07:27 PM'], ['Isha preferred until', 'Islamic midnight', '11:41 PM']] },
       shafii: { name: "Shafi'i", note: 'Asr at one shadow length; Maghrib until the red twilight',
-        rows: [['Asr starts at', 'One shadow length', '3:41 PM'], ['Asr preferred until', 'Shadow twice its length', '4:32 PM'], ['Maghrib ends at', 'Red twilight gone, 15°', '7:14 PM'], ['Isha preferred until', 'First third of the night', '9:51 PM'], ['Isha ends at', 'Fajr', '5:12 AM']] },
+        rows: [['Asr starts at', 'One shadow length', '03:41 PM'], ['Asr preferred until', 'Shadow twice its length', '04:32 PM'], ['Maghrib ends at', 'Red twilight gone, 15°', '07:14 PM'], ['Isha preferred until', 'First third of the night', '09:51 PM'], ['Isha ends at', 'Fajr', '05:12 AM']] },
       maliki: { name: 'Maliki', note: 'Asr at one shadow length; a short preferred Maghrib',
-        rows: [['Asr starts at', 'One shadow length', '3:41 PM'], ['Asr preferred until', 'Shadow twice its length', '4:32 PM'], ['Maghrib preferred until', 'Short window, about 25 min after sunset', '6:36 PM'], ['Maghrib ends at', 'Red twilight gone, 15°', '7:14 PM'], ['Isha preferred until', 'First third of the night', '9:51 PM']] },
+        rows: [['Asr starts at', 'One shadow length', '03:41 PM'], ['Asr preferred until', 'Shadow twice its length', '04:32 PM'], ['Maghrib preferred until', 'Short window, about 25 min after sunset', '06:36 PM'], ['Maghrib ends at', 'Red twilight gone, 15°', '07:14 PM'], ['Isha preferred until', 'First third of the night', '09:51 PM']] },
       hanbali: { name: 'Hanbali', note: 'Asr at one shadow length; Maghrib until the red twilight',
-        rows: [['Asr starts at', 'One shadow length', '3:41 PM'], ['Asr preferred until', 'Shadow twice its length', '4:32 PM'], ['Maghrib ends at', 'Red twilight gone, 15°', '7:14 PM'], ['Isha preferred until', 'First third of the night', '9:51 PM'], ['Isha ends at', 'Fajr', '5:12 AM']] },
+        rows: [['Asr starts at', 'One shadow length', '03:41 PM'], ['Asr preferred until', 'Shadow twice its length', '04:32 PM'], ['Maghrib ends at', 'Red twilight gone, 15°', '07:14 PM'], ['Isha preferred until', 'First third of the night', '09:51 PM'], ['Isha ends at', 'Fajr', '05:12 AM']] },
       jafari: { name: "Ja'fari (Shia)", note: 'Maghrib when the eastern redness is gone; until Islamic midnight',
-        rows: [['Asr starts at', 'One shadow length', '3:41 PM'], ['Maghrib starts at', 'Eastern redness gone', '6:29 PM'], ['Maghrib ends at', 'Islamic midnight', '11:41 PM'], ['Isha ends at', 'Islamic midnight', '11:41 PM'], ['Preferred times', 'No preferred end', '']] }
+        rows: [['Asr starts at', 'One shadow length', '03:41 PM'], ['Maghrib starts at', 'Eastern redness gone', '06:29 PM'], ['Maghrib ends at', 'Islamic midnight', '11:41 PM'], ['Isha ends at', 'Islamic midnight', '11:41 PM'], ['Preferred times', 'No preferred end', '']] }
     };
     // Asr today per school: [starts, preferred until, ending-soon from, ends]. Ending soon = 30 min before it counts as late.
-    const ASR = { hanafi: ['4:32 PM', '5:51 PM', '5:21 PM', '6:11 PM'], shafii: ['3:41 PM', '4:32 PM', '4:02 PM', '6:11 PM'], maliki: ['3:41 PM', '4:32 PM', '4:02 PM', '6:11 PM'], hanbali: ['3:41 PM', '4:32 PM', '4:02 PM', '6:11 PM'], jafari: ['3:41 PM', '', '', '6:11 PM'] };
+    const ASR = { hanafi: ['04:32 PM', '05:51 PM', '05:21 PM', '06:11 PM'], shafii: ['03:41 PM', '04:32 PM', '04:02 PM', '06:11 PM'], maliki: ['03:41 PM', '04:32 PM', '04:02 PM', '06:11 PM'], hanbali: ['03:41 PM', '04:32 PM', '04:02 PM', '06:11 PM'], jafari: ['03:41 PM', '', '', '06:11 PM'] };
     const warnNote = (school, warn) => {
       const [start, pref, , end] = ASR[school];
       if (warn === 'preferred' && pref) {
         const soon = ASR[school][2];
         return `Example: Asr starts at ${start} and counts as late after ${pref}, the end of its preferred time. The ending-soon countdown starts 30 min before, at ${soon}.`;
       }
-      const soonEnd = '5:41 PM';
+      const soonEnd = '05:41 PM';
       return `Example: Asr starts at ${start} and counts as late after ${end}, when its time ends. The ending-soon countdown starts 30 min before, at ${soonEnd}.${warn === 'preferred' ? " Ja'fari has no preferred end, so this uses the end of the time." : ''}`;
     };
     const order = ['hanafi', 'shafii', 'maliki', 'hanbali', 'jafari'];

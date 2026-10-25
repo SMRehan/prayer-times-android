@@ -65,11 +65,11 @@ class Component extends DCLogic {
     const t = T[this.props.theme ?? 'light'] || T.light;
     const sel = (this.state && this.state.school) || 'hanafi';
     const S = [
-      ['hanafi', 'Hanafi', 'Asr at two shadow lengths', '4:32 PM'],
-      ['shafii', "Shafi'i", 'Asr at one shadow length', '3:41 PM'],
-      ['maliki', 'Maliki', 'Asr at one shadow length, short preferred Maghrib', '3:41 PM'],
-      ['hanbali', 'Hanbali', 'Asr at one shadow length', '3:41 PM'],
-      ['jafari', "Ja'fari (Shia)", 'Maghrib when the eastern redness is gone', '3:41 PM']
+      ['hanafi', 'Hanafi', 'Asr at two shadow lengths', '04:32 PM'],
+      ['shafii', "Shafi'i", 'Asr at one shadow length', '03:41 PM'],
+      ['maliki', 'Maliki', 'Asr at one shadow length, short preferred Maghrib', '03:41 PM'],
+      ['hanbali', 'Hanbali', 'Asr at one shadow length', '03:41 PM'],
+      ['jafari', "Ja'fari (Shia)", 'Maghrib when the eastern redness is gone', '03:41 PM']
     ];
     const schools = S.map(([id, name, note, asr]) => ({
       name, note, asr,

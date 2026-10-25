@@ -99,11 +99,11 @@ class Component extends DCLogic {
       later: { tag: 'Later', tagBg: 'transparent', tagInk: 'oklch(42% 0.02 175)', ink }
     };
     const windows = [
-      { ur: 'فجر', span: '5:23 to 5:40 AM', k: 'done' },
-      { ur: 'جمعة', span: '1:15 to 2:15 PM', k: 'done' },
-      { ur: 'عصر', span: '3:53 to 4:10 PM', k: 'next' },
+      { ur: 'فجر', span: '5:23 to 05:40 AM', k: 'done' },
+      { ur: 'جمعة', span: '1:15 to 02:15 PM', k: 'done' },
+      { ur: 'عصر', span: '3:53 to 04:10 PM', k: 'next' },
       { ur: 'مغرب', span: 'Not silenced', k: 'later' },
-      { ur: 'عشاء', span: '7:30 to 8:10 PM', k: 'later' }
+      { ur: 'عشاء', span: '7:30 to 08:10 PM', k: 'later' }
     ].map((w) => ({ ...w, ...kinds[w.k] }));
     // Per-prayer rules (Auto-silent > Each prayer): Maghrib off, Isha with its own minutes.
     const each = [

@@ -87,9 +87,9 @@ class Component extends DCLogic {
     const groups = mkGroups([
       { title: 'School', footer: 'Sets every rule below. New users start on Hanafi.', rows: S.map(([id, label, sub]) => ({ label, sub, check: id === school })) },
       { title: "Today in Karachi with Shafi'i", rows: [
-        { label: 'Asr starts', value: '3:41 PM', chev: false }, { label: 'Asr preferred until', value: '4:32 PM', chev: false },
-        { label: 'Maghrib ends', value: '7:14 PM', chev: false }, { label: 'Isha preferred until', value: '9:51 PM', chev: false }] },
-      { title: 'Counts as late after', footer: 'Example: Asr starts at 3:41 PM and counts as late after 6:11 PM, when its time ends. The ending-soon countdown starts 30 min before, at 5:41 PM.', rows: [
+        { label: 'Asr starts', value: '03:41 PM', chev: false }, { label: 'Asr preferred until', value: '04:32 PM', chev: false },
+        { label: 'Maghrib ends', value: '07:14 PM', chev: false }, { label: 'Isha preferred until', value: '09:51 PM', chev: false }] },
+      { title: 'Counts as late after', footer: 'Example: Asr starts at 03:41 PM and counts as late after 06:11 PM, when its time ends. The ending-soon countdown starts 30 min before, at 05:41 PM.', rows: [
         { label: 'End of the prayer\u2019s time', check: true }, { label: 'End of its preferred time', check: false }] },
       { rows: [
         { label: 'Calculation method', sub: 'University of Islamic Sciences, Karachi' },

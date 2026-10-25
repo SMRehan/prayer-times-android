@@ -4980,6 +4980,12 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Next day: {day}'**
   String goToNextDay(String day);
+
+  /// No description provided for @liveNextTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {prayer} at {time}'**
+  String liveNextTitle(String prayer, String time);
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

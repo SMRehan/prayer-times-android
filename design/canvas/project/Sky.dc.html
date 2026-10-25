@@ -80,7 +80,7 @@ body{margin:0}
       <span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
         <span style="font-size: 15px; font-weight: 600">Waning crescent, 2% lit</span>
         <span style="font-size: 13px; color: {{ t.ink2 }}; font-variant-numeric: tabular-nums">Rose {{ moonTimes.rise }}, sets {{ moonTimes.set }}. Too close to the sun to see.</span>
-        <span style="font-size: 13px; color: {{ t.ink2 }}">New moon Sat 10 Oct, about 8:50 PM</span>
+        <span style="font-size: 13px; color: {{ t.ink2 }}">New moon Sat 10 Oct, about 08:50 PM</span>
       </span>
     </section>
 
@@ -101,7 +101,7 @@ body{margin:0}
         <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 14px; height: 14px; border-radius: 4px; background: {{ t.white }}"></span>White days, 13 to 15</span>
         <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 4px; outline: 2px solid {{ t.now }}"></span>Today, the 26th</span>
       </div>
-      <p style="margin: 0; font-size: 13px; line-height: 1.45; color: {{ t.ink2 }}">The 29th is Mon 12 Oct. New moon is Sat 10 Oct, 8:50 PM, so on Monday evening the crescent is about 45 hours old and easy to see. Jumada al-Ula is expected to begin Tue 13 Oct; the Ruet-e-Hilal Committee confirms that evening.</p>
+      <p style="margin: 0; font-size: 13px; line-height: 1.45; color: {{ t.ink2 }}">The 29th is Mon 12 Oct. New moon is Sat 10 Oct, 08:50 PM, so on Monday evening the crescent is about 45 hours old and easy to see. Jumada al-Ula is expected to begin Tue 13 Oct; the Ruet-e-Hilal Committee confirms that evening.</p>
     </section>
 
     <section aria-label="Sunrise and sunset this month" style="display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 16px; background: {{ t.surface }}; border: 1px solid {{ t.line }}">
@@ -234,7 +234,7 @@ class Component extends DCLogic {
       const H = Math.acos((Math.sin(-0.833 * rad) - Math.sin(LAT * rad) * Math.sin(dec * rad)) / (Math.cos(LAT * rad) * Math.cos(dec * rad))) / rad;
       pts.push({ rise: noon - H * 4, set: noon + H * 4 });
     }
-    // y: 6:00 AM..6:40 AM for rise in the top half; 5:50 PM..6:40 PM for set in the bottom half
+    // y: 06:00 AM..6:40 AM for rise in the top half; 05:50 PM..6:40 PM for set in the bottom half
     const xD = (d) => +(30 + d * (290 / 28)).toFixed(1);
     const yR = (m) => +(12 + (m - 365) * (40 / 40)).toFixed(1);
     const yS = (m) => +(100 - (m - 1070) * (40 / 50)).toFixed(1);

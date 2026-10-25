@@ -213,13 +213,16 @@ object Notifier {
         }
         val countTo = data.optLong("countTo")
         val live = data.optBoolean("live")
+        val feed = WidgetFeed.load(c)
+        val now = System.currentTimeMillis()
         val b = builder(c, if (live && Build.VERSION.SDK_INT >= 36) CH_LIVE else CH_BAR)
             // Its own group, so Android's auto-bundling never hides it (and its buttons) inside a stack.
             .setGroup("prayer/" + e.optString("key"))
             .setColor(tone(c, data.optString("tone")))
             .setContentTitle(e.optString("title"))
             .setContentText(e.optString("text"))
-            .setSubText(data.optString("chip"))
+            // Header: the city and the Hijri date (NotifBar board).
+            .setSubText(listOfNotNull(feed?.place?.ifEmpty { null }, feed?.today(now)?.hijri?.ifEmpty { null }).joinToString(" · ").ifEmpty { data.optString("chip") })
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setShowWhen(true)
@@ -232,10 +235,49 @@ object Notifier {
         val strip = data.optJSONObject("strip")
         if (live && Build.VERSION.SDK_INT >= 36 && strip != null) {
             liveUpdate(b, strip)
+        } else if (strip != null) {
+            // Quiet phases, expanded: the strip and the rest of the day, in a view of our own.
+            val big = android.widget.RemoteViews(c.packageName, R.layout.notif_day)
+            big.setTextViewText(R.id.title, e.optString("title"))
+            big.setTextViewText(R.id.text, e.optString("text"))
+            big.setImageViewBitmap(R.id.strip, stripBitmap(strip, now))
+            val rest = feed?.restOfDay(e.optString("key"), now).orEmpty()
+            if (rest.isEmpty()) big.setViewVisibility(R.id.day, android.view.View.GONE) else big.setTextViewText(R.id.day, rest)
+            b.setStyle(Notification.DecoratedCustomViewStyle()).setCustomBigContentView(big)
         } else {
             b.setStyle(Notification.BigTextStyle().bigText(e.optString("text")))
         }
         nm(c).notify(id, b.build())
+    }
+
+    /** The phase strip as a picture (preferred, disliked, ending), with now and the jamaat marked. */
+    private fun stripBitmap(s: JSONObject, now: Long): android.graphics.Bitmap {
+        val w = 1000
+        val h = 30
+        val bmp = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+        val cv = android.graphics.Canvas(bmp)
+        val start = s.optLong("start")
+        val end = s.optLong("end").coerceAtLeast(start + 1)
+        fun x(t: Long) = ((t - start).toFloat() / (end - start) * w).coerceIn(0f, w.toFloat())
+        val pref = s.optLong("preferred").takeIf { it in (start + 1) until end }
+        val ending = s.optLong("endingSoon").coerceIn(start, end)
+        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        fun seg(a: Long, b: Long, color: Int) {
+            if (b <= a) return
+            paint.color = color
+            cv.drawRoundRect(x(a) + 2, 9f, x(b) - 2, 21f, 6f, 6f, paint)
+        }
+        val okEnd = pref ?: ending
+        seg(start, okEnd, Color.rgb(0x8F, 0xB8, 0xAA))
+        if (pref != null) seg(pref, ending, Color.rgb(0xED, 0xBB, 0x64))
+        seg(ending, end, Color.rgb(0xEF, 0x80, 0x6F))
+        s.optLong("jamaat").takeIf { it in start..end }?.let {
+            paint.color = Color.rgb(0x3E, 0x7A, 0x63)
+            cv.drawCircle(x(it), 15f, 7f, paint)
+        }
+        paint.color = Color.rgb(0x22, 0x3A, 0x34)
+        cv.drawRoundRect(x(now.coerceIn(start, end)) - 4, 0f, x(now.coerceIn(start, end)) + 4, h.toFloat(), 4f, 4f, paint)
+        return bmp
     }
 
     /** Android 16 Live Update: the phase strip as a progress bar with the jamaat as a point. */

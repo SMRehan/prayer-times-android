@@ -2,7 +2,9 @@ package app.prayertimes.wear
 
 import android.content.Context
 import androidx.wear.protolayout.ActionBuilders
+import androidx.compose.ui.graphics.toArgb
 import androidx.wear.protolayout.ColorBuilders.argb
+import androidx.wear.protolayout.DimensionBuilders
 import androidx.wear.protolayout.DimensionBuilders.dp
 import androidx.wear.protolayout.DimensionBuilders.expand
 import androidx.wear.protolayout.DimensionBuilders.sp
@@ -28,11 +30,19 @@ import com.google.common.util.concurrent.ListenableFuture
 class PrayerTileService : TileService() {
     override fun onTileRequest(req: RequestBuilders.TileRequest): ListenableFuture<TileBuilders.Tile> {
         val now = System.currentTimeMillis()
-        val feed = WatchStore.load(this)
-        val root = if (feed == null) text("Prayer times", 14, W_INK2) else layout(this, feed, now)
+        var feed = WatchStore.load(this)
+        // Prayed and Undo act right here on the tile (no app to open), then the tile redraws.
+        feed?.let { f ->
+            when (req.currentState.lastClickableId) {
+                "tile_mark" -> f.markTarget(now)?.let { p -> WatchStore.mark(this, p.key, f.decide(p, now)) }
+                "tile_undo" -> f.hero(now)?.let { p -> WatchStore.mark(this, p.key, "none") }
+            }
+            if (req.currentState.lastClickableId.startsWith("tile_")) feed = WatchStore.load(this)
+        }
+        val root = feed?.let { layout(this, it, now) } ?: text("Prayer times", 14, W_INK2)
         return Futures.immediateFuture(
             TileBuilders.Tile.Builder()
-                .setResourcesVersion("1")
+                .setResourcesVersion(RES)
                 .setFreshnessIntervalMillis(60_000)
                 .setTileTimeline(TimelineBuilders.Timeline.fromLayoutElement(root))
                 .build(),
@@ -40,14 +50,20 @@ class PrayerTileService : TileService() {
     }
 
     override fun onTileResourcesRequest(req: RequestBuilders.ResourcesRequest): ListenableFuture<ResourceBuilders.Resources> =
-        Futures.immediateFuture(ResourceBuilders.Resources.Builder().setVersion("1").build())
+        Futures.immediateFuture(
+            ResourceBuilders.Resources.Builder().setVersion(RES)
+                .addIdToImageMapping(
+                    "masjid",
+                    ResourceBuilders.ImageResource.Builder()
+                        .setAndroidResourceByResId(ResourceBuilders.AndroidImageResourceByResId.Builder().setResourceId(R.drawable.ic_masjid).build())
+                        .build(),
+                )
+                .build(),
+        )
 
     companion object {
-        private const val W_INK = 0xFFE3EAE7.toInt()
+        private const val RES = "2"
         private const val W_INK2 = 0xFFA8B4AF.toInt()
-        private const val W_SIGNAL = 0xFFEDBB64.toInt()
-        private const val W_JAMAAT = 0xFF71BD9D.toInt()
-        private const val W_ON_JAMAAT = 0xFF0C1915.toInt()
 
         private fun text(s: String, size: Int, color: Int, bold: Boolean = false): LayoutElementBuilders.LayoutElement =
             Text.Builder().setText(s).setMaxLines(2)
@@ -71,55 +87,97 @@ class PrayerTileService : TileService() {
                 ).build(),
             ).build()
 
-        private fun button(c: Context, label: String, screen: String): LayoutElementBuilders.LayoutElement =
+        /** A click the tile handles itself: the tile is asked again with this id. */
+        private fun here(id: String) = ModifiersBuilders.Clickable.Builder()
+            .setId(id)
+            .setOnClick(ActionBuilders.LoadAction.Builder().build())
+            .build()
+
+        private fun button(label: String, click: ModifiersBuilders.Clickable, bg: Int, ink: Int, outline: Int? = null): LayoutElementBuilders.LayoutElement =
             LayoutElementBuilders.Box.Builder()
-                .setWidth(dp(120f)).setHeight(dp(44f))
+                .setWidth(dp(124f)).setHeight(dp(46f))
                 .setModifiers(
                     ModifiersBuilders.Modifiers.Builder()
-                        .setClickable(open(c, screen))
+                        .setClickable(click)
                         .setBackground(
-                            ModifiersBuilders.Background.Builder().setColor(argb(W_JAMAAT))
-                                .setCorner(ModifiersBuilders.Corner.Builder().setRadius(dp(22f)).build()).build(),
+                            ModifiersBuilders.Background.Builder().setColor(argb(bg))
+                                .setCorner(ModifiersBuilders.Corner.Builder().setRadius(dp(23f)).build()).build(),
                         )
+                        .apply {
+                            if (outline != null) setBorder(ModifiersBuilders.Border.Builder().setWidth(dp(1.5f)).setColor(argb(outline)).build())
+                        }
                         .setSemantics(ModifiersBuilders.Semantics.Builder().setContentDescription(label).build())
                         .build(),
                 )
-                .addContent(text(label, 15, W_ON_JAMAAT, bold = true))
+                .addContent(text(label, 16, ink, bold = true))
+                .build()
+
+        /** The edge ring: the prayer's time passing (amber), or full green once marked (WatchTile board). */
+        private fun ring(fraction: Float, colour: Int, track: Int): LayoutElementBuilders.LayoutElement =
+            LayoutElementBuilders.Arc.Builder()
+                .setAnchorAngle(DimensionBuilders.degrees(0f))
+                .setAnchorType(LayoutElementBuilders.ARC_ANCHOR_START)
+                .addContent(
+                    LayoutElementBuilders.ArcLine.Builder().setLength(DimensionBuilders.degrees(360f * fraction.coerceIn(0f, 1f)))
+                        .setThickness(dp(6f)).setColor(argb(colour)).build(),
+                )
+                .addContent(
+                    LayoutElementBuilders.ArcLine.Builder().setLength(DimensionBuilders.degrees(360f * (1f - fraction.coerceIn(0f, 1f))))
+                        .setThickness(dp(6f)).setColor(argb(track)).build(),
+                )
                 .build()
 
         fun layout(c: Context, f: Feed, now: Long): LayoutElementBuilders.LayoutElement {
+            // The phone's theme colours (the watch app follows them too).
+            val ink = W.ink.toArgb()
+            val ink2 = W.ink2.toArgb()
+            val signal = W.signal.toArgb()
+            val jamaatC = W.jamaat.toArgb()
+            val onJamaat = W.onJamaat.toArgb()
+            val track = W.track.toArgb()
             val col = Column.Builder().setWidth(expand()).setHorizontalAlignment(LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER)
-            val hero = f.hero(now) ?: return text(f.s("noPhone"), 13, W_INK2)
+            val hero = f.hero(now) ?: return text(f.s("noPhone"), 13, ink2)
             val mark = f.markOf(hero)
-            col.addContent(text(hero.name, 24, W_INK))
+            val fraction: Float
             if (mark == null) {
-                col.addContent(text(f.digits("${f.s("adhanAt").replace("{time}", hero.startLabel)} · ${hero.jamaatLabel}"), 12, W_INK2))
+                fraction = ((now - hero.start).toFloat() / (hero.end - hero.start).coerceAtLeast(1)).coerceIn(0f, 1f)
+                col.addContent(text(hero.name, 24, ink))
+                col.addContent(text(f.digits("${f.s("adhanAt").replace("{time}", hero.startLabel)} · ${hero.jamaatLabel}"), 12, ink2))
                 col.addContent(gap(4f))
                 val at = if (hero.jamaat != null && hero.jamaat > now) hero.jamaat else hero.start.takeIf { it > now }
                 if (at != null) {
-                    col.addContent(text(f.minutes(at - now), 28, W_SIGNAL, bold = true))
+                    col.addContent(text(f.minutes(at - now), 30, signal, bold = true))
                     val sub = if (at == hero.jamaat) f.s("toJamaat") else f.s("toStart").ifEmpty { null }?.replace("{name}", hero.name) ?: hero.toStart
-                    col.addContent(text(sub, 12, W_INK2))
+                    col.addContent(text(sub, 12, ink2))
                 }
                 if (hero.silentFrom != null && hero.silentFrom > now) {
-                    col.addContent(text(f.s("silentFrom").replace("{time}", f.digits(hero.silentFromLabel)), 11, W_INK2))
+                    col.addContent(text(f.s("silentFrom").replace("{time}", f.digits(hero.silentFromLabel)), 11, ink2))
                 }
                 if (f.markTarget(now) != null) {
                     col.addContent(gap(6f))
-                    col.addContent(button(c, f.s("prayed"), "mark"))
+                    // One tap marks it by the clock, like the app; with "ask" chosen it opens the choices.
+                    col.addContent(button(f.s("prayed"), if (f.oneTap) here("tile_mark") else open(c, "mark"), jamaatC, onJamaat))
                 }
             } else {
-                col.addContent(text(f.label(mark), 16, W_JAMAAT, bold = true))
-                col.addContent(text(if (f.pending(hero)) f.s("savedHere") else f.s("synced"), 11, W_INK2))
+                fraction = 1f
+                col.addContent(
+                    LayoutElementBuilders.Image.Builder().setResourceId("masjid").setWidth(dp(30f)).setHeight(dp(30f))
+                        .setColorFilter(LayoutElementBuilders.ColorFilter.Builder().setTint(argb(jamaatC)).build()).build(),
+                )
+                col.addContent(gap(4f))
+                col.addContent(text("\u2068${hero.name}\u2069 ${f.label(mark).lowercase()}", 16, ink, bold = true))
+                col.addContent(text(if (f.pending(hero)) f.s("savedHere") else f.s("synced"), 11, ink2))
                 f.after(hero, 1).firstOrNull()?.let { n ->
-                    col.addContent(gap(8f))
-                    // First-strong isolates keep an Urdu name from reordering the line.
-                    col.addContent(text("${f.s("next")} · \u2068${n.name}\u2069 ${f.digits(n.jamaatLabel.ifEmpty { n.startLabel })}", 13, W_INK))
+                    col.addContent(gap(6f))
+                    col.addContent(text("${f.s("next")} · \u2068${n.name}\u2069 ${f.digits(n.jamaatLabel.ifEmpty { n.startLabel })}", 13, ink))
                 }
+                col.addContent(gap(6f))
+                col.addContent(button(f.s("undo").ifEmpty { "Undo" }, here("tile_undo"), 0, ink, outline = ink2))
             }
             return LayoutElementBuilders.Box.Builder()
                 .setWidth(expand()).setHeight(expand())
                 .setModifiers(ModifiersBuilders.Modifiers.Builder().setClickable(open(c, "home")).build())
+                .addContent(ring(fraction, if (mark == null) signal else jamaatC, track))
                 .addContent(col.build())
                 .build()
         }

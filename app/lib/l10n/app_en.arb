@@ -2226,5 +2226,16 @@
         "type": "String"
       }
     }
+  },
+  "liveNextTitle": "Next: {prayer} at {time}",
+  "@liveNextTitle": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
   }
 }

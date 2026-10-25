@@ -9,6 +9,7 @@ import androidx.wear.watchface.complications.data.ComplicationType
 import androidx.wear.watchface.complications.data.CountDownTimeReference
 import androidx.wear.watchface.complications.data.LongTextComplicationData
 import androidx.wear.watchface.complications.data.MonochromaticImage
+import androidx.wear.watchface.complications.data.MonochromaticImageComplicationData
 import androidx.wear.watchface.complications.data.PlainComplicationText
 import androidx.wear.watchface.complications.data.RangedValueComplicationData
 import androidx.wear.watchface.complications.data.ShortTextComplicationData
@@ -22,10 +23,11 @@ import kotlin.math.roundToInt
 
 private fun plain(s: String): ComplicationText = PlainComplicationText.Builder(s).build()
 
-/** Minutes until [at], counted down by the watch face itself. */
-private fun countdown(at: Long): ComplicationText =
-    TimeDifferenceComplicationText.Builder(TimeDifferenceStyle.SHORT_SINGLE_UNIT, CountDownTimeReference(Instant.ofEpochMilli(at)))
+/** Time until [at] as "3h 35m" (not rounded to "4h"), counted down by the watch face itself; [text] may wrap it, `^1` being the time. */
+private fun countdown(at: Long, text: String? = null): ComplicationText =
+    TimeDifferenceComplicationText.Builder(TimeDifferenceStyle.SHORT_DUAL_UNIT, CountDownTimeReference(Instant.ofEpochMilli(at)))
         .setMinimumTimeUnit(TimeUnit.MINUTES)
+        .apply { if (text != null) setText(text) }
         .build()
 
 /**
@@ -62,9 +64,13 @@ class NextPrayerComplication : PrayerComplication() {
         val time = f.digits(p.jamaatLabel.ifEmpty { p.startLabel })
         return when (type) {
             ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(plain(time), plain("$name $time"))
-                .setTitle(plain(name)).setMonochromaticImage(icon(R.drawable.ic_launcher_foreground)).setTapAction(tap()).build()
-            ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(plain("$name, $time"), plain(name))
-                .setTitle(plain(f.digits(p.startLabel))).setTapAction(tap()).build()
+                .setTitle(plain(name)).setMonochromaticImage(icon(R.drawable.ic_masjid)).setTapAction(tap()).build()
+            ComplicationType.MONOCHROMATIC_IMAGE -> MonochromaticImageComplicationData.Builder(icon(R.drawable.ic_masjid), plain("$name $time"))
+                .setTapAction(tap()).build()
+            ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(
+                plain(if (p.jamaatLabel.isNotEmpty()) "$name jamaat $time" else "$name $time"), plain(name),
+            ).setTitle(plain(f.digits(f.s("endsAt").ifEmpty { "Ends {time}" }.replace("{time}", f.label24(p.end)))))
+                .setMonochromaticImage(icon(R.drawable.ic_masjid)).setTapAction(tap()).build()
             ComplicationType.RANGED_VALUE -> {
                 val span = (p.end - p.start).coerceAtLeast(1)
                 RangedValueComplicationData.Builder(((now - p.start).coerceIn(0, span)).toFloat(), 0f, span.toFloat(), plain(name))
@@ -81,14 +87,14 @@ class JamaatCountdownComplication : PrayerComplication() {
         val at = p.jamaat!!
         return when (type) {
             ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(countdown(at), plain("Jamaat"))
-                .setTitle(plain(f.s("toJamaat"))).setTapAction(tap()).build()
+                .setTitle(plain("Jamaat")).setTapAction(tap()).build()
             ComplicationType.RANGED_VALUE -> {
                 val left = ((at - now) / 60_000f).coerceIn(0f, 60f)
                 RangedValueComplicationData.Builder(left, 0f, 60f, plain("Jamaat"))
-                    .setText(countdown(at)).setTitle(plain(f.s("toJamaat"))).setTapAction(tap()).build()
+                    .setText(countdown(at)).setTitle(plain("Jamaat")).setTapAction(tap()).build()
             }
-            ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(countdown(at), plain("Jamaat"))
-                .setTitle(plain("${p.nameEn} ${f.digits(p.jamaatLabel)}")).setTapAction(tap()).build()
+            ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(countdown(at, "${p.nameEn} jamaat in ^1"), plain("Jamaat"))
+                .setTitle(plain(f.digits(p.jamaatLabel))).setTapAction(tap()).build()
             else -> null
         }
     }
@@ -99,9 +105,23 @@ class SilentComplication : PrayerComplication() {
         val p = f.days.flatMap { it.prayers }.firstOrNull { it.silentFrom != null && (it.jamaat ?: 0) + 15 * 60_000 > now } ?: return null
         val from = f.digits(p.silentFromLabel)
         return when (type) {
-            ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(plain(from), plain("Silent $from")).setTapAction(tap()).build()
-            ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(plain(f.s("silentFrom").replace("{time}", from)), plain("Silent"))
-                .setTitle(plain(p.nameEn)).setTapAction(tap()).build()
+            ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(plain(from), plain("Silent $from"))
+                .setMonochromaticImage(icon(R.drawable.ic_silent)).setTapAction(tap()).build()
+            ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(
+                plain(if (p.silentTo != null) "Silent $from to ${f.label24(p.silentTo)}" else f.s("silentFrom").replace("{time}", from)), plain("Silent"),
+            ).setTitle(plain("For ${p.nameEn} jamaat")).setMonochromaticImage(icon(R.drawable.ic_silent)).setTapAction(tap()).build()
+            // Before it: the time to it; during it: how long is left (the ring empties).
+            ComplicationType.RANGED_VALUE -> {
+                val start = p.silentFrom!!
+                val end = p.silentTo ?: ((p.jamaat ?: start) + 15 * 60_000)
+                val during = now >= start
+                val total = ((end - start) / 60_000f).coerceAtLeast(1f)
+                val left = (((if (during) end else start) - now) / 60_000f).coerceAtLeast(0f)
+                RangedValueComplicationData.Builder(if (during) left.coerceAtMost(total) else total, 0f, total, plain("Silent $from"))
+                    .setText(countdown(if (during) end else start)).setMonochromaticImage(icon(R.drawable.ic_silent)).setTapAction(tap()).build()
+            }
+            ComplicationType.MONOCHROMATIC_IMAGE -> MonochromaticImageComplicationData.Builder(icon(R.drawable.ic_silent), plain("Silent $from"))
+                .setTapAction(tap()).build()
             else -> null
         }
     }
@@ -115,8 +135,13 @@ class TodayComplication : PrayerComplication() {
             ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(plain(text), plain("$done of 5 prayed")).setTapAction(tap()).build()
             ComplicationType.RANGED_VALUE -> RangedValueComplicationData.Builder(done.toFloat(), 0f, 5f, plain("$done of 5 prayed"))
                 .setText(plain(text)).setTapAction(tap()).build()
-            ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(plain(f.digits("$done of 5")), plain("Today"))
-                .setTitle(plain(f.current(now)?.nameEn ?: "")).setTapAction(tap()).build()
+            ComplicationType.LONG_TEXT -> {
+                // "Asr now, Fajr on time": what is on now, and the last mark.
+                val cur = f.current(now)?.let { "${it.nameEn} now" }
+                val last = f.today(now)?.prayers?.lastOrNull { f.markOf(it) != null }?.let { "${it.nameEn} ${f.label(f.markOf(it)!!).lowercase()}" }
+                LongTextComplicationData.Builder(plain(f.digits("$done of 5 prayed")), plain("Today"))
+                    .setTitle(plain(listOfNotNull(cur, last).joinToString(", "))).setTapAction(tap()).build()
+            }
             else -> null
         }
     }
@@ -132,7 +157,10 @@ class HijriComplication : PrayerComplication() {
             ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(plain(day), plain(full)).setTitle(plain(month.take(9))).setTapAction(tap()).build()
             ComplicationType.RANGED_VALUE -> RangedValueComplicationData.Builder((day.toIntOrNull() ?: 1).toFloat(), 1f, 30f, plain(full))
                 .setText(plain(day)).setTitle(plain(month.take(9))).setTapAction(tap()).build()
-            ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(plain(full), plain(full)).setTapAction(tap()).build()
+            ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(plain(full), plain(full))
+                .setMonochromaticImage(icon(R.drawable.ic_moon)).setTapAction(tap()).build()
+            ComplicationType.MONOCHROMATIC_IMAGE -> MonochromaticImageComplicationData.Builder(icon(R.drawable.ic_moon), plain(full))
+                .setTapAction(tap()).build()
             else -> null
         }
     }
@@ -142,9 +170,53 @@ class QiblaComplication : PrayerComplication() {
     override fun data(f: Feed, now: Long, type: ComplicationType): ComplicationData? {
         val deg = f.digits("${f.qiblaBearing.roundToInt()}°")
         return when (type) {
-            ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(plain(deg), plain("Qibla $deg")).setTitle(plain(f.s("qibla"))).setTapAction(tap()).build()
-            ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(plain("${f.s("qibla")} $deg"), plain("Qibla"))
-                .setTitle(plain(f.digits("${f.qiblaKm} km"))).setTapAction(tap()).build()
+            ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(plain(deg), plain("Qibla $deg"))
+                .setMonochromaticImage(icon(R.drawable.ic_qibla)).setTapAction(tap()).build()
+            ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(plain("Qibla $deg"), plain("Qibla"))
+                .setTitle(plain(f.digits("${compassWord(f.qiblaBearing)}, ${"%,d".format(f.qiblaKm)} km to the Kaaba")))
+                .setMonochromaticImage(icon(R.drawable.ic_qibla)).setTapAction(tap()).build()
+            ComplicationType.MONOCHROMATIC_IMAGE -> MonochromaticImageComplicationData.Builder(icon(R.drawable.ic_qibla), plain("Qibla $deg"))
+                .setTapAction(tap()).build()
+            else -> null
+        }
+    }
+}
+
+/** North, North-east, … for a bearing. */
+private fun compassWord(deg: Double): String =
+    listOf("North", "North-east", "East", "South-east", "South", "South-west", "West", "North-west")[(((deg % 360) + 360 + 22.5) / 45).toInt() % 8]
+
+/**
+ * The smart countdown, like the Raycast menu bar: the prayer on now (or next) and the next moment that
+ * matters for it: its start, its jamaat, the end of its preferred time, then its end.
+ */
+class SmartCountdownComplication : PrayerComplication() {
+    override fun data(f: Feed, now: Long, type: ComplicationType): ComplicationData? {
+        val p = f.hero(now) ?: return null
+        val (word, at) = when {
+            now < p.start -> "Starts" to p.start
+            p.jamaat != null && now < p.jamaat -> "Jamaat" to p.jamaat
+            p.preferred != null && now < p.preferred -> "Pref. ends" to p.preferred
+            else -> "Ends" to p.end
+        }
+        val title = "${p.nameEn} ${word.lowercase()}"
+        return when (type) {
+            ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(countdown(at), plain("$title ${f.label24(at)}"))
+                .setTitle(plain(word)).setMonochromaticImage(icon(R.drawable.ic_countdown)).setTapAction(tap()).build()
+            ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(countdown(at, "$title in ^1"), plain(title))
+                .setTitle(plain(f.digits(f.label24(at)))).setMonochromaticImage(icon(R.drawable.ic_countdown)).setTapAction(tap()).build()
+            ComplicationType.RANGED_VALUE -> {
+                // Fills as the moment comes closer, over the stretch since the previous one.
+                val from = when (word) {
+                    "Starts" -> p.start - 60 * 60_000
+                    "Jamaat" -> p.start
+                    "Pref. ends" -> p.jamaat?.takeIf { it < at } ?: p.start
+                    else -> p.preferred?.takeIf { it < at } ?: p.start
+                }
+                val total = ((at - from) / 60_000f).coerceAtLeast(1f)
+                RangedValueComplicationData.Builder(((now - from) / 60_000f).coerceIn(0f, total), 0f, total, plain(title))
+                    .setText(countdown(at)).setTitle(plain(word)).setTapAction(tap()).build()
+            }
             else -> null
         }
     }
@@ -152,6 +224,7 @@ class QiblaComplication : PrayerComplication() {
 
 object Complications {
     val services = listOf(
+        SmartCountdownComplication::class.java,
         NextPrayerComplication::class.java, JamaatCountdownComplication::class.java, SilentComplication::class.java,
         TodayComplication::class.java, HijriComplication::class.java, QiblaComplication::class.java,
     )

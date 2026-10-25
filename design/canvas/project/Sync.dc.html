@@ -35,7 +35,7 @@ body{margin:0}
       <sc-if value="{{ on }}" hint-placeholder-val="{{ true }}">
         <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: {{ t.ink2 }}">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{ t.ok }}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
-          <span>Synced at 3:46 PM. Your record stays in your own Drive; we never see it.</span>
+          <span>Synced at 03:46 PM. Your record stays in your own Drive; we never see it.</span>
         </div>
         <button style="align-self: flex-start; min-height: 48px; padding: 0 20px; border: none; border-radius: 16px; background: {{ t.btn }}; color: {{ t.onBtn }}; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Sync now</button>
       </sc-if>
@@ -111,9 +111,9 @@ class Component extends DCLogic {
         ? { track: t.brand, border: 'none', knob: t.knob, top: '4px', left: '24px', size: '24px' }
         : { track: 'none', border: `2px solid ${t.later}`, knob: t.later, top: '6px', left: '6px', size: '16px' },
       devices: [
-        { name: 'This phone, with its watch', note: 'Pixel 9, synced 3:46 PM', icon: icon.phone },
+        { name: 'This phone, with its watch', note: 'Pixel 9, synced 03:46 PM', icon: icon.phone },
         { name: 'Tablet', note: 'Galaxy Tab, synced 11:20 AM', icon: icon.tablet },
-        { name: 'Desktop app', note: 'Connected app, last change 3:52 PM', icon: icon.app }
+        { name: 'Desktop app', note: 'Connected app, last change 03:52 PM', icon: icon.app }
       ]
     };
   }

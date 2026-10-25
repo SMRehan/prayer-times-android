@@ -178,13 +178,13 @@ class Component extends DCLogic {
     const k = this.props.moment ?? 'disliked';
     // Asr in Karachi, Fri 9 Oct: starts 3:41 (941), preferred until 4:32 (992), ending soon from 5:41 (1061), ends 6:11 (1091); jamaat 3:55 (955).
     const M = {
-      jamaat: { clock: '3:48', now: 948, ur: 'عصر', title: 'Asr jamaat in 7 min', text: 'Jamaat 3:55 PM. Silent 3:53 to 4:10.', chipLabel: 'to jamaat', count: '6:40',
+      jamaat: { clock: '3:48', now: 948, ur: 'عصر', title: 'Asr jamaat in 7 min', text: 'Jamaat 03:55 PM. Silent 3:53 to 4:10.', chipLabel: 'to jamaat', count: '6:40',
         actions: ['Skip silence today', 'Qibla'], asr: 'now' },
-      prayed: { clock: '4:20', now: 980, ur: 'مغرب', title: 'Next: Maghrib 6:11 PM', text: 'Asr prayed with jamaat. Jamaat 6:16 PM.', chipLabel: 'to Maghrib', count: '1:50:41',
+      prayed: { clock: '4:20', now: 980, ur: 'مغرب', title: 'Next: Maghrib 06:11 PM', text: 'Asr prayed with jamaat. Jamaat 06:16 PM.', chipLabel: 'to Maghrib', count: '1:50:41',
         actions: ['Open Today', 'Qibla'], asr: 'done' },
-      disliked: { clock: '5:20', now: 1040, ur: 'عصر', title: 'Asr, preferred time over', text: 'Not marked yet. Asr ends at 6:11 PM.', chipLabel: 'Asr ends', count: '50:46',
+      disliked: { clock: '5:20', now: 1040, ur: 'عصر', title: 'Asr, preferred time over', text: 'Not marked yet. Asr ends at 06:11 PM.', chipLabel: 'Asr ends', count: '50:46',
         actions: ['Prayed', 'Qibla'], asr: 'now' },
-      ending: { clock: '5:49', now: 1069.5, ur: 'عصر', title: 'Asr ending soon', text: 'Not marked yet. Counts as late after 6:11 PM.', chipLabel: 'Asr ends', count: '21:30',
+      ending: { clock: '5:49', now: 1069.5, ur: 'عصر', title: 'Asr ending soon', text: 'Not marked yet. Counts as late after 06:11 PM.', chipLabel: 'Asr ends', count: '21:30',
         actions: ['Prayed', 'Prayed late', 'Qibla'], asr: 'now' }
     };
     const src = M[k] || M.disliked;
@@ -199,14 +199,14 @@ class Component extends DCLogic {
       actions: src.actions.map((label) => ({ label })),
       chipAria: `${src.chipLabel} in ${src.count}`,
       prefLabel: 'Preferred until 4:32',
-      stripAria: 'Asr from 3:41 PM: preferred until 4:32 PM, disliked until 5:41 PM, ending soon until 6:11 PM. Jamaat at 3:55 PM.'
+      stripAria: 'Asr from 03:41 PM: preferred until 04:32 PM, disliked until 05:41 PM, ending soon until 06:11 PM. Jamaat at 03:55 PM.'
     };
     const R = [
-      ['asr', 'عصر', 'Asr', '3:41 PM', '3:55 PM'],
-      ['maghrib', 'مغرب', 'Maghrib', '6:11 PM', '6:16 PM'],
-      ['isha', 'عشاء', 'Isha', '7:27 PM', '7:40 PM'],
+      ['asr', 'عصر', 'Asr', '03:41 PM', '03:55 PM'],
+      ['maghrib', 'مغرب', 'Maghrib', '06:11 PM', '06:16 PM'],
+      ['isha', 'عشاء', 'Isha', '07:27 PM', '07:40 PM'],
       ['midnight', 'نصف شب', 'Midnight', '11:41 PM', ''],
-      ['fajr', 'فجر', 'Fajr, Sat', '5:12 AM', '5:25 AM']
+      ['fajr', 'فجر', 'Fajr, Sat', '05:12 AM', '05:25 AM']
     ];
     const nowId = k === 'prayed' ? 'maghrib' : 'asr';
     const rows = R.map(([id, ur, en, start, jam]) => {
@@ -228,15 +228,15 @@ class Component extends DCLogic {
         note: "Expanded: the same phase strip as Today, then the rest of the day with jamaat times and a tick once marked. Actions change with the moment: skip silence before jamaat, Prayed when it's not marked. At most three actions." }
     ];
     const LIVE = {
-      jamaat: { on: true, chip: '7m', when: 'Jamaat 3:55 PM', title: 'Asr jamaat in 7 min', text: 'Phone goes silent 3:53 to 4:10.' },
-      ending: { on: true, chip: '21m', when: 'Ends 6:11 PM', title: 'Asr ends in 21 min', text: 'Not marked yet. It counts as late after 6:11 PM.' }
+      jamaat: { on: true, chip: '7m', when: 'Jamaat 03:55 PM', title: 'Asr jamaat in 7 min', text: 'Phone goes silent 3:53 to 4:10.' },
+      ending: { on: true, chip: '21m', when: 'Ends 06:11 PM', title: 'Asr ends in 21 min', text: 'Not marked yet. It counts as late after 06:11 PM.' }
     };
     const lv = LIVE[k];
     const live = lv
       ? { ...lv, off: false, chipBg: k === 'ending' ? chipBg : 'oklch(96% 0.006 170)', chipInk: k === 'ending' ? chipInk : 'oklch(24% 0.02 175)', chipAria: `Live Update: ${lv.title}`,
           note: 'Android 16 Live Update: a status bar chip and a top spot on the lock screen. Used only for the 15 min before jamaat and the ending-soon time, then it drops back to the normal silent notification. Live Updates need the standard style, so this one has no custom layout; the segments come from ProgressStyle.' }
       : { on: false, off: true, chip: '', when: '', title: '', text: '', chipBg: '', chipInk: '', chipAria: '',
-          note: 'No Live Update right now: it only runs in the 15 min before jamaat and the ending-soon time. The rest of the day the notification is silent and sits in the shade, and the lock screen shows one line.' };
+          note: 'Live Updates follow each prayer: light green from 15 min before the start to 5 min after, the app colour around jamaat, yellow before the preferred time ends, red before the end; quiet in between. One notification per prayer stays all day: the next prayer shows as soon as the previous one ends or is marked.' };
     return { s, m, strip, rows, tiles, panes, live };
   }
 }

@@ -2961,4 +2961,9 @@ class LEn extends L {
   String goToNextDay(String day) {
     return 'Next day: $day';
   }
+
+  @override
+  String liveNextTitle(String prayer, String time) {
+    return 'Next: $prayer at $time';
+  }
 }

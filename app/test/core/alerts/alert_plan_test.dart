@@ -61,6 +61,14 @@ void main() {
       expect(p.first.title, 'Asr at \u206603:41 PM\u2069');
     });
 
+    test('always one notification: the next prayer shows from the end of the one before, or once it is marked', () {
+      final p = plan(now: '2026-10-09T07:00:00+05:00', live: true, marks: {'2026-10-09/fajr': 'ontime'});
+      final dhuhr = p.where((e) => e.kind == AlertKind.bar && e.key == '2026-10-09/dhuhr').toList();
+      expect(dhuhr.first.data['phase'], 'upcoming');
+      expect(dhuhr.first.data['live'], isFalse);
+      expect(dhuhr.first.at.isBefore(DateTime.parse('2026-10-09T07:00:00+05:00')), isTrue, reason: 'Fajr is marked: showing already');
+    });
+
     test('a quiet state never cuts into a live window that is still open', () {
       final p = asr(plan(now: '2026-10-09T12:00:00+05:00', live: true));
       expect(p.map(phase), isNot(contains('running')), reason: '03:46 PM falls inside the jamaat window from 03:45');

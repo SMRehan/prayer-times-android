@@ -16,6 +16,9 @@ data class Prayer(
     val jamaatLabel: String,
     val silentFrom: Long?,
     val silentFromLabel: String,
+    /** The school's earlier preferred end, if it has one. */
+    val preferred: Long? = null,
+    val silentTo: Long? = null,
     val mark: String?,
     /** "to Asr", for a countdown to the start. */
     val toStart: String,
@@ -42,6 +45,15 @@ class Feed(json: JSONObject, private val localMarks: Map<String, String> = empty
     val builtAt = json.optLong("builtAt")
     val place: String = json.optString("place")
     val urduDigits = json.optBoolean("urduDigits")
+    private val clock24 = json.optBoolean("clock24")
+
+    /** "03:55 PM" or "15:55", as the phone writes times (two-digit hours). */
+    fun label24(at: Long): String {
+        val t = java.time.Instant.ofEpochMilli(at).atZone(java.time.ZoneId.systemDefault())
+        val text = if (clock24) "%02d:%02d".format(t.hour, t.minute)
+        else "%02d:%02d %s".format(if (t.hour % 12 == 0) 12 else t.hour % 12, t.minute, if (t.hour < 12) "AM" else "PM")
+        return digits(text)
+    }
     private val strings = json.optJSONObject("strings") ?: JSONObject()
     private val watch = json.optJSONObject("watch") ?: JSONObject()
     private val wStrings = watch.optJSONObject("strings") ?: JSONObject()
@@ -80,6 +92,8 @@ class Feed(json: JSONObject, private val localMarks: Map<String, String> = empty
                         jamaatLabel = p.optString("jamaatLabel"),
                         silentFrom = ms("silentFrom"),
                         silentFromLabel = p.optString("silentLabel").substringAfterLast(' '),
+                        preferred = ms("preferred"),
+                        silentTo = ms("silentTo"),
                         mark = if (p.isNull("mark")) null else p.optString("mark").ifEmpty { null },
                         toStart = p.optString("toStart"),
                     )

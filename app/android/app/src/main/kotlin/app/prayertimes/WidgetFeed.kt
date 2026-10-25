@@ -106,6 +106,15 @@ class WidgetFeed(val json: JSONObject) {
     /** The day whose midnight has passed most recently. */
     fun today(now: Long): WDay? = days.lastOrNull { it.dayStart <= now } ?: days.firstOrNull()
 
+    /** The prayers after [key] today, one per line: "Maghrib  06:11 PM · jamaat 06:16 PM". */
+    fun restOfDay(key: String, now: Long): String {
+        val after = all.dropWhile { it.key != key }.drop(1).filter { it.start <= now + 24 * 3_600_000L }.take(4)
+        return after.joinToString("\n") { p ->
+            val name = if (urduNames) p.name else p.nameEn
+            if (p.jamaatLabel.isNotEmpty()) "\u2068$name\u2069  ${p.startLabel} · ${p.jamaatFull}" else "\u2068$name\u2069  ${p.startLabel}"
+        }
+    }
+
     fun current(now: Long): WPrayer? = all.firstOrNull { now >= it.start && now < it.end }
 
     /** A mark made from a widget or notification since Dart last rebuilt the feed. */
