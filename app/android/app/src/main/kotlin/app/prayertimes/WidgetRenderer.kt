@@ -459,6 +459,33 @@ object WidgetRenderer {
         return v
     }
 
+    /**
+     * The moment's ring: a faint track with an arc in the moment's colour that fills as the moment comes
+     * closer, and the masjid in the middle in the same colour (the app's own icon, as on the notification).
+     */
+    private fun momentRing(c: Context, color: Int, track: Int, fraction: Float, px: Int): android.graphics.Bitmap {
+        val bmp = android.graphics.Bitmap.createBitmap(px, px, android.graphics.Bitmap.Config.ARGB_8888)
+        val cv = android.graphics.Canvas(bmp)
+        val w = px * 0.09f
+        val r = android.graphics.RectF(w / 2, w / 2, px - w / 2, px - w / 2)
+        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            style = android.graphics.Paint.Style.STROKE
+            strokeWidth = w
+            strokeCap = android.graphics.Paint.Cap.ROUND
+        }
+        paint.color = Color.argb(70, Color.red(track), Color.green(track), Color.blue(track))
+        cv.drawArc(r, 0f, 360f, false, paint)
+        paint.color = color
+        cv.drawArc(r, -90f, 360f * fraction.coerceIn(0.02f, 1f), false, paint)
+        c.getDrawable(R.drawable.ic_stat_prayer)?.mutate()?.let { d ->
+            d.setTint(color)
+            val pad = (px * 0.26f).toInt()
+            d.setBounds(pad, pad, px - pad, px - pad)
+            d.draw(cv)
+        }
+        return bmp
+    }
+
     fun smart(c: Context, feed: WidgetFeed, now: Long, sz: WSize = design.getValue(R.layout.widget_smart)): RemoteViews {
         val v = base(c, feed, R.layout.widget_smart, feed.color("brand"))
         // The smallest boxes get a slimmer frame.
@@ -470,6 +497,7 @@ object WidgetRenderer {
             WidgetUpdater.hidden(v, R.id.at, true)
             WidgetUpdater.hidden(v, R.id.name, true)
             WidgetUpdater.hidden(v, R.id.word, true)
+            WidgetUpdater.hidden(v, R.id.ring, true)
         }
         val p = m.prayer
         val ink = feed.color("onBrand")
@@ -481,7 +509,10 @@ object WidgetRenderer {
             "preferred" -> feed.s("smartPreferred")
             else -> feed.s("smartEnds")
         }
-        val leftText = feed.duration(m.at - now)
+        val fullLeft = feed.duration(m.at - now)
+        // "2h 16m" when "2 h 16 min" would have to shrink.
+        val compactLeft = feed.digits(((m.at - now + 59_999) / 60_000).let { if (it < 60) "${it}m" else "${it / 60}h ${it % 60}m" })
+        var leftText = fullLeft
         val atTime = when (m.kind) {
             "start" -> p.startAt
             "jamaat" -> p.jamaatAt
@@ -490,39 +521,78 @@ object WidgetRenderer {
         }
         val atText = feed.digits(feed.s("smartAt").replace("{time}", atTime))
         val strip = p.strip
+        // The four moments of the prayer, labelled, with the coming one marked.
+        val cells = buildList {
+            if (p.startAt.isNotEmpty()) add(Triple("start", feed.s("smartStarts"), p.startAt))
+            if (p.jamaat != null && p.jamaatAt.isNotEmpty()) add(Triple("jamaat", feed.s("smartJamaat"), p.jamaatAt))
+            if (p.preferred != null && p.prefAt.isNotEmpty()) add(Triple("preferred", feed.s("preferred"), p.prefAt))
+            if (p.endAt.isNotEmpty()) add(Triple("end", feed.s("smartEnds"), p.endAt))
+        }
 
         // The width sets the scale; each line shrinks to its room and the height caps the lot. When that
         // makes the text too small, the strip goes first, then the time, then the moment's word.
-        val inner = sz.w - 2 * padH
+        // The ring (with the masjid in it) takes the left of the row when there is room for it.
+        // Even a small box keeps it: it carries the colour and the progress at a glance.
+        val ringDp = (sz.w * 0.3f).coerceAtMost(64f).coerceAtMost((sz.h - 2 * padV) * 0.6f)
+        val showRing = sz.w >= 110f && ringDp >= 28f
+        val outer = sz.w - 2 * padH
+        val inner = outer - (if (showRing) ringDp + 10f else 0f)
         val avail = sz.h - 2 * padV
         val nameBase = if (feed.urduNames) 20f else 16f
         var showStrip = strip != null
         var showAt = true
+        // Each label and time must fit its quarter of the width at the smallest readable size.
+        var showTimes = cells.size >= 3 && sz.h >= 70f && cells.all { (_, label, time) ->
+            maxOf(widthOf(c, label, R.font.plex, READABLE), widthOf(c, feed.digits(time), R.font.plex, READABLE)) <= outer / cells.size - 3f
+        }
+        var timesSize = 0f
         var nameSize = 0f
         var wordSize = 0f
         var leftSize = 0f
         var atSize = 0f
+        var atLine = atText
         fun layout(k: Float): Float {
             nameSize = fit(c, name, R.font.nastaliq, nameBase * k, inner * 0.55f, 8f)
             val nameW = widthOf(c, name, R.font.nastaliq, nameSize) + 8f
             // The word sits in a pill (20 dp of padding).
             wordSize = fit(c, word, R.font.plex_semibold, 13f * k, inner - nameW - 20f, 6f)
+            leftText = if (fit(c, fullLeft, R.font.plex_semibold, 30f * k, inner, 9f) >= 30f * k * 0.85f) fullLeft else compactLeft
             leftSize = fit(c, leftText, R.font.plex_semibold, 30f * k, inner, 9f)
-            atSize = fit(c, atText, R.font.plex, 13f * k, inner, READABLE)
-            return maxOf(heightOf(c, name, R.font.nastaliq, nameSize, pad = false), heightOf(c, word, R.font.plex_semibold, wordSize) + 4f) +
-                heightOf(c, leftText, R.font.plex_semibold, leftSize, pad = false) +
-                (if (showAt) heightOf(c, atText, R.font.plex, atSize) else 0f) + (if (showStrip) 8f + 16f * k else 0f)
+            // The time line runs the full width under the ring. With no room for the pill, the moment's word
+            // goes in front of the time: "Jamaat at 18:55".
+            atLine = if (wordSize >= READABLE) atText else "$word $atText"
+            atSize = fit(c, atLine, R.font.plex, 13f * k, outer, READABLE)
+            if (showTimes) {
+                timesSize = cells.minOf { (_, label, time) ->
+                    minOf(
+                        fit(c, label, R.font.plex, 11f * k, outer / cells.size - 2f, READABLE),
+                        fit(c, feed.digits(time), R.font.plex, 11f * k, outer / cells.size - 2f, READABLE),
+                    )
+                }
+            }
+            val rowH = maxOf(heightOf(c, name, R.font.nastaliq, nameSize, pad = false), heightOf(c, word, R.font.plex_semibold, wordSize) + 4f) +
+                heightOf(c, leftText, R.font.plex_semibold, leftSize, pad = false)
+            return maxOf(if (showRing) ringDp else 0f, rowH) +
+                (if (showAt) 2f + heightOf(c, atLine, R.font.plex, atSize) else 0f) + (if (showStrip) 8f + 16f * k else 0f) +
+                (if (showTimes) 6f + 2f * heightOf(c, "Ag", R.font.plex, timesSize, pad = false) else 0f)
         }
-        val kw = (sz.w / 220f).coerceIn(0.55f, 2.4f)
+        val kw = (outer / 220f).coerceIn(0.8f, 2.4f)
         var k = solve(kw, avail, 0.42f, ::layout)
-        if (k < 0.85f && showStrip) {
+        // In a short box the labelled times are worth more than the strip, so the strip goes first.
+        if (k < kw * 0.8f && showStrip) {
             showStrip = false
             k = solve(kw, avail, 0.42f, ::layout)
         }
-        if (k < 0.7f) {
+        if (k < kw * 0.6f && showTimes) {
+            showTimes = false
+            k = solve(kw, avail, 0.42f, ::layout)
+        }
+        if (k < kw * 0.6f) {
             showAt = false
             k = solve(kw, avail, 0.42f, ::layout)
         }
+        // The sizes belong to the last size tried, which is not always the one kept.
+        layout(k)
         val showWord = wordSize >= READABLE
 
         v.setTextViewText(R.id.name, name)
@@ -544,10 +614,17 @@ object WidgetRenderer {
         v.setTextViewText(R.id.left, leftText)
         v.setTextColor(R.id.left, ink)
         size(v, R.id.left, leftSize)
-        v.setTextViewText(R.id.at, atText)
+        v.setTextViewText(R.id.at, atLine)
         v.setTextColor(R.id.at, ink2)
         size(v, R.id.at, atSize)
         WidgetUpdater.hidden(v, R.id.at, !showAt)
+        WidgetUpdater.hidden(v, R.id.ring, !showRing)
+        if (showRing) {
+            // Fills as the moment comes closer, over the stretch since the one before it.
+            val fraction = ((now - m.from).toFloat() / (m.at - m.from).coerceAtLeast(1)).coerceIn(0f, 1f)
+            v.setImageViewBitmap(R.id.ring, momentRing(c, pill, feed.color("onBrand2"), fraction, dp(c, ringDp)))
+            box(v, R.id.ring, ringDp, ringDp)
+        }
         v.setContentDescription(R.id.root, "$name, $word, $leftText, $atText")
         WidgetUpdater.hidden(v, R.id.strip, !showStrip)
         if (showStrip) {
@@ -557,8 +634,30 @@ object WidgetRenderer {
                 remove("spanFrom")
                 remove("spanTo")
             }
-            v.setImageViewBitmap(R.id.strip, PhaseStripPainter.bitmap(zoomed, now, feed, dp(c, inner), dp(c, hDp), background = false))
-            box(v, R.id.strip, inner, hDp)
+            v.setImageViewBitmap(R.id.strip, PhaseStripPainter.bitmap(zoomed, now, feed, dp(c, outer), dp(c, hDp), background = false))
+            box(v, R.id.strip, outer, hDp)
+        }
+        WidgetUpdater.hidden(v, R.id.times, !showTimes)
+        if (showTimes) {
+            val ids = intArrayOf(R.id.t1, R.id.t2, R.id.t3, R.id.t4)
+            // Four cells, or three when the prayer has no jamaat or preferred time: the first at the start edge,
+            // the last at the end edge.
+            val slots = if (cells.size == 4) ids.toList() else listOf(ids[0]) + ids.slice(1..cells.size - 2) + ids[3]
+            ids.forEach { WidgetUpdater.hidden(v, it, it !in slots) }
+            cells.forEachIndexed { i, (kind, label, time) ->
+                val id = slots[i]
+                val coming = kind == m.kind
+                val text = android.text.SpannableStringBuilder()
+                text.append(label)
+                text.setSpan(android.text.style.ForegroundColorSpan(ink2), 0, text.length, 0)
+                text.append('\n')
+                val from = text.length
+                text.append(feed.digits(time))
+                text.setSpan(android.text.style.ForegroundColorSpan(ink), from, text.length, 0)
+                if (coming) text.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, text.length, 0)
+                v.setTextViewText(id, text)
+                size(v, id, timesSize)
+            }
         }
         return v
     }
