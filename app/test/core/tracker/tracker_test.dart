@@ -3,6 +3,7 @@ import 'package:prayertimes/core/engine/day_times.dart';
 import 'package:prayertimes/core/engine/hijri.dart';
 import 'package:prayertimes/core/status.dart';
 import 'package:prayertimes/core/tracker/tracker.dart';
+import 'package:prayertimes/core/engine/prayer.dart';
 
 void main() {
   const today = CivilDate(2026, 10, 9);
@@ -101,5 +102,37 @@ void main() {
     expect(y.prayers[0].total, 2); // fajr
     expect(y.prayers[0].share(y.prayers[0].jamaat), 0.5);
     expect(const StatusTally().share(0), 0);
+  });
+
+  test('year stats count unmarked past prayers as missed from the day tracking began, not today or before', () {
+    final y = yearStats(
+      2026,
+      const {
+        '2026-01-03/fajr': 'jamaat',
+        '2026-01-04/fajr': 'madeup',
+        '2026-01-04/dhuhr': 'none', // a removed mark is unmarked
+        '2026-01-05/fajr': 'ontime', // today: its other four are still to come
+      },
+      since: const CivilDate(2026, 1, 3),
+      today: const CivilDate(2026, 1, 5),
+    );
+    // Jan 3: four unmarked; Jan 4: four unmarked (the removed mark is one of them); Jan 5 (today) adds nothing.
+    expect(y.all.missed, 8);
+    expect(y.months[0].missed, 8);
+    expect(y.prayers[1].missed, 2, reason: 'dhuhr on the 3rd and the 4th');
+    expect(y.all.total, 3 + 8);
+    // With a clock for today: Fajr's time is over, the prayer on now (dhuhr) and the rest are not.
+    final live = yearStats(
+      2026,
+      const {'2026-01-05/isha': 'ontime'},
+      since: const CivilDate(2026, 1, 5),
+      today: const CivilDate(2026, 1, 5),
+      over: (d, p) => p == Prayer.fajr,
+    );
+    expect(live.all.missed, 1);
+    expect(live.prayers[0].missed, 1);
+    // Nothing before tracking began and nothing without a start.
+    expect(yearStats(2026, const {'2026-01-03/fajr': 'jamaat'}, since: const CivilDate(2026, 1, 3), today: const CivilDate(2026, 1, 3)).all.missed, 0);
+    expect(yearStats(2026, const {'2026-01-03/fajr': 'jamaat'}).all.missed, 0);
   });
 }

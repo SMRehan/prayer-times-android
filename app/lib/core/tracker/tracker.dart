@@ -123,8 +123,18 @@ class StatusTally {
 
 /// A year of marks by month (Jan = index 0) and by prayer (Fajr = 0), for
 /// the Year view's Months and Prayers pages. [marks] is keyed
-/// `YYYY-MM-DD/<prayer>`; marks from other years are ignored.
-({List<StatusTally> months, List<StatusTally> prayers, StatusTally all}) yearStats(int year, Map<String, String> marks) {
+/// `YYYY-MM-DD/<prayer>`; marks from other years are ignored. As in the Week and Month views, a prayer
+/// with no mark counts as missed once its time is over, from the day tracking began ([since]); the prayer
+/// on now and those still to come do not. [over] says whether a prayer's time has ended; without it
+/// every prayer of a day before [today] counts and none of today's. Without [since] or [today] only the
+/// marks count.
+({List<StatusTally> months, List<StatusTally> prayers, StatusTally all}) yearStats(
+  int year,
+  Map<String, String> marks, {
+  CivilDate? since,
+  CivilDate? today,
+  bool Function(CivilDate day, Prayer prayer)? over,
+}) {
   final months = List.filled(12, const StatusTally());
   final prayers = List.filled(5, const StatusTally());
   var all = const StatusTally();
@@ -137,6 +147,20 @@ class StatusTally {
     months[month - 1] = months[month - 1].add(e.value);
     prayers[prayer.index] = prayers[prayer.index].add(e.value);
     all = all.add(e.value);
+  }
+  if (since != null && today != null) {
+    final jan1 = CivilDate(year, 1, 1);
+    var d = since.compareTo(jan1) > 0 ? since : jan1;
+    for (; d.year == year && d.compareTo(today) <= 0; d = d.addDays(1)) {
+      for (final p in Prayer.values) {
+        final m = marks['${d.iso}/${p.name}'];
+        if (m != null && m != 'none') continue;
+        if (!(over?.call(d, p) ?? d.compareTo(today) < 0)) continue;
+        months[d.month - 1] = months[d.month - 1].add('missed');
+        prayers[p.index] = prayers[p.index].add('missed');
+        all = all.add('missed');
+      }
+    }
   }
   return (months: months, prayers: prayers, all: all);
 }

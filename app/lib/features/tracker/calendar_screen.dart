@@ -763,7 +763,16 @@ class _YearView extends ConsumerWidget {
     final s = ref.watch(currentSettingsProvider);
     final today = ref.watch(todayDateProvider);
     final marks = ref.watch(marksRangeProvider(('${today.year}-01-01', '${today.year}-12-31'))).value ?? const {};
-    final stats = yearStats(today.year, marks);
+    final now = ref.watch(clockProvider).now();
+    final stats = yearStats(
+      today.year,
+      marks,
+      since: ref.watch(trackingSinceProvider).value,
+      today: today,
+      // A prayer is missed once its time is over: the days before yesterday always are; yesterday's Isha and
+      // today's prayers only when their own time has ended (the one on now and those to come are not).
+      over: (d, p) => d.compareTo(today.addDays(-1)) < 0 || !now.isBefore(ref.read(dayTimesProvider(d)).window(p).end),
+    );
     final pct = '${(stats.all.share(stats.all.inTime) * 100).round()}%';
     final views = {YearView.months: l.yearViewMonths, YearView.days: l.yearViewDays, YearView.prayers: l.yearViewPrayers};
 
@@ -964,6 +973,7 @@ class _Legend extends StatelessWidget {
         item(c.jamaat, l.statusJamaat),
         item(c.jamaat.withValues(alpha: 0.5), l.statusOnTime),
         item(c.late, l.statusLate),
+        item(c.madeup, l.statusMadeUp),
         item(c.missed, l.statusMissed),
       ]),
     );
