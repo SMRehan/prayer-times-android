@@ -272,8 +272,10 @@ object Notifier {
                 val withWord = listOfNotNull(feed?.let { chipWord(it, moment) }?.ifEmpty { null }, left).joinToString(" ")
                 b.setShortCriticalText(if (withWord.length <= 7) withWord else left)
             }
-            // A large icon in the moment's colour: what pill apps draw (they don't use the accent colour).
-            b.setLargeIcon(momentIcon(c, moment)).setColor(momentAccent(c, moment))
+            // The timer box, as the large icon (a promoted card can't have a layout of its own): the minutes
+            // left over the moment's word, in the moment's colour; pill apps draw this icon too.
+            val box = if (feed != null && countTo > now) timerBox(c, moment, shortLeft(countTo - now, feed), momentWord(feed, moment), chipWord(feed, moment)) else momentIcon(c, moment)
+            b.setLargeIcon(box).setColor(momentAccent(c, moment))
         } else if (strip != null) {
             // Quiet phases: our own views. Collapsed, the main row with the countdown block; expanded, that
             // row, this prayer's strip (zoomed to the prayer, not the whole day) with where its preferred
@@ -488,6 +490,36 @@ object Notifier {
             d.setBounds(pad, pad, size - pad, size - pad)
             d.draw(cv)
         }
+        return android.graphics.drawable.Icon.createWithBitmap(bmp)
+    }
+
+    /** A rounded box in the moment's colour with the time left ("56m") over the moment's word. */
+    private fun timerBox(c: Context, moment: String, left: String, word: String, shortWord: String): android.graphics.drawable.Icon {
+        val size = 256
+        val bmp = android.graphics.Bitmap.createBitmap(size, size, android.graphics.Bitmap.Config.ARGB_8888)
+        val cv = android.graphics.Canvas(bmp)
+        val fill = momentAccent(c, moment)
+        // Dark text on the light colours (start green, preferred yellow), white on jamaat green and red.
+        val ink = if (Color.luminance(fill) > 0.35f) Color.rgb(0x15, 0x22, 0x1F) else Color.WHITE
+        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = fill }
+        cv.drawRoundRect(0f, 0f, size.toFloat(), size.toFloat(), size * 0.24f, size * 0.24f, paint)
+        val text = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            color = ink
+            textAlign = android.graphics.Paint.Align.CENTER
+            typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+        }
+        // The time as large as fits the box's width, the word below it smaller.
+        text.textSize = size * 0.36f
+        val w = text.measureText(left)
+        if (w > size * 0.86f) text.textSize *= size * 0.86f / w
+        cv.drawText(left, size / 2f, size * 0.52f, text)
+        // The word at a readable size: the short one ("Pref") when the full one would have to shrink.
+        text.typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+        text.textSize = size * 0.17f
+        val label = if (text.measureText(word) > size * 0.86f && shortWord.isNotEmpty()) shortWord else word
+        val ww = text.measureText(label)
+        if (ww > size * 0.86f) text.textSize *= size * 0.86f / ww
+        cv.drawText(label, size / 2f, size * 0.8f, text)
         return android.graphics.drawable.Icon.createWithBitmap(bmp)
     }
 
