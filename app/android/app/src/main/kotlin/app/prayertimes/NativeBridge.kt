@@ -60,6 +60,13 @@ class NativeBridge(
                 result.success(true)
             }
             "takeQueue" -> result.success(AlertStore.takeQueue(c))
+            "setBackgroundHandle" -> {
+                // Tagged with this install's update time: a handle from an older build is never used.
+                AlertStore.prefs(c).edit().putLong("bgHandle", (call.arguments as Number).toLong())
+                    .putLong("bgHandleBuild", BackgroundRunner.installTime(c)).apply()
+                result.success(true)
+            }
+            "backgroundReason" -> result.success(BackgroundRunner.reason)
             "backgroundDone" -> {
                 result.success(true)
                 onDone?.invoke()

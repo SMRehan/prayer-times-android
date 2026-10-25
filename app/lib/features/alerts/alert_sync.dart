@@ -18,6 +18,7 @@ import '../../data/settings_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../platform/native_api.dart';
 import '../../ui/format.dart';
+import '../../platform/background.dart' show backgroundMain;
 import '../calendar_events/calendar_plan.dart';
 import '../reminders/reminder_text.dart';
 import '../widgets/widget_feed.dart';
@@ -192,6 +193,10 @@ class AlertSync {
     });
     // Connect another app is always on.
     await native.setAutomation(true);
+    // The no-screen engine (BackgroundRunner.kt) starts from this handle: a release build has no library to
+    // look up by name, and using the function here keeps it in that build.
+    final handle = PluginUtilities.getCallbackHandle(backgroundMain)?.toRawHandle();
+    if (handle != null) await native.setBackgroundHandle(handle);
     // Add to calendar: 14 days from today, on this device only.
     if (s.calendarOn) {
       await native.syncCalendar({

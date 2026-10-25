@@ -78,6 +78,13 @@ class NativeApi {
 
   Future<void> backgroundDone() => _call('backgroundDone');
 
+  /// Hands the native side the handle of [backgroundMain], so it can start the no-screen engine from it
+  /// (a release build has no library to look up by name).
+  Future<void> setBackgroundHandle(int handle) => _call('setBackgroundHandle', handle);
+
+  /// Why the no-screen engine was started (boot, automation, location ...).
+  Future<String> backgroundReason() async => await _call<String>('backgroundReason') ?? '';
+
   Future<NativeStatus> status() async {
     final m = await _call<Map<Object?, Object?>>('status');
     return m == null ? const NativeStatus() : NativeStatus.fromMap(m);
