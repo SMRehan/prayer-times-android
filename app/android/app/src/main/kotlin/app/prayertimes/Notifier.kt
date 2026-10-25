@@ -264,12 +264,12 @@ object Notifier {
         if (live && Build.VERSION.SDK_INT >= 36 && strip != null) {
             liveUpdate(b, strip)
             // The status-bar chip (and pill apps such as MT Capsule that show it): the moment's word and the
-            // minutes left, "Jmt 4m"; the chip shows about seven characters and drops the text past that,
+            // minutes left, "Pref 13m"; the chip fits eight characters and drops the text past that,
             // so the word goes whenever the line would be longer.
             if (countTo > now) {
                 val left = shortLeft(countTo - now, feed)
                 val withWord = listOfNotNull(feed?.let { chipWord(it, moment) }?.ifEmpty { null }, left).joinToString(" ")
-                b.setShortCriticalText(if (withWord.length <= 7) withWord else left)
+                b.setShortCriticalText(if (withWord.length <= 8) withWord else left)
             }
         } else {
             val started = strip != null && now >= strip.optLong("start")
