@@ -174,6 +174,12 @@ object Notifier {
             val ended = e.optJSONObject("data")?.optString("phase") == "ended"
             // The minute refresh only redraws what is on screen, so a swiped-away one stays away.
             if ((ended || onlyShown) && id !in active) continue
+            // The "time has ended" notice never changes after it is posted, so it is left as it is: posting it
+            // again each minute made its time read "now" for as long as it stayed on screen.
+            if (ended && id in active) {
+                shown += id
+                continue
+            }
             bar(c, e)
             shown += id
         }
@@ -198,6 +204,9 @@ object Notifier {
             val b = builder(c, CH_PROMPTS)
                 .setContentTitle(e.optString("title"))
                 .setContentText(e.optString("text"))
+                // Its time is when the prayer's time ended, so it reads "9m" and not "now".
+                .setWhen(e.optLong("at").takeIf { it > 0 } ?: System.currentTimeMillis())
+                .setShowWhen(true)
                 .setStyle(Notification.BigTextStyle().bigText(e.optString("text")))
                 .setContentIntent(openApp(c, "/today"))
                 .setAutoCancel(true)
@@ -569,8 +578,14 @@ object Notifier {
             listOf(Notification.ProgressStyle.Segment(min(start, end)).setColor(colour("dark")))
         }
         val now = System.currentTimeMillis().coerceIn(start, end)
+        // Jamaat: a marker on the bar (Android draws a dot; it cannot draw the masjid in a progress bar).
+        val points = if (!s.isNull("jamaat")) {
+            val j = s.optLong("jamaat")
+            if (j > start && j < end) listOf(Notification.ProgressStyle.Point(min(start, j)).setColor(feed?.color("onBrand") ?: Color.WHITE)) else emptyList()
+        } else emptyList()
         val style = Notification.ProgressStyle()
             .setProgressSegments(segments)
+            .setProgressPoints(points)
             .setStyledByProgress(true)
             .setProgress(((now - start) / 60_000).toInt())
         b.setStyle(style)
