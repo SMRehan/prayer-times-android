@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
@@ -13,6 +12,7 @@ import '../../ui/format.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/pressable.dart';
 import '../../ui/widgets/status_glyph.dart';
+import '../../ui/haptic.dart';
 
 /// The glyph status for a stored mark.
 Status statusOf(MarkStatus s) => switch (s) {
@@ -94,7 +94,11 @@ Future<MarkStatus?> showMarkSheet(BuildContext context, WidgetRef ref, CivilDate
     ),
   );
   if (picked == null) return null;
-  HapticFeedback.lightImpact();
+  if (picked == MarkStatus.none) {
+    Haptic.remove();
+  } else {
+    Haptic.settle();
+  }
   await applyMark(ref, date, prayer, picked);
   return picked;
 }

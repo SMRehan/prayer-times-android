@@ -20,6 +20,7 @@ import '../../ui/widgets/pressable.dart';
 import '../../ui/widgets/status_glyph.dart';
 import 'mark_sheet.dart';
 import '../../ui/widgets/top_scrim.dart';
+import '../../ui/haptic.dart';
 
 /// Marks between two ISO dates, live.
 final marksRangeProvider = StreamProvider.family<Map<String, String>, (String, String)>(
@@ -1027,6 +1028,7 @@ class _YearDays extends ConsumerWidget {
                         if (td == null || date.month != m) return const SizedBox(height: 12);
                         return GestureDetector(
                           onTap: () {
+                            Haptic.tap();
                             notifier.select(date);
                             notifier.mode(CalendarMode.month);
                           },

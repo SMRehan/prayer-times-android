@@ -34,6 +34,7 @@ import '../ui/format.dart';
 import '../ui/theme/app_theme.dart';
 import 'nav_bar.dart';
 import 'providers.dart';
+import '../ui/haptic.dart';
 
 final _router = GoRouter(
   initialLocation: '/today',
@@ -212,6 +213,7 @@ class _PrayerAppState extends ConsumerState<PrayerApp> with WidgetsBindingObserv
     final settings = ref.watch(currentSettingsProvider);
     final brightness = WidgetsBinding.instance.platformDispatcher.platformBrightness;
     appTimeFormat = settings.timeFormat;
+    Haptic.enabled = settings.haptics;
     ref.watch(alertControllerProvider);
     ref.watch(syncControllerProvider);
     // A new install starts on Welcome once its settings have loaded.

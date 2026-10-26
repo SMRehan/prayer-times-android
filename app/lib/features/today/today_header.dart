@@ -22,6 +22,7 @@ import 'sun_arc.dart';
 import 'today_model.dart';
 import '../../ui/theme/period_colours.dart';
 import '../../core/engine/periods.dart';
+import '../../ui/haptic.dart';
 
 /// The one coloured surface on Today: place, date, the current prayer and
 /// its jamaat, the phase strip, the sun arc, alert status and Mark.
@@ -79,6 +80,7 @@ class _TodayHeaderState extends ConsumerState<TodayHeader> {
     final date = CivilDate(s.year, s.month, s.day);
     MarkStatus? picked;
     if (hero.status != Status.unmarked) {
+      Haptic.remove();
       await applyMark(ref, date, hero.prayer, MarkStatus.none);
       picked = MarkStatus.none;
     } else {
@@ -264,6 +266,7 @@ class _TodayHeaderState extends ConsumerState<TodayHeader> {
             ? null
             : (d) {
                 final v = d.primaryVelocity ?? 0;
+                if (v < -200 || v > 200) Haptic.settle();
                 if (v < -200) _setCompact(true);
                 if (v > 200) _setCompact(false);
               },

@@ -8,6 +8,7 @@ import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/pressable.dart';
 import '../../ui/widgets/status_glyph.dart';
 import 'today_model.dart';
+import '../../ui/haptic.dart';
 
 /// Widths of the two time columns, scaled with the text (Main.dc.html).
 ({double start, double end}) timeColumns(TextScaler s) =>
@@ -301,7 +302,10 @@ class ReminderFooter extends StatelessWidget {
     return Semantics(
       button: true,
       child: GestureDetector(
-        onTap: onTap,
+        onTap: () {
+          Haptic.tap();
+          onTap();
+        },
         behavior: HitTestBehavior.opaque,
         child: Container(
           margin: const EdgeInsets.only(top: 8),

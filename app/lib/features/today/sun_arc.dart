@@ -6,6 +6,7 @@ import '../../core/engine/day_times.dart';
 import '../../core/engine/solar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/theme/app_theme.dart';
+import '../../ui/haptic.dart';
 
 /// The sun's height across the same span as the phase strip above it (a full day, a full night, or half
 /// and half), so the sun (or the moon, once it is down) sits straight above the strip's marker. The
@@ -40,7 +41,12 @@ class SunArc extends StatelessWidget {
       label: '${l.sunAndMoon}. $label',
       excludeSemantics: true,
       child: GestureDetector(
-        onTap: onTap,
+        onTap: onTap == null
+            ? null
+            : () {
+                Haptic.tap();
+                onTap!();
+              },
         behavior: HitTestBehavior.opaque,
         child: Directionality(
           textDirection: TextDirection.ltr,

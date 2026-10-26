@@ -140,6 +140,9 @@ class AppearanceScreen extends ConsumerWidget {
           for (final t in AppThemeName.values)
             _ThemeRow(theme: t, label: themeLabel(l, t), selected: s.theme == t, onTap: () => repo.set('theme', t)),
         ]),
+      SettingsGroup(title: l.hapticsTitle, children: [
+        SwitchRow(label: l.hapticsTitle, note: l.hapticsNote, value: s.haptics, onChanged: (v) => repo.set('haptics', v)),
+      ]),
       Note(l.appearanceNote),
     ]);
   }

@@ -11,6 +11,7 @@ import '../../l10n/app_localizations.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/settings_rows.dart';
 import '../../ui/widgets/top_scrim.dart';
+import '../../ui/haptic.dart';
 
 /// One compass reading.
 class CompassReading {
@@ -75,7 +76,7 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
     final diff = heading == null ? null : qiblaTurn(qibla, heading);
     // One small tap when the phone comes round to the Qibla (not again until it has moved off).
     if (_alignment.update(diff)) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => HapticFeedback.lightImpact());
+      WidgetsBinding.instance.addPostFrameCallback((_) => Haptic.settle());
     }
     final aligned = _alignment.aligned;
     final km = distanceKm(place.latitude, place.longitude, 21.4225, 39.8262).round();

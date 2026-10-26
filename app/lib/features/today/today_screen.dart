@@ -76,6 +76,11 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   Widget build(BuildContext context) {
     final c = context.c;
     final model = ref.watch(todayModelProvider);
+    // A gentle buzz as the countdown moves on to its next moment (the start, jamaat, the preferred end...).
+    ref.listen(todayModelProvider, (prev, next) {
+      final a = prev?.hero, b = next.hero;
+      if (a != null && b != null && a.window.start == b.window.start && a.next?.kind != b.next?.kind) Haptic.settle();
+    });
     final settings = ref.watch(currentSettingsProvider);
     final urduUi = Localizations.localeOf(context).languageCode == 'ur';
     final urduNames = urduUi || settings.names == PrayerNameScript.arabic;

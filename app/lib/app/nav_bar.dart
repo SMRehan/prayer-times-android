@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import '../ui/icons.dart';
 import '../ui/theme/app_theme.dart';
+import '../ui/haptic.dart';
 
 /// The five tabs (Nav.dc.html): Today, Qibla, Calendar, Reminders, More.
 class AppNavBar extends StatelessWidget {
@@ -58,7 +59,10 @@ class AppNavBar extends StatelessWidget {
       excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: () => onSelect(i),
+        onTap: () {
+          Haptic.tap();
+          onSelect(i);
+        },
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           spacing: 4,

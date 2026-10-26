@@ -18,6 +18,7 @@ import '../../ui/widgets/settings_rows.dart';
 import '../alerts/alert_controller.dart';
 import '../shell/simple_screens.dart';
 import 'formula_docs.dart';
+import '../../ui/haptic.dart';
 
 /// `1:30 PM` for a wall-clock time.
 String fmtClock(ClockTime t) => fmtTime(DateTime(2000, 1, 1, t.hour, t.minute));
@@ -338,6 +339,7 @@ class _JamaatEditState extends ConsumerState<JamaatEditScreen> {
   ClockTime? notAfter;
   late int minAfter;
   final _exprCtl = TextEditingController();
+  bool _errBuzzed = false;
 
   @override
   void dispose() {
@@ -490,6 +492,12 @@ class _JamaatEditState extends ConsumerState<JamaatEditScreen> {
             final err = text.isEmpty
                 ? RuleExpressionHint.empty
                 : resolver.expressionError(ref.read(dayTimesProvider(today)), p, text);
+            // A buzz when a formula stops working (once, not on every key).
+            final broken = err != null && err != RuleExpressionHint.empty;
+            if (broken && !_errBuzzed) {
+              WidgetsBinding.instance.addPostFrameCallback((_) => Haptic.error());
+            }
+            _errBuzzed = broken;
             if (err == null) return const SizedBox.shrink();
             return Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),

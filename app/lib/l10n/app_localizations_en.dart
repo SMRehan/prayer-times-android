@@ -3169,4 +3169,11 @@ class LEn extends L {
   @override
   String get fdNote =>
       'The limits (never before, never after, at least N min after the adhan) still apply to the result. A formula that fails gives no jamaat time and the editor says why.';
+
+  @override
+  String get hapticsTitle => 'Haptics';
+
+  @override
+  String get hapticsNote =>
+      'A short vibration when you tap, switch or mark a prayer. Android\'s own touch feedback setting still applies.';
 }

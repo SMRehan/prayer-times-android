@@ -5346,6 +5346,18 @@ abstract class L {
   /// In en, this message translates to:
   /// **'The limits (never before, never after, at least N min after the adhan) still apply to the result. A formula that fails gives no jamaat time and the editor says why.'**
   String get fdNote;
+
+  /// No description provided for @hapticsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Haptics'**
+  String get hapticsTitle;
+
+  /// No description provided for @hapticsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A short vibration when you tap, switch or mark a prayer. Android\'s own touch feedback setting still applies.'**
+  String get hapticsNote;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

@@ -2335,5 +2335,7 @@
   "fdEx3": "Isha 10 minutes after Maghrib's jamaat",
   "fdEx4": "A fixed time on Fridays, a rounded one on other days",
   "fdEx5": "Weekly: the week's latest start rounded down to 5, plus 10",
-  "fdNote": "The limits (never before, never after, at least N min after the adhan) still apply to the result. A formula that fails gives no jamaat time and the editor says why."
+  "fdNote": "The limits (never before, never after, at least N min after the adhan) still apply to the result. A formula that fails gives no jamaat time and the editor says why.",
+  "hapticsTitle": "Haptics",
+  "hapticsNote": "A short vibration when you tap, switch or mark a prayer. Android's own touch feedback setting still applies."
 }

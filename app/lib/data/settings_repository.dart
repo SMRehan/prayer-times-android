@@ -76,6 +76,7 @@ class AppSettings {
     this.followSystem = false,
     this.watchOneTap = true,
     this.watchVibrate = false,
+    this.haptics = true,
     this.watchTapBefore = false,
     this.themeLight = AppThemeName.classic,
     this.themeDark = AppThemeName.night,
@@ -170,6 +171,9 @@ class AppSettings {
 
   /// Watch-local alerts: vibrate at the adhan, tap ten minutes before jamaat. Off, since the watch mirrors the phone.
   final bool watchVibrate;
+
+  /// A short vibration on taps, switches and marks.
+  final bool haptics;
   final bool watchTapBefore;
   final AppThemeName themeLight;
   final AppThemeName themeDark;
@@ -236,6 +240,7 @@ class AppSettings {
       followSystem: m['followSystem'] as bool? ?? d.followSystem,
       watchOneTap: m['watchOneTap'] as bool? ?? d.watchOneTap,
       watchVibrate: m['watchVibrate'] as bool? ?? d.watchVibrate,
+      haptics: m['haptics'] as bool? ?? d.haptics,
       watchTapBefore: m['watchTapBefore'] as bool? ?? d.watchTapBefore,
       themeLight: _enum(AppThemeName.values, m['themeLight'], d.themeLight),
       themeDark: _enum(AppThemeName.values, m['themeDark'], d.themeDark),
