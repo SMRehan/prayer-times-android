@@ -43,10 +43,14 @@ class AlertReceiver : BroadcastReceiver() {
                 if (e.optString("kind") == "bar" && e !in lastBars) continue
                 if (e.optString("kind") == "refresh") {
                     refresh = true
+                    AlertLog.record(c, e, "plan refresh requested")
                     continue
                 }
                 val late = now - e.optLong("at") > AlertScheduler.STALE_MS
-                if (late && e.optString("kind") in setOf("adhan", "headsUp", "didYouPray", "reminder")) continue
+                if (late && e.optString("kind") in setOf("adhan", "headsUp", "didYouPray", "reminder")) {
+                    AlertLog.record(c, e, "skipped: too late (the phone was off or the alarm was delayed)")
+                    continue
+                }
                 runCatching { handle(c, e, replay = false) }
             }
             val handledTo = due.maxOfOrNull { it.optLong("at") } ?: now
@@ -58,38 +62,62 @@ class AlertReceiver : BroadcastReceiver() {
         fun handle(c: Context, e: JSONObject, replay: Boolean) {
             val data = e.optJSONObject("data") ?: JSONObject()
             val key = e.optString("key").ifEmpty { null }
-            when (e.optString("kind")) {
+            val outcome: String = when (e.optString("kind")) {
                 // The later sounds (azan, preferred-end and end beeps) are for a prayer not marked yet.
                 "adhan" -> if (data.optString("moment") !in LATER_SOUNDS || !AlertStore.isMarked(c, key)) when (data.optString("type")) {
                     "vibrate" -> {
                         Haptics.play(c, data)
                         Notifier.post(c, e, Notifier.CH_HEADS_UP, Notifier.ID_ADHAN)
+                        "vibrated"
                     }
-                    "silent" -> {}
-                    else -> AdhanService.start(c, e)
-                }
-                "headsUp" -> if (replay || !AlertStore.isMarked(c, key)) Notifier.post(c, e, Notifier.CH_HEADS_UP, Notifier.idFor(e))
+                    "silent" -> "nothing (this prayer is set to silent)"
+                    else -> {
+                        AdhanService.start(c, e)
+                        "played (${data.optString("type")}, ${data.optString("stream")})"
+                    }
+                } else "skipped: already marked"
+                "headsUp" -> if (replay || !AlertStore.isMarked(c, key)) {
+                    Notifier.post(c, e, Notifier.CH_HEADS_UP, Notifier.idFor(e))
+                    "posted"
+                } else "skipped: already marked"
                 "silentStart" -> {
                     val sid = data.optString("silentId")
                     if (!AlertStore.isSkipped(c, sid) && SilentController.start(c, data.optString("mode"), sid)) {
                         // The prayer's own notification says so when it is on screen; else a notification of its own.
                         if (Notifier.barShowing(c)) Notifier.applyCurrentBar(c, onlyShown = true) else Notifier.postSilent(c, e)
-                    }
+                        "silenced the phone (${data.optString("mode")})"
+                    } else "skipped (skipped by you, or already silent)"
                 }
                 "silentEnd" -> {
                     SilentController.end(c, data.optString("silentId"))
                     Notifier.cancel(c, Notifier.ID_SILENT)
                     Notifier.applyCurrentBar(c, onlyShown = true)
+                    "sound restored"
                 }
                 "didYouPray", "endingSoon" -> if (!AlertStore.isMarked(c, key)) {
                     Notifier.post(c, e, Notifier.CH_PROMPTS, Notifier.idFor(e))
+                    "posted"
+                } else "skipped: already marked"
+                "bar" -> {
+                    Notifier.bar(c, e)
+                    "shown"
                 }
-                "bar" -> Notifier.bar(c, e)
                 // "Update automatically": check where the phone is before the next phase.
-                "locationCheck" -> if (!replay) BackgroundRunner.run(c, null, "location")
+                "locationCheck" -> if (!replay) {
+                    BackgroundRunner.run(c, null, "location")
+                    "location check started"
+                } else "skipped (replay)"
                 // The user's own reminder: an alarm sound, or a notification.
-                "reminder" -> if (data.optBoolean("alarm")) AdhanService.start(c, e) else Notifier.post(c, e, Notifier.CH_REMINDERS, Notifier.idFor(e))
+                "reminder" -> if (data.optBoolean("alarm")) {
+                    AdhanService.start(c, e)
+                    "played as an alarm"
+                } else {
+                    Notifier.post(c, e, Notifier.CH_REMINDERS, Notifier.idFor(e))
+                    "posted"
+                }
+                else -> "ignored"
             }
+            AlertLog.record(c, e, outcome, replay)
         }
     }
 }

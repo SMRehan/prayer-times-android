@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../core/alerts/alert_settings.dart';
 import '../features/alerts/alert_controller.dart';
+import '../features/alerts/alert_log_screen.dart';
 import '../features/alerts/alert_settings_screens.dart';
 import '../features/sync/sync_controller.dart';
 import '../features/shell/about_screen.dart';
@@ -91,6 +92,7 @@ final _router = GoRouter(
                 path: 'notifications',
                 builder: (_, _) => const NotificationsScreen(),
                 routes: [
+                  GoRoute(path: 'log', builder: (_, _) => const AlertLogScreen()),
                   GoRoute(
                     path: ':slot',
                     builder: (_, state) =>

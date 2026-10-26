@@ -2,6 +2,49 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 
+/// One line of the Alert log: an event that is planned or that fired, and what happened to it.
+class AlertLogRow {
+  const AlertLogRow({
+    required this.at,
+    required this.kind,
+    required this.title,
+    required this.detail,
+    required this.type,
+    this.firedAt,
+    this.outcome,
+    this.replay = false,
+  });
+
+  factory AlertLogRow.fromJson(Map<String, dynamic> j) => AlertLogRow(
+        at: DateTime.fromMillisecondsSinceEpoch((j['at'] as num?)?.toInt() ?? 0),
+        kind: j['kind'] as String? ?? '',
+        title: j['title'] as String? ?? '',
+        detail: j['detail'] as String? ?? '',
+        type: j['type'] as String? ?? '',
+        firedAt: j['firedAt'] == null ? null : DateTime.fromMillisecondsSinceEpoch((j['firedAt'] as num).toInt()),
+        outcome: j['outcome'] as String?,
+        replay: j['replay'] as bool? ?? false,
+      );
+
+  /// When it was planned for.
+  final DateTime at;
+  final String kind;
+  final String title;
+
+  /// The sound moment (start, azan, prefBeep, endBeep) or the live phase (approach, started ...).
+  final String detail;
+  final String type;
+  final DateTime? firedAt;
+  final String? outcome;
+  final bool replay;
+}
+
+class AlertLogData {
+  const AlertLogData({required this.planned, required this.fired});
+  final List<AlertLogRow> planned;
+  final List<AlertLogRow> fired;
+}
+
 /// Permission and alert health, for Alerts not arriving? (Reliability board).
 class NativeStatus {
   const NativeStatus({
@@ -81,6 +124,15 @@ class NativeApi {
   /// Hands the native side the handle of [backgroundMain], so it can start the no-screen engine from it
   /// (a release build has no library to look up by name).
   Future<void> setBackgroundHandle(int handle) => _call('setBackgroundHandle', handle);
+
+  /// The Alert log: the next planned events and what recently fired (null without the native side).
+  Future<AlertLogData?> alertLog() async {
+    final raw = await _call<String>('alertLog');
+    if (raw == null) return null;
+    final m = jsonDecode(raw) as Map<String, dynamic>;
+    List<AlertLogRow> rows(Object? l) => [for (final e in (l as List? ?? const [])) AlertLogRow.fromJson(e as Map<String, dynamic>)];
+    return AlertLogData(planned: rows(m['planned']), fired: rows(m['fired']));
+  }
 
   /// Why the no-screen engine was started (boot, automation, location ...).
   Future<String> backgroundReason() async => await _call<String>('backgroundReason') ?? '';

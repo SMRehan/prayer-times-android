@@ -67,6 +67,10 @@ class NativeBridge(
                 result.success(true)
             }
             "backgroundReason" -> result.success(BackgroundRunner.reason)
+            // The Alert log screen: what is planned next and what fired recently, as JSON text.
+            "alertLog" -> result.success(
+                JSONObject().put("planned", AlertLog.planned(c)).put("fired", AlertLog.fired(c)).toString(),
+            )
             "systemIsDark" -> result.success(
                 (c.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
                     android.content.res.Configuration.UI_MODE_NIGHT_YES,

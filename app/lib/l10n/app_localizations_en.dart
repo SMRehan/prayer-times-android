@@ -3176,4 +3176,26 @@ class LEn extends L {
   @override
   String get hapticsNote =>
       'A short vibration when you tap, switch or mark a prayer. Android\'s own touch feedback setting still applies.';
+
+  @override
+  String get alertLogTitle => 'Alert log';
+
+  @override
+  String get alertLogLink => 'Alert log';
+
+  @override
+  String get alertLogIntro =>
+      'For when an alert did not arrive: what is planned next, and what happened to each one that fired.';
+
+  @override
+  String get alertLogComing => 'Coming up';
+
+  @override
+  String get alertLogRecent => 'Recently';
+
+  @override
+  String get alertLogNothing => 'Nothing yet';
+
+  @override
+  String get alertLogRefresh => 'Refresh';
 }

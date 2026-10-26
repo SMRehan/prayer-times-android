@@ -3142,4 +3142,26 @@ class LUr extends L {
   @override
   String get hapticsNote =>
       'ٹیپ، سوئچ یا نماز کے نشان پر ہلکی سی تھرتھراہٹ۔ اینڈرائیڈ کی اپنی ٹچ فیڈبیک کی ترتیب پھر بھی لاگو ہوتی ہے۔';
+
+  @override
+  String get alertLogTitle => 'الرٹ لاگ';
+
+  @override
+  String get alertLogLink => 'الرٹ لاگ';
+
+  @override
+  String get alertLogIntro =>
+      'جب کوئی الرٹ نہ آئے: آگے کیا طے ہے، اور جو الرٹ چلے ان کے ساتھ کیا ہوا۔';
+
+  @override
+  String get alertLogComing => 'آنے والے';
+
+  @override
+  String get alertLogRecent => 'حالیہ';
+
+  @override
+  String get alertLogNothing => 'ابھی کچھ نہیں';
+
+  @override
+  String get alertLogRefresh => 'تازہ کریں';
 }

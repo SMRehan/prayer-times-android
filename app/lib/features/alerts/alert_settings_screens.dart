@@ -221,6 +221,9 @@ class NotificationsScreen extends ConsumerWidget {
           ),
         ]),
         const _Reliability(),
+        SettingsGroup(title: l.alertLogTitle, children: [
+          LinkRow(label: l.alertLogLink, onTap: () => context.push('/more/notifications/log')),
+        ]),
       ]),
     );
   }

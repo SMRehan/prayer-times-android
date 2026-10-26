@@ -5358,6 +5358,48 @@ abstract class L {
   /// In en, this message translates to:
   /// **'A short vibration when you tap, switch or mark a prayer. Android\'s own touch feedback setting still applies.'**
   String get hapticsNote;
+
+  /// No description provided for @alertLogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert log'**
+  String get alertLogTitle;
+
+  /// No description provided for @alertLogLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert log'**
+  String get alertLogLink;
+
+  /// No description provided for @alertLogIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'For when an alert did not arrive: what is planned next, and what happened to each one that fired.'**
+  String get alertLogIntro;
+
+  /// No description provided for @alertLogComing.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming up'**
+  String get alertLogComing;
+
+  /// No description provided for @alertLogRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently'**
+  String get alertLogRecent;
+
+  /// No description provided for @alertLogNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing yet'**
+  String get alertLogNothing;
+
+  /// No description provided for @alertLogRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get alertLogRefresh;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

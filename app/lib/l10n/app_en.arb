@@ -2337,5 +2337,12 @@
   "fdEx5": "Weekly: the week's latest start rounded down to 5, plus 10",
   "fdNote": "The limits (never before, never after, at least N min after the adhan) still apply to the result. A formula that fails gives no jamaat time and the editor says why.",
   "hapticsTitle": "Haptics",
-  "hapticsNote": "A short vibration when you tap, switch or mark a prayer. Android's own touch feedback setting still applies."
+  "hapticsNote": "A short vibration when you tap, switch or mark a prayer. Android's own touch feedback setting still applies.",
+  "alertLogTitle": "Alert log",
+  "alertLogLink": "Alert log",
+  "alertLogIntro": "For when an alert did not arrive: what is planned next, and what happened to each one that fired.",
+  "alertLogComing": "Coming up",
+  "alertLogRecent": "Recently",
+  "alertLogNothing": "Nothing yet",
+  "alertLogRefresh": "Refresh"
 }
