@@ -17,10 +17,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -57,6 +57,19 @@ import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.BasicSwipeToDismissBox
 import androidx.wear.compose.material3.Text
 import kotlinx.coroutines.launch
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.foundation.focusable
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.rotary.onRotaryScrollEvent
+import androidx.compose.ui.semantics.Role
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -89,7 +102,7 @@ fun WatchRoot(start: String) {
             Message("Open Prayer times on your phone once to send the times to the watch.")
             return@Box
         }
-        Pages(f, now, start) { sheet = it }
+        Pages(f, now, start, sheet == null) { sheet = it }
         val open = sheet
         if (open != null) {
             BackHandler { sheet = null }
@@ -110,57 +123,73 @@ fun WatchRoot(start: String) {
 }
 
 /**
- * Four screens: swipe right from Home for Qibla; inside the Home column,
- * down for the day ring and up for Today. No menu to open.
+ * Three screens in one vertical list: Qibla above, Home, Today below. The crown moves one step per turn
+ * (clockwise goes down), a swipe moves too, and every change buzzes. Small dots down the right show where you are.
  */
 @Composable
-private fun Pages(f: Feed, now: Long, start: String, open: (Sheet) -> Unit) {
-    // Down from Home is the day ring; up is Today.
-    val (column, row) = when (start) {
-        "day" -> 0 to 1
-        "today" -> 2 to 1
-        "qibla" -> 1 to 0
-        else -> 1 to 1
+private fun Pages(f: Feed, now: Long, start: String, active: Boolean, open: (Sheet) -> Unit) {
+    val first = when (start) {
+        "qibla" -> 0
+        "today" -> 2
+        else -> 1
     }
-    val outer = rememberPagerState(initialPage = row) { 2 }
-    val inner = rememberPagerState(initialPage = column) { 3 }
+    val pager = rememberPagerState(initialPage = first) { 3 }
     val scope = rememberCoroutineScope()
-    Box(Modifier.fillMaxSize()) {
-        HorizontalPager(outer, Modifier.fillMaxSize()) { page ->
-            when (page) {
-                0 -> QiblaScreen(f) { scope.launch { outer.animateScrollToPage(1) } }
-                else -> VerticalPager(inner, Modifier.fillMaxSize()) { p ->
-                    OnBoard {
-                        when (p) {
-                            0 -> DayScreen(f, now)
-                            1 -> Home(f, now, open)
-                            else -> TodayScreen(f, now, open)
-                        }
+    val ctx = LocalContext.current
+    val crown = remember { FocusRequester() }
+    var turned by remember { mutableFloatStateOf(0f) }
+    var lastMove by remember { mutableLongStateOf(0L) }
+    fun go(to: Int) {
+        scope.launch { pager.animateScrollToPage(to) }
+    }
+    // The crown works only while something holds focus: ask again when the sheet over the pages closes.
+    LaunchedEffect(active) { if (active) runCatching { crown.requestFocus() } }
+    // A buzz on every change of page, by crown or by swipe.
+    var shown by remember { mutableIntStateOf(pager.currentPage) }
+    LaunchedEffect(pager.currentPage) {
+        if (pager.currentPage != shown) Haptics.click(ctx)
+        shown = pager.currentPage
+    }
+    Box(
+        Modifier.fillMaxSize()
+            .onRotaryScrollEvent { e ->
+                turned += e.verticalScrollPixels
+                val t = System.currentTimeMillis()
+                if (abs(turned) > 30f && t - lastMove > 250L) {
+                    val to = (pager.currentPage + if (turned > 0) 1 else -1).coerceIn(0, 2)
+                    turned = 0f
+                    if (to != pager.currentPage) {
+                        lastMove = t
+                        go(to)
                     }
-                }
+                } else if (abs(turned) > 30f) turned = 0f
+                true
+            }
+            .focusRequester(crown)
+            .focusable(),
+    ) {
+        VerticalPager(pager, Modifier.fillMaxSize()) { page ->
+            when (page) {
+                0 -> QiblaScreen(f) { go(1) }
+                1 -> OnBoard { Home(f, now, open) }
+                else -> OnBoard { TodayScreen(f, now, open) }
             }
         }
-        PageDots(outer, inner, outer.currentPage == 1)
+        PageDots(pager)
     }
 }
 
-/** Small position marks: along the bottom for the sideways pages, down the right for the Home column. */
+/** Small position marks down the right edge: one dot per screen, the one you are on bright. */
 @Composable
-private fun PageDots(outer: PagerState, inner: PagerState, onColumn: Boolean) {
+private fun PageDots(pager: PagerState) {
     Canvas(Modifier.fillMaxSize()) {
         val r = 2.5.dp.toPx()
         val gap = 10.dp.toPx()
-        val bottom = size.height - 12.dp.toPx()
-        val w = (outer.pageCount - 1) * gap
-        for (i in 0 until outer.pageCount) {
-            drawCircle(if (i == outer.currentPage) W.ink else W.later, r, Offset(size.width / 2 - w / 2 + i * gap, bottom))
-        }
-        if (onColumn) {
-            val x = size.width - 12.dp.toPx()
-            val h = (inner.pageCount - 1) * gap
-            for (i in 0 until inner.pageCount) {
-                drawCircle(if (i == inner.currentPage) W.ink else W.later, r, Offset(x, size.height / 2 - h / 2 + i * gap))
-            }
+        // On Qibla the crown-side pointer sits at the right, so the dots move out to the edge there.
+        val x = size.width - (if (pager.currentPage == 0) 9.dp else 24.dp).toPx()
+        val h = (pager.pageCount - 1) * gap
+        for (i in 0 until pager.pageCount) {
+            drawCircle(if (i == pager.currentPage) W.ink else W.later, r, Offset(x, size.height / 2 - h / 2 + i * gap))
         }
     }
 }
@@ -168,22 +197,26 @@ private fun PageDots(outer: PagerState, inner: PagerState, onColumn: Boolean) {
 private fun findPrayer(f: Feed, key: String): Prayer? = f.days.flatMap { it.prayers }.firstOrNull { it.key == key }
 
 /** Marks by the clock, shows the result with undo. Marked prayers open the choices instead. */
-private fun tapMark(ctx: android.content.Context, f: Feed, p: Prayer, now: Long, open: (Sheet) -> Unit) {
+private fun tapMark(ctx: android.content.Context, f: Feed, p: Prayer, open: (Sheet) -> Unit) {
+    // The clock at the tap, not the last minute drawn: a tap just past a boundary counts in the new minute.
+    val now = System.currentTimeMillis()
     if (now < p.start) return
     if (f.markOf(p) != null || !f.oneTap) {
+        Haptics.click(ctx)
         open(Sheet.Choose(p.key))
     } else {
         val status = f.decide(p, now)
         WatchStore.mark(ctx, p.key, status)
+        Haptics.confirm(ctx)
         open(Sheet.Done(p.key, status))
     }
 }
 
-/** The one primary button (jamaat green), 156 by 52. */
+/** The one primary button (the control colour), 176 by 58. */
 @Composable
 private fun PrayedButton(label: String, onClick: () -> Unit) {
     Row(
-        Modifier.width(176.dp).height(58.dp).clip(RoundedCornerShape(29.dp)).background(W.btn).clickable(onClick = onClick),
+        Modifier.width(176.dp).height(52.dp).clip(RoundedCornerShape(26.dp)).background(W.btn).clickable(role = Role.Button, onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
@@ -197,79 +230,251 @@ private fun PrayedButton(label: String, onClick: () -> Unit) {
     }
 }
 
-/** The edge ring: progress through the prayer's window, an amber mark where jamaat is. */
+/**
+ * The ring's colours: dark green until the warning before the preferred time ends, light green to its end,
+ * yellow after it, red for the last stretch (the phone's moment colours: start light green, preferred yellow, ending red).
+ */
+private fun phaseColor(phase: String): Color = when (phase) {
+    "green" -> if (W.isDark) Color(0xFF4E9C7E) else Color(0xFF1E5C44)
+    "light" -> if (W.isDark) Color(0xFFC6EFD6) else Color(0xFF3E9E6E)
+    "yellow" -> if (W.isDark) Color(0xFFF2D13B) else Color(0xFF9A7B00)
+    "red" -> if (W.isDark) Color(0xFFE5484D) else Color(0xFFC4302B)
+    else -> W.ink2
+}
+
+/**
+ * The edge ring is the prayer's timeline, lit up as time passes, with a glowing dot at now and a masjid
+ * where jamaat falls. Before the prayer starts it is all dim and the dot waits at the top.
+ */
 @Composable
-private fun WindowRing(p: Prayer, now: Long, full: Boolean) {
+private fun PhaseRing(f: Feed, p: Prayer, now: Long, tone: Color) {
+    val pulse by rememberInfiniteTransition(label = "dot").animateFloat(
+        initialValue = 0.85f, targetValue = 1.25f,
+        animationSpec = infiniteRepeatable(tween(1400), RepeatMode.Reverse), label = "pulse",
+    )
     Canvas(Modifier.fillMaxSize()) {
-        val stroke = 4.dp.toPx()
-        val inset = stroke / 2 + 2.dp.toPx()
+        val stroke = 8.dp.toPx()
+        val inset = stroke / 2 + 3.dp.toPx()
         val topLeft = Offset(inset, inset)
         val arc = Size(size.width - 2 * inset, size.height - 2 * inset)
-        drawArc(W.track, 0f, 360f, false, topLeft, arc, style = Stroke(stroke))
-        val span = (p.end - p.start).coerceAtLeast(1L).toFloat()
-        val done = ((now - p.start) / span).coerceIn(0f, 1f)
-        drawArc(if (full) W.jamaat else W.ink2, -90f, if (full) 360f else done * 360f, false, topLeft, arc, style = Stroke(stroke, cap = StrokeCap.Round))
-        val j = p.jamaat
-        if (!full && j != null) {
-            val a = Math.toRadians((-90f + ((j - p.start) / span).coerceIn(0f, 1f) * 360f).toDouble())
-            val r = arc.width / 2
-            val c = Offset(size.width / 2 + (r * cos(a)).toFloat(), size.height / 2 + (r * sin(a)).toFloat())
-            drawCircle(W.bg, 8.dp.toPx(), c)
-            drawCircle(W.signal, 5.dp.toPx(), c)
+        val gap = 3f
+        val done = f.progress(p, now)
+        for ((from, to, phase) in f.phases(p)) {
+            val colour = phaseColor(phase)
+            val sweep = (to - from) * 360f - gap
+            if (sweep <= 0f) continue
+            val startAngle = -90f + from * 360f + gap / 2
+            drawArc(colour.copy(alpha = 0.45f), startAngle, sweep, false, topLeft, arc, style = Stroke(stroke))
+            val lit = (minOf(to, done) - from) * 360f - gap
+            if (lit > 0f) drawArc(colour, startAngle, lit.coerceAtMost(sweep), false, topLeft, arc, style = Stroke(stroke))
+        }
+        val r = arc.width / 2
+        fun at(fraction: Float): Offset {
+            val a = Math.toRadians((-90f + fraction * 360f).toDouble())
+            return Offset(size.width / 2 + (r * cos(a)).toFloat(), size.height / 2 + (r * sin(a)).toFloat())
+        }
+        // The masjid marks jamaat: bright once it has passed.
+        f.jamaatAt(p)?.let { j ->
+            val m = at(j)
+            val u = 20.dp.toPx() / 24f
+            drawCircle(W.bg, 13.dp.toPx(), m)
+            drawPath(masjidPath(u, m.x - 12f * u, m.y - 12f * u), if (j <= done) W.ink else W.ink2)
+        }
+        val c = at(done)
+        drawCircle(tone.copy(alpha = 0.25f), 13.dp.toPx() * pulse, c)
+        drawCircle(W.bg, 8.dp.toPx(), c)
+        drawCircle(W.ink, 5.dp.toPx(), c)
+    }
+}
+
+/** What each moment's countdown is called, and the colour it reads in. */
+private fun momentWord(kind: Moment.Kind) = when (kind) {
+    Moment.Kind.START -> "Starts in"
+    Moment.Kind.JAMAAT -> "Jamaat in"
+    Moment.Kind.PREFERRED -> "Preferred ends in"
+    Moment.Kind.SOON -> "Ending soon in"
+    Moment.Kind.END -> "Ends in"
+}
+
+private fun momentTone(phase: String) = if (phase == "wait") W.ink2 else phaseColor(phase)
+
+/** The day at a glance: the five prayers as status glyphs, the one in focus larger. */
+@Composable
+private fun DayStrip(f: Feed, now: Long, focus: Prayer) {
+    val day = f.today(now) ?: return
+    Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
+        for (q in day.prayers.take(5)) {
+            val here = q.key == focus.key
+            Glyph(f.status(q, now), if (here) 24.dp else 16.dp)
         }
     }
 }
 
-/** Home (WatchApp board): name, jamaat time, countdown, Prayed. Marked: the result and what is next. */
+/**
+ * The sky: a small arc from the eastern horizon (left) to the western (right). The sun is on it from sunrise
+ * to sunset by the time through the day. The moon is on it while it is up: it rises later each day (about 50
+ * minutes), so its rise is worked out from the Hijri day (new moon at the start of the month, full moon near
+ * the 14th), and it stays up about twelve and a half hours. Below the horizon a body is not drawn. The moon's
+ * shape is the phase to within a day; its place is an estimate, not an ephemeris.
+ */
+@Composable
+private fun SkyArc(f: Feed, now: Long) {
+    val day = f.today(now) ?: return
+    if (day.prayers.size < 5) return
+    val rise = day.prayers[0].end
+    val set = day.prayers[3].start
+    val hour = 3_600_000L
+    val sunUp = now in rise until set
+    val sunT = ((now - rise).toFloat() / (set - rise).coerceAtLeast(1L)).coerceIn(0f, 1f)
+    val lunarDay = day.hijri.split(' ').firstOrNull()?.filter { it.isDigit() || it in '۰'..'۹' }
+        ?.map { if (it in '۰'..'۹') '0' + (it - '۰') else it }?.joinToString("")?.toIntOrNull() ?: 15
+    val age = (lunarDay - 0.5f).coerceIn(0f, 29.53f)
+    val phase = age / 29.53f
+    // The moon's day is 24.84 hours; it is above the horizon for the first half of it.
+    val moonDay = (24.84 * hour).toLong()
+    val moonRise = rise + (age * moonDay / 29.53f).toLong()
+    val sinceRise = Math.floorMod(now - moonRise, moonDay)
+    val moonUp = sinceRise < moonDay / 2
+    val moonT = (sinceRise.toFloat() / (moonDay / 2)).coerceIn(0f, 1f)
+    val lit = if (sunUp) sunT else if (moonUp) moonT else 0f
+    Canvas(Modifier.size(width = 120.dp, height = 28.dp).semantics { contentDescription = (if (sunUp) "Sun up" else "Sun down") + (if (moonUp) ", moon up" else ", moon down") }) {
+        val u = 1.dp.toPx()
+        val cx = size.width / 2
+        val horizon = 26f * u
+        val rx = 52f * u
+        val ry = 20f * u
+        fun place(t: Float): Offset {
+            val a = Math.toRadians((180f + 180f * t).toDouble())
+            return Offset(cx + rx * cos(a).toFloat(), horizon + ry * sin(a).toFloat())
+        }
+        drawLine(W.track, Offset(0f, horizon), Offset(size.width, horizon), 1.5f * u, StrokeCap.Round)
+        drawArc(W.track, 180f, 180f, false, Offset(cx - rx, horizon - ry), Size(rx * 2, ry * 2), style = Stroke(2f * u, pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(3f * u, 4f * u))))
+        if (lit > 0f) drawArc(if (sunUp) W.signal else W.ink2, 180f, 180f * lit, false, Offset(cx - rx, horizon - ry), Size(rx * 2, ry * 2), style = Stroke(2.5f * u, cap = StrokeCap.Round))
+        if (moonUp) {
+            val c = place(moonT)
+            val r = 5.5f * u
+            drawCircle(W.bg, r + 2f * u, c)
+            // A pale disc with an outline, so it reads as the moon on a dark face and on a light one.
+            drawCircle(if (W.isDark) W.ink else Color(0xFFFFF6D0), r, c)
+            drawCircle(if (W.isDark) W.ink2 else W.ink, r, c, style = Stroke(1.2f * u))
+            // The dark part of the disc: slid aside by how much of the moon is lit, to the left while it waxes.
+            val k = ((1 - cos(2 * Math.PI * phase)) / 2).toFloat()
+            val dx = k * 2.2f * r * (if (phase < 0.5f) -1f else 1f)
+            drawCircle(W.bg, r * 1.02f, Offset(c.x + dx, c.y))
+        }
+        if (sunUp) {
+            val c = place(sunT)
+            drawCircle(W.signal.copy(alpha = 0.3f), 9f * u, c)
+            drawCircle(W.signal, 5.5f * u, c)
+        }
+    }
+}
+
+/** The short name of each time in the times row. */
+fun cellLabel(kind: Moment.Kind) = when (kind) {
+    Moment.Kind.START -> "Start"
+    Moment.Kind.JAMAAT -> "Jamaat"
+    Moment.Kind.PREFERRED -> "Pref."
+    Moment.Kind.SOON -> "Soon"
+    Moment.Kind.END -> "End"
+}
+
+/**
+ * The prayer's times in order: start, jamaat, the preferred end (when it comes before Ending soon), Ending
+ * soon and the end. The one the countdown runs to is bold and highlighted in the period's colour.
+ */
+@Composable
+private fun PeriodRow(f: Feed, p: Prayer, now: Long, tone: Color) {
+    val target = f.moment(p, now)
+    Row(horizontalArrangement = Arrangement.spacedBy(1.dp), verticalAlignment = Alignment.CenterVertically) {
+        for (cell in f.rows(p)) {
+            val here = cell == target
+            Column(
+                Modifier.clip(RoundedCornerShape(9.dp))
+                    .background(if (here) tone.copy(alpha = 0.24f) else Color.Transparent)
+                    .padding(horizontal = 4.dp, vertical = 2.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(cellLabel(cell.kind), style = t(13, if (here) tone else W.ink2, if (here) FontWeight.SemiBold else FontWeight.Normal), maxLines = 1)
+                Text(f.digits(f.label24(cell.at).substringBefore(' ')), style = t(17, if (here) W.ink else W.ink2, if (here) FontWeight.SemiBold else FontWeight.Normal), maxLines = 1)
+            }
+        }
+    }
+}
+
+/**
+ * Home: smart like the app's Today. The prayer in focus (the one on now until it is marked, then the
+ * next), the moment it counts to with its time, the phases of its window round the edge, the day's five
+ * marks above, and one button. Marking moves Home on to the next prayer and leaves the result as a chip.
+ */
 @Composable
 fun Home(f: Feed, now: Long, open: (Sheet) -> Unit) {
     val ctx = LocalContext.current
-    val hero = f.hero(now) ?: return Message(f.s("noPhone"))
-    val mark = f.markOf(hero)
+    val p = f.focus(now) ?: return Message(f.s("noPhone"))
     val target = f.markTarget(now)
-    // No ring round the edge: the words are larger instead.
+    // A prayer whose time has ended unmarked, while the next has not started: it stays on Home to be marked.
+    val ended = target?.takeIf { it.end <= now && now < p.start }
+    if (ended != null) return EndedHome(f, ended, p, now, open)
+    val m = f.moment(p, now)
+    val phase = f.phaseNow(p, now)
+    val tone = momentTone(phase)
+    // A buzz as the ring moves into the next period while Home is open (the alerts cover the screen being off).
+    var shown by remember(p.key) { mutableStateOf(phase) }
+    LaunchedEffect(phase) {
+        if (phase != shown && f.vibrateMoments) Haptics.period(ctx)
+        shown = phase
+    }
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        PhaseRing(f, p, now, tone)
+        // Lifted a little so the button clears the page dots at the bottom.
+        Column(Modifier.offset(y = (-8).dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            DayStrip(f, now, p)
+            SkyArc(f, now)
+            Name(p.name, 28)
+            Text(momentWord(m.kind), style = t(17, tone, FontWeight.SemiBold), maxLines = 1)
+            Text(
+                f.minutes(m.at - now),
+                style = t(42, W.ink, FontWeight.SemiBold),
+                maxLines = 1,
+                modifier = Modifier.semantics { contentDescription = "${p.nameEn}, ${momentWord(m.kind)} ${f.minutes(m.at - now)}" },
+            )
+            Spacer(Modifier.height(2.dp))
+            PeriodRow(f, p, now, tone)
+            Spacer(Modifier.height(6.dp))
+            if (target != null) {
+                // The button marks the prayer it names: the one on screen, or an earlier one still open.
+                PrayedButton(if (target.key == p.key) f.s("prayed") else "${f.s("prayed")} · ${target.name}") { tapMark(ctx, f, target, open) }
+            }
+        }
+    }
+}
+
+/** A prayer whose time ended unmarked, before the next starts: the full ring, and Made up or Missed (no Unmark). */
+@Composable
+private fun EndedHome(f: Feed, p: Prayer, next: Prayer, now: Long, open: (Sheet) -> Unit) {
+    val ctx = LocalContext.current
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        PhaseRing(f, p, now, W.missed)
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            if (mark == null) {
-                Name(hero.name, 46)
-                Text(
-                    f.digits(if (hero.jamaat != null) hero.jamaatLabel else hero.startLabel),
-                    style = t(72, W.ink, FontWeight.SemiBold),
-                    modifier = Modifier.semantics { contentDescription = "${hero.nameEn}, jamaat ${hero.jamaatLabel}" },
-                )
-                val line = if (hero.jamaat != null && hero.jamaat > now) {
-                    f.s("jamaatInShort").replace("{minutes}", f.minutes(hero.jamaat - now))
-                } else if (now < hero.start) {
-                    f.s("startsInShort").replace("{minutes}", f.minutes(hero.start - now))
-                } else {
-                    f.s("adhanAt").replace("{time}", f.digits(hero.startLabel))
-                }
-                Text(line, style = t(21, W.amberText, FontWeight.SemiBold), textAlign = TextAlign.Center)
-                if (hero.prefLabel.isNotEmpty() && now < hero.lateAt) {
-                    Text(f.s("preferredUntil").replace("{time}", f.digits(hero.prefLabel)), style = t(18, W.ink2), textAlign = TextAlign.Center)
-                }
-                if (target != null) {
-                    Spacer(Modifier.height(10.dp))
-                    // The button marks the prayer it names: the one on screen, or an earlier one still open.
-                    PrayedButton(if (target.key == hero.key) f.s("prayed") else "${f.s("prayed")} · ${target.name}") { tapMark(ctx, f, target, now, open) }
-                }
-            } else {
-                Glyph(mark, 64.dp)
-                Name(hero.name, 40)
-                Text(f.label(mark), style = t(22, W.jamaat, FontWeight.SemiBold))
-                f.after(hero, 1).firstOrNull()?.let { n ->
-                    Spacer(Modifier.height(10.dp))
-                    Row(
-                        Modifier.clip(RoundedCornerShape(22.dp)).background(W.well).padding(horizontal = 18.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Text(f.s("next"), style = t(17, W.ink2))
-                        Name(n.name, 22)
-                        Text(f.digits(if (n.jamaat != null) n.jamaatLabel else n.startLabel), style = t(22, W.ink, FontWeight.SemiBold))
-                    }
+            Name(p.name, 28)
+            Text("Time ended ${f.minutes(now - p.end)} ago", style = t(17, W.missed, FontWeight.SemiBold), maxLines = 1)
+            Text("Not marked", style = t(16, W.ink2), maxLines = 1)
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (status in listOf("madeup", "missed")) {
+                    Box(
+                        Modifier.width(118.dp).heightIn(min = 48.dp).clip(RoundedCornerShape(24.dp)).background(W.well)
+                            .clickable(role = Role.Button) {
+                                WatchStore.mark(ctx, p.key, status)
+                                Haptics.confirm(ctx)
+                                open(Sheet.Done(p.key, status))
+                            },
+                        contentAlignment = Alignment.Center,
+                    ) { Text(f.label(status), style = t(16, W.ink, FontWeight.SemiBold), maxLines = 1) }
                 }
             }
+            Spacer(Modifier.height(8.dp))
+            Text("${next.nameEn} starts at ${f.digits(f.label24(next.start))}", style = t(15, W.ink2), maxLines = 1)
         }
     }
 }
@@ -305,11 +510,13 @@ private fun DoneScreen(f: Feed, s: Sheet.Done, now: Long, open: (Sheet) -> Unit,
             if (p != null) Name(p.name, 22)
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SheetButton(f.s("undo")) {
+                // No Undo once the prayer's time has ended.
+                if (p == null || now < p.end) SheetButton(f.s("undo")) {
                     WatchStore.mark(ctx, s.key, "none")
+                    Haptics.undo(ctx)
                     close()
                 }
-                SheetButton(f.s("change")) { open(Sheet.Choose(s.key)) }
+                SheetButton(f.s("change")) { Haptics.click(ctx); open(Sheet.Choose(s.key)) }
             }
         }
     }
@@ -318,7 +525,7 @@ private fun DoneScreen(f: Feed, s: Sheet.Done, now: Long, open: (Sheet) -> Unit,
 @Composable
 private fun SheetButton(label: String, onClick: () -> Unit) {
     Box(
-        Modifier.width(108.dp).heightIn(min = 48.dp).clip(RoundedCornerShape(24.dp)).background(W.well).clickable(onClick = onClick),
+        Modifier.width(108.dp).heightIn(min = 48.dp).clip(RoundedCornerShape(24.dp)).background(W.well).clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) { Text(label, style = t(16, W.ink, FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis) }
 }
@@ -333,13 +540,15 @@ private fun ChooseScreen(f: Feed, s: Sheet.Choose, now: Long, open: (Sheet) -> U
         Name(p.name, 20)
         Spacer(Modifier.height(6.dp))
         // Missed once the time has ended, and Unmark when the prayer already has a mark.
-        val options = f.choices(p, now) + if (f.markOf(p) != null) listOf("none") else emptyList()
+        // Unmark only while the prayer's time is still running: once it has ended, a mark stays (it can be changed, not removed).
+        val options = f.choices(p, now) + if (f.markOf(p) != null && now < p.end) listOf("none") else emptyList()
         for (row in options.chunked(2)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 8.dp)) {
                 for (choice in row) {
                     Column(
                         Modifier.width(124.dp).height(84.dp).clip(RoundedCornerShape(24.dp)).background(W.well).clickable {
                             WatchStore.mark(ctx, p.key, choice)
+                            if (choice == "none") Haptics.undo(ctx) else Haptics.confirm(ctx)
                             if (choice == "none") close() else open(Sheet.Done(p.key, choice))
                         }.padding(6.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -368,7 +577,7 @@ fun TodayScreen(f: Feed, now: Long, open: (Sheet) -> Unit) {
             Row(
                 Modifier.padding(vertical = 1.dp).width(widths[i].dp).height(50.dp)
                     .background(if (isNow) W.well else Color.Transparent, RoundedCornerShape(25.dp))
-                    .clickable { tapMark(ctx, f, p, now, open) }
+                    .clickable { tapMark(ctx, f, p, open) }
                     .padding(horizontal = 16.dp)
                     .semantics { contentDescription = "${p.nameEn} ${p.startLabel}, jamaat ${p.jamaatLabel}, preferred until ${p.prefLabel}" },
                 verticalAlignment = Alignment.CenterVertically,

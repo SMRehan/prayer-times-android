@@ -76,7 +76,7 @@ object W {
     val nastaliq = FontFamily(Font(R.font.nastaliq))
 
     /** Nastaliq for Arabic-script names only when the phone is in Urdu; else the system's Arabic (Naskh) face. */
-    @Volatile var nastaliqNames = true
+    var nastaliqNames by mutableStateOf(true)
     val plex = FontFamily(Font(R.font.plex), Font(R.font.plex_semibold, FontWeight.SemiBold))
 
     /** Takes the feed's `colors` (hex strings from the phone's palette); anything missing keeps its value. */

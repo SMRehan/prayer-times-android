@@ -6,6 +6,7 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -30,6 +31,7 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -73,20 +75,40 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         WatchStore.load(this)
         WatchStore.sendPending(this)
+        askForExactAlarms()
         val start = intent?.getStringExtra("screen") ?: "home"
         setContent { WatchApp(start) }
     }
 }
 
-/** Re-reads the clock each minute, on the minute. */
+/** The buzzes are timed alarms: without this permission Android may hold them back by ten minutes or more. Asked once. */
+private fun ComponentActivity.askForExactAlarms() {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+    val am = getSystemService(android.app.AlarmManager::class.java) ?: return
+    val asked = getSharedPreferences("watch_alerts", Context.MODE_PRIVATE)
+    if (am.canScheduleExactAlarms() || asked.getBoolean("askedExact", false)) return
+    asked.edit().putBoolean("askedExact", true).apply()
+    runCatching {
+        startActivity(
+            android.content.Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM)
+                .setData(android.net.Uri.parse("package:$packageName")),
+        )
+    }
+}
+
+/** Re-reads the clock each minute, on the minute, and again the moment the app comes back to the front. */
 @Composable
 fun rememberNow(): Long {
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) {
         while (true) {
-            delay(60_000 - now % 60_000 + 50)
+            delay(60_000 - System.currentTimeMillis() % 60_000 + 50)
             now = System.currentTimeMillis()
         }
+    }
+    LifecycleResumeEffect(Unit) {
+        now = System.currentTimeMillis()
+        onPauseOrDispose {}
     }
     return now
 }
@@ -104,21 +126,6 @@ fun Message(text: String) {
     Box(Modifier.fillMaxSize().padding(28.dp), contentAlignment = Alignment.Center) {
         Text(text, style = t(14, W.ink2), textAlign = TextAlign.Center)
     }
-}
-
-/** A list that narrows toward the top and bottom of the round screen. */
-@Composable
-fun RoundList(content: ScalingLazyListScope.() -> Unit) {
-    ScalingLazyColumn(
-        state = rememberScalingLazyListState(),
-        modifier = Modifier.fillMaxSize(),
-        // Start at the top, inside the round screen's safe area.
-        autoCentering = null,
-        contentPadding = PaddingValues(top = 26.dp, bottom = 40.dp, start = 8.dp, end = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-        content = content,
-    )
 }
 
 /** Prayer names: Nastaliq for Urdu, the system's Arabic face for Arabic names, Plex for English. */
@@ -145,31 +152,4 @@ fun Name(text: String, size: Int, color: Color = W.ink) {
         modifier = Modifier.wrapContentHeight(align = Alignment.CenterVertically, unbounded = true)
             .then(if (urdu) Modifier.offset(y = (-(size * 0.1)).dp) else Modifier),
     )
-}
-
-/** The one primary button per screen (jamaat green). */
-@Composable
-private fun Primary(label: String, onClick: () -> Unit) {
-    Box(
-        Modifier.fillMaxWidth(0.8f).heightIn(min = 48.dp).clip(RoundedCornerShape(24.dp)).background(W.jamaat).clickable(onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) { Text(label, style = t(15, W.onJamaat, FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis) }
-}
-
-@Composable
-private fun Chip(label: String, onClick: () -> Unit, leading: (@Composable () -> Unit)? = null, sub: String? = null) {
-    Row(
-        Modifier.fillMaxWidth(0.9f).heightIn(min = 48.dp).clip(RoundedCornerShape(24.dp)).background(W.well).clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (leading != null) {
-            leading()
-            Spacer(Modifier.width(10.dp))
-        }
-        Column(Modifier.weight(1f)) {
-            Text(label, style = t(15, W.ink, FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (sub != null) Text(sub, style = t(12, W.ink2), maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-    }
 }

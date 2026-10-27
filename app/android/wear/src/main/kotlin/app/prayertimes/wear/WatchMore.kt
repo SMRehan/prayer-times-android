@@ -51,8 +51,11 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -112,14 +115,91 @@ private class FacingTracker {
     }
 }
 
-/** One small tick when Qibla comes into line. */
+/** Two firm pulses at full strength when Qibla comes into line (a single light tick was hard to feel). */
 private fun tick(c: Context) {
     val v: Vibrator? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         c.getSystemService(VibratorManager::class.java)?.defaultVibrator
     } else {
         @Suppress("DEPRECATION") c.getSystemService(Vibrator::class.java)
     }
-    v?.vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_TICK))
+    v?.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 70, 80, 110), intArrayOf(0, 255, 0, 255), -1))
+}
+
+/** How well the compass is calibrated, as the sensor reports it. */
+private fun accuracyWord(a: Int) = when (a) {
+    SensorManager.SENSOR_STATUS_ACCURACY_HIGH -> "Good"
+    SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM -> "Fair"
+    SensorManager.SENSOR_STATUS_ACCURACY_LOW -> "Low"
+    SensorManager.SENSOR_STATUS_UNRELIABLE -> "Poor"
+    else -> "Checking"
+}
+
+/** The sideways figure 8 the user draws with the wrist, on a 24-unit square. */
+private fun figureEight(s: Float): Path = Path().apply {
+    moveTo(12f * s, 12f * s)
+    cubicTo(15f * s, 6f * s, 22f * s, 6f * s, 22f * s, 12f * s)
+    cubicTo(22f * s, 18f * s, 15f * s, 18f * s, 12f * s, 12f * s)
+    cubicTo(9f * s, 6f * s, 2f * s, 6f * s, 2f * s, 12f * s)
+    cubicTo(2f * s, 18f * s, 9f * s, 18f * s, 12f * s, 12f * s)
+}
+
+/**
+ * Calibrate: tilt and turn the wrist in a figure 8 until the compass reports good accuracy. It reads the
+ * magnetometer's own accuracy, so the state shown is the real one; it closes itself a moment after Good.
+ */
+@Composable
+private fun CalibrateScreen(close: () -> Unit) {
+    val ctx = LocalContext.current
+    var accuracy by remember { mutableIntStateOf(-1) }
+    DisposableEffect(Unit) {
+        val sm = ctx.getSystemService(Context.SENSOR_SERVICE) as SensorManager
+        val sensor = sm.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD)
+        val listener = object : SensorEventListener {
+            override fun onSensorChanged(e: SensorEvent) { if (accuracy < 0) accuracy = e.accuracy }
+            override fun onAccuracyChanged(s: Sensor?, acc: Int) { accuracy = acc }
+        }
+        if (sensor != null) sm.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_UI)
+        onDispose { sm.unregisterListener(listener) }
+    }
+    val good = accuracy == SensorManager.SENSOR_STATUS_ACCURACY_HIGH
+    LaunchedEffect(good) {
+        if (good) {
+            kotlinx.coroutines.delay(1500)
+            close()
+        }
+    }
+    val lap by androidx.compose.animation.core.rememberInfiniteTransition(label = "eight").animateFloat(
+        0f, 1f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(3200, easing = androidx.compose.animation.core.LinearEasing)), label = "lap",
+    )
+    val tone = if (good) W.jamaat else W.signal
+    run {
+        Box(Modifier.fillMaxSize().background(W.bg), contentAlignment = Alignment.Center) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                Text("Calibrate compass", style = t(20, W.ink, FontWeight.SemiBold))
+                Canvas(Modifier.size(width = 170.dp, height = 90.dp)) {
+                    val s = size.width / 24f
+                    val path = figureEight(s)
+                    translate(0f, -6f * s + 2f) {
+                        drawPath(path, W.track, style = Stroke(0.6f * s, cap = StrokeCap.Round))
+                        val measure = androidx.compose.ui.graphics.PathMeasure().apply { setPath(path, false) }
+                        val at = measure.getPosition(measure.length * lap)
+                        drawCircle(tone, 1.4f * s, at)
+                    }
+                }
+                Text(
+                    if (good) "Calibrated" else "Turn your wrist in a figure 8",
+                    style = t(18, tone, FontWeight.SemiBold), textAlign = TextAlign.Center,
+                )
+                Text("Accuracy: ${accuracyWord(accuracy)}", style = t(17, W.ink2))
+                Spacer(Modifier.height(8.dp))
+                Box(
+                    Modifier.width(128.dp).height(48.dp).clip(RoundedCornerShape(24.dp)).background(W.well)
+                        .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = close),
+                    contentAlignment = Alignment.Center,
+                ) { Text("Done", style = t(18, W.ink, FontWeight.SemiBold)) }
+            }
+        }
+    }
 }
 
 /**
@@ -131,9 +211,12 @@ private fun tick(c: Context) {
 fun QiblaScreen(f: Feed, goHome: () -> Unit) {
     val ctx = LocalContext.current
     var heading by remember { mutableStateOf<Float?>(null) }
-    DisposableEffect(Unit) {
-        val sm = ctx.getSystemService(Context.SENSOR_SERVICE) as SensorManager
-        val sensor = sm.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
+    var accuracy by remember { mutableIntStateOf(SensorManager.SENSOR_STATUS_ACCURACY_HIGH) }
+    var calibrating by remember { mutableStateOf(false) }
+    val sm = remember { ctx.getSystemService(Context.SENSOR_SERVICE) as SensorManager }
+    val sensor = remember { sm.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR) }
+    // Listen only while the app is on screen: the sensor otherwise runs on with the screen off.
+    LifecycleStartEffect(calibrating) {
         val m = FloatArray(9)
         val a = FloatArray(3)
         // Magnetic to true north for the place the times are for.
@@ -145,16 +228,17 @@ fun QiblaScreen(f: Feed, goHome: () -> Unit) {
                 heading = ((Math.toDegrees(a[0].toDouble()) + declination + 360) % 360).toFloat()
             }
 
-            override fun onAccuracyChanged(s: Sensor?, acc: Int) {}
+            override fun onAccuracyChanged(s: Sensor?, acc: Int) { accuracy = acc }
         }
-        if (sensor != null) sm.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_UI)
-        onDispose { sm.unregisterListener(listener) }
+        if (sensor != null && !calibrating) sm.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_UI)
+        onStopOrDispose { sm.unregisterListener(listener) }
     }
     val q = f.qiblaBearing.toFloat()
     val h = heading ?: 0f
     val tracker = remember { FacingTracker() }
-    val started = tracker.update(heading?.let { ((q - it + 540) % 360) - 180 })
-    LaunchedEffect(started) { if (started) tick(ctx) }
+    // Qibla is "ahead" when the crown side points at it: worn on the left wrist, 3 o'clock is where the hand points.
+    val started = tracker.update(heading?.let { ((q - (it + 90f) + 540) % 360) - 180 })
+    LaunchedEffect(started) { if (started) Haptics.qibla(ctx) }
     val aligned = tracker.aligned
 
     OnBoard {
@@ -177,11 +261,13 @@ fun QiblaScreen(f: Feed, goHome: () -> Unit) {
                             strokeWidth = (if (big) 3f else 2f) * u, cap = StrokeCap.Round,
                         )
                     }
-                    drawKaaba(point(q, 139f), u, if (aligned) W.jamaat else W.signal, if (aligned) W.onJamaat else W.onSignal)
                 }
-                // Fixed: the watch's own direction and the crosshair.
+                // The Kaaba mark rides the ring but is drawn upright, whatever way the ring has turned.
+                val onRing = point(q - h, 139f)
+                drawKaaba(Offset(onRing.x, onRing.y), u, if (aligned) W.jamaat else W.signal, if (aligned) W.onJamaat else W.onSignal)
+                // Fixed: the crown side (where the hand points) and the crosshair.
                 val pointer = if (aligned) W.jamaat else W.ink
-                drawLine(pointer, Offset(180f * u, 14f * u), Offset(180f * u, 40f * u), strokeWidth = 4f * u, cap = StrokeCap.Round)
+                drawLine(pointer, Offset(322f * u, 180f * u), Offset(348f * u, 180f * u), strokeWidth = 4f * u, cap = StrokeCap.Round)
                 drawLine(W.ink, Offset(120f * u, 180f * u), Offset(240f * u, 180f * u), strokeWidth = 2.5f * u, cap = StrokeCap.Round)
                 drawLine(W.ink, Offset(180f * u, 120f * u), Offset(180f * u, 240f * u), strokeWidth = 2.5f * u, cap = StrokeCap.Round)
             }
@@ -202,6 +288,27 @@ fun QiblaScreen(f: Feed, goHome: () -> Unit) {
                 }
             }
             HomeButton(Modifier.offset(14.dp, 156.dp), onClick = goHome)
+            CalibrateButton(Modifier.offset(22.dp, 212.dp), attention = accuracy <= SensorManager.SENSOR_STATUS_ACCURACY_LOW) { calibrating = true }
+            if (sensor == null) {
+                Text("No compass on this watch", style = t(16, W.missed), modifier = Modifier.align(Alignment.Center).offset(y = 40.dp))
+            }
+            if (calibrating) CalibrateScreen { calibrating = false }
+        }
+    }
+}
+
+/** The calibrate button, opposite the home button: a figure 8, amber while the compass reports low accuracy. */
+@Composable
+private fun CalibrateButton(modifier: Modifier, attention: Boolean, onClick: () -> Unit) {
+    Box(
+        modifier.size(48.dp).clip(CircleShape).background(W.well)
+            .then(if (attention) Modifier.border(2.dp, W.signal, CircleShape) else Modifier)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+            .semantics { contentDescription = "Calibrate compass" },
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(Modifier.size(28.dp)) {
+            drawPath(figureEight(size.width / 24f), if (attention) W.signal else W.ink, style = Stroke(2.2f * (size.width / 24f), cap = StrokeCap.Round))
         }
     }
 }
@@ -219,112 +326,4 @@ private fun DrawScope.drawKaaba(at: Offset, u: Float, fill: Color, ink: Color) {
     drawPath(cube, ink, style = stroke)
     val band = Path().apply { moveTo(c.x - 8f * u, c.y - 2f * u); lineTo(c.x, c.y + 1f * u); lineTo(c.x + 8f * u, c.y - 2f * u) }
     drawPath(band, ink, style = stroke)
-}
-
-/**
- * The day (WatchCountdown board): a 24-hour ring, noon at the top, with
- * sunrise and sunset, the five prayer starts and the sun now; below it the
- * prayer on now with the time to its jamaat, and the next one.
- */
-@Composable
-fun DayScreen(f: Feed, now: Long) {
-    val day = f.today(now) ?: return
-    val ps = day.prayers
-    if (ps.size < 5) return
-    val dayStart = day.dayStart
-    fun hours(t: Long) = (t - dayStart) / 3_600_000f
-    val sunrise = hours(ps[0].end)
-    val sunset = hours(ps[3].start)
-    val nowH = hours(now)
-    val cur = f.current(now)
-    val first = cur ?: f.hero(now) ?: return
-    val second = f.after(first, 1).firstOrNull()
-    run {
-        Box(Modifier.fillMaxSize()) {
-            Canvas(Modifier.fillMaxSize()) {
-                val u = 1.dp.toPx()
-                val c = Offset(180f * u, 180f * u)
-                val radius = 162f * u
-                fun at(h: Float): Offset {
-                    val a = Math.toRadians(((h - 12f) * 15f).toDouble())
-                    return Offset(c.x + radius * sin(a).toFloat(), c.y - radius * cos(a).toFloat())
-                }
-                val topLeft = Offset(c.x - radius, c.y - radius)
-                val box = Size(radius * 2, radius * 2)
-                drawArc(W.track, 0f, 360f, false, topLeft, box, style = Stroke(4f * u))
-                val upTo = minOf(nowH, sunset)
-                if (upTo > sunrise) {
-                    drawArc(W.ink2, -90f + (sunrise - 12f) * 15f, (upTo - sunrise) * 15f, false, topLeft, box, style = Stroke(4f * u, cap = StrokeCap.Round))
-                }
-                for (p in ps) {
-                    val o = at(hours(p.start))
-                    drawCircle(W.bg, 5.5f * u, o)
-                    drawCircle(W.ink2, 3.5f * u, o)
-                }
-                for ((h, rising) in listOf(sunrise to true, sunset to false)) {
-                    val o = at(h)
-                    drawCircle(W.bg, 14f * u, o)
-                    drawCircle(W.ink2, 14f * u, o, style = Stroke(2f * u))
-                    val sun = Path().apply {
-                        moveTo(o.x - 6f * u, o.y + 4f * u)
-                        arcTo(androidx.compose.ui.geometry.Rect(o.x - 6f * u, o.y - 2f * u, o.x + 6f * u, o.y + 10f * u), 180f, 180f, false)
-                        close()
-                    }
-                    drawPath(sun, W.ink2)
-                    if (rising) {
-                        drawLine(W.ink2, Offset(o.x, o.y - 6f * u), Offset(o.x, o.y - 9f * u), 1.8f * u, StrokeCap.Round)
-                    } else {
-                        drawLine(W.ink2, Offset(o.x - 8f * u, o.y + 7f * u), Offset(o.x + 8f * u, o.y + 7f * u), 1.8f * u, StrokeCap.Round)
-                    }
-                }
-                val n = at(nowH)
-                drawCircle(W.bg, 12f * u, n)
-                drawCircle(if (nowH in sunrise..sunset) W.signal else W.ink2, 9f * u, n)
-            }
-            Column(Modifier.align(Alignment.Center).width(264.dp)) {
-                DayRow(f, first, now, first = true, current = cur != null)
-                Box(Modifier.fillMaxWidth().height(1.5.dp).background(W.track))
-                if (second != null) DayRow(f, second, now, first = false, current = false)
-            }
-        }
-    }
-}
-
-@Composable
-private fun DayRow(f: Feed, p: Prayer, now: Long, first: Boolean, current: Boolean) {
-    // First row: what to act on. Counts to jamaat while it is ahead, to the start if the prayer has not begun, else to the end.
-    // The next row counts to its jamaat (its start is the first row's end, which would repeat).
-    val target = when {
-        p.jamaat != null && p.jamaat > now -> p.jamaat
-        p.start > now -> p.start
-        else -> p.end
-    }
-    val sub1 = when {
-        first && current && p.jamaat != null -> f.s("dayJamaat").replace("{time}", f.digits(p.jamaatLabel))
-        p.jamaat != null -> f.s("dayJamaat").replace("{time}", f.digits(p.jamaatLabel))
-        else -> f.s("dayStarts").replace("{time}", f.digits(p.startLabel))
-    }
-    val sub2 = when {
-        first && current && now < p.lateAt && p.prefLabel.isNotEmpty() -> f.s("dayPreferred").replace("{time}", f.digits(p.prefLabel))
-        !first || !current -> f.s("dayStarts").replace("{time}", f.digits(p.startLabel))
-        else -> ""
-    }
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = 92.dp).padding(vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Column {
-            Name(p.name, 32)
-            Text(sub1, style = t(19, W.ink), maxLines = 1)
-            if (sub2.isNotEmpty()) Text(sub2, style = t(17, W.ink2), maxLines = 1)
-        }
-        Box(
-            Modifier.clip(RoundedCornerShape(50)).background(if (first) W.signal else Color.Transparent)
-                .then(if (first) Modifier else Modifier.border(1.5.dp, W.track, RoundedCornerShape(50)))
-                .padding(horizontal = 12.dp, vertical = 5.dp),
-        ) {
-            Text(f.minutes(target - now), style = t(24, if (first) W.onSignal else W.ink, FontWeight.SemiBold), maxLines = 1)
-        }
-    }
 }

@@ -22,7 +22,16 @@ data class Prayer(
     val mark: String?,
     /** "to Asr", for a countdown to the start. */
     val toStart: String,
+    /** The phone's own times for the periods (ms): the heads-up before the preferred end, the preferred end, Ending soon (= the end when yellow runs to the end). Null from an older phone app. */
+    val warn: Long? = null,
+    val prefEnd: Long? = null,
+    val soon: Long? = null,
 )
+
+/** What a countdown counts to. */
+data class Moment(val kind: Kind, val at: Long) {
+    enum class Kind { START, JAMAAT, PREFERRED, SOON, END }
+}
 
 data class Day(val date: String, val dayStart: Long, val label: String, val hijri: String, val prayers: List<Prayer>)
 
@@ -99,6 +108,9 @@ class Feed(json: JSONObject, private val localMarks: Map<String, String> = empty
                         silentTo = ms("silentTo"),
                         mark = if (p.isNull("mark")) null else p.optString("mark").ifEmpty { null },
                         toStart = p.optString("toStart"),
+                        warn = ms("warn"),
+                        prefEnd = ms("prefEnd"),
+                        soon = ms("soon"),
                     )
                 },
             )
@@ -157,6 +169,95 @@ class Feed(json: JSONObject, private val localMarks: Map<String, String> = empty
     /** The prayer the home screen leads with: the current one, else the next to start. */
     fun hero(now: Long): Prayer? = current(now) ?: all.firstOrNull { it.start > now }
 
+    /**
+     * The prayer to lead with: the one on now until it is marked, then the next to start.
+     * Marking moves the home page, tile and complications on at once.
+     */
+    fun focus(now: Long): Prayer? {
+        val cur = current(now)
+        if (cur != null && markOf(cur) == null) return cur
+        return all.firstOrNull { it.start > now } ?: cur ?: hero(now)
+    }
+
+    /** The latest started prayer that has a mark: what Undo takes back. */
+    fun lastMarked(now: Long): Prayer? = all.lastOrNull { it.start <= now && markOf(it) != null }
+
+    /** Minutes before the end that the ring turns red (the phone's "Ending soon" setting; 30 when the feed has none). */
+    val endingSoonMin: Int = watch.optJSONObject("prefs")?.optInt("endingSoonMin", 30) ?: 30
+
+    /** Minutes before the preferred time ends that the ring goes light green (the phone's setting; 15 when the feed has none). */
+    val preferredWarnMin: Int = watch.optJSONObject("prefs")?.optInt("preferredWarnMin", 15) ?: 15
+
+    /** When "Ending soon" starts: the ending-soon minutes before the end, never before the start. */
+    fun soonAt(p: Prayer): Long = p.soon ?: maxOf(p.start, p.end - endingSoonMin * 60_000L)
+
+    /**
+     * The end of the preferred time. A school's earlier preferred end stands even when it falls inside the
+     * Ending soon stretch (after it the ring is yellow, not red). With no earlier preferred end, the preferred
+     * time is taken to end when Ending soon starts, so there is no yellow.
+     */
+    fun preferredEnd(p: Prayer): Long = p.prefEnd ?: (p.preferred?.coerceIn(p.start, p.end) ?: soonAt(p))
+
+    /** When the ring turns red: Ending soon, unless the preferred end is after it (then the rest after the preferred end is yellow, with no red). */
+    fun redFrom(p: Prayer): Long = if (p.soon != null) p.soon else if (p.preferred == null || soonAt(p) > preferredEnd(p)) soonAt(p) else p.end
+
+    /**
+     * The prayer's timeline as fractions of its window, each with its phase: "green" until the heads-up
+     * before the preferred end, "light" (light green) from there to the preferred end, "yellow" from there
+     * to Ending soon (or to the end), "red" for the last stretch. A window shorter than Ending soon with no
+     * earlier preferred end is red throughout.
+     */
+    fun phases(p: Prayer): List<Triple<Float, Float, String>> {
+        val span = (p.end - p.start).coerceAtLeast(1L).toFloat()
+        fun at(t: Long) = ((t - p.start) / span).coerceIn(0f, 1f)
+        val preferredEnd = preferredEnd(p)
+        val lightFrom = lightFrom(p)
+        val redFrom = redFrom(p)
+        return listOf(
+            Triple(0f, at(lightFrom), "green"),
+            Triple(at(lightFrom), at(preferredEnd), "light"),
+            Triple(at(preferredEnd), at(redFrom), "yellow"),
+            Triple(at(redFrom), 1f, "red"),
+        ).filter { it.second > it.first }
+    }
+
+    /**
+     * The times the countdown runs to, in order: the start, jamaat, the school's preferred end, Ending soon
+     * (when the ring turns red) and the end.
+     */
+    fun cells(p: Prayer): List<Moment> = buildList {
+        add(Moment(Moment.Kind.START, p.start))
+        p.jamaat?.let { add(Moment(Moment.Kind.JAMAAT, it)) }
+        p.preferred?.let { add(Moment(Moment.Kind.PREFERRED, it)) }
+        if (redFrom(p) < p.end) add(Moment(Moment.Kind.SOON, redFrom(p)))
+        add(Moment(Moment.Kind.END, p.end))
+    }
+
+    /** When the ring turns light green: the heads-up before the preferred end. */
+    fun lightFrom(p: Prayer): Long = p.warn ?: maxOf(p.start, preferredEnd(p) - preferredWarnMin * 60_000L)
+
+    /** Where jamaat falls on the ring (0 to 1), if the prayer has one. */
+    fun jamaatAt(p: Prayer): Float? = p.jamaat?.let { ((it - p.start) / (p.end - p.start).coerceAtLeast(1L).toFloat()).coerceIn(0f, 1f) }
+
+    /** The phase [now] is in: "wait" before the start, else one of [phases]'s names. */
+    fun phaseNow(p: Prayer, now: Long): String {
+        if (now < p.start) return "wait"
+        val done = progress(p, now)
+        return phases(p).firstOrNull { done < it.second }?.third ?: "red"
+    }
+
+    /** How far through the prayer's window [now] is, 0 before it starts. */
+    fun progress(p: Prayer, now: Long): Float = ((now - p.start) / (p.end - p.start).coerceAtLeast(1L).toFloat()).coerceIn(0f, 1f)
+
+    /** The prayer before [p] in the feed. */
+    fun before(p: Prayer): Prayer? = all.takeWhile { it.key != p.key }.lastOrNull()
+
+    /** The times a table shows: [cells] without Ending soon, which is a setting, not a time (it still colours the ring and the countdown). */
+    fun rows(p: Prayer): List<Moment> = cells(p).filter { it.kind != Moment.Kind.SOON }
+
+    /** The next time the countdown runs to: the first of [cells] still ahead, else the end. */
+    fun moment(p: Prayer, now: Long): Moment = cells(p).firstOrNull { it.at > now } ?: Moment(Moment.Kind.END, p.end)
+
     /** The two prayers after [p]. */
     fun after(p: Prayer, n: Int = 2): List<Prayer> = all.dropWhile { it.key != p.key }.drop(1).take(n)
 
@@ -175,6 +276,9 @@ class Feed(json: JSONObject, private val localMarks: Map<String, String> = empty
 
     val vibrateAdhan: Boolean = watch.optJSONObject("prefs")?.optBoolean("vibrateAdhan") ?: false
     val tapBeforeJamaat: Boolean = watch.optJSONObject("prefs")?.optBoolean("tapBeforeJamaat") ?: false
+
+    /** Buzz at each change of period (heads-ups, preferred end, ending soon, end); follows the adhan buzz unless the phone sends its own. */
+    val vibrateMoments: Boolean = watch.optJSONObject("prefs")?.optBoolean("vibrateMoments", vibrateAdhan) ?: vibrateAdhan
 
     /** The Prayed button marks at once instead of asking (phone: Watch settings). */
     val oneTap: Boolean = watch.optJSONObject("prefs")?.optBoolean("oneTap", true) ?: true
