@@ -598,7 +598,18 @@ void _liveStates(
   DateTime nextMoment(DateTime from) => (periods.next(from) ?? (target: Target.end, at: w.end)).at;
 
   final strip = stripData(p.days, w, jam, upcomingFrom ?? w.start, lw);
-  final prayedActions = [AlertAction('mark:clock', t.actionPrayed()), AlertAction('qibla', t.actionQibla())];
+  // Prayed (by the clock), with jamaat (also before jamaat), Qibla: three buttons at most. In the last minutes
+  // "late" takes the place of jamaat. Before the start there is only Qibla.
+  final prayedActions = [
+    AlertAction('mark:clock', t.actionPrayed()),
+    AlertAction('mark:jamaat', t.actionWithJamaat()),
+    AlertAction('qibla', t.actionQibla()),
+  ];
+  final lateActions = [
+    AlertAction('mark:clock', t.actionPrayed()),
+    AlertAction('mark:late', t.actionPrayedLate()),
+    AlertAction('qibla', t.actionQibla()),
+  ];
   final nowTitle = t.barNowTitle(name);
   final nowText = t.barNowText(pref == null ? null : t.time(pref), t.time(w.end));
 
@@ -643,7 +654,7 @@ void _liveStates(
       phase('disliked', periods.prefEnd, 'yellow', nowTitle, t.barNotMarkedEnds(name, t.time(w.end)), nextMoment(periods.prefEnd),
           prayedActions, live: true, chip: t.chipEnds(name)),
     if (periods.soon.isAfter(w.start) && periods.soon.isBefore(w.end))
-      phase('ending', periods.soon, 'red', nowTitle, t.barNotMarkedEnds(name, t.time(w.end)), w.end, prayedActions,
+      phase('ending', periods.soon, 'red', nowTitle, t.barNotMarkedEnds(name, t.time(w.end)), w.end, lateActions,
           live: true, chip: t.chipEnds(name)),
     // After the time ends: a normal notification, never live.
     phase('ended', w.end, 'plain', t.liveEnded(name), t.liveEndedText(), w.end,

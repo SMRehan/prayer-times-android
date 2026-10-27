@@ -128,7 +128,15 @@ object Notifier {
         val actions = e.optJSONArray("actions") ?: JSONArray()
         for (i in 0 until minOf(actions.length(), 3)) {
             val a = actions.getJSONObject(i)
-            b.addAction(Notification.Action.Builder(null, a.optString("label"), actionIntent(c, e, a.optString("action"), id)).build())
+            // The app's own icons (Android draws the label on a phone; a watch or car draws the icon).
+            val icon = when (a.optString("action")) {
+                "mark:clock" -> R.drawable.ic_act_prayed
+                "mark:jamaat" -> R.drawable.ic_act_jamaat
+                "mark:late", "mark:madeup", "mark:missed" -> R.drawable.ic_act_late
+                "qibla" -> R.drawable.ic_act_qibla
+                else -> null
+            }?.let { android.graphics.drawable.Icon.createWithResource(c, it) }
+            b.addAction(Notification.Action.Builder(icon, a.optString("label"), actionIntent(c, e, a.optString("action"), id)).build())
         }
     }
 
