@@ -42,6 +42,17 @@ class CompassStream(private val context: Context) : EventChannel.StreamHandler, 
         sm.registerListener(this, sensor, SensorManager.SENSOR_DELAY_UI)
     }
 
+    /** The app went to the background: stop the sensor, keep the stream for when it comes back. */
+    fun pause() {
+        sm?.unregisterListener(this)
+    }
+
+    fun resume() {
+        if (sink == null) return
+        val sensor = sm?.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR) ?: return
+        sm.registerListener(this, sensor, SensorManager.SENSOR_DELAY_UI)
+    }
+
     override fun onCancel(arguments: Any?) {
         sm?.unregisterListener(this)
         sink = null

@@ -47,6 +47,12 @@ class TrackerWidget : AppWidgetProvider() {
 class WidgetTickReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, intent: Intent) {
         val app = c.applicationContext
+        // Nobody sees a widget or a notification with the screen off: book the next tick and draw nothing. The
+        // first tick after the screen comes on (within a minute) draws it.
+        if (app.getSystemService(android.os.PowerManager::class.java)?.isInteractive == false) {
+            WidgetUpdater.schedule(app)
+            return
+        }
         Notifier.applyCurrentBar(app, onlyShown = true)
         WidgetUpdater.updateAll(app)
     }

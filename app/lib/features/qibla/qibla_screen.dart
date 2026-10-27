@@ -70,7 +70,8 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
     final place = ref.watch(placeProvider);
     final urduUi = Localizations.localeOf(context).languageCode == 'ur';
     final qibla = qiblaBearing(place.latitude, place.longitude);
-    final reading = ref.watch(compassProvider).value;
+    // Listen only while this tab is the one on screen (a hidden tab keeps its widgets alive, and the sensor).
+    final reading = TickerMode.valuesOf(context).enabled ? ref.watch(compassProvider).value : null;
     final heading = reading?.heading;
     final available = reading?.available ?? false;
     final diff = heading == null ? null : qiblaTurn(qibla, heading);

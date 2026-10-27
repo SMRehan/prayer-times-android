@@ -19,7 +19,14 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         bridge = NativeBridge(applicationContext, flutterEngine, background = false)
         io.flutter.plugin.common.EventChannel(flutterEngine.dartExecutor.binaryMessenger, CompassStream.CHANNEL)
-            .setStreamHandler(CompassStream(applicationContext))
+            .setStreamHandler(compass)
+    }
+
+    private val compass by lazy { CompassStream(applicationContext) }
+
+    override fun onPause() {
+        super.onPause()
+        compass.pause()
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
@@ -46,6 +53,7 @@ class MainActivity : FlutterActivity() {
 
     override fun onResume() {
         super.onResume()
+        compass.resume()
         NativeBridge.activity = this
     }
 
