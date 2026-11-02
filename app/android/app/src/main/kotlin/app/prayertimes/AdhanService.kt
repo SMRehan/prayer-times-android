@@ -71,6 +71,8 @@ class AdhanService : Service(), SensorEventListener {
         val beep = data.optString("type") == "beep"
         startForegroundCompat(buildNotification(e, data, beep))
         play(data, beep)
+        // Whatever happens, no alert keeps the service and its sensor running for more than 15 minutes.
+        handler.postDelayed({ finishAlert(keepNotification = !beep) }, 15 * 60_000L)
         if (!beep && data.optBoolean("flipToStop")) listenForFlip()
         if (!beep && data.optBoolean("fullScreen")) AdhanActivity.showIfPossible(this)
         return START_NOT_STICKY
@@ -138,7 +140,9 @@ class AdhanService : Service(), SensorEventListener {
         if (stream == "notification" && am.ringerMode != AudioManager.RINGER_MODE_NORMAL) {
             // On vibrate the moment still vibrates; on silent it is quiet.
             if (am.ringerMode == AudioManager.RINGER_MODE_VIBRATE) Haptics.play(this, data)
-            if (beep) finishAlert()
+            // Nothing will play, so the alert is over: left running, the service stayed in the foreground (with
+            // the flip-to-stop sensor on) for hours.
+            finishAlert(keepNotification = !beep)
             return
         }
         Haptics.play(this, data)
