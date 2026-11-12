@@ -189,6 +189,11 @@ class NativeApi {
   /// Sends `app.prayertimes.MARKED` if automation is on (native checks).
   Future<void> broadcastMarked(Map<String, String> extras) => _call('broadcastMarked', extras);
 
+  /// Answers a `MARKS` request as `MARKS_RESULT`: [json] is the hub's
+  /// catch-up body, or [error] says why there is none.
+  Future<void> broadcastMarks({String? json, String? error}) =>
+      _call('broadcastMarks', {if (json != null) 'json': json, if (error != null) 'error': error});
+
   /// The phone's name ("Pixel 9"), for the list of synced devices.
   Future<String?> deviceName() => _call<String>('deviceName');
 

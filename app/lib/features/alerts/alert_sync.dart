@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
@@ -55,7 +56,14 @@ class AlertSync {
     if (queue.isEmpty) return 0;
     final s = await settings.read();
     var applied = 0;
+    // Answered after everything else in this run, so the marks an automation
+    // sent just before are applied first.
+    final requests = <Map<String, Object?>>[];
     for (final item in queue) {
+      if (item['type'] == 'marks_request') {
+        requests.add(item);
+        continue;
+      }
       if (item['type'] == 'remote') {
         if (await applyAutomation(s, (item['extras'] as Map?)?.cast<String, Object?>() ?? const {})) applied++;
         continue;
@@ -70,7 +78,43 @@ class AlertSync {
       await marks.markHere(key, status, prayedAt: prayedAtFor(s, key, status));
       applied++;
     }
+    for (final r in requests) {
+      await answerMarks(r['from'] as String?, r['to'] as String?);
+    }
     return applied;
+  }
+
+  /// The most days a catch-up carries: 5 marks a day, and the hub takes at
+  /// most 50 marks per request.
+  static const catchupDays = 10;
+
+  /// [from]..[to] as asked, cut to the last [catchupDays] days; null when
+  /// either is not a real YYYY-MM-DD date or they are the wrong way round.
+  static (String, String)? catchupRange(String? from, String? to) {
+    DateTime? day(String? v) {
+      if (v == null || !RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(v)) return null;
+      final d = DateTime.tryParse('${v}T00:00:00Z');
+      return d != null && d.toIso8601String().startsWith(v) ? d : null;
+    }
+
+    final f = day(from), t = day(to);
+    if (f == null || t == null || f.isAfter(t)) return null;
+    final earliest = t.subtract(const Duration(days: catchupDays - 1));
+    final start = f.isBefore(earliest) ? earliest : f;
+    return (start.toIso8601String().substring(0, 10), to!);
+  }
+
+  /// Answers a `MARKS` request with the hub's catch-up body: this phone's
+  /// own changes in the hub's window (the hub's days, not the phone's, which
+  /// can differ while travelling).
+  Future<void> answerMarks(String? from, String? to) async {
+    final range = catchupRange(from, to);
+    if (range == null) {
+      await native.broadcastMarks(error: 'from and to must be YYYY-MM-DD dates, from not after to');
+      return;
+    }
+    final own = await marks.ownChanges(range.$1, range.$2);
+    await native.broadcastMarks(json: jsonEncode({'catchup': true, 'marks': own}));
   }
 
   /// A `MARK` broadcast. The full form (id, at, device) merges by clock like

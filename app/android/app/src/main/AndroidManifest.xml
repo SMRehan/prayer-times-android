@@ -96,6 +96,7 @@
             <intent-filter>
                 <action android:name="app.prayertimes.MARK"/>
                 <action android:name="app.prayertimes.TIMES"/>
+                <action android:name="app.prayertimes.MARKS"/>
             </intent-filter>
         </receiver>
         <receiver android:name=".NextWidget" android:exported="false" android:label="Next jamaat">

@@ -10,8 +10,10 @@ import org.json.JSONObject
 /**
  * Automation hooks (docs/design/data-and-backup.md): `app.prayertimes.MARK`
  * marks a prayer, `app.prayertimes.TIMES` answers with today's times as
- * `app.prayertimes.TIMES_RESULT`. Both do nothing until the user turns
- * automation on, so no other app can mark prayers by default.
+ * `app.prayertimes.TIMES_RESULT`, and `app.prayertimes.MARKS` answers with
+ * this phone's own recent marks as `app.prayertimes.MARKS_RESULT`. All do
+ * nothing until the user turns automation on, so no other app can mark
+ * prayers or read them by default.
  */
 class AutomationReceiver : BroadcastReceiver() {
     companion object {
@@ -20,6 +22,8 @@ class AutomationReceiver : BroadcastReceiver() {
         const val TIMES = "app.prayertimes.TIMES"
         const val TIMES_RESULT = "app.prayertimes.TIMES_RESULT"
         const val TIMES_CHANGED = "app.prayertimes.TIMES_CHANGED"
+        const val MARKS = "app.prayertimes.MARKS"
+        const val MARKS_RESULT = "app.prayertimes.MARKS_RESULT"
         private const val TAG = "PrayerAutomation"
         private val fields = listOf("id", "key", "status", "prayed_at", "at", "device")
 
@@ -60,6 +64,19 @@ class AutomationReceiver : BroadcastReceiver() {
             c.sendBroadcast(i)
             Log.i(TAG, "MARKED ${extras["key"]} ${extras["status"]}")
         }
+
+        /**
+         * Dart's answer to `MARKS`: `json` is the hub's catch-up request body
+         * as is, or `error` says why there is none.
+         */
+        fun broadcastMarks(c: Context, args: Map<*, *>) {
+            if (!enabled(c)) return
+            val i = Intent(MARKS_RESULT)
+            (args["json"] as? String)?.let { i.putExtra("json", it) }
+            (args["error"] as? String)?.let { i.putExtra("error", it) }
+            c.sendBroadcast(i)
+            Log.i(TAG, "MARKS_RESULT ${if (i.hasExtra("error")) "error ${args["error"]}" else "sent"}")
+        }
     }
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -82,6 +99,15 @@ class AutomationReceiver : BroadcastReceiver() {
                 BackgroundRunner.run(c, goAsync(), "automation")
             }
             TIMES -> c.sendBroadcast(times(c, intent.getStringExtra("days")?.toIntOrNull() ?: intent.getIntExtra("days", 1)))
+            // The marks live in Dart's database, so Dart answers, after the
+            // queue's other items.
+            MARKS -> {
+                val item = JSONObject().put("type", "marks_request").put("at", System.currentTimeMillis())
+                intent.getStringExtra("from")?.let { item.put("from", it) }
+                intent.getStringExtra("to")?.let { item.put("to", it) }
+                AlertStore.enqueue(c, item)
+                BackgroundRunner.run(c, goAsync(), "automation")
+            }
         }
     }
 

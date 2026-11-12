@@ -154,6 +154,10 @@ class NativeBridge(
                 AutomationReceiver.broadcastMarked(c, call.arguments as Map<*, *>)
                 result.success(true)
             }
+            "broadcastMarks" -> {
+                AutomationReceiver.broadcastMarks(c, call.arguments as Map<*, *>)
+                result.success(true)
+            }
             "setAutomation" -> {
                 AutomationReceiver.setEnabled(c, call.arguments as Boolean)
                 result.success(true)

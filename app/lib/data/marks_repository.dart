@@ -49,6 +49,29 @@ class MarksRepository {
 
   Future<String> get deviceId async => (await clock).device;
 
+  /// This phone's own latest change to every mark dated [from]..[to]
+  /// (YYYY-MM-DD, inclusive), unmarks included as `none`, in the hub's mark
+  /// shape, so an automation can re-send marks it missed from the `MARKED`
+  /// broadcast. A mark whose latest
+  /// change came from another device carries that device's stamp and is left
+  /// out: the hub already has it.
+  Future<List<Map<String, Object?>>> ownChanges(String from, String to) async {
+    final me = await deviceId;
+    final rows = await (_db.select(_db.changes)
+          ..where((c) => c.entity.equals('mark') & c.id.isBiggerOrEqualValue('$from/') & c.id.isSmallerThanValue('$to/~'))
+          ..orderBy([(c) => OrderingTerm.asc(c.id)]))
+        .get();
+    final out = <Map<String, Object?>>[];
+    for (final r in rows) {
+      final hlc = Hlc.tryParse(r.hlc);
+      if (hlc == null || hlc.device != me || !MarkEvent.isValidKey(r.id)) continue;
+      final value = jsonDecode(r.value) as Map<String, Object?>;
+      final status = r.deleted ? 'none' : value['status'] as String?;
+      out.add({'key': r.id, 'status': status, 'prayedAt': status == 'none' ? null : value['prayed_at'], 'at': hlc.at});
+    }
+    return out;
+  }
+
   Future<HlcClock> _openClock() async {
     final device = await _db.transaction(() async {
       final row = await (_db.select(_db.settings)..where((s) => s.key.equals(deviceIdKey))).getSingleOrNull();
