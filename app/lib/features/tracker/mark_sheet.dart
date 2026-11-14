@@ -79,6 +79,8 @@ Future<MarkStatus?> showMarkSheet(BuildContext context, WidgetRef ref, CivilDate
 
   final picked = await showModalBottomSheet<MarkStatus>(
     context: context,
+    // Taller than the default 9/16 of the screen, so the choices never need a scroll.
+    isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
     backgroundColor: context.c.surface,
@@ -122,9 +124,9 @@ class _MarkSheet extends StatelessWidget {
           MarkStatus.missed => l.choiceMissedNote,
           _ => null,
         };
-    return SingleChildScrollView(
+    return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Semantics(header: true, child: Text(title, style: context.type.title.copyWith(color: c.ink))),
         Padding(
           padding: const EdgeInsets.only(top: 2, bottom: 12),

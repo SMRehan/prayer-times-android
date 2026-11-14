@@ -250,6 +250,7 @@ List<AlertEvent> buildAlertPlan(PlanInput p) {
               : const [],
           data: {
             'moment': moment,
+            'prayer': prayer.name,
             'type': type.name,
             'style': pref.style.name,
             'stream': stream.name,

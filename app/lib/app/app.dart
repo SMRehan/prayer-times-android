@@ -59,7 +59,10 @@ final _router = GoRouter(
             builder: (_, _) => const CalendarScreen(),
             routes: [
               GoRoute(path: 'make-up', builder: (_, _) => const MakeUpScreen()),
-              GoRoute(path: 'islamic', builder: (_, _) => const IslamicDatesScreen()),
+              GoRoute(
+                path: 'islamic',
+                builder: (_, state) => IslamicDatesScreen(month: int.tryParse(state.uri.queryParameters['month'] ?? '')),
+              ),
               GoRoute(path: 'timetable', builder: (_, _) => const TimetableScreen()),
             ],
           ),
@@ -152,6 +155,30 @@ class _Shell extends ConsumerStatefulWidget {
 class _ShellState extends ConsumerState<_Shell> {
   late final AppLifecycleListener _life;
 
+  /// The tabs visited before this one, newest last: back goes to where the user came from.
+  final List<int> _history = [];
+  bool _goingBack = false;
+
+  @override
+  void didUpdateWidget(_Shell old) {
+    super.didUpdateWidget(old);
+    final from = old.shell.currentIndex;
+    if (from == widget.shell.currentIndex) return;
+    if (_goingBack) {
+      _goingBack = false;
+      return;
+    }
+    _history.remove(widget.shell.currentIndex);
+    _history.add(from);
+  }
+
+  void _back() {
+    if (_history.isEmpty) return;
+    _goingBack = true;
+    widget.shell.goBranch(_history.removeLast());
+    setState(() {});
+  }
+
   @override
   void initState() {
     super.initState();
@@ -174,13 +201,19 @@ class _ShellState extends ConsumerState<_Shell> {
   Widget build(BuildContext context) {
     final owed = ref.watch(owedProvider).value?.length ?? 0;
     final shell = widget.shell;
-    return Scaffold(
-      backgroundColor: context.c.bg,
-      body: shell,
-      bottomNavigationBar: AppNavBar(
-        index: shell.currentIndex,
-        owed: owed,
-        onSelect: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
+    return PopScope(
+      canPop: _history.isEmpty,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _back();
+      },
+      child: Scaffold(
+        backgroundColor: context.c.bg,
+        body: shell,
+        bottomNavigationBar: AppNavBar(
+          index: shell.currentIndex,
+          owed: owed,
+          onSelect: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
+        ),
       ),
     );
   }

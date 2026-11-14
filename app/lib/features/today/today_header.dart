@@ -8,7 +8,9 @@ import '../../app/providers.dart';
 import '../../core/engine/day_times.dart';
 import '../../core/engine/prayer.dart';
 import '../../core/sync/mark_event.dart';
+import '../tracker/day_info.dart';
 import '../tracker/mark_sheet.dart';
+import '../tracker/islamic_dates_screen.dart' show islamicEventTitle;
 import '../../data/settings_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/format.dart';
@@ -170,8 +172,21 @@ class _TodayHeaderState extends ConsumerState<TodayHeader> {
       ],
     );
 
+    // The full-day streak and what is special about the day, in one line under the date.
+    final streak = ref.watch(streakProvider);
+    final events = ref.watch(islamicEventsForProvider(m.date));
+    final notes = [
+      if (streak > 0) l.streakShort(streak),
+      for (final e in events) islamicEventTitle(l, e.kind),
+    ];
     final children = <Widget>[
       if (widget.large) ...[city, date] else Row(children: [Expanded(child: Align(alignment: AlignmentDirectional.centerStart, child: city)), date]),
+      if (notes.isNotEmpty)
+        Semantics(
+          label: notes.join('. '),
+          excludeSemantics: true,
+          child: Text(notes.join(' · '), style: onBrand2, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis),
+        ),
     ];
 
     if (hero == null) {

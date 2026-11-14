@@ -850,7 +850,7 @@ class LUr extends L {
 
   @override
   String get weekHint =>
-      'کسی دن پر ٹیپ کریں۔ جمعہ کو دوسرا خانہ جمعہ کی نماز ہے۔';
+      'نماز پر ٹیپ کر کے بتائیں کیسے پڑھی، یا تاریخ پر ٹیپ کر کے وہ دن کھولیں۔ جمعہ کو دوسرا خانہ جمعہ کی نماز ہے۔';
 
   @override
   String get dayToday => 'آج';
@@ -2889,6 +2889,17 @@ class LUr extends L {
       n,
       locale: localeName,
       other: 'مکمل دنوں کا سلسلہ: $n دن',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streakShort(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n دن کا تسلسل',
+      one: '1 دن کا تسلسل',
     );
     return '$_temp0';
   }

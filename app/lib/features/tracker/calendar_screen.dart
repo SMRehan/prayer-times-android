@@ -18,6 +18,7 @@ import '../../ui/icons.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/pressable.dart';
 import '../../ui/widgets/status_glyph.dart';
+import 'day_info.dart';
 import 'mark_sheet.dart';
 import '../../ui/widgets/top_scrim.dart';
 import '../../ui/haptic.dart';
@@ -364,6 +365,7 @@ class _WeekView extends ConsumerWidget {
                 ref.read(viewedDateProvider.notifier).show(d.date == today ? null : d.date);
                 context.go('/today');
               },
+              onPrayer: (p) => showMarkSheet(context, ref, d.date, p),
             ),
         ]),
       ),
@@ -385,18 +387,7 @@ class _Streak extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = L.of(context);
     final c = context.c;
-    final from = today.addDays(-400);
-    final marks = ref.watch(marksRangeProvider((from.iso, today.iso))).value ?? const {};
-    final days = trackerDays(
-      from: from,
-      to: today,
-      today: today,
-      marks: marks,
-      todayTimes: ref.watch(dayTimesProvider(today)),
-      now: ref.watch(nowProvider).value ?? ref.watch(clockProvider).now(),
-      since: ref.watch(trackingSinceProvider).value,
-    );
-    final n = fullDayStreak(countedDays(days, today));
+    final n = ref.watch(streakProvider);
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 10, 4, 0),
       child: Text(n == 0 ? l.streakNone : l.streakDays(n), style: context.type.secondary.copyWith(color: c.ink2)),
@@ -405,13 +396,18 @@ class _Streak extends ConsumerWidget {
 }
 
 class _WeekRow extends StatelessWidget {
-  const _WeekRow({required this.day, required this.label, required this.isToday, required this.settings, required this.onTap});
+  const _WeekRow({required this.day, required this.label, required this.isToday, required this.settings, required this.onTap, required this.onPrayer});
 
   final TrackerDay day;
   final String label;
   final bool isToday;
   final AppSettings settings;
+
+  /// Open the day on Today.
   final VoidCallback onTap;
+
+  /// Open "How did you pray?" for one prayer.
+  final void Function(Prayer) onPrayer;
 
   @override
   Widget build(BuildContext context) {
@@ -427,33 +423,47 @@ class _WeekRow extends StatelessWidget {
           Status.later => l.laterToday,
           _ => l.notYetMarked,
         };
-    final aria = '$label: ${[
-      for (var i = 0; i < 5; i++) '${_shortName(Prayer.values[i], day.date.isFriday, settings)} ${word(day.statuses[i])}'
-    ].join(', ')}';
-    return Semantics(
-      button: true,
-      label: aria,
-      excludeSemantics: true,
-      child: Pressable(
-        onTap: onTap,
-        child: Container(
-          margin: const EdgeInsets.symmetric(horizontal: 4),
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          height: 48,
-          decoration: BoxDecoration(color: isToday ? c.rowNow : Colors.transparent, borderRadius: BorderRadius.circular(10)),
-          child: Row(children: [
-            SizedBox(
-              width: 72,
-              child: Text(label,
-                  style: context.type.secondary.copyWith(
-                    color: day.zero && !isToday ? c.missed : c.ink,
-                    fontWeight: isToday ? FontWeight.w600 : FontWeight.w400,
-                  )),
+    String aria(int i) =>
+        '$label, ${_shortName(Prayer.values[i], day.date.isFriday, settings)}: ${word(day.statuses[i])}';
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      height: 48,
+      decoration: BoxDecoration(color: isToday ? c.rowNow : Colors.transparent, borderRadius: BorderRadius.circular(10)),
+      child: Row(children: [
+        SizedBox(
+          width: 72,
+          child: Semantics(
+            button: true,
+            label: label,
+            excludeSemantics: true,
+            child: Pressable(
+              onTap: onTap,
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(label,
+                    style: context.type.secondary.copyWith(
+                      color: day.zero && !isToday ? c.missed : c.ink,
+                      fontWeight: isToday ? FontWeight.w600 : FontWeight.w400,
+                    )),
+              ),
             ),
-            for (final s in day.statuses) Expanded(child: Center(child: StatusGlyph(s, size: 22))),
-          ]),
+          ),
         ),
-      ),
+        for (var i = 0; i < 5; i++)
+          Expanded(
+            child: Semantics(
+              button: true,
+              label: aria(i),
+              excludeSemantics: true,
+              child: Pressable(
+                onTap: () => onPrayer(Prayer.values[i]),
+                minSize: 44,
+                child: Center(child: StatusGlyph(day.statuses[i], size: 22)),
+              ),
+            ),
+          ),
+      ]),
     );
   }
 }
@@ -540,15 +550,50 @@ class _MonthView extends ConsumerWidget {
             ]),
         ]),
       ),
+      const SizedBox(height: 12),
+      for (final e in islamicEventsOn(events, sel)) _EventCard(event: e, locale: locale),
+      _DayPanel(date: sel, day: days.firstWhere((d) => d.date == sel)),
+      const SizedBox(height: 20),
+      Divider(height: 1, color: c.line),
       Padding(
-        padding: const EdgeInsets.fromLTRB(4, 10, 4, 16),
+        padding: const EdgeInsets.fromLTRB(4, 14, 4, 16),
         child: Text(l.monthSummary(prayed, past.length * 5, counts[Status.jamaat] ?? 0),
             style: context.type.secondary.copyWith(color: c.ink2)),
       ),
-      _IslamicLink(today: today),
+      _IslamicLink(today: today, hijriMonth: month.hijri.month),
       const _TimetableLink(),
-      _DayPanel(date: sel, day: days.firstWhere((d) => d.date == sel), events: islamicEventsOn(events, sel)),
     ]);
+  }
+}
+
+/// An Islamic date on the selected day, right under the calendar.
+class _EventCard extends StatelessWidget {
+  const _EventCard({required this.event, required this.locale});
+
+  final IslamicEvent event;
+  final String locale;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    final l = L.of(context);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(color: c.signal.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(16), border: Border.all(color: c.signal)),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, spacing: 12, children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 5),
+          child: Container(width: 8, height: 8, decoration: BoxDecoration(color: c.signal, shape: BoxShape.circle)),
+        ),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 2, children: [
+            Text(islamicEventTitle(l, event.kind), style: context.type.body.copyWith(color: c.ink, fontWeight: FontWeight.w600)),
+            Text(islamicWhen(l, event, locale), style: context.type.secondary.copyWith(color: c.ink2)),
+          ]),
+        ),
+      ]),
+    );
   }
 }
 
@@ -579,6 +624,8 @@ class _MonthCell extends StatelessWidget {
     final l = L.of(context);
     final locale = Localizations.localeOf(context).languageCode;
     final zero = isPast && !isToday && day.zero;
+    // Any missed prayer tints the day red (a prayer whose time ended unmarked is missed); nothing prayed is stronger.
+    final missed = isPast && day.tracked && day.statuses.any((s) => s == Status.missed || s == Status.unmarked);
     return Semantics(
       selected: isSelected,
       button: true,
@@ -591,7 +638,11 @@ class _MonthCell extends StatelessWidget {
           height: 56,
           margin: const EdgeInsets.all(2),
           decoration: BoxDecoration(
-            color: zero ? c.missed.withValues(alpha: 0.14) : (isToday ? c.rowNow : Colors.transparent),
+            color: zero
+                ? c.missed.withValues(alpha: 0.18)
+                : missed
+                    ? c.missed.withValues(alpha: 0.09)
+                    : (isToday ? c.rowNow : Colors.transparent),
             borderRadius: BorderRadius.circular(10),
             border: isSelected ? Border.all(color: c.ink, width: 1.5) : null,
           ),
@@ -609,7 +660,7 @@ class _MonthCell extends StatelessWidget {
           child: Column(mainAxisAlignment: MainAxisAlignment.center, spacing: 2, children: [
             Text('$hijriDay',
                 style: context.type.body.copyWith(
-                  color: zero ? c.missed : c.ink,
+                  color: missed ? c.missed : c.ink,
                   fontWeight: isToday ? FontWeight.w600 : FontWeight.w500,
                   height: 1.1,
                   fontFamily: Fonts.plex,
@@ -639,13 +690,10 @@ class _MonthCell extends StatelessWidget {
 
 /// The selected day's five prayers with times and marks; tap one to mark it.
 class _DayPanel extends ConsumerWidget {
-  const _DayPanel({required this.date, required this.day, this.events = const []});
+  const _DayPanel({required this.date, required this.day});
 
   final CivilDate date;
   final TrackerDay day;
-
-  /// Islamic dates on this day, listed under the date.
-  final List<IslamicEvent> events;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -674,16 +722,6 @@ class _DayPanel extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
           child: Text(locale == 'ur' ? h.ur : h.en, style: context.type.secondary.copyWith(color: c.ink2)),
         ),
-        for (final e in events)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-            child: Row(spacing: 8, children: [
-              Container(width: 8, height: 8, decoration: BoxDecoration(color: c.signal, shape: BoxShape.circle)),
-              Expanded(
-                child: Text(islamicEventTitle(l, e.kind), style: context.type.secondary.copyWith(color: c.ink, fontWeight: FontWeight.w600)),
-              ),
-            ]),
-          ),
         if (zero)
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
@@ -1058,9 +1096,12 @@ class _YearDays extends ConsumerWidget {
 
 /// The next white-day fasts and a link to every Islamic date (Calendar board).
 class _IslamicLink extends ConsumerWidget {
-  const _IslamicLink({required this.today});
+  const _IslamicLink({required this.today, this.hijriMonth});
 
   final CivilDate today;
+
+  /// The month on screen: the dates list opens on it.
+  final int? hijriMonth;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -1072,7 +1113,7 @@ class _IslamicLink extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: Pressable(
-        onTap: () => context.push('/calendar/islamic'),
+        onTap: () => context.push(hijriMonth == null ? '/calendar/islamic' : '/calendar/islamic?month=$hijriMonth'),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: c.line)),

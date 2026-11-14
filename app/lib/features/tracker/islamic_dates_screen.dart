@@ -40,7 +40,10 @@ enum _Filter { all, fasts, eids, nights }
 /// Islamic dates (IslamicDates board): a year of month starts, fasts, Eids
 /// and nights in the user's Hijri calendar, with filters.
 class IslamicDatesScreen extends ConsumerStatefulWidget {
-  const IslamicDatesScreen({super.key});
+  const IslamicDatesScreen({super.key, this.month});
+
+  /// Hijri month (1 to 12) to open on, from the calendar's month view.
+  final int? month;
 
   @override
   ConsumerState<IslamicDatesScreen> createState() => _IslamicDatesState();
@@ -48,6 +51,9 @@ class IslamicDatesScreen extends ConsumerStatefulWidget {
 
 class _IslamicDatesState extends ConsumerState<IslamicDatesScreen> {
   _Filter filter = _Filter.all;
+
+  /// Hijri month shown, or null for every month.
+  late int? month = widget.month;
 
   bool _keep(IslamicEvent e) => switch (filter) {
         _Filter.all => true,
@@ -110,6 +116,36 @@ class _IslamicDatesState extends ConsumerState<IslamicDatesScreen> {
             ),
         ]),
       ),
+      SizedBox(
+        height: 40,
+        child: ListView(scrollDirection: Axis.horizontal, children: [
+          for (final (m, name) in [
+            (null, l.filterAll),
+            for (final x in year.take(12)) (x.hijri.month, urduUi ? x.hijri.monthUr : x.hijri.monthEn),
+          ])
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 6),
+              child: Semantics(
+                selected: m == month,
+                button: true,
+                child: Pressable(
+                  onTap: () => setState(() => month = m),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: m == month ? c.ink : c.surface,
+                      borderRadius: BorderRadius.circular(20),
+                      border: m == month ? null : Border.all(color: c.line),
+                    ),
+                    child: Text(name, style: context.type.button.copyWith(color: m == month ? c.bg : c.ink, fontSize: 14)),
+                  ),
+                ),
+              ),
+            ),
+        ]),
+      ),
+      const SizedBox(height: 16),
       if (filter == _Filter.all || filter == _Filter.fasts)
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 0, 4, 16),
@@ -119,7 +155,7 @@ class _IslamicDatesState extends ConsumerState<IslamicDatesScreen> {
           ]),
         ),
       for (final m in year)
-        if (m.events.any(_keep) || filter == _Filter.all)
+        if ((month == null || m.hijri.month == month) && (m.events.any(_keep) || filter == _Filter.all))
           SettingsGroup(
             title: '${urduUi ? m.hijri.monthUr : m.hijri.monthEn} ${m.hijri.year} · ${l.monthBegins(fmtDayShort(m.first, locale))}',
             children: [

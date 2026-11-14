@@ -1468,7 +1468,7 @@ abstract class L {
   /// No description provided for @weekHint.
   ///
   /// In en, this message translates to:
-  /// **'Tap a day for its prayers. On Fridays the second column is Jumu’ah.'**
+  /// **'Tap a prayer to mark how you prayed it, or a date to open that day. On Fridays the second column is Jumu’ah.'**
   String get weekHint;
 
   /// No description provided for @dayToday.
@@ -4920,6 +4920,12 @@ abstract class L {
   /// In en, this message translates to:
   /// **'{n, plural, =1{Full-day streak: 1 day} other{Full-day streak: {n} days}}'**
   String streakDays(int n);
+
+  /// No description provided for @streakShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1-day streak} other{{n}-day streak}}'**
+  String streakShort(int n);
 
   /// No description provided for @streakNone.
   ///

@@ -858,7 +858,7 @@ class LEn extends L {
 
   @override
   String get weekHint =>
-      'Tap a day for its prayers. On Fridays the second column is Jumu’ah.';
+      'Tap a prayer to mark how you prayed it, or a date to open that day. On Fridays the second column is Jumu’ah.';
 
   @override
   String get dayToday => 'Today';
@@ -2919,6 +2919,17 @@ class LEn extends L {
       locale: localeName,
       other: 'Full-day streak: $n days',
       one: 'Full-day streak: 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streakShort(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n-day streak',
+      one: '1-day streak',
     );
     return '$_temp0';
   }
