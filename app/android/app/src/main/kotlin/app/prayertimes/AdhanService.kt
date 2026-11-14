@@ -117,8 +117,9 @@ class AdhanService : Service(), SensorEventListener {
         Build.VERSION.SDK_INT < 34 || getSystemService(NotificationManager::class.java).canUseFullScreenIntent()
 
     /** The bundled recording for [style] ("full" or "takbeer"), or null when it was not added to the app. */
-    private fun bundledAdhan(style: String): Uri? {
-        val id = resources.getIdentifier(if (style == "takbeer") "adhan_takbeer" else "adhan_full", "raw", packageName)
+    private fun bundledAdhan(style: String, prayer: String): Uri? {
+        val names = if (style == "takbeer") listOf("adhan_takbeer") else listOfNotNull("adhan_fajr".takeIf { prayer == "fajr" }, "adhan_full")
+        val id = names.map { resources.getIdentifier(it, "raw", packageName) }.firstOrNull { it != 0 } ?: 0
         return if (id != 0) Uri.parse("android.resource://$packageName/$id") else null
     }
 
@@ -156,9 +157,9 @@ class AdhanService : Service(), SensorEventListener {
             .setContentType(if (beep) AudioAttributes.CONTENT_TYPE_SONIFICATION else AudioAttributes.CONTENT_TYPE_SPEECH)
             .build()
         val picked = data.optString("sound").takeIf { it.isNotEmpty() && it != "null" && !beep }
-        // With no file picked, a recording bundled in res/raw plays: adhan_full, or adhan_takbeer for
+        // With no file picked, a recording bundled in res/raw plays: adhan_full (adhan_fajr for Fajr), or adhan_takbeer for
         // "Takbeer only" (docs/build/adhan-audio.md). Without one the phone's alarm sound plays, as before.
-        val bundled = if (picked == null && !beep) bundledAdhan(data.optString("style", "full")) else null
+        val bundled = if (picked == null && !beep) bundledAdhan(data.optString("style", "full"), data.optString("prayer")) else null
         val uri: Uri = picked?.let(Uri::parse)
             ?: bundled
             ?: if (beep) bundledBeep(data.optString("moment", "start")) ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
