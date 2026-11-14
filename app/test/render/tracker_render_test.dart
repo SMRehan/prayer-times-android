@@ -96,6 +96,22 @@ void main() {
     }
   }
 
+  // A streak shows as an amber pill at the top of Calendar, in every mode.
+  testWidgets('calendar_week_streak', (tester) async {
+    const prayers = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+    await pumpApp(
+      tester,
+      settings: const AppSettings(school: School.shafii),
+      route: '/calendar',
+      seedMarks: {
+        for (final d in ['2026-10-04', '2026-10-05', '2026-10-06', '2026-10-07', '2026-10-08']) for (final p in prayers) '$d/$p': 'jamaat',
+        '2026-10-09/fajr': 'ontime',
+      },
+      height: 3000,
+    );
+    await expectLater(find.byType(PrayerApp), matchesGoldenFile('goldens/calendar_week_streak.png'));
+  });
+
   testWidgets('islamic_dates_classic', (tester) async {
     await pumpApp(tester, settings: const AppSettings(school: School.shafii), route: '/calendar/islamic', height: 6000);
     await expectLater(find.byType(PrayerApp), matchesGoldenFile('goldens/islamic_dates_classic.png'));

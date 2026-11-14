@@ -18,6 +18,7 @@ import '../../ui/icons.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/pressable.dart';
 import '../../ui/widgets/status_glyph.dart';
+import '../../ui/widgets/streak_chip.dart';
 import 'date_picker_sheet.dart';
 import 'phase_strip.dart';
 import 'sun_arc.dart';
@@ -175,18 +176,14 @@ class _TodayHeaderState extends ConsumerState<TodayHeader> {
     // The full-day streak and what is special about the day, in one line under the date.
     final streak = ref.watch(streakProvider);
     final events = ref.watch(islamicEventsForProvider(m.date));
-    final notes = [
-      if (streak > 0) l.streakShort(streak),
-      for (final e in events) islamicEventTitle(l, e.kind),
-    ];
+    final dayNotes = [for (final e in events) islamicEventTitle(l, e.kind)];
     final children = <Widget>[
       if (widget.large) ...[city, date] else Row(children: [Expanded(child: Align(alignment: AlignmentDirectional.centerStart, child: city)), date]),
-      if (notes.isNotEmpty)
-        Semantics(
-          label: notes.join('. '),
-          excludeSemantics: true,
-          child: Text(notes.join(' · '), style: onBrand2, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis),
-        ),
+      if (streak > 0 || dayNotes.isNotEmpty)
+        Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, spacing: 10, runSpacing: 6, children: [
+          if (streak > 0) StreakChip(streak),
+          if (dayNotes.isNotEmpty) Text(dayNotes.join(' · '), style: onBrand2, textAlign: TextAlign.center),
+        ]),
     ];
 
     if (hero == null) {

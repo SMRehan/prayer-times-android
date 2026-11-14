@@ -18,6 +18,7 @@ import '../../ui/icons.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/pressable.dart';
 import '../../ui/widgets/status_glyph.dart';
+import '../../ui/widgets/streak_chip.dart';
 import 'day_info.dart';
 import 'mark_sheet.dart';
 import '../../ui/widgets/top_scrim.dart';
@@ -98,9 +99,8 @@ class CalendarScreen extends ConsumerWidget {
     final l = L.of(context);
     final c = context.c;
     final st = ref.watch(_calendarProvider);
-    final owed = ref.watch(owedProvider).value ?? const [];
-    final settings = ref.watch(currentSettingsProvider);
     final top = MediaQuery.paddingOf(context).top;
+    final streak = ref.watch(streakProvider);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: overlayFor(c.bg),
@@ -113,7 +113,11 @@ class CalendarScreen extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(4, 12, 4, 8),
               child: Semantics(header: true, child: Text(l.tabCalendar, style: context.type.title.copyWith(color: c.ink))),
             ),
-            if (owed.isNotEmpty) _OwedLine(owed: owed, settings: settings),
+            if (streak > 0)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
+                child: Align(alignment: AlignmentDirectional.centerStart, child: StreakChip(streak)),
+              ),
             _ModeSwitch(mode: st.mode, onChanged: ref.read(_calendarProvider.notifier).mode),
             const SizedBox(height: 16),
             switch (st.mode) {
@@ -123,53 +127,6 @@ class CalendarScreen extends ConsumerWidget {
             },
           ],
         )),
-      ),
-    );
-  }
-}
-
-/// "2 prayers to make up · Fajr, Isha", opening the make-up list.
-class _OwedLine extends StatelessWidget {
-  const _OwedLine({required this.owed, required this.settings});
-
-  final List<String> owed;
-  final AppSettings settings;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = L.of(context);
-    final c = context.c;
-    final names = <String>{};
-    for (final k in owed) {
-      final p = Prayer.values.byName(k.split('/').last);
-      names.add(_urduNames(settings) ? PrayerNames.ar(p.key, friday: false) : PrayerNames.en(p.key, friday: false));
-    }
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Pressable(
-        onTap: () => context.push('/calendar/make-up'),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          decoration: BoxDecoration(
-            color: c.missed.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: Row(spacing: 12, children: [
-            StatusGlyph(Status.missed, size: 20),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(l.owedLine(owed.length), style: context.type.body.copyWith(color: c.ink, fontWeight: FontWeight.w600)),
-                _urduNames(settings)
-                    ? Text(names.join('، '),
-                        locale: context.nameLocale,
-                        textDirection: TextDirection.rtl,
-                        style: context.names(AppText.urduList).copyWith(fontSize: 15, color: c.ink2, height: 1.9))
-                    : Text(names.join(', '), style: context.type.secondary.copyWith(color: c.ink2)),
-              ]),
-            ),
-            StrokeIcon(AppIcons.chevronEnd, color: c.ink2, size: 18, mirror: true),
-          ]),
-        ),
       ),
     );
   }
@@ -339,7 +296,6 @@ class _WeekView extends ConsumerWidget {
       ),
       const SizedBox(height: 12),
       _Stats(counts: statusCounts(countedDays(days, today))),
-      if (offset == 0) _Streak(today: today),
       const SizedBox(height: 16),
       Container(
         padding: const EdgeInsets.symmetric(vertical: 8),
@@ -374,24 +330,6 @@ class _WeekView extends ConsumerWidget {
         child: Text(l.weekHint, style: context.type.secondary.copyWith(color: c.ink2)),
       ),
     ]);
-  }
-}
-
-/// The full-day streak: days in a row with all five prayed, up to yesterday (or today once it is complete).
-class _Streak extends ConsumerWidget {
-  const _Streak({required this.today});
-
-  final CivilDate today;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = L.of(context);
-    final c = context.c;
-    final n = ref.watch(streakProvider);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 10, 4, 0),
-      child: Text(n == 0 ? l.streakNone : l.streakDays(n), style: context.type.secondary.copyWith(color: c.ink2)),
-    );
   }
 }
 
@@ -1107,9 +1045,6 @@ class _IslamicLink extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = L.of(context);
     final c = context.c;
-    final locale = Localizations.localeOf(context).languageCode;
-    final year = islamicYear(today, ref.watch(hijriProvider), months: 2);
-    final white = [for (final m in year) ...m.events].where((e) => e.kind == IslamicEventKind.whiteDays).firstOrNull;
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: Pressable(
@@ -1119,11 +1054,7 @@ class _IslamicLink extends ConsumerWidget {
           decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: c.line)),
           child: Row(spacing: 12, children: [
             Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                if (white != null)
-                  Text(l.nextWhiteDays(islamicWhen(l, white, locale)), style: context.type.body.copyWith(color: c.ink)),
-                Text(l.allDates, style: context.type.secondary.copyWith(color: c.ink2, fontWeight: FontWeight.w600)),
-              ]),
+              child: Text(l.islamicDates, style: context.type.body.copyWith(color: c.ink)),
             ),
             StrokeIcon(AppIcons.chevronEnd, color: c.ink2, size: 18, mirror: true),
           ]),

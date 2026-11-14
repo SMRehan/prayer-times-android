@@ -46,6 +46,27 @@ void main() {
     });
   }
 
+  // A streak and an Islamic day: Sun 25 Oct 2026 is the first of the white days; four full days before it.
+  for (final theme in [AppThemeName.classic, AppThemeName.night]) {
+    final name = 'today_streak_islamic_${theme.name}';
+    testWidgets(name, (tester) async {
+      const days = ['2026-10-21', '2026-10-22', '2026-10-23', '2026-10-24'];
+      const prayers = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+      // The streak reads the real table, so the marks are seeded (the per-day override is only for the list).
+      final seed = {for (final d in days) for (final p in prayers) '$d/$p': 'jamaat', '2026-10-25/fajr': 'ontime', '2026-10-25/dhuhr': 'jamaat'};
+      await pumpApp(
+        tester,
+        settings: AppSettings(theme: theme, school: School.shafii, names: PrayerNameScript.english),
+        now: DateTime.parse('2026-10-25T15:48:00+05:00'),
+        marks: const {
+          '2026-10-25': {'fajr': 'ontime', 'dhuhr': 'jamaat'},
+        },
+        seedMarks: seed,
+      );
+      await expectLater(find.byType(PrayerApp), matchesGoldenFile('goldens/$name.png'));
+    });
+  }
+
   // Night: the arc turns over, sunset to sunrise, with the moon and "to Fajr".
   testWidgets('today_night_time', (tester) async {
     await pumpApp(
