@@ -41,7 +41,18 @@ data class WPrayer(
 /** What Smart countdown counts to: [kind] is start, jamaat, pref, soon or end, at [at], since [from]. */
 data class WMoment(val prayer: WPrayer, val kind: String, val at: Long, val from: Long)
 
-data class WDay(val date: String, val dayStart: Long, val label: String, val hijri: String, val prayers: List<WPrayer>)
+data class WDay(
+    val date: String,
+    val dayStart: Long,
+    val label: String,
+    val hijri: String,
+    val prayers: List<WPrayer>,
+    /** "New date at Maghrib": sunset, and the Hijri date from then (empty when the setting is off). */
+    val sunset: Long = 0,
+    val hijriAfterSunset: String = "",
+) {
+    fun hijriAt(now: Long): String = if (sunset > 0 && now >= sunset && hijriAfterSunset.isNotEmpty()) hijriAfterSunset else hijri
+}
 
 /**
  * The widgets' data, written by Dart with the alert plan. Everything that
@@ -72,6 +83,8 @@ class WidgetFeed(val json: JSONObject) {
     val urduDigits = json.optBoolean("urduDigits")
     val showHijri = json.optBoolean("showHijri", true)
     val alwaysOn = json.optBoolean("alwaysOn", true)
+    val builtAt: Long = json.optLong("builtAt")
+    val followsSystem: Boolean = json.optBoolean("followsSystem")
     private val colors = json.optJSONObject("colors") ?: JSONObject()
     private val strings = json.optJSONObject("strings") ?: JSONObject()
 
@@ -92,6 +105,8 @@ class WidgetFeed(val json: JSONObject) {
                 dayStart = d.optLong("dayStart"),
                 label = d.optString("label"),
                 hijri = d.optString("hijri"),
+                sunset = d.optLong("sunset"),
+                hijriAfterSunset = d.optString("hijriAfterSunset"),
                 prayers = (0 until ps.length()).map { j ->
                     val p = ps.getJSONObject(j)
                     fun ms(k: String): Long? = if (p.isNull(k)) null else p.optLong(k)
@@ -131,8 +146,15 @@ class WidgetFeed(val json: JSONObject) {
 
     val all: List<WPrayer> get() = days.flatMap { it.prayers }
 
-    /** The day whose midnight has passed most recently. */
-    fun today(now: Long): WDay? = days.lastOrNull { it.dayStart <= now } ?: days.firstOrNull()
+    /**
+     * The day whose midnight has passed most recently. Null once the feed has run out (past the end of its
+     * last day): the widgets then say so instead of showing an old day as if it were today.
+     */
+    fun today(now: Long): WDay? {
+        val d = days.lastOrNull { it.dayStart <= now } ?: return days.firstOrNull()
+        val next = days.getOrNull(days.indexOf(d) + 1)?.dayStart ?: (d.dayStart + 25 * 3_600_000L)
+        return if (now >= next) null else d
+    }
 
     /** The next prayers after [key], for the expanded notification's table (at most four). */
     fun restOfDay(key: String, now: Long): List<WPrayer> =
@@ -143,8 +165,15 @@ class WidgetFeed(val json: JSONObject) {
 
     fun current(now: Long): WPrayer? = all.firstOrNull { now >= it.start && now < it.end }
 
-    /** A mark made from a widget or notification since Dart last rebuilt the feed. */
-    fun markOf(c: Context, p: WPrayer): String? = p.mark ?: AlertStore.localMark(c, p.key)
+    /**
+     * The prayer's mark. One made here (widget, notification, watch, automation) since Dart last rebuilt
+     * the feed is newer than the feed's, so it wins; "none" is one taken back here.
+     */
+    fun markOf(c: Context, p: WPrayer): String? = when (val local = AlertStore.localMark(c, p.key)) {
+        null -> p.mark
+        "none" -> null
+        else -> local
+    }
 
     /**
      * What Next and Countdown show: the next jamaat still ahead (in the
@@ -242,9 +271,15 @@ class WidgetFeed(val json: JSONObject) {
         else -> "madeup"
     }
 
-    /** Every time a widget's content changes, after [now]. */
+    /**
+     * Every time a widget's content changes, after [now]: starts, ends, jamaats, silent windows, where the
+     * period colour turns (light green, yellow, red), midnight and, with "new date at Maghrib", sunset.
+     */
     fun nextBoundary(now: Long): Long? =
-        (all.flatMap { listOfNotNull(it.start, it.end, it.jamaat, it.silentFrom) } + days.map { it.dayStart })
+        (all.flatMap { p ->
+            listOfNotNull(p.start, p.end, p.jamaat, p.silentFrom) +
+                listOf(p.warn, p.prefEnd, p.soon).filter { it > p.start && it < p.end }
+        } + days.map { it.dayStart } + days.map { it.sunset }.filter { it > 0 })
             .filter { it > now }
             .minOrNull()
 }

@@ -14,7 +14,8 @@ class AlertReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val c = context.applicationContext
         when (intent.action) {
-            AlertScheduler.ACTION_FIRE -> fireDue(c)
+            // A rebuild started here keeps the receiver (and the process) alive until it is done.
+            AlertScheduler.ACTION_FIRE -> fireDue(c, lazyAsync())
             AlertScheduler.ACTION_REPLAY -> intent.getStringExtra("event")?.let { handle(c, JSONObject(it), replay = true) }
             Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_LOCKED_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED,
             Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED -> {
@@ -29,10 +30,23 @@ class AlertReceiver : BroadcastReceiver() {
         }
     }
 
+    /** goAsync() once, on first use: a second call would return nothing. */
+    private fun lazyAsync(): () -> PendingResult? {
+        var taken = false
+        var result: PendingResult? = null
+        return {
+            if (!taken) {
+                taken = true
+                result = goAsync()
+            }
+            result.also { result = null }
+        }
+    }
+
     companion object {
         private val LATER_SOUNDS = setOf("azan", "prefBeep", "endBeep")
 
-        fun fireDue(c: Context) {
+        fun fireDue(c: Context, async: () -> BroadcastReceiver.PendingResult? = { null }) {
             val now = System.currentTimeMillis()
             val last = AlertStore.lastHandled(c)
             val due = AlertStore.events(c).filter { it.optLong("at") in (last + 1)..(now + 15_000) }
@@ -51,15 +65,17 @@ class AlertReceiver : BroadcastReceiver() {
                     AlertLog.record(c, e, "skipped: too late (the phone was off or the alarm was delayed)")
                     continue
                 }
-                runCatching { handle(c, e, replay = false) }
+                runCatching { handle(c, e, replay = false, async = async) }
             }
             val handledTo = due.maxOfOrNull { it.optLong("at") } ?: now
             AlertStore.setLastHandled(c, maxOf(last, handledTo))
             AlertScheduler.armNext(c)
-            if (refresh) BackgroundRunner.run(c, null, "refresh")
+            if (refresh) BackgroundRunner.run(c, async(), "refresh")
+            // Each prayer alarm also re-books the widgets' redraw, in case that loop was lost.
+            runCatching { WidgetUpdater.schedule(c) }
         }
 
-        fun handle(c: Context, e: JSONObject, replay: Boolean) {
+        fun handle(c: Context, e: JSONObject, replay: Boolean, async: () -> BroadcastReceiver.PendingResult? = { null }) {
             val data = e.optJSONObject("data") ?: JSONObject()
             val key = e.optString("key").ifEmpty { null }
             val outcome: String = when (e.optString("kind")) {
@@ -113,7 +129,7 @@ class AlertReceiver : BroadcastReceiver() {
                 }
                 // "Update automatically": check where the phone is before the next phase.
                 "locationCheck" -> if (!replay) {
-                    BackgroundRunner.run(c, null, "location")
+                    BackgroundRunner.run(c, async(), "location")
                     "location check started"
                 } else "skipped (replay)"
                 // The user's own reminder: an alarm sound, or a notification.

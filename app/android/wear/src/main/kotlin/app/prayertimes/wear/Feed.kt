@@ -33,7 +33,18 @@ data class Moment(val kind: Kind, val at: Long) {
     enum class Kind { START, JAMAAT, PREFERRED, SOON, END }
 }
 
-data class Day(val date: String, val dayStart: Long, val label: String, val hijri: String, val prayers: List<Prayer>)
+data class Day(
+    val date: String,
+    val dayStart: Long,
+    val label: String,
+    val hijri: String,
+    val prayers: List<Prayer>,
+    /** "New date at Maghrib" on the phone: sunset, and the Hijri date from then (empty when it is off). */
+    val sunset: Long = 0,
+    val hijriAfterSunset: String = "",
+) {
+    fun hijriAt(now: Long): String = if (sunset > 0 && now >= sunset && hijriAfterSunset.isNotEmpty()) hijriAfterSunset else hijri
+}
 
 data class WeekDay(val letter: String, val statuses: List<String>, val today: Boolean)
 
@@ -88,6 +99,9 @@ class Feed(json: JSONObject, private val localMarks: Map<String, String> = empty
                 // The watch's words are English whatever the phone's language.
                 label = watch.optJSONObject("dayLabels")?.optString(d.optString("date"))?.ifEmpty { null } ?: d.optString("label"),
                 hijri = watch.optJSONObject("dayHijri")?.optString(d.optString("date"))?.ifEmpty { null } ?: d.optString("hijri"),
+                sunset = d.optLong("sunset"),
+                hijriAfterSunset = watch.optJSONObject("dayHijriAfterSunset")?.optString(d.optString("date"))?.ifEmpty { null }
+                    ?: d.optString("hijriAfterSunset"),
                 prayers = (0 until ps.length()).map { j ->
                     val p = ps.getJSONObject(j)
                     fun ms(k: String): Long? = if (p.isNull(k)) null else p.optLong(k)

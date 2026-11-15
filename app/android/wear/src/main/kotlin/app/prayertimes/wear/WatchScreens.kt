@@ -326,7 +326,7 @@ private fun SkyArc(f: Feed, now: Long) {
     val hour = 3_600_000L
     val sunUp = now in rise until set
     val sunT = ((now - rise).toFloat() / (set - rise).coerceAtLeast(1L)).coerceIn(0f, 1f)
-    val lunarDay = day.hijri.split(' ').firstOrNull()?.filter { it.isDigit() || it in '۰'..'۹' }
+    val lunarDay = day.hijriAt(now).split(' ').firstOrNull()?.filter { it.isDigit() || it in '۰'..'۹' }
         ?.map { if (it in '۰'..'۹') '0' + (it - '۰') else it }?.joinToString("")?.toIntOrNull() ?: 15
     val age = (lunarDay - 0.5f).coerceIn(0f, 29.53f)
     val phase = age / 29.53f

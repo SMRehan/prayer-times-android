@@ -47,23 +47,21 @@ class TrackerWidget : AppWidgetProvider() {
 class WidgetTickReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, intent: Intent) {
         val app = c.applicationContext
-        // Nobody sees a widget or a notification with the screen off: book the next tick and draw nothing. The
-        // first tick after the screen comes on (within a minute) draws it.
-        if (app.getSystemService(android.os.PowerManager::class.java)?.isInteractive == false) {
-            WidgetUpdater.schedule(app)
-            return
-        }
-        Notifier.applyCurrentBar(app, onlyShown = true)
+        // Always draw, screen on or off. The alarm doesn't wake the phone, so this only runs while it is awake
+        // anyway, and drawing then costs little; skipping it left the widgets showing whatever they had
+        // before the screen went off, until the next tick after it came back on.
+        runCatching { Notifier.applyCurrentBar(app, onlyShown = true) }
+            .onFailure { android.util.Log.e("PrayerWidget", "bar refresh failed", it) }
         WidgetUpdater.updateAll(app)
     }
 }
 
 /**
- * Draws all the widgets from the feed at the current time, then books
- * the next redraw: each minute while a countdown is on screen (a countdown
- * widget, or the always-on notification), else at the next prayer boundary.
- * The alarm is non-waking, so a sleeping phone isn't woken for it; widgets
- * and the notification catch up when the screen comes on.
+ * Draws all the widgets from the feed at the current time, then books the next redraw: each minute while
+ * minutes left are on screen (Next, Countdown or Smart widgets, or the always-on notification), else at the
+ * next moment anything changes. The alarm is non-waking, so a sleeping phone isn't woken for it; an
+ * overdue one runs as soon as the phone wakes. The next redraw is booked even when a drawing fails, so one
+ * bad drawing can't stop the widgets for good.
  */
 object WidgetUpdater {
     private val providers = listOf(
@@ -79,17 +77,40 @@ object WidgetUpdater {
         val m = AppWidgetManager.getInstance(c)
         val feed = WidgetFeed.load(c)
         val now = System.currentTimeMillis()
-        for (cls in providers) {
-            // One drawing per widget: each is sized for its own box.
-            for (id in ids(c, cls)) {
-                val views = runCatching { if (feed == null) empty(c, cls) else render(c, cls, feed, now, sizeOf(c, m, id, layout(cls))) }
-                    .getOrElse { empty(c, cls) }
-                m.updateAppWidget(id, views)
+        try {
+            for (cls in providers) {
+                // One drawing per widget: each is sized for its own box.
+                for (id in ids(c, cls)) {
+                    runCatching {
+                        val views = runCatching { if (feed == null) empty(c, cls) else render(c, cls, feed, now, sizeOf(c, m, id, layout(cls))) }
+                            .getOrElse { empty(c, cls) }
+                        m.updateAppWidget(id, views)
+                    }.onFailure { android.util.Log.e("PrayerWidget", "drawing ${cls.simpleName} failed", it) }
+                }
             }
+            // The always-on notification is drawn from the same feed, on the same minute.
+            runCatching { Notifier.alwaysOn(c, feed, now) }.onFailure { android.util.Log.e("PrayerAlways", "always-on notification failed", it) }
+            if (feed != null) heal(c, feed, now)
+        } finally {
+            runCatching { schedule(c, feed, now) }.onFailure { android.util.Log.e("PrayerWidget", "booking the next redraw failed", it) }
         }
-        // The always-on notification is drawn from the same feed, on the same minute.
-        runCatching { Notifier.alwaysOn(c, feed, now) }.onFailure { android.util.Log.e("PrayerAlways", "always-on notification failed", it) }
-        schedule(c, feed, now)
+    }
+
+    /**
+     * Asks Dart for a fresh feed when this one is out of date: built more than 36 hours ago (the nightly
+     * rebuild has been failing), or drawn for light while the phone is in dark mode or the other way round
+     * (the widgets follow the phone). At most once an hour, so a rebuild that fails doesn't loop.
+     */
+    private fun heal(c: Context, feed: WidgetFeed, now: Long) {
+        val old = feed.builtAt > 0 && now - feed.builtAt > 36 * 3_600_000L
+        val night = (android.content.res.Resources.getSystem().configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        val wrongTheme = feed.followsSystem && night != feed.isDark
+        if (!old && !wrongTheme) return
+        val p = AlertStore.prefs(c)
+        if (now - p.getLong("widgetHealAt", 0L) < 3_600_000L) return
+        p.edit().putLong("widgetHealAt", now).apply()
+        // A job holds the process open until the rebuild is written (a tick returns at once).
+        BackgroundJob.start(c, if (wrongTheme) "theme" else "stale")
     }
 
     fun layout(cls: Class<*>): Int = when (cls) {
@@ -139,7 +160,9 @@ object WidgetUpdater {
             return
         }
         val target = feed.target(now)
+        // Next and Countdown show minutes left, as Smart does: each minute while any of them is placed.
         val countdown = bar || ids(c, SmartWidget::class.java).isNotEmpty() ||
+            ids(c, NextWidget::class.java).isNotEmpty() || ids(c, CountdownWidget::class.java).isNotEmpty() ||
             target != null && ((target.second && target.first.jamaat!! - now < 2 * 3_600_000) ||
             (!target.second && target.first.start - now < 2 * 3_600_000))
         val nextMinute = now - now % 60_000 + 60_000

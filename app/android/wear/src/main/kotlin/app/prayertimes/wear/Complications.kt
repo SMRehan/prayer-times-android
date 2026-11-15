@@ -165,7 +165,7 @@ class TodayComplication : PrayerComplication() {
 
 class HijriComplication : PrayerComplication() {
     override fun data(f: Feed, now: Long, type: ComplicationType): ComplicationData? {
-        val full = f.today(now)?.hijri ?: return null
+        val full = f.today(now)?.hijriAt(now) ?: return null
         val parts = full.split(' ')
         val day = parts.firstOrNull() ?: ""
         val month = parts.drop(1).dropLast(1).joinToString(" ")

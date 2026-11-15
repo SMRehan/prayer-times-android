@@ -186,9 +186,13 @@ class _ShellState extends ConsumerState<_Shell> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _locate());
   }
 
-  /// "Update automatically": follow the phone when the app opens.
+  /// "Update automatically": follow the phone when the app opens. Opening the app also rebuilds the widgets'
+  /// feed: the stale widget card says "Open the app to update", and coming back from the background used to
+  /// leave it as it was.
   void _locate() {
-    if (mounted) autoUpdateLocation(ref, L.of(context));
+    if (!mounted) return;
+    autoUpdateLocation(ref, L.of(context));
+    ref.read(alertControllerProvider).schedule();
   }
 
   @override
@@ -239,9 +243,13 @@ class _PrayerAppState extends ConsumerState<PrayerApp> with WidgetsBindingObserv
     super.dispose();
   }
 
-  /// The phone's dark mode changed: the theme may follow it.
+  /// The phone's dark mode changed: the theme may follow it, and so do the widgets (their colours are in
+  /// the feed).
   @override
-  void didChangePlatformBrightness() => setState(() {});
+  void didChangePlatformBrightness() {
+    setState(() {});
+    if (ref.read(currentSettingsProvider).followSystem) ref.read(alertControllerProvider).schedule();
+  }
 
   @override
   Widget build(BuildContext context) {

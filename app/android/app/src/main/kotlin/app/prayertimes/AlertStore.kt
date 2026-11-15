@@ -60,6 +60,8 @@ object AlertStore {
     // prayer is marked, even before Dart rebuilds the plan.
     fun isMarked(c: Context, key: String?): Boolean {
         if (key == null) return false
+        // Unmarked here (a notification, the watch, automation) since Dart last rebuilt: not marked.
+        if (localMark(c, key) == "none") return false
         if (prefs(c).getStringSet("markedLocal", emptySet())!!.contains(key)) return true
         val arr = plan(c).optJSONArray("marked") ?: return false
         return (0 until arr.length()).any { arr.optString(it) == key }
@@ -71,9 +73,39 @@ object AlertStore {
         prefs(c).edit().putStringSet("markedLocal", s).apply()
     }
 
+    fun removeMarkedLocal(c: Context, key: String) {
+        val s = prefs(c).getStringSet("markedLocal", emptySet())!!.toMutableSet()
+        if (s.remove(key)) prefs(c).edit().putStringSet("markedLocal", s).apply()
+    }
+
     fun clearMarkedLocal(c: Context) = prefs(c).edit().remove("markedLocal").remove("markedLocalStatus").apply()
 
-    /** The status of a mark made here (widget, notification) that Dart hasn't applied yet. */
+    /**
+     * After a new widget feed: forgets the local marks it already shows (the same status, or unmarked for a
+     * local "none") and those for prayers it no longer has; keeps any made after the feed was built.
+     */
+    fun reconcileLocal(c: Context, feed: WidgetFeed) {
+        val p = prefs(c)
+        val status = runCatching { JSONObject(p.getString("markedLocalStatus", "{}")!!) }.getOrDefault(JSONObject())
+        val byKey = feed.all.associateBy { it.key }
+        val keep = JSONObject()
+        val keepSet = mutableSetOf<String>()
+        for (key in status.keys()) {
+            val local = status.optString(key)
+            val inFeed = byKey[key] ?: continue
+            val shown = if (local == "none") inFeed.mark == null else inFeed.mark == local
+            if (!shown) {
+                keep.put(key, local)
+                if (local != "none") keepSet += key
+            }
+        }
+        p.edit().putString("markedLocalStatus", keep.toString()).putStringSet("markedLocal", keepSet).apply()
+    }
+
+    /**
+     * The status of a mark made here (widget, notification, watch, automation) that Dart hasn't applied to
+     * the feed yet; "none" for one taken back here.
+     */
     fun localMark(c: Context, key: String): String? =
         runCatching { JSONObject(prefs(c).getString("markedLocalStatus", "{}")!!).optString(key).ifEmpty { null } }.getOrNull()
 

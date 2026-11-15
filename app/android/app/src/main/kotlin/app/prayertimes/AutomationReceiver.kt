@@ -94,7 +94,9 @@ class AutomationReceiver : BroadcastReceiver() {
                     return
                 }
                 AlertStore.enqueue(c, JSONObject().put("type", "remote").put("extras", extras).put("at", System.currentTimeMillis()))
-                extras.optString("status").takeIf { it != "none" }?.let { AlertStore.setLocalMark(c, extras.optString("key"), it) }
+                val status = extras.optString("status")
+                if (status == "none") AlertStore.removeMarkedLocal(c, extras.optString("key"))
+                AlertStore.setLocalMark(c, extras.optString("key"), status)
                 WidgetUpdater.updateAll(c)
                 BackgroundRunner.run(c, goAsync(), "automation")
             }

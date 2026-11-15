@@ -144,4 +144,19 @@ void main() {
     expect(m['today'], 26);
     expect(m['lead'], 0); // 1 Rabi al-Thani is Mon 14 Sep: weeks start on Monday
   });
+
+  test('with "new date at Maghrib" each day carries sunset and the next Hijri date; without, neither', () {
+    final on = feed(const AppSettings(hijriAtMaghrib: true));
+    final day = (on['days'] as List).first as Map<String, Object?>;
+    expect(day['sunset'], isA<int>());
+    expect(day['hijriAfterSunset'], isNot(day['hijri']));
+    expect((on['watch'] as Map)['dayHijriAfterSunset'], isA<Map<Object?, Object?>>());
+    final off = feed(const AppSettings(hijriAtMaghrib: false));
+    expect(((off['days'] as List).first as Map).containsKey('sunset'), isFalse);
+  });
+
+  test('the feed says whether the widgets follow the phone\'s dark mode', () {
+    expect(feed(const AppSettings(followSystem: true))['followsSystem'], isTrue);
+    expect(feed(const AppSettings(followSystem: false))['followsSystem'], isFalse);
+  });
 }

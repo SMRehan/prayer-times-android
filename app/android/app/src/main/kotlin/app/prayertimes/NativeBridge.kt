@@ -51,7 +51,8 @@ class NativeBridge(
         when (call.method) {
             "setPlan" -> {
                 AlertStore.savePlan(c, call.arguments as String)
-                AlertStore.clearMarkedLocal(c)
+                // Local marks stay until the new widget feed is written (setWidgetFeed): clearing them here left
+                // the old feed drawing a just-marked prayer as unmarked in between.
                 AlertStore.setLastHandled(c, System.currentTimeMillis())
                 Notifier.ensureChannels(c)
                 Notifier.cancelForMarked(c)
@@ -172,6 +173,9 @@ class NativeBridge(
             }
             "setWidgetFeed" -> {
                 WidgetFeed.save(c, call.arguments as String)
+                // Local marks the new feed already shows are done with; one made after this feed read the
+                // marks (a tap during the rebuild) stays until the next feed carries it.
+                WidgetFeed.load(c)?.let { AlertStore.reconcileLocal(c, it) }
                 WidgetFeed.load(c)?.let { AutomationReceiver.timesChanged(c, it) }
                 WidgetUpdater.updateAll(c)
                 WearSync.pushFeed(c, call.arguments as String)

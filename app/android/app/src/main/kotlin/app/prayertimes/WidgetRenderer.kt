@@ -149,6 +149,14 @@ object WidgetRenderer {
             setOnClickPendingIntent(R.id.root, openToday(c))
         }
 
+    /** Today and Tracker once the feed has run out: the message in [textId], the rest hidden. */
+    private fun staleCard(c: Context, v: RemoteViews, feed: WidgetFeed, textId: Int, hide: List<Int>, show: Int?, sz: WSize): RemoteViews {
+        for (id in hide) WidgetUpdater.hidden(v, id, true)
+        show?.let { WidgetUpdater.hidden(v, it, false) }
+        WidgetUpdater.hidden(v, textId, false)
+        return stale(c, v, feed, textId, feed.color("ink"), sz.w - 40f, sz.h - 16f)
+    }
+
     /** The feed has run out (the app hasn't run for two weeks): say so instead of a blank card. */
     private fun stale(c: Context, v: RemoteViews, feed: WidgetFeed, id: Int, color: Int, avail: Float, height: Float): RemoteViews {
         val text = feed.s("stale")
@@ -241,7 +249,7 @@ object WidgetRenderer {
 
     fun today(c: Context, feed: WidgetFeed, now: Long, sz: WSize = design.getValue(R.layout.widget_today)): RemoteViews {
         val v = base(c, feed, R.layout.widget_today, feed.color("surface"))
-        val day = feed.today(now) ?: return v
+        val day = feed.today(now) ?: return staleCard(c, v, feed, R.id.day, listOf(R.id.cols, R.id.hijri, R.id.city), R.id.header, sz)
         val ink = feed.color("ink")
         val ink2 = feed.color("ink2")
 
@@ -250,7 +258,7 @@ object WidgetRenderer {
         val showHeader = sz.h >= 110f
         val headSize = (12f * sz.w / 300f).coerceIn(10f, 15f)
         val dayText = feed.digits(day.label)
-        val hijri = feed.digits(day.hijri)
+        val hijri = feed.digits(day.hijriAt(now))
         val headerH = if (showHeader) heightOf(c, dayText, R.font.plex_semibold, headSize) + 6f else 0f
         WidgetUpdater.hidden(v, R.id.header, !showHeader)
         val headInner = sz.w - 40f
@@ -385,7 +393,7 @@ object WidgetRenderer {
 
     fun tracker(c: Context, feed: WidgetFeed, now: Long, sz: WSize = design.getValue(R.layout.widget_tracker)): RemoteViews {
         val v = base(c, feed, R.layout.widget_tracker, feed.color("surface"))
-        val day = feed.today(now) ?: return v
+        val day = feed.today(now) ?: return staleCard(c, v, feed, R.id.label, listOf(R.id.glyphs, R.id.button, R.id.count), null, sz)
         val ink = feed.color("ink")
         val statuses = day.prayers.map { feed.status(c, it, now) }
         val done = statuses.count { it in setOf("jamaat", "ontime", "late", "madeup") }

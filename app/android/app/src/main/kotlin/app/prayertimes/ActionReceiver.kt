@@ -23,6 +23,10 @@ class ActionReceiver : BroadcastReceiver() {
                 AlertStore.addMarkedLocal(c, key)
                 AlertStore.setLocalMark(c, key, status)
                 Notifier.cancelForKey(c, key)
+            } else {
+                // Taken back here: the widgets show it unmarked now, not when Dart next rebuilds the feed.
+                AlertStore.removeMarkedLocal(c, key)
+                AlertStore.setLocalMark(c, key, "none")
             }
             WidgetUpdater.updateAll(c)
         }

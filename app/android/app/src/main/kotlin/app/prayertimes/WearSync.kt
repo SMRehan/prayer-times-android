@@ -54,7 +54,8 @@ object WearSync {
         if (madeAt > 0 && prefs.getLong("mark:$key", 0L) >= madeAt) return
         if (madeAt > 0) prefs.edit().putLong("mark:$key", madeAt).apply()
         ActionReceiver.queueMark(c, key, status, "watch")
-        BackgroundRunner.run(c, null, "watch")
+        // A job holds the process open until the rebuild is written; the listener returns at once.
+        BackgroundJob.start(c, "watch")
     }
 }
 

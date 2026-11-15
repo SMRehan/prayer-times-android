@@ -24,6 +24,9 @@ object BackgroundRunner {
     private var bridge: NativeBridge? = null
     private var again = false
 
+    /** A location check asked for while another run was going: the rerun is a location check. */
+    private var againLocation = false
+
     /** When this version of the app was installed: a stored callback handle is only good for the build that made it. */
     fun installTime(c: Context): Long = runCatching { c.packageManager.getPackageInfo(c.packageName, 0).lastUpdateTime }.getOrDefault(0L)
 
@@ -32,18 +35,24 @@ object BackgroundRunner {
         private set
     private val waiting = mutableListOf<BroadcastReceiver.PendingResult>()
 
-    fun run(context: Context, pending: BroadcastReceiver.PendingResult?, reason: String) {
+    /** Called once the run is done (a job keeping the process alive finishes then). */
+    private val done = mutableListOf<() -> Unit>()
+
+    fun run(context: Context, pending: BroadcastReceiver.PendingResult?, reason: String, onDone: (() -> Unit)? = null) {
         val c = context.applicationContext
         val live = NativeBridge.main
         if (live != null) {
             handler.post { live.invokeMethod("background", reason) }
             pending?.finish()
+            onDone?.invoke()
             return
         }
         handler.post {
             pending?.let { waiting.add(it) }
+            onDone?.let { done.add(it) }
             if (engine != null) {
                 again = true
+                if (reason == "location") againLocation = true
                 return@post
             }
             start(c, reason)
@@ -58,7 +67,7 @@ object BackgroundRunner {
         loader.ensureInitializationComplete(c, null)
         val e = FlutterEngine(c)
         engine = e
-        bridge = NativeBridge(c, e, background = true) { handler.post { finish(c) } }
+        bridge = NativeBridge(c, e, background = true) { handler.post { finish(c, e) } }
         // From the callback handle the app stored when it last ran (a release build has no library to look
         // up by name); before the app has ever run, by name (debug builds).
         val prefs = AlertStore.prefs(c)
@@ -73,11 +82,17 @@ object BackgroundRunner {
                 listOf(reason),
             )
         }
-        handler.postDelayed({ if (engine === e) finish(c) }, TIMEOUT_MS)
+        timeout = Runnable { finish(c, e) }.also { handler.postDelayed(it, TIMEOUT_MS) }
     }
 
-    private fun finish(c: Context) {
-        handler.removeCallbacksAndMessages(null)
+    /** The run's time limit, so finishing cancels only that and not runs queued behind it. */
+    private var timeout: Runnable? = null
+
+    private fun finish(c: Context, e: FlutterEngine) {
+        // Only the engine this was for (its done and its timeout both land here, once each).
+        if (engine !== e) return
+        timeout?.let { handler.removeCallbacks(it) }
+        timeout = null
         bridge?.detach()
         bridge = null
         engine?.destroy()
@@ -85,10 +100,14 @@ object BackgroundRunner {
         Log.i(TAG, "done")
         if (again) {
             again = false
-            start(c, "again")
+            val next = if (againLocation) "location" else "again"
+            againLocation = false
+            start(c, next)
             return
         }
         waiting.forEach { runCatching { it.finish() } }
         waiting.clear()
+        done.forEach { runCatching { it() } }
+        done.clear()
     }
 }

@@ -50,7 +50,12 @@ Future<void> runBackgroundWork(AppDatabase db, NativeApi native, {String reason 
     settings: SettingsRepository(db, clock: () => sync.marks.clock),
     native: native,
   );
-  if (changed > 0 || DateTime.now().hour < 4) await drive.run();
+  if (changed > 0 || DateTime.now().hour < 4) {
+    await drive.run();
+    // Marks or settings from other devices came in after the feed was written: write it again, so the
+    // widgets and the watch show them now and not after the next rebuild.
+    if (drive.lastApplied > 0) await sync.push();
+  }
 }
 
 Future<void> _checkLocation(AppDatabase db, NativeApi native) async {

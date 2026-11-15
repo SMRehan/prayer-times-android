@@ -100,7 +100,11 @@ class SyncService {
 
   /// One sync. Never throws: the outcome and any error are saved for the
   /// Backup and sync screen.
+  /// Changes from other devices the last [run] applied here (0 when it failed or found none).
+  int lastApplied = 0;
+
   Future<SyncOutcome> run() async {
+    lastApplied = 0;
     final s = await settings.read();
     if (!s.syncOn) return SyncOutcome.signedOut;
     if (!configured) return SyncOutcome.notConfigured;
@@ -110,6 +114,7 @@ class SyncService {
         await settings.set('syncError', 'signedOut');
         return SyncOutcome.signedOut;
       }
+      lastApplied = report.applied;
       await settings.set('syncLast', report.at.millisecondsSinceEpoch);
       await settings.set('syncDevices', [for (final d in report.devices) '${d.name}|${d.lastExport.toUtc().toIso8601String()}']);
       await settings.set('syncError', '');

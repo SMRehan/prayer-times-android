@@ -64,6 +64,9 @@ Map<String, Object?> buildWidgetFeed({
     'rtl': settings.urduInterface,
     'showHijri': settings.widgetHijri,
     'look': settings.widgetLook.name,
+    // The widgets take the app's light or dark from the phone: the native side asks for a rebuild when
+    // the phone's dark mode no longer matches 'isDark'.
+    'followsSystem': settings.widgetLook == WidgetLook.app && settings.followSystem,
     'colors': {
       'isDark': palette.isDark,
       'bg': hex(palette.bg),
@@ -130,6 +133,14 @@ Map<String, Object?> buildWidgetFeed({
             final h = hijri.of(d.date);
             return settings.urduInterface ? h.ur : h.en;
           }(),
+          // "New date at Maghrib": from sunset the Hijri date is the next day's, as on Today.
+          if (settings.hijriAtMaghrib) ...{
+            'sunset': ms(d.sunset),
+            'hijriAfterSunset': () {
+              final h = hijri.of(d.date.addDays(1));
+              return settings.urduInterface ? h.ur : h.en;
+            }(),
+          },
           'prayers': [
             for (final p in Prayer.values)
               () {
@@ -328,6 +339,7 @@ Map<String, Object?> _watch(
     ],
     'dayLabels': {for (final d in days) d.date.iso: fmtDayShort(d.date, 'en')},
     'dayHijri': {for (final d in days) d.date.iso: hijri.of(d.date).en},
+    if (settings.hijriAtMaghrib) 'dayHijriAfterSunset': {for (final d in days) d.date.iso: hijri.of(d.date.addDays(1)).en},
     'strings': {
       ..._widgetStrings(l, settings),
       'toStart': l.wToStart('{name}'),

@@ -68,10 +68,11 @@ class AlertController {
       if (r != null) ref.read(routeRequestProvider.notifier).request(r);
     });
     ref.listen(settingsProvider, (_, _) => schedule(), fireImmediately: false);
-    final today = ref.read(todayDateProvider);
+    // Every mark, old ones too: the feed's watch week and owed list depend on the past (making up a prayer
+    // from last week must reach the watch and the widgets).
     _marks = ref
         .read(marksRepositoryProvider)
-        .watchBetween(today.addDays(-1).iso, today.addDays(planDays).iso)
+        .watchBetween('0000-01-01', '9999-12-31')
         .skip(1)
         .listen((_) => schedule());
     refresh();

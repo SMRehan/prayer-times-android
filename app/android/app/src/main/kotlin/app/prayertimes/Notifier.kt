@@ -75,13 +75,34 @@ object Notifier {
      * mirrored to the watch.
      */
     fun cancelForKey(c: Context, key: String) {
+        cancelIds(c, idsForKey(c, key))
+        cancelAdhanForKey(c, key)
+    }
+
+    /** The notifications a prayer can have up (heads-up, "Did you pray?", Ending soon, its bar). */
+    private fun idsForKey(c: Context, key: String): Set<Int> {
+        val ids = mutableSetOf<Int>()
         for (e in AlertStore.events(c)) {
             if (e.optString("key") != key) continue
             when (e.optString("kind")) {
-                "headsUp", "didYouPray", "endingSoon" -> cancel(c, idFor(e))
+                "headsUp", "didYouPray", "endingSoon" -> ids += idFor(e)
             }
         }
-        cancel(c, barIdForKey(key))
+        ids += barIdForKey(key)
+        return ids
+    }
+
+    /**
+     * Each id once, the ones on screen first: Android sheds repeated cancels past five a second, so a burst
+     * must not repeat ids or let ones long gone push out those that matter. Ones not on screen are still
+     * cancelled (a snoozed notification isn't listed as active, and would come back).
+     */
+    private fun cancelIds(c: Context, ids: Set<Int>) {
+        val shown = activeIds(c)
+        for (id in ids.sortedBy { if (it in shown) 0 else 1 }) cancel(c, id)
+    }
+
+    private fun cancelAdhanForKey(c: Context, key: String) {
         // The adhan for this prayer, if it is still showing or playing.
         val now = System.currentTimeMillis()
         val adhanShowing = AlertStore.events(c).any {
@@ -96,8 +117,13 @@ object Notifier {
     /** Every prayer the plan already counts as marked. */
     fun cancelForMarked(c: Context) {
         val marked = AlertStore.plan(c).optJSONArray("marked") ?: return
-        for (i in 0 until marked.length()) cancelForKey(c, marked.optString(i))
+        val keys = (0 until marked.length()).map { marked.optString(it) }
+        cancelIds(c, keys.flatMap { idsForKey(c, it) }.toSet())
+        keys.forEach { cancelAdhanForKey(c, it) }
     }
+
+    /** The ids of this app's notifications on screen now. */
+    fun activeIds(c: Context): Set<Int> = runCatching { nm(c).activeNotifications.map { it.id }.toSet() }.getOrDefault(emptySet())
 
     private fun openApp(c: Context, route: String?): PendingIntent = PendingIntent.getActivity(
         c, (route ?: "today").hashCode(),
@@ -268,7 +294,7 @@ object Notifier {
             // Header: the city and the Hijri date; the countdown is in the line below the title.
             .setSubText(listOfNotNull(
                 feed?.place?.ifEmpty { null },
-                feed?.today(now)?.hijri?.ifEmpty { null },
+                feed?.today(now)?.hijriAt(now)?.ifEmpty { null },
             ).joinToString(" · ").ifEmpty { data.optString("chip") })
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -403,7 +429,7 @@ object Notifier {
             .setContentText(text)
             .setSubText(listOfNotNull(
                 feed.place.ifEmpty { null },
-                feed.today(now)?.hijri?.ifEmpty { null },
+                feed.today(now)?.hijriAt(now)?.ifEmpty { null },
             ).joinToString(" · "))
             .setOngoing(true)
             // Android lets a swipe dismiss an ongoing notification: when it does, it comes straight back.
