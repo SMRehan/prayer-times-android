@@ -34,7 +34,7 @@ int _int(Object? raw, int fallback, {int min = 0, int max = 1 << 20}) {
 
 /// What plays for an adhan alert when no sound file is chosen: the whole call
 /// to prayer, or only the takbeer (the opening Allahu Akbar).
-enum AdhanStyle { full, takbeer }
+enum AdhanStyle { full, takbeer, hayya }
 
 /// One prayer's alert.
 class SlotAlert {

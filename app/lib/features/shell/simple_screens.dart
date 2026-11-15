@@ -128,8 +128,10 @@ class SettingsGroup extends StatelessWidget {
 
 /// A single-choice row with a radio ring (Settings boards).
 class ChoiceRow extends StatelessWidget {
-  const ChoiceRow({super.key, required this.label, required this.selected, required this.onTap, this.sub});
+  const ChoiceRow({super.key, required this.label, required this.selected, required this.onTap, this.sub, this.leading});
 
+  /// Shown before the label (a play button).
+  final Widget? leading;
   final String label;
   final String? sub;
   final bool selected;
@@ -147,6 +149,7 @@ class ChoiceRow extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           child: Row(spacing: 12, children: [
+            if (leading != null) leading!,
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(label, style: context.type.body.copyWith(color: c.ink)),

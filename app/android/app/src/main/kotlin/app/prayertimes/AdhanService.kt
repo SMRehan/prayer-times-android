@@ -118,7 +118,7 @@ class AdhanService : Service(), SensorEventListener {
 
     /** The bundled recording for [style] ("full" or "takbeer"), or null when it was not added to the app. */
     private fun bundledAdhan(style: String, prayer: String): Uri? {
-        val names = if (style == "takbeer") listOf("adhan_takbeer") else listOfNotNull("adhan_fajr".takeIf { prayer == "fajr" }, "adhan_full")
+        val names = if (style == "takbeer") listOf("adhan_takbeer") else if (style == "hayya") listOf("adhan_hayya") else listOfNotNull("adhan_fajr".takeIf { prayer == "fajr" }, "adhan_full")
         val id = names.map { resources.getIdentifier(it, "raw", packageName) }.firstOrNull { it != 0 } ?: 0
         return if (id != 0) Uri.parse("android.resource://$packageName/$id") else null
     }

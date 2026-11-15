@@ -101,6 +101,14 @@ class NativeBridge(
                 AlertReceiver.handle(c, JSONObject(call.arguments as String), replay = true)
                 result.success(true)
             }
+            "previewSound" -> {
+                val a = JSONObject(call.arguments as String)
+                result.success(SoundPreview.play(c, a.optString("raw"), a.optString("uri")))
+            }
+            "stopPreview" -> {
+                SoundPreview.stop()
+                result.success(true)
+            }
             "stopAdhan" -> {
                 AdhanService.stop(c)
                 SilentController.end(c, null)

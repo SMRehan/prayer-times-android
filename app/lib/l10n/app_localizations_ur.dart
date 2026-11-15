@@ -568,7 +568,7 @@ class LUr extends L {
   String get typeSilent => 'خاموش';
 
   @override
-  String get phoneAlarmSound => 'فون کے الارم کی آواز';
+  String get phoneAlarmSound => 'ایپ کی اذان';
 
   @override
   String headsUpBefore(String n) {
@@ -659,6 +659,12 @@ class LUr extends L {
 
   @override
   String get sound => 'آواز';
+
+  @override
+  String get playSound => 'سنیں';
+
+  @override
+  String get stopSound => 'روکیں';
 
   @override
   String get chooseSoundFile => 'آواز کی فائل چنیں';
@@ -2635,7 +2641,13 @@ class LUr extends L {
   String get adhanFull => 'مکمل اذان';
 
   @override
-  String get adhanFullNote => 'پوری اذان';
+  String get adhanFullNote => 'پوری اذان؛ فجر کی اپنی اذان ہے';
+
+  @override
+  String get adhanHayya => 'حی علی الصلاۃ، حی علی الفلاح';
+
+  @override
+  String get adhanHayyaNote => 'صرف نماز اور کامیابی کی طرف بلاوا';
 
   @override
   String get adhanTakbeer => 'صرف تکبیر';
@@ -2645,7 +2657,7 @@ class LUr extends L {
 
   @override
   String get adhanStyleNote =>
-      'جب نیچے کوئی آواز فائل منتخب نہ ہو تو یہ استعمال ہوتا ہے۔';
+      'ایپ کے ساتھ آنے والی اذان (فجر کی اپنی ہے)۔ اپنی آواز کے لیے نیچے فائل منتخب کریں۔';
 
   @override
   String get actionMadeUp => 'قضا کر لی';

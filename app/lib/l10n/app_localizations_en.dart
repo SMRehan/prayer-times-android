@@ -574,7 +574,7 @@ class LEn extends L {
   String get typeSilent => 'Silent';
 
   @override
-  String get phoneAlarmSound => 'Phone alarm sound';
+  String get phoneAlarmSound => 'Built-in adhan';
 
   @override
   String headsUpBefore(String n) {
@@ -665,6 +665,12 @@ class LEn extends L {
 
   @override
   String get sound => 'Sound';
+
+  @override
+  String get playSound => 'Play';
+
+  @override
+  String get stopSound => 'Stop';
 
   @override
   String get chooseSoundFile => 'Choose a sound file';
@@ -2662,7 +2668,14 @@ class LEn extends L {
   String get adhanFull => 'Full adhan';
 
   @override
-  String get adhanFullNote => 'The whole call to prayer';
+  String get adhanFullNote => 'The whole call to prayer; Fajr plays its own';
+
+  @override
+  String get adhanHayya => 'Hayya ala-salah, hayya ala-l-falah';
+
+  @override
+  String get adhanHayyaNote =>
+      'Just the call “come to prayer, come to success”';
 
   @override
   String get adhanTakbeer => 'Takbeer only';
@@ -2672,7 +2685,7 @@ class LEn extends L {
 
   @override
   String get adhanStyleNote =>
-      'Used when no sound file is chosen below. If the recording has not been added to the app yet, the phone alarm sound plays.';
+      'The adhan that comes with the app (Fajr has its own). Choose a sound file below to use your own instead.';
 
   @override
   String get actionMadeUp => 'Made up';

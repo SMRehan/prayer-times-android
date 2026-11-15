@@ -16,6 +16,9 @@ class TrackerDay {
   /// Fajr to Isha, in order.
   final List<Status> statuses;
 
+  /// What to draw: a prayer whose time ended without a mark is missed on a tracked day, so it is red, not grey.
+  List<Status> get shown => [for (final s in statuses) s == Status.unmarked && tracked ? Status.missed : s];
+
   /// Prayers prayed in any way (with jamaat, on time, late or made up).
   int get prayed => statuses.where(isPrayed).length;
 

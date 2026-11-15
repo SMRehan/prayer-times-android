@@ -397,7 +397,7 @@ class _WeekRow extends StatelessWidget {
               child: Pressable(
                 onTap: () => onPrayer(Prayer.values[i]),
                 minSize: 44,
-                child: Center(child: StatusGlyph(day.statuses[i], size: 22)),
+                child: Center(child: StatusGlyph(day.shown[i], size: 22)),
               ),
             ),
           ),
@@ -608,7 +608,7 @@ class _MonthCell extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 6),
                 child: Row(spacing: 1.5, children: [
-                  for (final s in day.statuses)
+                  for (final s in day.shown)
                     Expanded(
                       child: Container(
                         height: 4,
@@ -678,7 +678,7 @@ class _DayPanel extends ConsumerWidget {
                 constraints: const BoxConstraints(minHeight: 48),
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Row(spacing: 12, children: [
-                  StatusGlyph(day.statuses[i], size: 22),
+                  StatusGlyph(day.shown[i], size: 22),
                   Expanded(
                     child: _urduNames(settings)
                         ? Text(name, locale: context.nameLocale, style: context.names(AppText.urduList).copyWith(fontSize: 18, color: c.ink))

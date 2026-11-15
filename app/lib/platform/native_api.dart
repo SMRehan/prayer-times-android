@@ -157,6 +157,13 @@ class NativeApi {
 
   Future<void> stopAdhan() => _call('stopAdhan');
 
+  /// Plays a bundled recording ([raw], a res/raw name) or a picked file ([uri]); returns its length in
+  /// milliseconds, 0 when it can't play.
+  Future<int> previewSound({String? raw, String? uri}) async =>
+      await _call<int>('previewSound', jsonEncode({'raw': raw, 'uri': uri})) ?? 0;
+
+  Future<void> stopPreview() => _call('stopPreview');
+
   /// Lets the user pick an audio file; returns its uri and name.
   Future<({String uri, String name})?> pickSound() async {
     final m = await _call<Map<Object?, Object?>>('pickSound');

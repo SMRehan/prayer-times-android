@@ -467,7 +467,7 @@
   "typeBeep": "Beep",
   "typeVibrate": "Vibrate",
   "typeSilent": "Silent",
-  "phoneAlarmSound": "Phone alarm sound",
+  "phoneAlarmSound": "Built-in adhan",
   "headsUpBefore": "Heads-up {n} min before jamaat",
   "@headsUpBefore": {
     "placeholders": {
@@ -516,6 +516,8 @@
     }
   },
   "sound": "Sound",
+  "playSound": "Play",
+  "stopSound": "Stop",
   "chooseSoundFile": "Choose a sound file",
   "useAlarmSound": "Use the phone's alarm sound",
   "headsUp": "Heads-up",
@@ -1950,10 +1952,12 @@
   "optDhuhrHourBeforeAsr": "Until an hour before Asr",
   "adhanStyleTitle": "Adhan style",
   "adhanFull": "Full adhan",
-  "adhanFullNote": "The whole call to prayer",
+  "adhanFullNote": "The whole call to prayer; Fajr plays its own",
+  "adhanHayya": "Hayya ala-salah, hayya ala-l-falah",
+  "adhanHayyaNote": "Just the call “come to prayer, come to success”",
   "adhanTakbeer": "Takbeer only",
   "adhanTakbeerNote": "Just the opening Allahu Akbar",
-  "adhanStyleNote": "Used when no sound file is chosen below. If the recording has not been added to the app yet, the phone alarm sound plays.",
+  "adhanStyleNote": "The adhan that comes with the app (Fajr has its own). Choose a sound file below to use your own instead.",
   "actionMadeUp": "Made up",
   "liveStartsAt": "{prayer} at {time}",
   "@liveStartsAt": {

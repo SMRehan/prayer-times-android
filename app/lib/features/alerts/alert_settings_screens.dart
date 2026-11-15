@@ -13,7 +13,9 @@ import '../../data/settings_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../platform/native_api.dart';
 import '../../ui/format.dart';
+import '../../ui/icons.dart';
 import '../../ui/theme/app_theme.dart';
+import '../../ui/widgets/pressable.dart';
 import '../../ui/widgets/settings_rows.dart';
 import '../shell/simple_screens.dart';
 import 'alert_controller.dart';
@@ -288,20 +290,78 @@ class _Reliability extends ConsumerWidget {
 }
 
 /// One prayer's sound and heads-up (AdhanSounds board).
-class SlotSoundScreen extends ConsumerWidget {
+class SlotSoundScreen extends ConsumerStatefulWidget {
   const SlotSoundScreen({super.key, required this.slot});
 
   final AlertSlot slot;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SlotSoundScreen> createState() => _SlotSoundState();
+}
+
+class _SlotSoundState extends ConsumerState<SlotSoundScreen> {
+  AlertSlot get slot => widget.slot;
+
+  /// The option being played (full, takbeer or file), cleared when it ends.
+  String? _playing;
+  Timer? _ends;
+  late final NativeApi _native = ref.read(nativeApiProvider);
+
+  @override
+  void dispose() {
+    _ends?.cancel();
+    unawaited(_native.stopPreview());
+    super.dispose();
+  }
+
+  Future<void> _toggle(String option, {String? raw, String? uri}) async {
+    _ends?.cancel();
+    if (_playing == option) {
+      setState(() => _playing = null);
+      await _native.stopPreview();
+      return;
+    }
+    setState(() => _playing = option);
+    final ms = await _native.previewSound(raw: raw, uri: uri);
+    if (!mounted) return;
+    if (ms == 0) {
+      setState(() => _playing = null);
+      return;
+    }
+    _ends = Timer(Duration(milliseconds: ms + 200), () {
+      if (mounted) setState(() => _playing = null);
+    });
+  }
+
+  Widget _play(String option, {String? raw, String? uri}) {
+    final l = L.of(context);
+    final c = context.c;
+    final on = _playing == option;
+    return Semantics(
+      button: true,
+      label: on ? l.stopSound : l.playSound,
+      child: Pressable(
+        onTap: () => unawaited(_toggle(option, raw: raw, uri: uri)),
+        minSize: 44,
+        child: Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(shape: BoxShape.circle, color: on ? c.ink : c.sunken),
+          child: Center(child: StrokeIcon(on ? AppIcons.stop : AppIcons.play, color: on ? c.bg : c.ink, size: 18)),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l = L.of(context);
     final s = ref.watch(currentSettingsProvider);
     final a = s.alerts;
     final p = a.slot(slot);
     final repo = ref.read(settingsRepositoryProvider);
     void save(SlotAlert next) => repo.set('alerts', a.withSlot(slot, next));
-    final native = ref.read(nativeApiProvider);
+    final native = _native;
     final jumuah = slot == AlertSlot.jumuah;
 
     return PageScaffold(title: l.soundFor(slotName(slot, s)), back: true, children: [
@@ -312,29 +372,38 @@ class SlotSoundScreen extends ConsumerWidget {
       if (p.type == AlertType.adhan)
         SettingsGroup(title: l.adhanStyleTitle, children: [
           ChoiceRow(
+            leading: _play('full', raw: slot == AlertSlot.fajr ? 'adhan_fajr' : 'adhan_full'),
             label: l.adhanFull,
             sub: l.adhanFullNote,
-            selected: p.style == AdhanStyle.full,
-            onTap: () => save(p.copyWith(style: AdhanStyle.full)),
+            selected: p.sound == null && p.style == AdhanStyle.full,
+            onTap: () => save(p.copyWith(style: AdhanStyle.full, clearSound: true)),
           ),
           ChoiceRow(
+            leading: _play('takbeer', raw: 'adhan_takbeer'),
             label: l.adhanTakbeer,
             sub: l.adhanTakbeerNote,
-            selected: p.style == AdhanStyle.takbeer,
-            onTap: () => save(p.copyWith(style: AdhanStyle.takbeer)),
+            selected: p.sound == null && p.style == AdhanStyle.takbeer,
+            onTap: () => save(p.copyWith(style: AdhanStyle.takbeer, clearSound: true)),
           ),
-          Note(l.adhanStyleNote),
-        ]),
-      if (p.type == AlertType.adhan || p.type == AlertType.beep)
-        SettingsGroup(title: l.typeAdhan, children: [
           ChoiceRow(
-            label: l.phoneAlarmSound,
-            selected: p.sound == null,
-            onTap: () => save(p.copyWith(clearSound: true)),
+            leading: _play('hayya', raw: 'adhan_hayya'),
+            label: l.adhanHayya,
+            sub: l.adhanHayyaNote,
+            selected: p.sound == null && p.style == AdhanStyle.hayya,
+            onTap: () => save(p.copyWith(style: AdhanStyle.hayya, clearSound: true)),
           ),
-          if (p.sound != null) ChoiceRow(label: p.soundName ?? p.sound!, selected: true, onTap: () {}),
-          LinkRow(
+          ChoiceRow(
+            leading: p.sound == null
+                ? Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(shape: BoxShape.circle, color: context.c.sunken),
+                    child: Center(child: StrokeIcon(AppIcons.plus, color: context.c.ink2, size: 18)),
+                  )
+                : _play('file', uri: p.sound),
             label: l.chooseSoundFile,
+            sub: p.sound == null ? null : (p.soundName ?? p.sound!),
+            selected: p.sound != null,
             onTap: () async {
               final picked = await native.pickSound();
               if (picked != null) save(p.copyWith(sound: picked.uri, soundName: picked.name));
@@ -369,14 +438,21 @@ class SlotSoundScreen extends ConsumerWidget {
   Future<void> _test(WidgetRef ref) async {
     final plan = await ref.read(alertSyncProvider).push();
     final prayer = slot == AlertSlot.jumuah ? 'dhuhr' : slot.name;
-    final event = plan.where((e) {
+    final matching = plan.where((e) {
       if (e.kind != AlertKind.adhan || e.key == null) return false;
       if (!e.key!.endsWith('/$prayer')) return false;
       final friday = _civilKey(e.key!).isFriday;
       return slot == AlertSlot.jumuah ? friday : (slot != AlertSlot.dhuhr || !friday);
-    }).firstOrNull;
-    if (event == null) return;
-    await ref.read(nativeApiProvider).testAlert({...event.toJson(), 'delayMs': 2000});
+    }).toList();
+    if (matching.isEmpty) return;
+    // The azan itself, not the beep at the start (the first event of the prayer).
+    final azan = matching.where((e) => e.data['type'] == 'adhan').firstOrNull;
+    final json = (azan ?? matching.first).toJson();
+    if (azan == null) {
+      final data = {...(json['data'] as Map? ?? const {}), 'type': AlertType.adhan.name, 'moment': 'azan'};
+      json['data'] = data;
+    }
+    await ref.read(nativeApiProvider).testAlert({...json, 'delayMs': 2000});
   }
 }
 

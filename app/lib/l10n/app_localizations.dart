@@ -970,7 +970,7 @@ abstract class L {
   /// No description provided for @phoneAlarmSound.
   ///
   /// In en, this message translates to:
-  /// **'Phone alarm sound'**
+  /// **'Built-in adhan'**
   String get phoneAlarmSound;
 
   /// No description provided for @headsUpBefore.
@@ -1134,6 +1134,18 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Sound'**
   String get sound;
+
+  /// No description provided for @playSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get playSound;
+
+  /// No description provided for @stopSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get stopSound;
 
   /// No description provided for @chooseSoundFile.
   ///
@@ -4522,8 +4534,20 @@ abstract class L {
   /// No description provided for @adhanFullNote.
   ///
   /// In en, this message translates to:
-  /// **'The whole call to prayer'**
+  /// **'The whole call to prayer; Fajr plays its own'**
   String get adhanFullNote;
+
+  /// No description provided for @adhanHayya.
+  ///
+  /// In en, this message translates to:
+  /// **'Hayya ala-salah, hayya ala-l-falah'**
+  String get adhanHayya;
+
+  /// No description provided for @adhanHayyaNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Just the call “come to prayer, come to success”'**
+  String get adhanHayyaNote;
 
   /// No description provided for @adhanTakbeer.
   ///
@@ -4540,7 +4564,7 @@ abstract class L {
   /// No description provided for @adhanStyleNote.
   ///
   /// In en, this message translates to:
-  /// **'Used when no sound file is chosen below. If the recording has not been added to the app yet, the phone alarm sound plays.'**
+  /// **'The adhan that comes with the app (Fajr has its own). Choose a sound file below to use your own instead.'**
   String get adhanStyleNote;
 
   /// No description provided for @actionMadeUp.
