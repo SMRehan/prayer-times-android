@@ -5508,6 +5508,30 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Duha'**
   String get duhaShort;
+
+  /// No description provided for @alertSilentNoAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t silence the phone for {prayer}'**
+  String alertSilentNoAccess(String prayer);
+
+  /// No description provided for @alertSilentNoAccessText.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-silent needs Do Not Disturb access. Tap to allow it.'**
+  String get alertSilentNoAccessText;
+
+  /// No description provided for @silentNeedsAccessShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs access'**
+  String get silentNeedsAccessShort;
+
+  /// No description provided for @silentNeedsAccessAria.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-silent can\'t silence the phone: Do Not Disturb access is off. Allow it in Auto-silent'**
+  String get silentNeedsAccessAria;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

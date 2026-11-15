@@ -49,6 +49,10 @@ class LocalizedAlertTexts implements AlertTexts {
   @override
   String silentFor(String prayer, String from, String to) => l.alertSilentFor(prayer, from, to);
   @override
+  String silentNoAccess(String prayer) => l.alertSilentNoAccess(prayer);
+  @override
+  String silentNoAccessText() => l.alertSilentNoAccessText;
+  @override
   String didYouPrayTitle(String prayer) => l.alertDidYouPray(prayer);
   @override
   String didYouPrayText(String prayer, String? preferred, String end) =>

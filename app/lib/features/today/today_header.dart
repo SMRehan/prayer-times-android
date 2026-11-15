@@ -28,6 +28,8 @@ import 'today_model.dart';
 import '../../ui/theme/period_colours.dart';
 import '../../core/engine/periods.dart';
 import '../../ui/haptic.dart';
+import '../../core/alerts/alert_settings.dart' show SilentMode;
+import '../alerts/alert_settings_screens.dart' show nativeStatusProvider;
 
 /// The one coloured surface on Today: place, date, the current prayer and
 /// its jamaat, the phase strip, the sun arc, alert status and Mark.
@@ -73,8 +75,18 @@ class _TodayHeaderState extends ConsumerState<TodayHeader> {
   String? _reward;
   Timer? _rewardTimer;
 
+  /// Back from Settings (where Do Not Disturb access is granted): read the phone's permissions again.
+  late final AppLifecycleListener _life = AppLifecycleListener(onResume: () => ref.invalidate(nativeStatusProvider));
+
+  @override
+  void initState() {
+    super.initState();
+    _life;
+  }
+
   @override
   void dispose() {
+    _life.dispose();
     _rewardTimer?.cancel();
     super.dispose();
   }
@@ -498,6 +510,9 @@ class _TodayHeaderState extends ConsumerState<TodayHeader> {
     final silent = hero.silent;
     final adhanOn = settings.adhanOn;
     final silentOn = settings.autoSilentOn && silent != null;
+    // Auto-silent is on but can't silence the phone: Do Not Disturb access is off (Vibrate works without it).
+    final status = ref.watch(nativeStatusProvider).value;
+    final noAccess = silentOn && status != null && status.available && !status.dnd && settings.silent.mode != SilentMode.vibrate;
     // One row: the pill at the start, Adhan and Silent at the end in their short form (the pill shrinks
     // to fit before anything wraps).
     return Row(
@@ -539,20 +554,27 @@ class _TodayHeaderState extends ConsumerState<TodayHeader> {
               ),
               Pressable(
                 minSize: 48,
-                semanticLabel: silentOn
-                    ? l.silentOnAria(fmtTimeShort(silent.from), fmtTimeShort(silent.to))
-                    : l.silentOffAria,
+                semanticLabel: noAccess
+                    ? l.silentNeedsAccessAria
+                    : silentOn
+                        ? l.silentOnAria(fmtTimeShort(silent.from), fmtTimeShort(silent.to))
+                        : l.silentOffAria,
                 onTap: () => context.push('/more/auto-silent'),
                 child: Row(mainAxisSize: MainAxisSize.min, spacing: 4, children: [
                   Stack(children: [
                     StrokeIcon(AppIcons.phone, color: silentOn ? c.onBrand : c.onBrand2, size: 16),
-                    StrokeIcon(silentOn ? AppIcons.phoneSilent : AppIcons.slash, color: silentOn ? c.onBrand : c.onBrand2, size: 16),
+                    StrokeIcon(silentOn && !noAccess ? AppIcons.phoneSilent : AppIcons.slash, color: silentOn ? c.onBrand : c.onBrand2, size: 16),
                   ]),
                   Text(
-                    silentOn
-                        ? l.silentWindowShort(ltr(fmtTimeShort(silent.from)), ltr(fmtTimeShort(silent.to)))
-                        : l.adhanOffShort,
-                    style: style.copyWith(color: silentOn ? c.onBrand : c.onBrand2),
+                    noAccess
+                        ? l.silentNeedsAccessShort
+                        : silentOn
+                            ? l.silentWindowShort(ltr(fmtTimeShort(silent.from)), ltr(fmtTimeShort(silent.to)))
+                            : l.adhanOffShort,
+                    style: style.copyWith(
+                      color: noAccess ? periodColor(Period.yellow, c.brand) : (silentOn ? c.onBrand : c.onBrand2),
+                      fontWeight: noAccess ? FontWeight.w600 : null,
+                    ),
                   ),
                 ]),
               ),

@@ -84,6 +84,9 @@ class _SkyStripState extends State<SkyStrip> with TickerProviderStateMixin {
   bool _goingBack = false;
   double _flingLast = 0;
 
+  /// Where the Now pill sits and points, kept still while zooming back.
+  ({int side, bool right}) _pill = (side: 0, right: false);
+
   DateTime get _skyFrom => widget.marks.isEmpty ? widget.from : widget.marks.first.start;
   double _min(DateTime t) => t.difference(_skyFrom).inSeconds / 60;
 
@@ -199,6 +202,15 @@ class _SkyStripState extends State<SkyStrip> with TickerProviderStateMixin {
     final rowH = (TextPainter(text: TextSpan(text: '0', style: label), textDirection: TextDirection.ltr, textScaler: scaler)..layout()).height;
     final height = _SkyPainter.laneY + _SkyPainter.laneH + 6 + rowH * 2 + 6;
     final showBack = _zoomed || _goingBack && _zoom.value < 0.5;
+    // The Now pill sits on the side now is off to, pointing at it; with now on screen it has no arrow.
+    final (vpx, vleft) = _width > 0 ? _view : (1.0, 0.0);
+    final nowX = (_min(widget.now) - vleft) * vpx;
+    final nowSide = nowX < 0 ? -1 : (nowX > _width ? 1 : 0);
+    // With now on screen the pill keeps clear of the sun or moon: it goes to the other half. While zooming
+    // back it stays where it was tapped.
+    if (!_goingBack) _pill = (side: nowSide, right: nowSide > 0 || (nowSide == 0 && nowX < _width / 2));
+    final pillRight = _pill.right;
+    final nowLocal = tz.TZDateTime.from(widget.now, widget.place.location);
     return Directionality(
       textDirection: TextDirection.ltr,
       child: LayoutBuilder(builder: (context, box) {
@@ -236,6 +248,7 @@ class _SkyStripState extends State<SkyStrip> with TickerProviderStateMixin {
                       span: (from: widget.from, to: widget.to),
                       zoomed: _zoomed || _goingBack,
                       name: widget.name,
+                      dayLabel: (d) => fmtDayShort(CivilDate(d.year, d.month, d.day), Localizations.localeOf(context).languageCode),
                       textScaler: scaler,
                       label: label,
                       rowH: rowH,
@@ -251,12 +264,14 @@ class _SkyStripState extends State<SkyStrip> with TickerProviderStateMixin {
               ),
             ),
             if (showBack)
-              PositionedDirectional(
-                start: -4,
+              Positioned(
+                left: pillRight ? null : -4,
+                right: pillRight ? -4 : null,
                 top: 0,
                 child: _NowPill(
-                  text: l.skyNow(fmtTime(widget.now)),
-                  semantic: l.skyBackToNow(fmtTime(widget.now)),
+                  side: _pill.side,
+                  text: l.skyNow(fmtTime(nowLocal)),
+                  semantic: l.skyBackToNow(fmtTime(nowLocal)),
                   onTap: _back,
                 ),
               ),
@@ -269,7 +284,10 @@ class _SkyStripState extends State<SkyStrip> with TickerProviderStateMixin {
 
 /// "Now 06:40": zooms the sky back to the strip's view. The button alternative to swiping back (§7).
 class _NowPill extends StatelessWidget {
-  const _NowPill({required this.text, required this.semantic, required this.onTap});
+  const _NowPill({required this.side, required this.text, required this.semantic, required this.onTap});
+
+  /// Where now is: −1 off to the left, 1 off to the right (the arrow points at it), 0 on screen (no arrow).
+  final int side;
 
   final String text;
   final String semantic;
@@ -293,8 +311,9 @@ class _NowPill extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12),
             decoration: BoxDecoration(color: c.onBrand, borderRadius: BorderRadius.circular(999)),
             child: Row(mainAxisSize: MainAxisSize.min, spacing: 6, children: [
-              StrokeIcon(AppIcons.chevronStart, color: c.brand, size: 14),
+              if (side < 0) StrokeIcon(AppIcons.chevronStart, color: c.brand, size: 14),
               Text(text, style: context.type.label.copyWith(color: c.brand, fontWeight: FontWeight.w600, fontFeatures: const [FontFeature.tabularFigures()])),
+              if (side > 0) StrokeIcon(AppIcons.chevronEnd, color: c.brand, size: 14),
             ]),
           ),
         ),
@@ -317,6 +336,7 @@ class _SkyPainter extends CustomPainter {
     required this.span,
     required this.zoomed,
     required this.name,
+    required this.dayLabel,
     required this.textScaler,
     required this.label,
     required this.rowH,
@@ -341,6 +361,9 @@ class _SkyPainter extends CustomPainter {
   final ({DateTime from, DateTime to}) span;
   final bool zoomed;
   final String Function(SkyMark) name;
+
+  /// A date's short label for the midnight line: "Mon 16 Nov".
+  final String Function(DateTime) dayLabel;
   final TextScaler textScaler;
   final TextStyle label;
   final double rowH;
@@ -391,9 +414,12 @@ class _SkyPainter extends CustomPainter {
       for (var d = tz.TZDateTime(zone, local.year, local.month, local.day + 1); d.isBefore(skyTo); d = tz.TZDateTime(zone, d.year, d.month, d.day + 1)) d,
     ];
     for (final m in midnights) {
-      canvas.drawLine(Offset(x(m), curveTop), Offset(x(m), laneY - 4), Paint()
+      canvas.drawLine(Offset(x(m), 0), Offset(x(m), laneY - 4), Paint()
         ..color = onBrand2.withValues(alpha: 0.3)
         ..strokeWidth = 1);
+      // The new day's date beside it, below the Now pill's row (the night curve lies flat further down).
+      final tp = _text(dayLabel(m), label.copyWith(color: onBrand2, fontSize: (label.fontSize ?? 12) - 1));
+      tp.paint(canvas, Offset(x(m) + 4, 42));
     }
 
     // A dotted guide from each prayer's start on the curve down to the lane.

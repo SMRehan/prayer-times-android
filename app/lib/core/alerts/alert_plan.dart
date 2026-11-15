@@ -111,6 +111,10 @@ abstract class AlertTexts {
   String khutbahTitle(String duration);
   String khutbahText(String khutbah, String jamaat);
   String silentFor(String prayer, String from, String to);
+
+  /// When auto-silent can't silence the phone (no Do Not Disturb access): title and text.
+  String silentNoAccess(String prayer);
+  String silentNoAccessText();
   String didYouPrayTitle(String prayer);
   String didYouPrayText(String prayer, String? preferred, String end);
   String endingSoonTitle(String prayer);
@@ -328,7 +332,13 @@ List<AlertEvent> buildAlertPlan(PlanInput p) {
         kind: AlertKind.silentStart,
         key: key,
         title: t.silentFor(name, t.timeShort(silent.from), t.timeShort(silent.to)),
-        data: {'mode': p.silent.mode.name, 'silentId': 'silent/$id', 'until': silent.to.millisecondsSinceEpoch},
+        data: {
+          'mode': p.silent.mode.name,
+          'silentId': 'silent/$id',
+          'until': silent.to.millisecondsSinceEpoch,
+          'noAccessTitle': t.silentNoAccess(name),
+          'noAccessText': t.silentNoAccessText(),
+        },
       ));
       add(AlertEvent(
         id: 'silentEnd/$id',

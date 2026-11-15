@@ -82,11 +82,20 @@ class AlertReceiver : BroadcastReceiver() {
                 } else "skipped: already marked"
                 "silentStart" -> {
                     val sid = data.optString("silentId")
-                    if (!AlertStore.isSkipped(c, sid) && SilentController.start(c, data.optString("mode"), sid)) {
-                        // The prayer's own notification says so when it is on screen; else a notification of its own.
-                        if (Notifier.barShowing(c)) Notifier.applyCurrentBar(c, onlyShown = true) else Notifier.postSilent(c, e)
-                        "silenced the phone (${data.optString("mode")})"
-                    } else "skipped (skipped by you, or already silent)"
+                    if (AlertStore.isSkipped(c, sid)) "skipped by you"
+                    else when (SilentController.start(c, data.optString("mode"), sid, data.optLong("until"))) {
+                        SilentController.Start.SILENCED -> {
+                            // The prayer's own notification says so when it is on screen; else a notification of its own.
+                            if (Notifier.barShowing(c)) Notifier.applyCurrentBar(c, onlyShown = true) else Notifier.postSilent(c, e)
+                            "silenced the phone (${data.optString("mode")})"
+                        }
+                        SilentController.Start.ALREADY -> "skipped: already silent for another window"
+                        SilentController.Start.NO_ACCESS -> {
+                            // Say so, with a tap to the setting: silently doing nothing looks like it works.
+                            Notifier.postSilentNoAccess(c, e)
+                            "not silenced: Do Not Disturb access is off"
+                        }
+                    }
                 }
                 "silentEnd" -> {
                     SilentController.end(c, data.optString("silentId"))

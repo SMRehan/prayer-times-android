@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:prayertimes/app/app.dart';
 import 'package:prayertimes/core/engine/rules.dart';
 import 'package:prayertimes/data/settings_repository.dart';
+import 'package:prayertimes/features/today/sky_strip.dart';
 import 'package:prayertimes/ui/theme/app_theme.dart';
 
 import 'harness.dart';
@@ -103,6 +104,21 @@ void main() {
         width: 2400,
         height: 1080,
       );
+      await expectLater(find.byType(PrayerApp), matchesGoldenFile('goldens/$name.png'));
+    });
+  }
+
+  // Swiping the sky zooms out; the Now pill sits on the side now is off to and points at it. Swiped
+  // towards the night, midnight's line carries the new day's date.
+  for (final (name, dx) in [('today_sky_later', -260.0), ('today_sky_earlier', 260.0)]) {
+    testWidgets(name, (tester) async {
+      await pumpApp(
+        tester,
+        settings: const AppSettings(school: School.shafii, names: PrayerNameScript.english, theme: AppThemeName.night),
+        now: DateTime.parse('2026-10-09T15:48:00+05:00'),
+      );
+      await tester.drag(find.byType(SkyStrip), Offset(dx, 0));
+      await tester.pumpAndSettle();
       await expectLater(find.byType(PrayerApp), matchesGoldenFile('goldens/$name.png'));
     });
   }

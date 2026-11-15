@@ -77,11 +77,20 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     _scroll.addListener(() {
       final s = _scroll.hasClients && _scroll.offset > 0;
       if (s != _scrolled) setState(() => _scrolled = s);
-      // Minimised by the scroll alone (a fling past the fold): a settle tick as it lands.
-      final folded = _pinned && _range > 0 && _scroll.hasClients && _scroll.offset >= _range - 0.5;
-      if (folded != _wasFolded) {
-        _wasFolded = folded;
-        if (folded) _tick();
+      // Folded or opened all the way by the scroll alone (a swipe or fling past the fold either way): one
+      // settle tick as it lands. Opening ticks only after it was folded, so small scrolls stay quiet.
+      // Not folding (landscape, large text): forget the fold, so the next one in portrait ticks.
+      if (!_pinned) _wasFolded = false;
+      if (_pinned && _range > 0 && _scroll.hasClients) {
+        final folded = _scroll.offset >= _range - 0.5;
+        final open = _scroll.offset <= 0.5;
+        if (folded && !_wasFolded) {
+          _wasFolded = true;
+          _tick();
+        } else if (open && _wasFolded) {
+          _wasFolded = false;
+          _tick();
+        }
       }
     });
   }

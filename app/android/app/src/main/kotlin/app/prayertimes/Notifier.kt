@@ -153,6 +153,26 @@ object Notifier {
         nm(c).notify(id, b.build())
     }
 
+    /** Auto-silent couldn't silence the phone: no Do Not Disturb access. A tap opens that setting. */
+    fun postSilentNoAccess(c: Context, e: JSONObject) {
+        ensureChannels(c)
+        val data = e.optJSONObject("data") ?: JSONObject()
+        val settings = PendingIntent.getActivity(
+            c, 7301, Intent(android.provider.Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val until = data.optLong("until")
+        val b = builder(c, CH_SILENT)
+            .setContentTitle(data.optString("noAccessTitle").ifEmpty { e.optString("title") })
+            .setContentText(data.optString("noAccessText"))
+            .setStyle(Notification.BigTextStyle().bigText(data.optString("noAccessText")))
+            .setContentIntent(settings)
+            .setAutoCancel(true)
+            .setCategory(Notification.CATEGORY_STATUS)
+        if (until > 0) b.setTimeoutAfter(until - System.currentTimeMillis() + 60_000)
+        nm(c).notify(ID_SILENT, b.build())
+    }
+
     fun postSilent(c: Context, e: JSONObject) {
         ensureChannels(c)
         val until = e.optJSONObject("data")?.optLong("until") ?: 0L

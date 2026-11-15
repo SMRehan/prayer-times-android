@@ -2372,5 +2372,10 @@
   "@skyBackToNow": {"placeholders": {"time": {"type": "String"}}},
   "moonLit": "Moon {percent}% lit",
   "@moonLit": {"placeholders": {"percent": {"type": "String"}}},
-  "duhaShort": "Duha"
+  "duhaShort": "Duha",
+  "alertSilentNoAccess": "Couldn't silence the phone for {prayer}",
+  "@alertSilentNoAccess": {"placeholders": {"prayer": {"type": "String"}}},
+  "alertSilentNoAccessText": "Auto-silent needs Do Not Disturb access. Tap to allow it.",
+  "silentNeedsAccessShort": "Needs access",
+  "silentNeedsAccessAria": "Auto-silent can't silence the phone: Do Not Disturb access is off. Allow it in Auto-silent"
 }

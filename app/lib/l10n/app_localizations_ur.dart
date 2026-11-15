@@ -3245,4 +3245,20 @@ class LUr extends L {
 
   @override
   String get duhaShort => 'ضحیٰ';
+
+  @override
+  String alertSilentNoAccess(String prayer) {
+    return '$prayer کے لیے فون خاموش نہیں ہو سکا';
+  }
+
+  @override
+  String get alertSilentNoAccessText =>
+      'خودکار خاموشی کے لیے ڈو ناٹ ڈسٹرب کی اجازت چاہیے۔ اجازت دینے کے لیے ٹیپ کریں۔';
+
+  @override
+  String get silentNeedsAccessShort => 'اجازت چاہیے';
+
+  @override
+  String get silentNeedsAccessAria =>
+      'خودکار خاموشی فون خاموش نہیں کر سکتی: ڈو ناٹ ڈسٹرب کی اجازت بند ہے۔ خودکار خاموشی میں اجازت دیں';
 }

@@ -3280,4 +3280,20 @@ class LEn extends L {
 
   @override
   String get duhaShort => 'Duha';
+
+  @override
+  String alertSilentNoAccess(String prayer) {
+    return 'Couldn\'t silence the phone for $prayer';
+  }
+
+  @override
+  String get alertSilentNoAccessText =>
+      'Auto-silent needs Do Not Disturb access. Tap to allow it.';
+
+  @override
+  String get silentNeedsAccessShort => 'Needs access';
+
+  @override
+  String get silentNeedsAccessAria =>
+      'Auto-silent can\'t silence the phone: Do Not Disturb access is off. Allow it in Auto-silent';
 }

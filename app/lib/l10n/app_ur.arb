@@ -901,5 +901,9 @@
   "skyNow": "ابھی {time}",
   "skyBackToNow": "واپس ابھی پر، {time}",
   "moonLit": "چاند {percent}% روشن",
-  "duhaShort": "ضحیٰ"
+  "duhaShort": "ضحیٰ",
+  "alertSilentNoAccess": "{prayer} کے لیے فون خاموش نہیں ہو سکا",
+  "alertSilentNoAccessText": "خودکار خاموشی کے لیے ڈو ناٹ ڈسٹرب کی اجازت چاہیے۔ اجازت دینے کے لیے ٹیپ کریں۔",
+  "silentNeedsAccessShort": "اجازت چاہیے",
+  "silentNeedsAccessAria": "خودکار خاموشی فون خاموش نہیں کر سکتی: ڈو ناٹ ڈسٹرب کی اجازت بند ہے۔ خودکار خاموشی میں اجازت دیں"
 }
