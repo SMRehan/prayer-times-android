@@ -35,6 +35,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -54,6 +55,7 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.compose.ui.semantics.contentDescription
@@ -190,7 +192,7 @@ private fun CalibrateScreen(close: () -> Unit) {
                     if (good) "Calibrated" else "Turn your wrist in a figure 8",
                     style = t(18, tone, FontWeight.SemiBold), textAlign = TextAlign.Center,
                 )
-                Text("Accuracy: ${accuracyWord(accuracy)}", style = t(17, W.ink2))
+                Text(if (accuracy < 0) "Checking accuracy" else "Accuracy ${accuracyWord(accuracy).lowercase()}", style = t(17, W.ink2))
                 Spacer(Modifier.height(8.dp))
                 Box(
                     Modifier.width(128.dp).height(48.dp).clip(RoundedCornerShape(24.dp)).background(W.well)
@@ -208,15 +210,21 @@ private fun CalibrateScreen(close: () -> Unit) {
  * index. Index and mark go green and the watch ticks once when they meet.
  */
 @Composable
-fun QiblaScreen(f: Feed, goHome: () -> Unit) {
+fun QiblaScreen(f: Feed, active: Boolean = true, goHome: () -> Unit) {
     val ctx = LocalContext.current
-    var heading by remember { mutableStateOf<Float?>(null) }
+    // The heading changes many times a second: it is read only while drawing, never in composition, so a turn
+    // of the wrist redraws (and rotates a cached layer) without recomposing the screen.
+    val heading = remember { mutableFloatStateOf(Float.NaN) }
+    val tracker = remember { FacingTracker() }
+    var aligned by remember { mutableStateOf(false) }
+    val q = f.qiblaBearing.toFloat()
     var accuracy by remember { mutableIntStateOf(SensorManager.SENSOR_STATUS_ACCURACY_HIGH) }
     var calibrating by remember { mutableStateOf(false) }
     val sm = remember { ctx.getSystemService(Context.SENSOR_SERVICE) as SensorManager }
     val sensor = remember { sm.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR) }
-    // Listen only while the app is on screen: the sensor otherwise runs on with the screen off.
-    LifecycleStartEffect(calibrating) {
+    // Listen only while the app is on screen and this page is (or is about to be) showing: the sensor
+    // otherwise runs on with the screen off, or behind Home.
+    LifecycleStartEffect(calibrating, active, q) {
         val m = FloatArray(9)
         val a = FloatArray(3)
         // Magnetic to true north for the place the times are for.
@@ -225,45 +233,61 @@ fun QiblaScreen(f: Feed, goHome: () -> Unit) {
             override fun onSensorChanged(e: SensorEvent) {
                 SensorManager.getRotationMatrixFromVector(m, e.values)
                 SensorManager.getOrientation(m, a)
-                heading = ((Math.toDegrees(a[0].toDouble()) + declination + 360) % 360).toFloat()
+                val h = ((Math.toDegrees(a[0].toDouble()) + declination + 360) % 360).toFloat()
+                heading.floatValue = h
+                // Qibla is "ahead" when the crown side points at it: worn on the left wrist, 3 o'clock is where the hand points.
+                if (tracker.update(((q - (h + 90f) + 540) % 360) - 180)) Haptics.qibla(ctx)
+                if (tracker.aligned != aligned) aligned = tracker.aligned
             }
 
             override fun onAccuracyChanged(s: Sensor?, acc: Int) { accuracy = acc }
         }
-        if (sensor != null && !calibrating) sm.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_UI)
-        onStopOrDispose { sm.unregisterListener(listener) }
+        if (sensor != null && !calibrating && active) sm.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_UI)
+        onStopOrDispose {
+            sm.unregisterListener(listener)
+            // The page stays composed behind Home: start fresh next time, so facing the Qibla on return buzzes
+            // again and no old heading or green shows before the first reading.
+            tracker.update(null)
+            aligned = false
+            heading.floatValue = Float.NaN
+        }
     }
-    val q = f.qiblaBearing.toFloat()
-    val h = heading ?: 0f
-    val tracker = remember { FacingTracker() }
-    // Qibla is "ahead" when the crown side points at it: worn on the left wrist, 3 o'clock is where the hand points.
-    val started = tracker.update(heading?.let { ((q - (it + 90f) + 540) % 360) - 180 })
-    LaunchedEffect(started) { if (started) Haptics.qibla(ctx) }
-    val aligned = tracker.aligned
+    fun h() = heading.floatValue.let { if (it.isNaN()) 0f else it }
 
     OnBoard {
-        Box(Modifier.fillMaxSize().semantics { contentDescription = if (aligned) "Facing Qibla" else "Qibla ${q.toInt()} degrees" }) {
-            // The ring turns; north on it points to true north.
+        Box(Modifier.fillMaxSize().semantics { contentDescription = if (aligned) f.s("facing").ifEmpty { "Facing the Qibla" } else "Qibla ${q.toInt()} degrees" }) {
+            // The dial, fixed.
             Canvas(Modifier.fillMaxSize()) {
                 val c = Offset(180.dp.toPx(), 180.dp.toPx())
                 val u = 1.dp.toPx()
                 drawCircle(W.dial, 108f * u, c)
                 drawCircle(W.well, 128f * u, c, style = Stroke(22f * u))
-                rotate(-h, pivot = c) {
-                    for (b in 0 until 360 step 5) {
-                        val big = b % 30 == 0
-                        val inner = if (big) 120f else if (b % 15 == 0) 126f else 131f
-                        val o = point(b.toFloat(), 139f)
-                        val i = point(b.toFloat(), inner)
-                        drawLine(
-                            if (big) W.ink else W.ink2,
-                            Offset(o.x * u, o.y * u), Offset(i.x * u, i.y * u),
-                            strokeWidth = (if (big) 3f else 2f) * u, cap = StrokeCap.Round,
-                        )
+            }
+            // The ticks, drawn once and turned as a layer; north on them points to true north.
+            Spacer(
+                Modifier.fillMaxSize().graphicsLayer { rotationZ = -h() }.drawWithCache {
+                    val u = 1.dp.toPx()
+                    val ink = W.ink
+                    val ink2 = W.ink2
+                    onDrawBehind {
+                        for (b in 0 until 360 step 5) {
+                            val big = b % 30 == 0
+                            val inner = if (big) 120f else if (b % 15 == 0) 126f else 131f
+                            val o = point(b.toFloat(), 139f)
+                            val i = point(b.toFloat(), inner)
+                            drawLine(
+                                if (big) ink else ink2,
+                                Offset(o.x * u, o.y * u), Offset(i.x * u, i.y * u),
+                                strokeWidth = (if (big) 3f else 2f) * u, cap = StrokeCap.Round,
+                            )
+                        }
                     }
-                }
+                },
+            )
+            Canvas(Modifier.fillMaxSize()) {
+                val u = 1.dp.toPx()
                 // The Kaaba mark rides the ring but is drawn upright, whatever way the ring has turned.
-                val onRing = point(q - h, 139f)
+                val onRing = point(q - h(), 139f)
                 drawKaaba(Offset(onRing.x, onRing.y), u, if (aligned) W.jamaat else W.signal, if (aligned) W.onJamaat else W.onSignal)
                 // Fixed: the crown side (where the hand points) and the crosshair.
                 val pointer = if (aligned) W.jamaat else W.ink
@@ -272,7 +296,7 @@ fun QiblaScreen(f: Feed, goHome: () -> Unit) {
                 drawLine(W.ink, Offset(180f * u, 120f * u), Offset(180f * u, 240f * u), strokeWidth = 2.5f * u, cap = StrokeCap.Round)
             }
             // Numbers and points turn with the ring.
-            Box(Modifier.fillMaxSize().graphicsLayer { rotationZ = -h }) {
+            Box(Modifier.fillMaxSize().graphicsLayer { rotationZ = -h() }) {
                 for (b in 0 until 360 step 30) {
                     val p = point(b.toFloat(), 152f)
                     Anchored(p.x, p.y) { Text("$b", style = t(13, W.ink2, FontWeight.Medium)) }

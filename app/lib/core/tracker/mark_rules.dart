@@ -3,17 +3,16 @@ import '../sync/mark_event.dart';
 
 /// The choices "How did you pray?" offers for a prayer at [now], in order.
 /// Same rules as the Raycast extension (build plan, milestone 4):
-/// - with jamaat once the prayer has started and it has no jamaat time, or
-///   once its set jamaat has begun;
+/// - with jamaat once the prayer has started, also before its set jamaat time (an earlier jamaat
+///   elsewhere, or marking on the way in);
 /// - on time and late always;
 /// - made up (qaza) and missed only after the prayer's time has ended.
 /// Nothing is offered before the prayer starts.
 List<MarkStatus> markChoices(PrayerWindow w, DateTime? jamaat, DateTime now) {
   if (now.isBefore(w.start)) return const [];
   final ended = !now.isBefore(w.end);
-  final jamaatOpen = jamaat == null || !now.isBefore(jamaat);
   return [
-    if (jamaatOpen) MarkStatus.jamaat,
+    MarkStatus.jamaat,
     MarkStatus.ontime,
     MarkStatus.late,
     if (ended) MarkStatus.madeup,

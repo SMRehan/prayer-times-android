@@ -31,23 +31,58 @@ object WatchStore {
     private val state = MutableStateFlow<Feed?>(null)
     val feed: StateFlow<Feed?> get() = state
 
+    /** True once the stored feed has been read (or found missing): until then the app draws a blank page. */
+    private val loadedState = MutableStateFlow(false)
+    val loaded: StateFlow<Boolean> get() = loadedState
+
+    /** The parsed feed JSON, kept so a mark rebuilds the Feed without reading and parsing the file again. */
+    @Volatile private var raw: JSONObject? = null
+
+    /** Slow work off the main thread: tile and complication refreshes, and sending marks to the phone. */
+    private val background = java.util.concurrent.Executors.newSingleThreadExecutor()
+
+    /** Feed fields the watch never reads, dropped before saving so every load parses less. */
+    private val unusedPrayerKeys = listOf("strip", "endLabel", "jamaatFull", "startFull", "markLabel", "startAt", "jamaatAt", "prefAt", "endAt")
+
     private fun file(c: Context) = File(c.filesDir, "feed.json")
     private fun prefs(c: Context) = c.getSharedPreferences("watch_marks", Context.MODE_PRIVATE)
 
+    @Synchronized
     fun load(c: Context): Feed? {
-        state.value?.let { return it }
+        state.value?.let { loadedState.value = true; return it }
         val f = file(c)
-        if (!f.exists()) return null
-        return runCatching { Feed(JSONObject(f.readText()), localMarks(c)) }.getOrNull()?.also { state.value = it }
+        if (!f.exists()) {
+            loadedState.value = true
+            return null
+        }
+        return runCatching {
+            val json = JSONObject(f.readText())
+            raw = json
+            Feed(json, localMarks(c))
+        }.getOrNull().also {
+            if (it != null) state.value = it
+            loadedState.value = true
+        }
+    }
+
+    /** Drops the fields no watch screen reads (the phone's strip, labels for its own screens). */
+    private fun trim(json: JSONObject): JSONObject {
+        val days = json.optJSONArray("days") ?: return json
+        for (i in 0 until days.length()) {
+            val ps = days.optJSONObject(i)?.optJSONArray("prayers") ?: continue
+            for (j in 0 until ps.length()) ps.optJSONObject(j)?.let { p -> unusedPrayerKeys.forEach { p.remove(it) } }
+        }
+        return json
     }
 
     @Synchronized
     fun save(c: Context, json: String) {
         // Parse first: a broken feed must not replace the good one on disk.
-        val parsed = runCatching { JSONObject(json) }.getOrNull() ?: return
+        val parsed = runCatching { trim(JSONObject(json)) }.getOrNull() ?: return
         val tmp = File(c.filesDir, "feed.json.tmp")
-        tmp.writeText(json)
+        tmp.writeText(parsed.toString())
         tmp.renameTo(file(c))
+        raw = parsed
         val builtAt = parsed.optLong("builtAt")
         val fromPhone = Feed(parsed)
         val phoneMarks = fromPhone.days.flatMap { it.prayers }.associate { it.key to it.mark }
@@ -64,6 +99,7 @@ object WatchStore {
         for (key in entries(c).keys - kept.keys) forget(c, key)
         prefs(c).edit().clear().apply { kept.forEach { (k, v) -> putString(k, "${v.first}|${v.second}") } }.apply()
         state.value = Feed(parsed, kept.mapValues { it.value.first })
+        loadedState.value = true
         WatchAlerts.arm(c, state.value)
         refreshSurfaces(c)
     }
@@ -75,13 +111,29 @@ object WatchStore {
 
     private fun localMarks(c: Context): Map<String, String> = entries(c).mapValues { it.value.first }
 
-    /** Marks here at once, then tells the phone. */
+    /**
+     * Marks here at once, then tells the phone. The screen updates from the feed already in memory (no file
+     * read, no parse of the text); the tile, complications and the phone are told off the main thread.
+     */
+    @Synchronized
     fun mark(c: Context, key: String, status: String) {
-        prefs(c).edit().putString(key, "$status|${System.currentTimeMillis()}").apply()
-        val f = file(c)
-        if (f.exists()) runCatching { state.value = Feed(JSONObject(f.readText()), localMarks(c)) }
-        refreshSurfaces(c)
-        sendPending(c)
+        val app = c.applicationContext
+        prefs(app).edit().putString(key, "$status|${System.currentTimeMillis()}").apply()
+        val json = raw ?: runCatching { JSONObject(file(app).readText()) }.getOrNull()?.also { raw = it }
+        if (json != null) runCatching { state.value = Feed(json, localMarks(app)) }
+        background.execute {
+            refreshSurfaces(app)
+            sendPending(app)
+        }
+    }
+
+    /** Reads the stored feed and sends waiting marks, off the main thread (the app's start). */
+    fun loadInBackground(c: Context) {
+        val app = c.applicationContext
+        background.execute {
+            load(app)
+            sendPending(app)
+        }
     }
 
     /**

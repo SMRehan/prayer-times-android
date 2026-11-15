@@ -28,7 +28,18 @@ import com.google.common.util.concurrent.ListenableFuture
  * marked and the next jamaat. Redrawn each minute and whenever data changes.
  */
 class PrayerTileService : TileService() {
-    override fun onTileRequest(req: RequestBuilders.TileRequest): ListenableFuture<TileBuilders.Tile> {
+    /** The tile's thirty layouts are built here, not on the main thread (the app may be open and animating). */
+    private val builder = com.google.common.util.concurrent.MoreExecutors.listeningDecorator(java.util.concurrent.Executors.newSingleThreadExecutor())
+
+    override fun onDestroy() {
+        builder.shutdown()
+        super.onDestroy()
+    }
+
+    override fun onTileRequest(req: RequestBuilders.TileRequest): ListenableFuture<TileBuilders.Tile> =
+        builder.submit<TileBuilders.Tile> { buildTile(req) }
+
+    private fun buildTile(req: RequestBuilders.TileRequest): TileBuilders.Tile {
         val now = System.currentTimeMillis()
         var feed = WatchStore.load(this)
         // Prayed and Undo act right here on the tile (no app to open), then the tile redraws. The tile
@@ -58,16 +69,14 @@ class PrayerTileService : TileService() {
             }
         } ?: listOf(
             TimelineBuilders.TimelineEntry.Builder()
-                .setLayout(LayoutElementBuilders.Layout.fromLayoutElement(text("Open Prayer times on your phone", 14, T.INK2)))
+                .setLayout(LayoutElementBuilders.Layout.fromLayoutElement(text("Open Prayer times on your phone once to send the times to the watch.", 13, T.INK2)))
                 .build(),
         )
-        return Futures.immediateFuture(
-            TileBuilders.Tile.Builder()
-                .setResourcesVersion(RES)
-                .setFreshnessIntervalMillis(20 * minute)
-                .setTileTimeline(TimelineBuilders.Timeline.Builder().apply { entries.forEach { addTimelineEntry(it) } }.build())
-                .build(),
-        )
+        return TileBuilders.Tile.Builder()
+            .setResourcesVersion(RES)
+            .setFreshnessIntervalMillis(20 * minute)
+            .setTileTimeline(TimelineBuilders.Timeline.Builder().apply { entries.forEach { addTimelineEntry(it) } }.build())
+            .build()
     }
 
     override fun onTileResourcesRequest(req: RequestBuilders.ResourcesRequest): ListenableFuture<ResourceBuilders.Resources> =
@@ -151,7 +160,7 @@ class PrayerTileService : TileService() {
         private fun ring(f: Feed, p: Prayer, now: Long): LayoutElementBuilders.LayoutElement {
             val done = f.progress(p, now)
             val gap = 3f / 360f
-            val jamaat = f.jamaatAt(p)
+            val jamaat = f.jamaatAt(p, now)
             var masjidDone = jamaat == null
             val arc = LayoutElementBuilders.Arc.Builder()
                 .setAnchorAngle(DimensionBuilders.degrees(0f))
@@ -174,8 +183,8 @@ class PrayerTileService : TileService() {
                         ).build(),
                 )
             }
-            for ((from, to, phase) in f.phases(p)) {
-                val colour = phaseArgb(phase)
+            for ((from, to, phase) in f.phases(p, now)) {
+                val colour = if (phase == "wait") T.LATER else phaseArgb(phase)
                 val end = to - gap
                 if (end <= from) continue
                 // Split the stretch where jamaat falls, to put the masjid there.
@@ -234,11 +243,13 @@ class PrayerTileService : TileService() {
             // A prayer whose time ended unmarked, before the next starts: it stays on the tile to be marked.
             f.markTarget(now)?.takeIf { it.end <= now && now < p.start }?.let { e ->
                 col.addContent(text(e.name, 20, ink))
-                col.addContent(text("Ended, not marked", 12, T.MISSED, bold = true))
+                // The same words as Home: "Time has ended", "Not marked", the action "Made up", "Next: … at …".
+                col.addContent(text(f.s("timeHasEnded").ifEmpty { "Time has ended" }, 12, T.MISSED, bold = true))
+                col.addContent(text(f.s("notMarked").ifEmpty { "Not marked" }, 11, ink2))
                 col.addContent(gap(8f))
-                col.addContent(button("Mark made up", open(c, "home"), T.CARD, ink))
+                col.addContent(button(f.s("madeUpAction").ifEmpty { "Made up" }, open(c, "home"), T.CARD, ink))
                 col.addContent(gap(6f))
-                col.addContent(text("${p.nameEn} starts ${f.digits(f.label24(p.start))}", 11, ink2))
+                col.addContent(text(f.nextAt(p), 11, ink2))
                 return LayoutElementBuilders.Box.Builder()
                     .setWidth(expand()).setHeight(expand())
                     .setModifiers(ModifiersBuilders.Modifiers.Builder().setClickable(open(c, "home")).build())
@@ -251,13 +262,7 @@ class PrayerTileService : TileService() {
             // The same order as Home: the name, what it counts to, the countdown, the four times.
             val phase = f.phaseNow(p, now)
             val tone = if (phase == "wait") ink2 else phaseArgb(phase)
-            val word = when (m.kind) {
-                Moment.Kind.START -> "Starts in"
-                Moment.Kind.JAMAAT -> "Jamaat in"
-                Moment.Kind.PREFERRED -> "Preferred ends in"
-                Moment.Kind.SOON -> "Ending soon in"
-                Moment.Kind.END -> "Ends in"
-            }
+            val word = momentWord(m.kind)
             col.addContent(text(p.name, 22, ink))
             col.addContent(text(word, 12, tone, bold = true))
             col.addContent(text(f.minutes(m.at - now), 28, ink, bold = true))

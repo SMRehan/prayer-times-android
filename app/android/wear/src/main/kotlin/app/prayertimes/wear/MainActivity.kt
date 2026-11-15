@@ -61,9 +61,6 @@ import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
 import androidx.wear.compose.foundation.lazy.ScalingLazyListScope
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material3.Text
-import androidx.wear.compose.navigation.SwipeDismissableNavHost
-import androidx.wear.compose.navigation.composable
-import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
 import kotlinx.coroutines.delay
 import kotlin.math.abs
 import kotlin.math.cos
@@ -73,11 +70,11 @@ import kotlin.math.sin
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        WatchStore.load(this)
-        WatchStore.sendPending(this)
-        askForExactAlarms()
+        // The first frame comes first: the feed is read and parsed, and waiting marks sent, off the main thread.
+        WatchStore.loadInBackground(this)
         val start = intent?.getStringExtra("screen") ?: "home"
         setContent { WatchApp(start) }
+        window.decorView.post { askForExactAlarms() }
     }
 }
 

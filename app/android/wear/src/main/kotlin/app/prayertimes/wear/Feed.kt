@@ -169,7 +169,8 @@ class Feed(json: JSONObject, private val localMarks: Map<String, String> = empty
         )
     }
 
-    private val all get() = days.flatMap { it.prayers }
+    // Built once per feed: everything below reads it many times a minute.
+    private val all: List<Prayer> = days.flatMap { it.prayers }
 
     fun markOf(p: Prayer): String? = localMarks[p.key]?.takeIf { it != "none" } ?: if (localMarks[p.key] == "none") null else p.mark
 
@@ -221,14 +222,23 @@ class Feed(json: JSONObject, private val localMarks: Map<String, String> = empty
      * to Ending soon (or to the end), "red" for the last stretch. A window shorter than Ending soon with no
      * earlier preferred end is red throughout.
      */
-    fun phases(p: Prayer): List<Triple<Float, Float, String>> {
-        val span = (p.end - p.start).coerceAtLeast(1L).toFloat()
-        fun at(t: Long) = ((t - p.start) / span).coerceIn(0f, 1f)
+    /**
+     * Where the ring starts: the prayer's start, or, before it starts, now. So before the prayer the ring
+     * runs from now to its end with a grey stretch up to the start that shrinks as time passes, as the
+     * phone's strip does.
+     */
+    fun ringFrom(p: Prayer, now: Long): Long = if (now < p.start) now else p.start
+
+    fun phases(p: Prayer, now: Long = p.start): List<Triple<Float, Float, String>> {
+        val from = ringFrom(p, now)
+        val span = (p.end - from).coerceAtLeast(1L).toFloat()
+        fun at(t: Long) = ((t - from) / span).coerceIn(0f, 1f)
         val preferredEnd = preferredEnd(p)
         val lightFrom = lightFrom(p)
         val redFrom = redFrom(p)
         return listOf(
-            Triple(0f, at(lightFrom), "green"),
+            Triple(0f, at(p.start), "wait"),
+            Triple(at(p.start), at(lightFrom), "green"),
             Triple(at(lightFrom), at(preferredEnd), "light"),
             Triple(at(preferredEnd), at(redFrom), "yellow"),
             Triple(at(redFrom), 1f, "red"),
@@ -251,7 +261,10 @@ class Feed(json: JSONObject, private val localMarks: Map<String, String> = empty
     fun lightFrom(p: Prayer): Long = p.warn ?: maxOf(p.start, preferredEnd(p) - preferredWarnMin * 60_000L)
 
     /** Where jamaat falls on the ring (0 to 1), if the prayer has one. */
-    fun jamaatAt(p: Prayer): Float? = p.jamaat?.let { ((it - p.start) / (p.end - p.start).coerceAtLeast(1L).toFloat()).coerceIn(0f, 1f) }
+    fun jamaatAt(p: Prayer, now: Long = p.start): Float? {
+        val from = ringFrom(p, now)
+        return p.jamaat?.let { ((it - from) / (p.end - from).coerceAtLeast(1L).toFloat()).coerceIn(0f, 1f) }
+    }
 
     /** The phase [now] is in: "wait" before the start, else one of [phases]'s names. */
     fun phaseNow(p: Prayer, now: Long): String {
@@ -309,9 +322,10 @@ class Feed(json: JSONObject, private val localMarks: Map<String, String> = empty
     fun choices(p: Prayer, now: Long): List<String> {
         if (now < p.start) return emptyList()
         val ended = now >= p.end
-        val jamaatOpen = p.jamaat == null || now >= p.jamaat
+        // With jamaat is always offered once the prayer has started, also before the jamaat time (an
+        // earlier jamaat elsewhere, or marking on the way in), as on the phone.
         return buildList {
-            if (jamaatOpen) add("jamaat")
+            add("jamaat")
             add("ontime")
             add("late")
             if (ended) add("madeup")
@@ -321,10 +335,15 @@ class Feed(json: JSONObject, private val localMarks: Map<String, String> = empty
 
     fun minutes(ms: Long): String {
         val total = ((ms + 59_999) / 60_000).coerceAtLeast(0)
-        val t = if (total < 60) strings.optString("minutes").replace("{minutes}", "$total")
-        else strings.optString("hoursMinutes").replace("{hours}", "${total / 60}").replace("{minutes}", "${total % 60}")
+        // English words on the watch (DESIGN.md §12): s() reads the watch's English strings first.
+        val t = if (total < 60) s("minutes").replace("{minutes}", "$total")
+        else s("hoursMinutes").replace("{hours}", "${total / 60}").replace("{minutes}", "${total % 60}")
         return digits(t)
     }
+
+    /** "Next: Isha at 07:45 PM", the phone's words, with the name as the phone shows it. */
+    fun nextAt(p: Prayer): String =
+        s("nextAt").ifEmpty { "Next: {prayer} at {time}" }.replace("{prayer}", "\u2068${p.name}\u2069").replace("{time}", label24(p.start))
 
     fun digits(t: String): String = if (!urduDigits) t else t.map { if (it in '0'..'9') '۰' + (it - '0') else it }.joinToString("")
 

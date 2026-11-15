@@ -101,11 +101,11 @@ class JamaatCountdownComplication : PrayerComplication() {
         val desc = plain("${p.nameEn} jamaat")
         return when (type) {
             ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(countdown(at), desc)
-                .setTitle(plain("\u2068${p.name}\u2069 jam")).setMonochromaticImage(icon(R.drawable.ic_masjid)).setTapAction(tap()).build()
+                .setTitle(plain("\u2068${p.name}\u2069 ${f.s("chipJamaat")}")).setMonochromaticImage(icon(R.drawable.ic_masjid)).setTapAction(tap()).build()
             ComplicationType.RANGED_VALUE -> {
                 val left = ((at - now) / 60_000f).coerceIn(0f, 60f)
                 RangedValueComplicationData.Builder(left, 0f, 60f, desc)
-                    .setText(countdown(at)).setTitle(plain("\u2068${p.name}\u2069 jam")).setTapAction(tap()).build()
+                    .setText(countdown(at)).setTitle(plain("\u2068${p.name}\u2069 ${f.s("chipJamaat")}")).setTapAction(tap()).build()
             }
             ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(countdown(at, "$name jamaat in ^1"), desc)
                 .setTitle(plain(f.digits(p.jamaatLabel))).setTapAction(tap()).build()
@@ -124,7 +124,7 @@ class SilentComplication : PrayerComplication() {
                 .setMonochromaticImage(icon(R.drawable.ic_silent)).setTapAction(tap()).build()
             ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(
                 plain(if (p.silentTo != null) "Silent $from to ${f.label24(p.silentTo)}" else f.s("silentFrom").replace("{time}", from)), plain("Silent"),
-            ).setTitle(plain("For ${p.nameEn} jamaat")).setMonochromaticImage(icon(R.drawable.ic_silent)).setTapAction(tap()).build()
+            ).setTitle(plain("For \u2068${p.name}\u2069 jamaat")).setMonochromaticImage(icon(R.drawable.ic_silent)).setTapAction(tap()).build()
             // Before it: the time to it; during it: how long is left (the ring empties).
             ComplicationType.RANGED_VALUE -> {
                 val start = p.silentFrom!!
@@ -153,8 +153,8 @@ class TodayComplication : PrayerComplication() {
                 .setText(plain(text)).setTapAction(tap()).build()
             ComplicationType.LONG_TEXT -> {
                 // "Asr now, Fajr on time": what is on now, and the last mark.
-                val cur = f.current(now)?.let { "${it.nameEn} now" }
-                val last = f.today(now)?.prayers?.lastOrNull { f.markOf(it) != null }?.let { "${it.nameEn} ${f.label(f.markOf(it)!!).lowercase()}" }
+                val cur = f.current(now)?.let { "\u2068${it.name}\u2069 now" }
+                val last = f.today(now)?.prayers?.lastOrNull { f.markOf(it) != null }?.let { "\u2068${it.name}\u2069 ${f.label(f.markOf(it)!!).lowercase()}" }
                 LongTextComplicationData.Builder(plain(f.digits("$done of 5 prayed")), plain("Today"))
                     .setTitle(plain(listOfNotNull(cur, last).joinToString(", "))).setTapAction(tap()).build()
             }
@@ -232,20 +232,22 @@ class SmartCountdownComplication : PrayerComplication() {
         val name = p.name
         val title = "${p.nameEn} $word"
         // A curved face slot holds about a dozen characters with the icon: the prayer's name and what it counts
-        // to ("Isha pref", "Asr jam") with the time in one unit ("4h", "52m"). The long text has the full words.
-        val short = "\u2068${p.name}\u2069 " + when (moment.kind) {
-            Moment.Kind.START -> "in"
-            Moment.Kind.JAMAAT -> "jam"
-            Moment.Kind.PREFERRED -> "pref"
-            Moment.Kind.SOON -> "soon"
-            Moment.Kind.END -> "end"
-        }
+        // to in the phone's chip words ("Isha Pref", "Asr Jmt") with the time in one unit ("4h", "52m").
+        val short = "\u2068${p.name}\u2069 " + f.s(when (moment.kind) {
+            Moment.Kind.START -> "chipStart"
+            Moment.Kind.JAMAAT -> "chipJamaat"
+            Moment.Kind.PREFERRED -> "chipPreferred"
+            Moment.Kind.SOON -> "chipSoon"
+            Moment.Kind.END -> "chipEnds"
+        })
         val small = countdown(at, style = TimeDifferenceStyle.SHORT_SINGLE_UNIT)
+        // Ending soon is a setting, not a time: its clock time is never printed; the end's is (DESIGN.md §3.2).
+        val timeText = if (moment.kind == Moment.Kind.SOON) "Ends ${f.label24(p.end)}" else f.label24(at)
         return when (type) {
-            ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(small, plain("$title ${f.label24(at)}"))
+            ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(small, plain("$title, $timeText"))
                 .setTitle(plain(short)).setMonochromaticImage(icon(R.drawable.ic_countdown)).setTapAction(tap()).build()
             ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(countdown(at, "$name $word in ^1"), plain(title))
-                .setTitle(plain(f.digits(f.label24(at)))).setMonochromaticImage(icon(R.drawable.ic_countdown)).setTapAction(tap()).build()
+                .setTitle(plain(f.digits(timeText))).setMonochromaticImage(icon(R.drawable.ic_countdown)).setTapAction(tap()).build()
             ComplicationType.RANGED_VALUE -> {
                 // Fills as the moment comes closer, over the stretch since the previous one.
                 val from = when (moment.kind) {

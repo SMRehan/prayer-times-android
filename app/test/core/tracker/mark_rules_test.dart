@@ -18,8 +18,8 @@ void main() {
     test('nothing before the prayer starts', () {
       expect(markChoices(asr, jamaat, t('15:00')), isEmpty);
     });
-    test('started, jamaat still ahead: on time and late only', () {
-      expect(markChoices(asr, jamaat, t('15:48')), [MarkStatus.ontime, MarkStatus.late]);
+    test('started, jamaat still ahead: with jamaat is offered too', () {
+      expect(markChoices(asr, jamaat, t('15:48')), [MarkStatus.jamaat, MarkStatus.ontime, MarkStatus.late]);
     });
     test('once jamaat has begun, with jamaat is offered first', () {
       expect(markChoices(asr, jamaat, t('15:55')), [MarkStatus.jamaat, MarkStatus.ontime, MarkStatus.late]);

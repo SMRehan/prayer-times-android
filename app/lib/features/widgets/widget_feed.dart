@@ -358,6 +358,10 @@ Map<String, Object?> _watch(
       'swipeCancel': l.watchSwipeCancel,
       'toMakeUp': l.makeUpTitle,
       'markMadeUp': l.watchMarkMadeUp,
+      // The action word, as on the phone's ended notification ("Made up"), not the status ("Made up (qaza)").
+      'madeUpAction': l.actionMadeUp,
+      'timeHasEnded': l.watchTimeHasEnded,
+      'notMarked': l.notYetMarked,
       'nothingOwed': l.watchNothingOwed,
       'synced': l.watchSynced,
       'savedHere': l.watchSavedHere,
