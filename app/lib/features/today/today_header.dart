@@ -21,7 +21,9 @@ import '../../ui/widgets/status_glyph.dart';
 import '../../ui/widgets/streak_chip.dart';
 import 'date_picker_sheet.dart';
 import 'phase_strip.dart';
-import 'sun_arc.dart';
+import 'sky_strip.dart';
+import '../../core/engine/moon.dart';
+import '../../core/engine/solar.dart';
 import 'today_model.dart';
 import '../../ui/theme/period_colours.dart';
 import '../../core/engine/periods.dart';
@@ -193,11 +195,13 @@ class _TodayHeaderState extends ConsumerState<TodayHeader> {
       final nameUr = PrayerNames.ar(hero.prayer.key, friday: hero.friday);
       final compact = settings.todayCompact || widget.scrollCompact;
       children.addAll([
-        _heroRow(context, hero, name, nameUr, urduNames),
+        _heroRow(context, hero, name, nameUr, urduNames, compact),
         // Folded: the name, jamaat and Mark stay; the strip, the arc and the status line go, shrinking and
         // fading with the list's scroll.
         if (!compact)
+          // Clipped top and bottom as it folds; the sky may paint into the side padding.
           ClipRect(
+            clipper: const _VerticalClip(),
             child: Align(
               alignment: Alignment.topCenter,
               heightFactor: (1 - widget.collapse).clamp(0.0, 1.0),
@@ -205,6 +209,7 @@ class _TodayHeaderState extends ConsumerState<TodayHeader> {
                 opacity: (1 - widget.collapse * 1.6).clamp(0.0, 1.0),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 12, children: [
                   PhaseStrip(
+                    span: hero.span,
                     window: hero.window,
                     periods: hero.periods,
                     now: m.now,
@@ -220,7 +225,24 @@ class _TodayHeaderState extends ConsumerState<TodayHeader> {
                   ),
                   // In landscape the arc goes, so Mark fits beside the list without scrolling.
                   if (!widget.large && MediaQuery.sizeOf(context).width <= MediaQuery.sizeOf(context).height)
-                    SunArc(from: hero.span?.from ?? hero.window.start, to: hero.span?.to ?? hero.window.end, now: m.now, place: m.place, onTap: () => context.push('/more/sky')),
+                    Column(spacing: 2, children: [
+                      SkyStrip(
+                        from: hero.span?.from ?? hero.window.start,
+                        to: hero.span?.to ?? hero.window.end,
+                        now: m.now,
+                        place: m.place,
+                        marks: m.sky,
+                        current: hero.window.start,
+                        skyTo: m.skyTo ?? hero.window.end,
+                        name: (s) => s.key == TimeKey.duha
+                            ? l.duhaShort
+                            : (urduUi
+                                ? PrayerNames.ar(s.key, friday: s.start.weekday == DateTime.friday)
+                                : PrayerNames.en(s.key, friday: s.start.weekday == DateTime.friday)),
+                        onTap: () => context.push('/more/sky'),
+                      ),
+                      _skyLine(context, m),
+                    ]),
                   _statusRow(context, hero, settings),
                 ]),
               ),
@@ -310,7 +332,11 @@ class _TodayHeaderState extends ConsumerState<TodayHeader> {
     return Pressable(
       semanticLabel: compact ? l.headerShowMore : l.headerShowLess,
       minSize: 44,
-      onTap: () => _setCompact(!compact),
+      onTap: () {
+        // In the list the fold arrow scrolls, and the list ticks; elsewhere tick here.
+        if (!widget.inSliver || widget.onFold == null) Haptic.settle();
+        _setCompact(!compact);
+      },
       child: SizedBox(
         height: 28,
         child: Center(child: StrokeIcon(compact ? AppIcons.chevronDown : AppIcons.chevronUp, color: c.onBrand2, size: 20)),
@@ -329,7 +355,53 @@ class _TodayHeaderState extends ConsumerState<TodayHeader> {
     ref.read(settingsRepositoryProvider).set('todayCompact', v);
   }
 
-  Widget _heroRow(BuildContext context, HeroModel hero, String name, String nameUr, bool urdu) {
+  /// What the header counts to, in words, and the pill's colour (the period now is in).
+  (String, Color)? _countdown(BuildContext context, HeroModel hero) {
+    final c = context.c;
+    final l = L.of(context);
+    final next = hero.next;
+    if (next == null) return null;
+    String left() => fmtDuration(l, Duration(minutes: (next.left.inSeconds / 60).ceil()));
+    final text = switch (next.kind) {
+      NextPhaseKind.start => l.phaseStartsIn(left()),
+      NextPhaseKind.jamaat => l.jamaatIn(left()),
+      NextPhaseKind.jamaatNow => l.jamaatNow,
+      NextPhaseKind.preferredEnd => l.phasePreferredEndsIn(left()),
+      NextPhaseKind.endingSoon => l.phaseSoonIn(left()),
+      NextPhaseKind.end => l.phaseEndsIn(left()),
+    };
+    return (text, periodColor(hero.periods.at(widget.model.now), c.brand));
+  }
+
+  Widget _pill(BuildContext context, (String, Color) countdown) {
+    final c = context.c;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(color: countdown.$2, borderRadius: BorderRadius.circular(999)),
+      child: Text(
+        countdown.$1,
+        style: context.type.secondary.copyWith(color: onPeriodColor(c.brand), fontWeight: FontWeight.w600),
+        maxLines: 1,
+        softWrap: false,
+      ),
+    );
+  }
+
+  /// The sun's height under the sky, and the moon's light once the sun is 6° down.
+  Widget _skyLine(BuildContext context, TodayModel m) {
+    final c = context.c;
+    final l = L.of(context);
+    final alt = sunAltitude(m.now.toUtc(), m.place.latitude, m.place.longitude);
+    final sun = alt >= 0 ? l.sunUp('${alt.round()}') : l.sunDown('${(-alt).round()}');
+    final moon = alt <= -6 ? ' · ${l.moonLit('${(MoonPhase.at(m.now.toUtc()).illumination * 100).round()}')}' : '';
+    return Text(
+      '$sun$moon',
+      style: context.type.label.copyWith(color: c.onBrand2, fontFeatures: const [FontFeature.tabularFigures()]),
+      textAlign: TextAlign.center,
+    );
+  }
+
+  Widget _heroRow(BuildContext context, HeroModel hero, String name, String nameUr, bool urdu, bool compact) {
     final c = context.c;
     final l = L.of(context);
     final scaler = MediaQuery.textScalerOf(context);
@@ -351,7 +423,22 @@ class _TodayHeaderState extends ConsumerState<TodayHeader> {
                 constraints: BoxConstraints(minHeight: heroSize * (urdu ? 1.9 : 1.25)),
                 child: Align(alignment: AlignmentDirectional.bottomStart, child: title),
               ),
-              Text(sub, style: context.type.secondary.copyWith(color: c.onBrand2)),
+              // Folded, the countdown moves up beside "Starts 15:27", rising into place as the status line
+              // fades out (in step with the fold, or over 220ms when it folds by itself).
+              Row(spacing: 8, children: [
+                Text(sub, style: context.type.secondary.copyWith(color: c.onBrand2)),
+                if (_countdown(context, hero) case final cd?)
+                  Flexible(
+                    child: widget.inSliver
+                        ? _folding(context, compact ? 1 : widget.collapse, cd)
+                        : TweenAnimationBuilder<double>(
+                            tween: Tween(end: compact ? 1 : 0),
+                            duration: Motion.reduced(context) ? Duration.zero : const Duration(milliseconds: 220),
+                            curve: Curves.easeOutCubic,
+                            builder: (context, t, _) => _folding(context, t, cd),
+                          ),
+                  ),
+              ]),
             ],
           ),
         ),
@@ -369,6 +456,23 @@ class _TodayHeaderState extends ConsumerState<TodayHeader> {
             ],
           ),
       ],
+    );
+  }
+
+  /// The countdown beside the start time: hidden while the header is open, rising in as it folds ([fold] 0
+  /// open to 1 folded); only its opacity and position change, so the header's height never jumps.
+  Widget _folding(BuildContext context, double fold, (String, Color) cd) {
+    final t = ((fold - 0.45) / 0.55).clamp(0.0, 1.0);
+    final reduced = Motion.reduced(context);
+    return ExcludeSemantics(
+      excluding: t < 0.5,
+      child: Opacity(
+        opacity: t,
+        child: Transform.translate(
+          offset: Offset(0, reduced ? 0 : (1 - t) * 8),
+          child: FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: _pill(context, cd)),
+        ),
+      ),
     );
   }
 
@@ -499,4 +603,15 @@ class _TodayHeaderState extends ConsumerState<TodayHeader> {
     if (d == null) return;
     ref.read(viewedDateProvider.notifier).show(d == today ? null : d);
   }
+}
+
+/// Clips top and bottom only, so the sky can paint into the header's side padding while the overview folds.
+class _VerticalClip extends CustomClipper<Rect> {
+  const _VerticalClip();
+
+  @override
+  Rect getClip(Size size) => Rect.fromLTRB(-40, 0, size.width + 40, size.height);
+
+  @override
+  bool shouldReclip(_VerticalClip old) => false;
 }

@@ -3187,4 +3187,62 @@ class LUr extends L {
 
   @override
   String get alertLogRefresh => 'تازہ کریں';
+
+  @override
+  String hijriMonthBeganAsk(String month) {
+    return '$month کب شروع ہوا؟';
+  }
+
+  @override
+  String hijriTodayIs(String date) {
+    return 'آج $date ہے';
+  }
+
+  @override
+  String hijriTodayWouldBe(String date) {
+    return 'آج $date ہوگا';
+  }
+
+  @override
+  String get hijriConfirmNote =>
+      'اس مہینے کا کمیٹی کا اعلان ابھی ایپ میں نہیں آیا۔ اگر آپ نے دیکھ لیا ہے تو دن کی تصدیق کریں، پھر تاریخ کے ساتھ متوقع نہیں لکھا آئے گا۔';
+
+  @override
+  String hijriConfirmDay(String date) {
+    return '$date کی تصدیق کریں';
+  }
+
+  @override
+  String hijriBegan(String date) {
+    return '$date کو شروع ہوا';
+  }
+
+  @override
+  String get hijriConfirmedByYou => 'آپ نے تصدیق کی';
+
+  @override
+  String get hijriChange => 'بدلیں';
+
+  @override
+  String hijriNextExpected(String month) {
+    return '$month اپنی پہلی تاریخ سے پھر متوقع کہے گا، جب تک آپ تصدیق نہ کریں یا کمیٹی کی تاریخ ایپ میں نہ آ جائے۔';
+  }
+
+  @override
+  String skyNow(String time) {
+    return 'ابھی $time';
+  }
+
+  @override
+  String skyBackToNow(String time) {
+    return 'واپس ابھی پر، $time';
+  }
+
+  @override
+  String moonLit(String percent) {
+    return 'چاند $percent% روشن';
+  }
+
+  @override
+  String get duhaShort => 'ضحیٰ';
 }

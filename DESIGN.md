@@ -360,6 +360,10 @@ Ruet-e-Hilal Committee's announcements (no official API). Offline, the app forec
 crescent visibility in Pakistan (it matched 2 of the last 3 announcements; Umm al-Qura matched none), and a
 small hosted feed confirms each announced month. Before an announcement, the 29th says the committee looks
 for the moon tonight and later dates are marked "expected".
+While a month is only expected, Settings › Hijri date asks when it began, offering only first days that
+leave the month before 29 or 30 days long, and a Confirm button; a confirmed month drops "expected"
+everywhere (synced, untouched by the manual shift), shows "Confirmed by you" with Change, and the
+committee's own date replaces it once that reaches the app.
 
 Calendars offered: Pakistan (Ruet-e-Hilal), Saudi Arabia (Umm al-Qura), Türkiye (Diyanet), MABIMS
 (Malaysia, Indonesia, Brunei, Singapore), North America (Fiqh Council), calculated from the new moon, and
@@ -410,8 +414,23 @@ sharing the record never duplicates them; turning it off removes only the app's 
 
 ## 18. Sun and moon
 
-Today's header shows a thin sun arc from sunrise to sunset with the sun at the current time (amber, the
-"now" colour), Dhuhr and Asr ticks, and "2 h 23 min to sunset"; tapping it opens Sun and moon. That
+Today's header shows the sky under the phase strip: the sun's height across the whole day, from last
+night's Isha to tomorrow's sunrise, with a lane of every prayer's time (muted; the current one a step
+stronger, a tick on marked ones, Duha as a dashed outline), a masjid disc at each jamaat, two rows of times
+(starts and ends, then jamaats with the masjid glyph), and at now the sun (amber) or, once the sun is 6°
+down, the moon in its real phase, with "Moon 34% lit" in the line under it. By default the sky shows
+exactly the strip's stretch at the strip's scale, so start, jamaat, now and end sit under the same points
+on the strip. The first swipe zooms out to 48px an hour around the finger (300ms; a cross-fade with reduced
+motion) and pans the day; a bracket marks the strip's stretch, and "Now 06:40" zooms back. A new prayer or
+day also resets it. It paints 20px into the header's side padding and fades out over 24px at both edges.
+The strip and the sky don't mirror in RTL: time runs left to right. Tapping the sky opens Sun and moon.
+
+The phase strip is the prayer once it has started. Before it starts (between prayers, or once the current
+one is marked) it runs from now to the prayer's end, so the grey up to the start shrinks as time passes.
+Its times sit under their own points: before the start, Start and End always show and Jamaat and Pref.
+join once there is room; after it, the time the countdown aims at is placed first; a label that would touch
+another is left out, never moved. Folded, the smart countdown (full text, "Starts in 1 h 42 min") rises
+into place beside "Starts 15:27" as the status line fades, and folding ticks once (Haptic.settle). That
 screen draws the sun's real path for the place (altitude from latitude, declination and hour angle,
 facing south), the prayer points on it, the moon's position and phase, a person's shadow length (which
 is how Asr is defined: 1× plus the noon shadow for Shafi'i, 2× plus for Hanafi), the Hijri month's moon

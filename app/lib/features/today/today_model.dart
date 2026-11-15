@@ -102,7 +102,8 @@ class HeroModel {
     this.span,
   });
 
-  /// The stretch of sky the strip and the arc share: a full day, a full night, or half and half.
+  /// The stretch the strip and the sky show by default: from now to the prayer's end while it hasn't
+  /// started (the grey before the start shrinks as time passes). Null once it has: just the prayer.
   final ({DateTime from, DateTime to})? span;
 
   /// What the pill counts to (DESIGN.md §9): the start, jamaat, preferred end or end.
@@ -156,8 +157,23 @@ class SunModel {
   Duration get toSunset => set.difference(now);
 }
 
+/// A stretch on the sky's lane: a prayer's time (with its jamaat and whether it is marked), or Duha.
+class SkyMark {
+  const SkyMark({required this.key, required this.start, required this.end, this.jamaat, this.marked = false});
+
+  final TimeKey key;
+  final DateTime start;
+  final DateTime end;
+  final DateTime? jamaat;
+  final bool marked;
+
+  bool get isPrayer => key.isPrayer;
+}
+
 class TodayModel {
   const TodayModel({
+    this.sky = const [],
+    this.skyTo,
     required this.place,
     required this.date,
     required this.hijri,
@@ -184,6 +200,13 @@ class TodayModel {
   final tz.TZDateTime dhuhr;
   final tz.TZDateTime asr;
   final DateTime now;
+
+  /// The sky's lane, in time order: last night's Isha, today's prayers and Duha, tomorrow's Fajr. Empty on
+  /// other days.
+  final List<SkyMark> sky;
+
+  /// Where the sky ends: tomorrow's sunrise.
+  final DateTime? skyTo;
 }
 
 /// Maps a stored mark to its glyph.
@@ -312,7 +335,7 @@ TodayModel buildToday({
       current: w.contains(now),
       periods: periods,
       next: NextPhase.of(w, j, now, periods),
-      span: skySpan([yesterday, day, tomorrow], w, now),
+      span: now.isBefore(w.start) ? (from: now, to: w.end) : null,
       jamaat: j,
       countdown: countdown,
       silent: autoSilentOn ? prayerSilentWindow(source, w, j, silentSettings, jamaat.schedule.jumuah) : null,
@@ -320,7 +343,25 @@ TodayModel buildToday({
     );
   }
 
+  SkyMark prayerMark(DayTimes d, Prayer p, Map<String, String> m) {
+    final w = d.window(p);
+    return SkyMark(key: p.key, start: w.start, end: w.end, jamaat: jamaat.jamaat(d, p), marked: m[p.name] != null);
+  }
+
+  final duhaEnd = day.ends[TimeKey.duha];
+  final sky = !isToday
+      ? const <SkyMark>[]
+      : [
+          prayerMark(yesterday, Prayer.isha, yesterdayMarks),
+          prayerMark(day, Prayer.fajr, marks),
+          if (duhaEnd != null) SkyMark(key: TimeKey.duha, start: day[TimeKey.duha], end: duhaEnd),
+          for (final p in Prayer.values.where((p) => p != Prayer.fajr)) prayerMark(day, p, marks),
+          prayerMark(tomorrow, Prayer.fajr, const {}),
+        ];
+
   return TodayModel(
+    sky: sky,
+    skyTo: isToday ? tomorrow[TimeKey.sunrise] : null,
     place: day.place,
     date: day.date,
     // After Maghrib the Hijri day has begun: today shows tomorrow's Hijri date.

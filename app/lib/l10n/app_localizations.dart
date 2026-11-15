@@ -5430,6 +5430,84 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Refresh'**
   String get alertLogRefresh;
+
+  /// No description provided for @hijriMonthBeganAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'When did {month} begin?'**
+  String hijriMonthBeganAsk(String month);
+
+  /// No description provided for @hijriTodayIs.
+  ///
+  /// In en, this message translates to:
+  /// **'Today is {date}'**
+  String hijriTodayIs(String date);
+
+  /// No description provided for @hijriTodayWouldBe.
+  ///
+  /// In en, this message translates to:
+  /// **'Today would be {date}'**
+  String hijriTodayWouldBe(String date);
+
+  /// No description provided for @hijriConfirmNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The committee\'s announcement for this month isn\'t in the app yet. If you\'ve checked it, confirm the day and the date stops saying expected.'**
+  String get hijriConfirmNote;
+
+  /// No description provided for @hijriConfirmDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm {date}'**
+  String hijriConfirmDay(String date);
+
+  /// No description provided for @hijriBegan.
+  ///
+  /// In en, this message translates to:
+  /// **'Began {date}'**
+  String hijriBegan(String date);
+
+  /// No description provided for @hijriConfirmedByYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed by you'**
+  String get hijriConfirmedByYou;
+
+  /// No description provided for @hijriChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get hijriChange;
+
+  /// No description provided for @hijriNextExpected.
+  ///
+  /// In en, this message translates to:
+  /// **'{month} will say expected again from its 1st until you confirm it or the committee\'s date reaches the app.'**
+  String hijriNextExpected(String month);
+
+  /// No description provided for @skyNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now {time}'**
+  String skyNow(String time);
+
+  /// No description provided for @skyBackToNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to now, {time}'**
+  String skyBackToNow(String time);
+
+  /// No description provided for @moonLit.
+  ///
+  /// In en, this message translates to:
+  /// **'Moon {percent}% lit'**
+  String moonLit(String percent);
+
+  /// No description provided for @duhaShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Duha'**
+  String get duhaShort;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

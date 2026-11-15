@@ -50,6 +50,7 @@ class AppSettings {
     this.autoLocation = false,
     this.hijriSource = HijriSource.pakistan,
     this.hijriAdjust = 0,
+    this.hijriConfirmed = const {},
     this.hijriAtMaghrib = true,
     this.onboarded = true,
     this.extras = defaultExtras,
@@ -112,6 +113,9 @@ class AppSettings {
   /// Which Hijri calendar to follow, and a manual shift of −2 to +2 days.
   final HijriSource hijriSource;
   final int hijriAdjust;
+
+  /// Month starts confirmed by hand while the committee's date wasn't in the app: `"1448-6"` → `"2026-11-12"`.
+  final Map<String, String> hijriConfirmed;
 
   /// The Hijri day begins at sunset.
   final bool hijriAtMaghrib;
@@ -185,7 +189,7 @@ class AppSettings {
   TimeFormat get timeFormat => TimeFormat(h24: clock24, urduDigits: urduDigits, urduDayParts: urduInterface && !clock24);
 
   HijriCalendar get hijri => switch (hijriSource) {
-        HijriSource.pakistan => PakistanHijri(adjustDays: hijriAdjust),
+        HijriSource.pakistan => PakistanHijri(adjustDays: hijriAdjust, confirmed: PakistanHijri.parseConfirmed(hijriConfirmed)),
         HijriSource.calculated => CalculatedHijri(adjustDays: hijriAdjust),
       };
 
@@ -215,6 +219,11 @@ class AppSettings {
       autoLocation: m['autoLocation'] as bool? ?? d.autoLocation,
       hijriSource: _enum(HijriSource.values, m['hijriSource'], d.hijriSource),
       hijriAdjust: (m['hijriAdjust'] as num? ?? 0).toInt().clamp(-2, 2),
+      hijriConfirmed: {
+        if (m['hijriConfirmed'] case final Map<String, Object?> c)
+          for (final MapEntry(:key, :value) in c.entries)
+            if (value is String) key: value,
+      },
       hijriAtMaghrib: m['hijriAtMaghrib'] as bool? ?? d.hijriAtMaghrib,
       onboarded: m['onboarded'] as bool? ?? false,
       extras: (m['extras'] as List?)?.whereType<String>().toList() ?? defaultExtras,
@@ -261,7 +270,7 @@ class SettingsRepository {
   /// Settings that follow the user to their other devices. Alerts, widgets,
   /// automation and the device's own place-following stay on each device.
   static const synced = {
-    'school', 'rules', 'jamaat', 'place', 'places', 'names', 'hijriSource', 'hijriAdjust', 'hijriAtMaghrib',
+    'school', 'rules', 'jamaat', 'place', 'places', 'names', 'hijriSource', 'hijriAdjust', 'hijriConfirmed', 'hijriAtMaghrib',
     'extras', 'jamaatColumn', 'endingTimes', 'tomorrowFajr', 'urduDigits', 'clock24', 'reminders',
   };
 

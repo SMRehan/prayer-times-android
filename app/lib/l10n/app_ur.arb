@@ -888,5 +888,18 @@
   "alertLogComing": "آنے والے",
   "alertLogRecent": "حالیہ",
   "alertLogNothing": "ابھی کچھ نہیں",
-  "alertLogRefresh": "تازہ کریں"
+  "alertLogRefresh": "تازہ کریں",
+  "hijriMonthBeganAsk": "{month} کب شروع ہوا؟",
+  "hijriTodayIs": "آج {date} ہے",
+  "hijriTodayWouldBe": "آج {date} ہوگا",
+  "hijriConfirmNote": "اس مہینے کا کمیٹی کا اعلان ابھی ایپ میں نہیں آیا۔ اگر آپ نے دیکھ لیا ہے تو دن کی تصدیق کریں، پھر تاریخ کے ساتھ متوقع نہیں لکھا آئے گا۔",
+  "hijriConfirmDay": "{date} کی تصدیق کریں",
+  "hijriBegan": "{date} کو شروع ہوا",
+  "hijriConfirmedByYou": "آپ نے تصدیق کی",
+  "hijriChange": "بدلیں",
+  "hijriNextExpected": "{month} اپنی پہلی تاریخ سے پھر متوقع کہے گا، جب تک آپ تصدیق نہ کریں یا کمیٹی کی تاریخ ایپ میں نہ آ جائے۔",
+  "skyNow": "ابھی {time}",
+  "skyBackToNow": "واپس ابھی پر، {time}",
+  "moonLit": "چاند {percent}% روشن",
+  "duhaShort": "ضحیٰ"
 }

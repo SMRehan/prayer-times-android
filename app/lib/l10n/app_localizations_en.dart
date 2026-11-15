@@ -3222,4 +3222,62 @@ class LEn extends L {
 
   @override
   String get alertLogRefresh => 'Refresh';
+
+  @override
+  String hijriMonthBeganAsk(String month) {
+    return 'When did $month begin?';
+  }
+
+  @override
+  String hijriTodayIs(String date) {
+    return 'Today is $date';
+  }
+
+  @override
+  String hijriTodayWouldBe(String date) {
+    return 'Today would be $date';
+  }
+
+  @override
+  String get hijriConfirmNote =>
+      'The committee\'s announcement for this month isn\'t in the app yet. If you\'ve checked it, confirm the day and the date stops saying expected.';
+
+  @override
+  String hijriConfirmDay(String date) {
+    return 'Confirm $date';
+  }
+
+  @override
+  String hijriBegan(String date) {
+    return 'Began $date';
+  }
+
+  @override
+  String get hijriConfirmedByYou => 'Confirmed by you';
+
+  @override
+  String get hijriChange => 'Change';
+
+  @override
+  String hijriNextExpected(String month) {
+    return '$month will say expected again from its 1st until you confirm it or the committee\'s date reaches the app.';
+  }
+
+  @override
+  String skyNow(String time) {
+    return 'Now $time';
+  }
+
+  @override
+  String skyBackToNow(String time) {
+    return 'Back to now, $time';
+  }
+
+  @override
+  String moonLit(String percent) {
+    return 'Moon $percent% lit';
+  }
+
+  @override
+  String get duhaShort => 'Duha';
 }

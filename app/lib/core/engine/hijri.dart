@@ -58,10 +58,35 @@ class CalculatedHijri extends HijriCalendar {
 }
 
 class PakistanHijri extends HijriCalendar {
-  const PakistanHijri({this.adjustDays = 0});
+  const PakistanHijri({this.adjustDays = 0, this.confirmed = const {}});
 
-  /// Manual adjustment, −2 to +2 days.
+  /// Manual adjustment, −2 to +2 days. Months the user confirmed are taken as they are.
   final int adjustDays;
+
+  /// Month starts the user confirmed while the announcement wasn't in the app yet (Settings › Hijri
+  /// date): (Hijri year, month) → first day. They count as announced, so the date stops saying "expected".
+  final Map<(int, int), CivilDate> confirmed;
+
+  /// The confirmed starts as stored in settings: `"1448-6"` → `"2026-11-12"`. Bad entries are skipped.
+  static Map<(int, int), CivilDate> parseConfirmed(Object? raw) {
+    if (raw is! Map) return const {};
+    final out = <(int, int), CivilDate>{};
+    for (final MapEntry(:key, :value) in raw.entries) {
+      final ym = '$key'.split('-');
+      final y = ym.length == 2 ? int.tryParse(ym[0]) : null;
+      final m = ym.length == 2 ? int.tryParse(ym[1]) : null;
+      if (y == null || m == null || m < 1 || m > 12 || value is! String) continue;
+      try {
+        out[(y, m)] = CivilDate.parse(value);
+      } on FormatException {
+        continue;
+      }
+    }
+    return out;
+  }
+
+  /// The settings key for a month: `"1448-6"`.
+  static String monthKey(int year, int month) => '$year-$month';
 
   /// (Hijri year, month) → first day, as announced.
   static final Map<(int, int), CivilDate> announced = {
@@ -72,8 +97,22 @@ class PakistanHijri extends HijriCalendar {
 
   @override
   HijriDate of(CivilDate date) {
-    final d = date.addDays(-adjustDays);
-    final starts = announced.entries.toList()..sort((a, b) => a.value.compareTo(b.value));
+    // The committee's own date wins over one confirmed by hand for the same month.
+    final table = {...confirmed, ...announced};
+    // A month the user confirmed is taken as it is; the manual shift is for the rest, and never shifts a
+    // day into a confirmed month (that would show one date on two days).
+    bool inConfirmed(HijriDate h) => !h.expected && confirmed.containsKey((h.year, h.month)) && !announced.containsKey((h.year, h.month));
+    final plain = _lookup(date, table);
+    if (adjustDays == 0 || inConfirmed(plain)) return plain;
+    final shifted = _lookup(date.addDays(-adjustDays), table);
+    return inConfirmed(shifted) ? plain : shifted;
+  }
+
+  /// True when [year]'s [month] start is known (announced, or confirmed by hand): it is never "expected".
+  bool knows(int year, int month) => announced.containsKey((year, month)) || confirmed.containsKey((year, month));
+
+  static HijriDate _lookup(CivilDate d, Map<(int, int), CivilDate> table) {
+    final starts = table.entries.toList()..sort((a, b) => a.value.compareTo(b.value));
     if (d.compareTo(starts.first.value) < 0) {
       final t = tabular(d);
       return HijriDate(t.year, t.month, t.day);
@@ -83,7 +122,9 @@ class PakistanHijri extends HijriCalendar {
       if (d.compareTo(start) < 0) continue;
       var (y, m) = starts[i].key;
       var offset = start.daysUntil(d);
-      if (i < starts.length - 1 || offset < 29) return HijriDate(y, m, offset + 1);
+      // Inside a known month (a month before the next known start has at most 30 days; past that, a month
+      // in between isn't known yet and counts on as expected).
+      if (offset < 29 || (i < starts.length - 1 && offset < 30)) return HijriDate(y, m, offset + 1);
       // Past the 29th of the last announced month: until the committee
       // announces, count on from it (a full month first, then the tabular
       // lengths) and say "expected".

@@ -145,16 +145,28 @@ void main() {
   });
 
 
-  test('the strip and arc share a full night for Fajr, a full day for Asr, noon to midnight for Maghrib seen at 4 PM', () {
-    Duration len(TodayModel m) => m.hero!.span!.to.difference(m.hero!.span!.from);
+  test('the strip is the prayer once it has started, and runs from now to its end before that', () {
     final fajr = at('2026-10-09T05:30:00+05:00');
     expect(fajr.hero!.prayer, Prayer.fajr);
-    expect(len(fajr).inHours, greaterThanOrEqualTo(11), reason: 'the night');
+    expect(fajr.hero!.span, isNull, reason: 'inside Fajr: just the prayer');
     final asr = at('2026-10-09T15:48:00+05:00');
-    expect(asr.hero!.span!.to, asr.hero!.window.end, reason: 'the day ends at sunset, as Asr does');
+    expect(asr.hero!.span, isNull);
     final maghrib = at('2026-10-09T16:20:00+05:00', marks: {'asr': 'jamaat'});
     expect(maghrib.hero!.prayer, Prayer.maghrib);
-    expect(maghrib.hero!.span!.from.isBefore(maghrib.hero!.window.start), isTrue);
+    expect(maghrib.hero!.span!.from, DateTime.parse('2026-10-09T16:20:00+05:00'), reason: 'from now: the grey shrinks');
+    expect(maghrib.hero!.span!.to, maghrib.hero!.window.end);
+  });
+
+  test('the sky lane runs from last night\'s Isha to tomorrow\'s Fajr in time order, with marks', () {
+    final m = at('2026-10-09T13:45:00+05:00', marks: {'dhuhr': 'jamaat'});
+    final keys = [for (final s in m.sky) s.key];
+    expect(keys, [TimeKey.isha, TimeKey.fajr, TimeKey.duha, TimeKey.dhuhr, TimeKey.asr, TimeKey.maghrib, TimeKey.isha, TimeKey.fajr]);
+    for (var i = 1; i < m.sky.length; i++) {
+      expect(m.sky[i].start.isBefore(m.sky[i - 1].start), isFalse);
+    }
+    expect(m.sky.firstWhere((s) => s.key == TimeKey.dhuhr).marked, isTrue);
+    expect(m.sky.firstWhere((s) => s.key == TimeKey.dhuhr).jamaat, isNotNull);
+    expect(m.skyTo!.isAfter(m.sky.last.start), isTrue, reason: 'the sky ends at tomorrow\'s sunrise, after Fajr starts');
   });
 }
 

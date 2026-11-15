@@ -35,13 +35,27 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   double? _openH, _foldedH;
   double get _range => _openH != null && _foldedH != null ? (_openH! - _foldedH!).clamp(0.0, double.infinity) : 0;
 
+  /// Folded all the way by the list's scroll, and when the last settle tick was (one tick per fold).
+  bool _wasFolded = false;
+
+  /// The folding header is in use (portrait, normal text); the measured heights mean nothing otherwise.
+  bool _pinned = false;
+  DateTime _lastTick = DateTime.fromMillisecondsSinceEpoch(0);
+
+  void _tick() {
+    final t = DateTime.now();
+    if (t.difference(_lastTick) < const Duration(milliseconds: 400)) return;
+    _lastTick = t;
+    Haptic.settle();
+  }
+
   bool _onScroll(ScrollNotification n) {
     // A scroll let go halfway settles open or folded.
-    if (n is ScrollEndNotification && n.metrics.axis == Axis.vertical && _range > 0) {
+    if (_pinned && n is ScrollEndNotification && n.metrics.axis == Axis.vertical && _range > 0) {
       final px = n.metrics.pixels;
       if (px > 0.5 && px < _range - 0.5) {
         final to = px < _range / 2 ? 0.0 : _range;
-        Haptic.settle();
+        _tick();
         Future.microtask(() {
           if (_scroll.hasClients) _scroll.animateTo(to, duration: const Duration(milliseconds: 220), curve: Curves.easeOutCubic);
         });
@@ -53,7 +67,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   /// The fold arrow: scrolls the overview folded or open.
   void _fold(bool fold) {
     if (!_scroll.hasClients) return;
-    Haptic.settle();
+    _tick();
     _scroll.animateTo(fold ? _range : 0, duration: const Duration(milliseconds: 280), curve: Curves.easeOutCubic);
   }
 
@@ -63,6 +77,12 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     _scroll.addListener(() {
       final s = _scroll.hasClients && _scroll.offset > 0;
       if (s != _scrolled) setState(() => _scrolled = s);
+      // Minimised by the scroll alone (a fling past the fold): a settle tick as it lands.
+      final folded = _pinned && _range > 0 && _scroll.hasClients && _scroll.offset >= _range - 0.5;
+      if (folded != _wasFolded) {
+        _wasFolded = folded;
+        if (folded) _tick();
+      }
     });
   }
 
@@ -93,6 +113,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final landscape = size.width > size.height;
     // Portrait at normal text sizes: the overview is pinned in the list and folds with its scroll.
     final pinned = !large && !landscape && _openH != null && _foldedH != null;
+    _pinned = pinned;
     final rows = <Widget>[
       for (final r in model.rows) ...[
         if (r.tomorrow) const TomorrowDivider(),

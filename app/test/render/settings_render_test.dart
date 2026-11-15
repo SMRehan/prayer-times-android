@@ -78,4 +78,19 @@ void main() {
     await pumpApp(tester, settings: const AppSettings(school: School.shafii, names: PrayerNameScript.english), route: '/more', height: 3000);
     await expectLater(find.byType(PrayerApp), matchesGoldenFile('goldens/more_classic_en.png'));
   });
+
+  // 15 Nov 2026: Jumada al-Akhirah is only expected (the last announcement is Jumada al-Ula), so Hijri
+  // date offers the month's first day to confirm; once confirmed it says so, with Change.
+  for (final confirmed in [false, true]) {
+    testWidgets('hijri_${confirmed ? 'confirmed' : 'confirm'}', (tester) async {
+      await pumpApp(
+        tester,
+        settings: AppSettings(school: School.shafii, hijriConfirmed: confirmed ? const {'1448-6': '2026-11-12'} : const {}),
+        now: DateTime.parse('2026-11-15T06:50:00+05:00'),
+        route: '/more/hijri',
+        height: 2800,
+      );
+      await expectLater(find.byType(PrayerApp), matchesGoldenFile('goldens/hijri_${confirmed ? 'confirmed' : 'confirm'}.png'));
+    });
+  }
 }
