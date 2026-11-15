@@ -17,6 +17,7 @@ import '../features/reminders/reminders_screen.dart';
 import '../features/settings/appearance_screen.dart';
 import '../features/settings/watch_screen.dart';
 import '../features/settings/display_screens.dart';
+import '../features/settings/hijri_online_controller.dart';
 import '../features/settings/hijri_screen.dart';
 import '../features/sky/sky_screen.dart';
 import '../features/settings/jamaat_screens.dart';
@@ -243,6 +244,12 @@ class _PrayerAppState extends ConsumerState<PrayerApp> with WidgetsBindingObserv
     super.dispose();
   }
 
+  /// Back in the app: the Hijri month may have been announced meanwhile.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) ref.read(hijriOnlineControllerProvider).maybeCheck();
+  }
+
   /// The phone's dark mode changed: the theme may follow it, and so do the widgets (their colours are in
   /// the feed).
   @override
@@ -259,6 +266,7 @@ class _PrayerAppState extends ConsumerState<PrayerApp> with WidgetsBindingObserv
     Haptic.enabled = settings.haptics;
     ref.watch(alertControllerProvider);
     ref.watch(syncControllerProvider);
+    ref.watch(hijriOnlineControllerProvider);
     // A new install starts on Welcome once its settings have loaded.
     ref.listen(settingsProvider, (prev, next) {
       final s = next.value;

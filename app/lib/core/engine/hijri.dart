@@ -58,7 +58,7 @@ class CalculatedHijri extends HijriCalendar {
 }
 
 class PakistanHijri extends HijriCalendar {
-  const PakistanHijri({this.adjustDays = 0, this.confirmed = const {}});
+  const PakistanHijri({this.adjustDays = 0, this.confirmed = const {}, this.online = const {}});
 
   /// Manual adjustment, −2 to +2 days. Months the user confirmed are taken as they are.
   final int adjustDays;
@@ -66,6 +66,11 @@ class PakistanHijri extends HijriCalendar {
   /// Month starts the user confirmed while the announcement wasn't in the app yet (Settings › Hijri
   /// date): (Hijri year, month) → first day. They count as announced, so the date stops saying "expected".
   final Map<(int, int), CivilDate> confirmed;
+
+  /// Month starts learnt online (Settings › Hijri date › Confirm online: Daily Jang's header, or the
+  /// pakistan-hijri list). They count as announced and replace a start confirmed by hand; the bundled
+  /// table still wins over them.
+  final Map<(int, int), CivilDate> online;
 
   /// The confirmed starts as stored in settings: `"1448-6"` → `"2026-11-12"`. Bad entries are skipped.
   static Map<(int, int), CivilDate> parseConfirmed(Object? raw) {
@@ -98,18 +103,24 @@ class PakistanHijri extends HijriCalendar {
   @override
   HijriDate of(CivilDate date) {
     // The committee's own date wins over one confirmed by hand for the same month.
-    final table = {...confirmed, ...announced};
-    // A month the user confirmed is taken as it is; the manual shift is for the rest, and never shifts a
-    // day into a confirmed month (that would show one date on two days).
-    bool inConfirmed(HijriDate h) => !h.expected && confirmed.containsKey((h.year, h.month)) && !announced.containsKey((h.year, h.month));
+    final table = {...confirmed, ...online, ...announced};
+    // A month the user confirmed (or the app learnt online) is taken as it is; the manual shift is for
+    // the rest, and never shifts a day into such a month (that would show one date on two days).
+    bool inConfirmed(HijriDate h) =>
+        !h.expected && (confirmed.containsKey((h.year, h.month)) || online.containsKey((h.year, h.month))) && !announced.containsKey((h.year, h.month));
     final plain = _lookup(date, table);
     if (adjustDays == 0 || inConfirmed(plain)) return plain;
     final shifted = _lookup(date.addDays(-adjustDays), table);
     return inConfirmed(shifted) ? plain : shifted;
   }
 
-  /// True when [year]'s [month] start is known (announced, or confirmed by hand): it is never "expected".
-  bool knows(int year, int month) => announced.containsKey((year, month)) || confirmed.containsKey((year, month));
+  /// True when [year]'s [month] start is known (announced, learnt online or confirmed by hand): it is
+  /// never "expected".
+  bool knows(int year, int month) =>
+      announced.containsKey((year, month)) || online.containsKey((year, month)) || confirmed.containsKey((year, month));
+
+  /// True when [year]'s [month] start came from online and not from the bundled table.
+  bool knowsOnline(int year, int month) => online.containsKey((year, month)) && !announced.containsKey((year, month));
 
   static HijriDate _lookup(CivilDate d, Map<(int, int), CivilDate> table) {
     final starts = table.entries.toList()..sort((a, b) => a.value.compareTo(b.value));

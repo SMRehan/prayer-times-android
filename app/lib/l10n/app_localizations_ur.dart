@@ -3261,4 +3261,44 @@ class LUr extends L {
   @override
   String get silentNeedsAccessAria =>
       'خودکار خاموشی فون خاموش نہیں کر سکتی: ڈو ناٹ ڈسٹرب کی اجازت بند ہے۔ خودکار خاموشی میں اجازت دیں';
+
+  @override
+  String get hijriOnline => 'آن لائن تصدیق';
+
+  @override
+  String get hijriOnlineNote =>
+      'تاریخ روزنامہ جنگ کی ویب سائٹ سے لی جاتی ہے، اور جنگ نہ کھلے تو کمیٹی کے اعلانات کی ایک عوامی فہرست سے۔ دونوں نہ چلیں تو تاریخ متوقع کہے گی۔';
+
+  @override
+  String get hijriOnlineChecking => 'دیکھ رہے ہیں…';
+
+  @override
+  String get hijriOnlineCheckNow => 'ابھی دیکھیں';
+
+  @override
+  String get hijriOnlineNotYet => 'ابھی نہیں دیکھا';
+
+  @override
+  String hijriOnlineFromJang(String time) {
+    return '$time پر دیکھا: روزنامہ جنگ';
+  }
+
+  @override
+  String hijriOnlineFromList(String time) {
+    return '$time پر دیکھا: متبادل فہرست';
+  }
+
+  @override
+  String hijriOnlineFailed(String time) {
+    return '$time پر دیکھا: جنگ یا متبادل فہرست نہیں کھلی';
+  }
+
+  @override
+  String get hijriFromJang => 'روزنامہ جنگ سے';
+
+  @override
+  String get hijriFromList => 'pakistan-hijri فہرست سے';
+
+  @override
+  String get watchTimeHasEnded => 'وقت ختم ہو گیا';
 }

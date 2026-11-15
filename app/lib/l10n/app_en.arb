@@ -2209,7 +2209,7 @@
       }
     }
   },
-  "phasePreferredEndsIn": "Preferred ends in {duration}",
+  "phasePreferredEndsIn": "Pref. ends in {duration}",
   "@phasePreferredEndsIn": {
     "placeholders": {
       "duration": {
@@ -2377,5 +2377,19 @@
   "@alertSilentNoAccess": {"placeholders": {"prayer": {"type": "String"}}},
   "alertSilentNoAccessText": "Auto-silent needs Do Not Disturb access. Tap to allow it.",
   "silentNeedsAccessShort": "Needs access",
-  "silentNeedsAccessAria": "Auto-silent can't silence the phone: Do Not Disturb access is off. Allow it in Auto-silent"
+  "silentNeedsAccessAria": "Auto-silent can't silence the phone: Do Not Disturb access is off. Allow it in Auto-silent",
+  "hijriOnline": "Confirm online",
+  "hijriOnlineNote": "Reads the date from Daily Jang's website, or from a public list of the committee's announcements when Jang can't be read. If neither works, the date says expected.",
+  "hijriOnlineChecking": "Checking…",
+  "hijriOnlineCheckNow": "Check now",
+  "hijriOnlineNotYet": "Not checked yet",
+  "hijriOnlineFromJang": "Checked {time}: Daily Jang",
+  "@hijriOnlineFromJang": {"placeholders": {"time": {"type": "String"}}},
+  "hijriOnlineFromList": "Checked {time}: the backup list",
+  "@hijriOnlineFromList": {"placeholders": {"time": {"type": "String"}}},
+  "hijriOnlineFailed": "Checked {time}: couldn't read Jang or the backup list",
+  "@hijriOnlineFailed": {"placeholders": {"time": {"type": "String"}}},
+  "hijriFromJang": "From Daily Jang",
+  "hijriFromList": "From the pakistan-hijri list",
+  "watchTimeHasEnded": "Time has ended"
 }

@@ -2973,7 +2973,7 @@ class LEn extends L {
 
   @override
   String phasePreferredEndsIn(String duration) {
-    return 'Preferred ends in $duration';
+    return 'Pref. ends in $duration';
   }
 
   @override
@@ -3296,4 +3296,44 @@ class LEn extends L {
   @override
   String get silentNeedsAccessAria =>
       'Auto-silent can\'t silence the phone: Do Not Disturb access is off. Allow it in Auto-silent';
+
+  @override
+  String get hijriOnline => 'Confirm online';
+
+  @override
+  String get hijriOnlineNote =>
+      'Reads the date from Daily Jang\'s website, or from a public list of the committee\'s announcements when Jang can\'t be read. If neither works, the date says expected.';
+
+  @override
+  String get hijriOnlineChecking => 'Checking…';
+
+  @override
+  String get hijriOnlineCheckNow => 'Check now';
+
+  @override
+  String get hijriOnlineNotYet => 'Not checked yet';
+
+  @override
+  String hijriOnlineFromJang(String time) {
+    return 'Checked $time: Daily Jang';
+  }
+
+  @override
+  String hijriOnlineFromList(String time) {
+    return 'Checked $time: the backup list';
+  }
+
+  @override
+  String hijriOnlineFailed(String time) {
+    return 'Checked $time: couldn\'t read Jang or the backup list';
+  }
+
+  @override
+  String get hijriFromJang => 'From Daily Jang';
+
+  @override
+  String get hijriFromList => 'From the pakistan-hijri list';
+
+  @override
+  String get watchTimeHasEnded => 'Time has ended';
 }

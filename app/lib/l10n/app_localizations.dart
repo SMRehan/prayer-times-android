@@ -4996,7 +4996,7 @@ abstract class L {
   /// No description provided for @phasePreferredEndsIn.
   ///
   /// In en, this message translates to:
-  /// **'Preferred ends in {duration}'**
+  /// **'Pref. ends in {duration}'**
   String phasePreferredEndsIn(String duration);
 
   /// No description provided for @phaseEndsIn.
@@ -5532,6 +5532,72 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Auto-silent can\'t silence the phone: Do Not Disturb access is off. Allow it in Auto-silent'**
   String get silentNeedsAccessAria;
+
+  /// No description provided for @hijriOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm online'**
+  String get hijriOnline;
+
+  /// No description provided for @hijriOnlineNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Reads the date from Daily Jang\'s website, or from a public list of the committee\'s announcements when Jang can\'t be read. If neither works, the date says expected.'**
+  String get hijriOnlineNote;
+
+  /// No description provided for @hijriOnlineChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get hijriOnlineChecking;
+
+  /// No description provided for @hijriOnlineCheckNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Check now'**
+  String get hijriOnlineCheckNow;
+
+  /// No description provided for @hijriOnlineNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not checked yet'**
+  String get hijriOnlineNotYet;
+
+  /// No description provided for @hijriOnlineFromJang.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked {time}: Daily Jang'**
+  String hijriOnlineFromJang(String time);
+
+  /// No description provided for @hijriOnlineFromList.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked {time}: the backup list'**
+  String hijriOnlineFromList(String time);
+
+  /// No description provided for @hijriOnlineFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked {time}: couldn\'t read Jang or the backup list'**
+  String hijriOnlineFailed(String time);
+
+  /// No description provided for @hijriFromJang.
+  ///
+  /// In en, this message translates to:
+  /// **'From Daily Jang'**
+  String get hijriFromJang;
+
+  /// No description provided for @hijriFromList.
+  ///
+  /// In en, this message translates to:
+  /// **'From the pakistan-hijri list'**
+  String get hijriFromList;
+
+  /// No description provided for @watchTimeHasEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Time has ended'**
+  String get watchTimeHasEnded;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

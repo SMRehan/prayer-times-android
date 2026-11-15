@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/providers.dart';
 import '../../core/engine/day_times.dart';
 import '../../core/engine/hijri.dart';
+import '../../core/engine/hijri_online.dart';
 import '../../data/settings_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/format.dart';
@@ -12,9 +13,10 @@ import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/pressable.dart';
 import '../../ui/widgets/settings_rows.dart';
 import '../shell/simple_screens.dart';
+import 'hijri_online_controller.dart';
 
 /// Hijri date (HijriSettings board): which calendar, the month start to confirm while it is only
-/// expected, a manual shift and whether the date changes at Maghrib.
+/// expected, whether to confirm it online, a manual shift and whether the date changes at Maghrib.
 class HijriSettingsScreen extends ConsumerStatefulWidget {
   const HijriSettingsScreen({super.key});
 
@@ -40,7 +42,12 @@ class _HijriSettingsState extends ConsumerState<HijriSettingsScreen> {
 
     String preview(HijriSource src) {
       final cal = switch (src) {
-        HijriSource.pakistan => PakistanHijri(adjustDays: s.hijriAdjust, confirmed: PakistanHijri.parseConfirmed(s.hijriConfirmed)),
+        HijriSource.pakistan => AppSettings(
+            hijriAdjust: s.hijriAdjust,
+            hijriConfirmed: s.hijriConfirmed,
+            hijriOnline: s.hijriOnline,
+            hijriOnlineStarts: s.hijriOnlineStarts,
+          ).hijri,
         HijriSource.calculated => CalculatedHijri(adjustDays: s.hijriAdjust),
       };
       final h = cal.of(today);
@@ -50,6 +57,9 @@ class _HijriSettingsState extends ConsumerState<HijriSettingsScreen> {
     final pakistan = s.hijriSource == HijriSource.pakistan;
     final key = PakistanHijri.monthKey(current.year, current.month);
     final confirmedStart = s.hijriConfirmed[key];
+    final online = pakistan ? s.onlineStarts[(current.year, current.month)] : null;
+    final onlineKnown = pakistan && (s.hijri as PakistanHijri).knowsOnline(current.year, current.month);
+    final busy = ref.watch(hijriOnlineBusyProvider);
 
     // The month is only expected: offer its first day, the day before and the day after, and confirm one.
     List<Widget> confirmGroup() {
@@ -139,6 +149,58 @@ class _HijriSettingsState extends ConsumerState<HijriSettingsScreen> {
       ];
     }
 
+    // The month start came from online: say from where. Turning Confirm online off takes it back.
+    List<Widget> onlineGroup(({CivilDate starts, HijriOnlineSource from}) o) => [
+          SettingsGroup(title: '${monthName(current.month)} ${current.year}', children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(l.hijriBegan(fmtDayShort(o.starts, locale)), style: context.type.body.copyWith(color: c.ink)),
+                Text(o.from == HijriOnlineSource.jang ? l.hijriFromJang : l.hijriFromList,
+                    style: context.type.secondary.copyWith(color: c.ink2)),
+              ]),
+            ),
+          ]),
+        ];
+
+    // Confirm online: the switch, and when it's on, the last check with a way to check now.
+    List<Widget> onlineSettings() {
+      final at = s.hijriOnlineAt;
+      String when(DateTime t) {
+        final d = CivilDate.of(t);
+        return d == CivilDate.of(DateTime.now()) ? fmtTime(t) : '${fmtDayShort(d, locale)} ${fmtTime(t)}';
+      }
+
+      final status = at == null
+          ? l.hijriOnlineNotYet
+          : switch (s.hijriOnlineFrom) {
+              HijriOnlineSource.jang => l.hijriOnlineFromJang(when(at)),
+              HijriOnlineSource.hijriApi => l.hijriOnlineFromList(when(at)),
+              null => l.hijriOnlineFailed(when(at)),
+            };
+      return [
+        SettingsGroup(title: l.hijriOnline, children: [
+          SwitchRow(
+            label: l.hijriOnline,
+            note: l.hijriOnlineNote,
+            value: s.hijriOnline,
+            onChanged: (v) => repo.set('hijriOnline', v),
+          ),
+          if (s.hijriOnline)
+            StatusRow(
+              label: status,
+              ok: busy,
+              okLabel: l.hijriOnlineChecking,
+              action: l.hijriOnlineCheckNow,
+              onAction: () {
+                Haptic.tap();
+                ref.read(hijriOnlineControllerProvider).now();
+              },
+            ),
+        ]),
+      ];
+    }
+
     return PageScaffold(title: l.hijriDate, back: true, children: [
       SettingsGroup(title: l.hijriToday(fmtDayLong(today, locale)), children: [
         Padding(
@@ -153,7 +215,9 @@ class _HijriSettingsState extends ConsumerState<HijriSettingsScreen> {
         ),
       ]),
       if (pakistan && current.expected && !(s.hijri as PakistanHijri).knows(current.year, current.month)) ...confirmGroup(),
-      if (pakistan && !current.expected && confirmedStart != null) ...confirmedGroup(CivilDate.parse(confirmedStart)),
+      if (pakistan && !current.expected && onlineKnown && online != null) ...onlineGroup(online),
+      if (pakistan && !current.expected && !onlineKnown && confirmedStart != null) ...confirmedGroup(CivilDate.parse(confirmedStart)),
+      if (pakistan) ...onlineSettings(),
       SettingsGroup(title: l.follow, children: [
         ChoiceRow(
           label: '${l.srcPakistan} · ${preview(HijriSource.pakistan)}',

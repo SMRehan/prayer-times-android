@@ -6,6 +6,7 @@ import 'package:drift/drift.dart' show BooleanExpressionOperators;
 import '../core/alerts/alert_settings.dart';
 import '../core/engine/day_times.dart';
 import '../core/engine/hijri.dart';
+import '../core/engine/hijri_online.dart';
 import '../core/engine/jamaat.dart';
 import '../core/engine/rules.dart';
 import '../core/reminders/reminder.dart';
@@ -52,6 +53,10 @@ class AppSettings {
     this.hijriAdjust = 0,
     this.hijriConfirmed = const {},
     this.hijriAtMaghrib = true,
+    this.hijriOnline = true,
+    this.hijriOnlineStarts = const {},
+    this.hijriOnlineAt,
+    this.hijriOnlineFrom,
     this.onboarded = true,
     this.extras = defaultExtras,
     this.jamaatColumn = true,
@@ -119,6 +124,29 @@ class AppSettings {
 
   /// The Hijri day begins at sunset.
   final bool hijriAtMaghrib;
+
+  /// Confirm the Pakistani month start online: Daily Jang's header first, the pakistan-hijri list if
+  /// Jang can't be read, and "expected" as before when neither works.
+  final bool hijriOnline;
+
+  /// Month starts learnt online: `"1448-6"` → `{"starts": "2026-11-12", "from": "jang"}`. Kept on this
+  /// device only; each device checks for itself.
+  final Map<String, Map<String, String>> hijriOnlineStarts;
+
+  /// The last online check: when, and which source answered (null when neither did).
+  final DateTime? hijriOnlineAt;
+  final HijriOnlineSource? hijriOnlineFrom;
+
+  /// [hijriOnlineStarts] as the engine takes them. Bad entries are skipped.
+  OnlineStarts get onlineStarts {
+    final out = <(int, int), ({CivilDate starts, HijriOnlineSource from})>{};
+    final starts = PakistanHijri.parseConfirmed({for (final e in hijriOnlineStarts.entries) e.key: e.value['starts']});
+    for (final MapEntry(:key, :value) in starts.entries) {
+      final from = _enum(HijriOnlineSource.values, hijriOnlineStarts[PakistanHijri.monthKey(key.$1, key.$2)]?['from'], HijriOnlineSource.jang);
+      out[key] = (starts: value, from: from);
+    }
+    return out;
+  }
 
   /// Setup finished. A new install (no stored value) starts on Welcome.
   final bool onboarded;
@@ -189,7 +217,11 @@ class AppSettings {
   TimeFormat get timeFormat => TimeFormat(h24: clock24, urduDigits: urduDigits, urduDayParts: urduInterface && !clock24);
 
   HijriCalendar get hijri => switch (hijriSource) {
-        HijriSource.pakistan => PakistanHijri(adjustDays: hijriAdjust, confirmed: PakistanHijri.parseConfirmed(hijriConfirmed)),
+        HijriSource.pakistan => PakistanHijri(
+            adjustDays: hijriAdjust,
+            confirmed: PakistanHijri.parseConfirmed(hijriConfirmed),
+            online: hijriOnline ? {for (final e in onlineStarts.entries) e.key: e.value.starts} : const {},
+          ),
         HijriSource.calculated => CalculatedHijri(adjustDays: hijriAdjust),
       };
 
@@ -225,6 +257,14 @@ class AppSettings {
             if (value is String) key: value,
       },
       hijriAtMaghrib: m['hijriAtMaghrib'] as bool? ?? d.hijriAtMaghrib,
+      hijriOnline: m['hijriOnline'] as bool? ?? d.hijriOnline,
+      hijriOnlineStarts: {
+        if (m['hijriOnlineStarts'] case final Map<String, Object?> o)
+          for (final MapEntry(:key, :value) in o.entries)
+            if (value case {'starts': final String starts, 'from': final String from}) key: {'starts': starts, 'from': from},
+      },
+      hijriOnlineAt: m['hijriOnlineAt'] is num ? DateTime.fromMillisecondsSinceEpoch((m['hijriOnlineAt'] as num).toInt()) : null,
+      hijriOnlineFrom: HijriOnlineSource.values.where((v) => v.name == m['hijriOnlineFrom']).firstOrNull,
       onboarded: m['onboarded'] as bool? ?? false,
       extras: (m['extras'] as List?)?.whereType<String>().toList() ?? defaultExtras,
       jamaatColumn: m['jamaatColumn'] as bool? ?? d.jamaatColumn,
@@ -270,7 +310,7 @@ class SettingsRepository {
   /// Settings that follow the user to their other devices. Alerts, widgets,
   /// automation and the device's own place-following stay on each device.
   static const synced = {
-    'school', 'rules', 'jamaat', 'place', 'places', 'names', 'hijriSource', 'hijriAdjust', 'hijriConfirmed', 'hijriAtMaghrib',
+    'school', 'rules', 'jamaat', 'place', 'places', 'names', 'hijriSource', 'hijriAdjust', 'hijriConfirmed', 'hijriAtMaghrib', 'hijriOnline',
     'extras', 'jamaatColumn', 'endingTimes', 'tomorrowFajr', 'urduDigits', 'clock24', 'reminders',
   };
 

@@ -905,5 +905,16 @@
   "alertSilentNoAccess": "{prayer} کے لیے فون خاموش نہیں ہو سکا",
   "alertSilentNoAccessText": "خودکار خاموشی کے لیے ڈو ناٹ ڈسٹرب کی اجازت چاہیے۔ اجازت دینے کے لیے ٹیپ کریں۔",
   "silentNeedsAccessShort": "اجازت چاہیے",
-  "silentNeedsAccessAria": "خودکار خاموشی فون خاموش نہیں کر سکتی: ڈو ناٹ ڈسٹرب کی اجازت بند ہے۔ خودکار خاموشی میں اجازت دیں"
+  "silentNeedsAccessAria": "خودکار خاموشی فون خاموش نہیں کر سکتی: ڈو ناٹ ڈسٹرب کی اجازت بند ہے۔ خودکار خاموشی میں اجازت دیں",
+  "hijriOnline": "آن لائن تصدیق",
+  "hijriOnlineNote": "تاریخ روزنامہ جنگ کی ویب سائٹ سے لی جاتی ہے، اور جنگ نہ کھلے تو کمیٹی کے اعلانات کی ایک عوامی فہرست سے۔ دونوں نہ چلیں تو تاریخ متوقع کہے گی۔",
+  "hijriOnlineChecking": "دیکھ رہے ہیں…",
+  "hijriOnlineCheckNow": "ابھی دیکھیں",
+  "hijriOnlineNotYet": "ابھی نہیں دیکھا",
+  "hijriOnlineFromJang": "{time} پر دیکھا: روزنامہ جنگ",
+  "hijriOnlineFromList": "{time} پر دیکھا: متبادل فہرست",
+  "hijriOnlineFailed": "{time} پر دیکھا: جنگ یا متبادل فہرست نہیں کھلی",
+  "hijriFromJang": "روزنامہ جنگ سے",
+  "hijriFromList": "pakistan-hijri فہرست سے",
+  "watchTimeHasEnded": "وقت ختم ہو گیا"
 }
