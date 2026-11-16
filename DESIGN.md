@@ -426,7 +426,9 @@ day also resets it. It paints 20px into the header's side padding and fades out 
 The strip and the sky don't mirror in RTL: time runs left to right. Tapping the sky opens Sun and moon.
 
 The phase strip is the prayer once it has started. Before it starts (between prayers, or once the current
-one is marked) it runs from now to the prayer's end, so the grey up to the start shrinks as time passes.
+one is marked) it runs from now to the prayer's end, so the grey up to the start shrinks as time passes. The same rule holds on every strip: the Smart countdown widget, the always-on notification, the
+live notification's Android 16 progress bar (grey from now until within a minute of the start) and the
+watch's ring and tile.
 Its times sit under their own points: before the start, Start and End always show and Jamaat and Pref.
 join once there is room; after it, the time the countdown aims at is placed first; a label that would touch
 another is left out, never moved. Folded, the smart countdown (full text, "Starts in 1 h 42 min") rises

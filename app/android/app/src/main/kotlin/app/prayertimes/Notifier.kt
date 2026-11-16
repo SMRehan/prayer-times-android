@@ -614,34 +614,41 @@ object Notifier {
 
     /**
      * Android 16 Live Update: this prayer's strip as a progress bar in the period colours (dark green, light
-     * green, yellow, red), filled up to now and faded after it. No points: Android
-     * draws them as blocks that break the bar up and make it hard to read.
+     * green, yellow, red), filled up to now and faded after it, and a dot at jamaat. Before the prayer starts
+     * the bar runs from now, with a grey stretch up to the start that shrinks each minute, as on Today.
      */
     private fun liveUpdate(b: Notification.Builder, s: JSONObject, feed: WidgetFeed?) {
         if (Build.VERSION.SDK_INT < 36) return
         val start = s.optLong("start")
         val end = s.optLong("end").coerceAtLeast(start + 60_000)
+        val clock = System.currentTimeMillis()
+        // Within a minute of the start the grey would be a sliver: start the bar at the prayer then.
+        val from = if (clock < start - 60_000) clock else start
         fun min(a: Long, b: Long) = ((b - a) / 60_000).toInt().coerceAtLeast(1)
         fun colour(period: String) = feed?.periodColor(period) ?: fallbackPeriod(period)
         val periods = s.optJSONArray("periods")
-        val segments = if (periods != null && periods.length() > 0) {
+        val waiting = if (from < start) {
+            val grey = feed?.color("onBrand2", Color.GRAY) ?: Color.GRAY
+            listOf(Notification.ProgressStyle.Segment(min(from, start)).setColor(Color.argb(110, Color.red(grey), Color.green(grey), Color.blue(grey))))
+        } else emptyList()
+        val segments = waiting + if (periods != null && periods.length() > 0) {
             (0 until periods.length()).mapNotNull { periods.optJSONArray(it) }.map { g ->
                 Notification.ProgressStyle.Segment(min(g.optLong(0), g.optLong(1))).setColor(colour(g.optString(2)))
             }
         } else {
             listOf(Notification.ProgressStyle.Segment(min(start, end)).setColor(colour("dark")))
         }
-        val now = System.currentTimeMillis().coerceIn(start, end)
+        val now = clock.coerceIn(from, end)
         // Jamaat: a marker on the bar (Android draws a dot; it cannot draw the masjid in a progress bar).
         val points = if (!s.isNull("jamaat")) {
             val j = s.optLong("jamaat")
-            if (j > start && j < end) listOf(Notification.ProgressStyle.Point(min(start, j)).setColor(feed?.color("onBrand") ?: Color.WHITE)) else emptyList()
+            if (j > start && j < end) listOf(Notification.ProgressStyle.Point(min(from, j)).setColor(feed?.color("onBrand") ?: Color.WHITE)) else emptyList()
         } else emptyList()
         val style = Notification.ProgressStyle()
             .setProgressSegments(segments)
             .setProgressPoints(points)
             .setStyledByProgress(true)
-            .setProgress(((now - start) / 60_000).toInt())
+            .setProgress(((now - from) / 60_000).toInt())
         b.setStyle(style)
         b.extras.putBoolean("android.requestPromotedOngoing", true)
     }

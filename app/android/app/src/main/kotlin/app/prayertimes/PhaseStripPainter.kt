@@ -7,10 +7,11 @@ import android.graphics.Paint
 import org.json.JSONObject
 
 /**
- * The phase strip drawn as Today's header draws it (lib/features/today/phase_strip.dart): the span it
- * covers (a full day, a full night or half and half) with muted "not yet" and "over" stretches around
- * the prayer's own stretches (dark green, light green, yellow, red) with the masjid at jamaat, and the marker at now. The strip
- * data comes from Dart (`stripData` in alert_plan.dart), so the notification and widgets match Today.
+ * The phase strip drawn as Today's header draws it (lib/features/today/phase_strip.dart): the prayer's own
+ * stretches (dark green, light green, yellow, red) with the masjid at jamaat and the marker at now. Before
+ * the prayer starts the strip runs from now to its end, with a grey stretch up to the start that shrinks as
+ * time passes (it is redrawn each minute); once it has started, the strip is just the prayer. The same rule
+ * as Today and the watch. The strip data comes from Dart (`stripData` in alert_plan.dart).
  */
 object PhaseStripPainter {
     /** The masjid mark on a 24-unit square (lib/ui/icons.dart `masjidPathData`). */
@@ -38,8 +39,9 @@ object PhaseStripPainter {
         val mid = h / 2f
         val start = s.optLong("start")
         val end = s.optLong("end").coerceAtLeast(start + 1)
-        val from = s.optLong("spanFrom", start).coerceAtMost(start)
-        val to = s.optLong("spanTo", end).coerceAtLeast(end)
+        // From now while the prayer hasn't started, else its start; always to its end.
+        val from = if (now < start) now else start
+        val to = end
         val left = inset
         val right = w - inset
         fun x(t: Long) = left + ((t - from).toFloat() / (to - from) * (right - left)).coerceIn(0f, right - left)
@@ -53,7 +55,8 @@ object PhaseStripPainter {
             paint.color = color
             cv.drawRoundRect(x0, mid - half, x1, mid + half, half, half, paint)
         }
-        val outside = Color.argb(56, Color.red(onBrand2), Color.green(onBrand2), Color.blue(onBrand2))
+        // Today's grey before the start: onBrand2 at 30%.
+        val outside = Color.argb(77, Color.red(onBrand2), Color.green(onBrand2), Color.blue(onBrand2))
         seg(from, start, outside)
         // The four stretches (dark green, light green, yellow, red), the part before now in full and the part
         // still to come at 45%.
@@ -85,7 +88,6 @@ object PhaseStripPainter {
         } else {
             seg(start, end, period("dark"))
         }
-        seg(end, to, outside)
         // Jamaat: a masjid in a disc on the strip.
         if (!s.isNull("jamaat")) {
             val jx = x(s.optLong("jamaat"))
