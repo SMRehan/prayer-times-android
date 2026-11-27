@@ -1,8 +1,21 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
+
+// Release signing comes from app/android/key.properties (gitignored) on a dev machine, or from the
+// SIGNING_* environment variables in CI. With neither, release builds use the debug key, so
+// `flutter run --release` still works on a fresh checkout. Phone and watch must share the key:
+// the Wear Data Layer only connects apps signed alike.
+val keyProps = Properties().apply {
+    val f = rootProject.file("key.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+fun signingValue(prop: String, env: String): String? = keyProps.getProperty(prop) ?: System.getenv(env)
+val releaseStore = signingValue("storeFile", "SIGNING_STORE_FILE")?.let { file(it) }?.takeIf { it.exists() }
 
 android {
     namespace = "app.prayertimes.wear"
@@ -13,13 +26,25 @@ android {
         applicationId = "app.prayertimes"
         minSdk = 30
         targetSdk = 36
-        versionCode = 1
+        // CI passes its run number so every build installs over the last one.
+        versionCode = System.getenv("VERSION_CODE")?.toIntOrNull() ?: 1
         versionName = "1.0.0"
+    }
+
+    signingConfigs {
+        if (releaseStore != null) {
+            create("release") {
+                storeFile = releaseStore
+                storePassword = signingValue("storePassword", "SIGNING_STORE_PASSWORD")
+                keyAlias = signingValue("keyAlias", "SIGNING_KEY_ALIAS")
+                keyPassword = signingValue("keyPassword", "SIGNING_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
             // R8: Compose runs much faster shrunk and optimised, and the unused library code goes.
             isMinifyEnabled = true
             isShrinkResources = true

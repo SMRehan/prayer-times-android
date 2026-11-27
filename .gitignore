@@ -1,0 +1,18 @@
+# Local tooling and agent files, never published
+.claude/
+CLAUDE.md
+graphify-out/
+skills-lock.json
+
+# Design review drafts (kept locally)
+design/reviews/
+
+# Build output and machine state
+app/android/build/
+app/android/.kotlin/
+.DS_Store
+
+# Signing (the release key lives outside the repo)
+key.properties
+*.jks
+*.keystore
