@@ -598,7 +598,7 @@ private fun ChooseScreen(f: Feed, s: Sheet.Choose, now: Long, open: (Sheet) -> U
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
                     ) {
-                        Glyph(if (choice == "none") "" else choice, 30.dp)
+                        Glyph(choice, 30.dp)
                         Text(f.label(choice), style = t(14, W.ink, FontWeight.SemiBold), textAlign = TextAlign.Center, maxLines = 2)
                     }
                 }

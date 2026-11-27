@@ -154,6 +154,15 @@ fun Glyph(status: String, size: Dp = 20.dp, modifier: Modifier = Modifier) {
                 drawCircle(W.now, 10f * s, c, style = stroke())
                 drawCircle(W.now, 4.5f * s, c)
             }
+            // Remove mark: a coral ring round an anticlockwise arrow (gap on the right, head at the lower end).
+            "none" -> {
+                drawCircle(W.missed, 10f * s, c, style = stroke())
+                val p = Path().apply {
+                    arcTo(Rect(7f * s, 7f * s, 17f * s, 17f * s), -45f, -270f, true)
+                    moveTo(13.04f * s, 15.54f * s); lineTo(15.54f * s, 15.54f * s); lineTo(15.54f * s, 18.04f * s)
+                }
+                drawPath(p, W.missed, style = stroke())
+            }
             "" -> {}
             else -> drawCircle(W.later, 10f * s, c, style = stroke())
         }
