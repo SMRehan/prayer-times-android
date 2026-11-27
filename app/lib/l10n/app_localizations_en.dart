@@ -1648,18 +1648,11 @@ class LEn extends L {
       'Alerts, reminders and the silent phone all follow jamaat. Fine-tune each prayer later.';
 
   @override
-  String get presetCommon => 'Use a common pattern for now';
-
-  @override
-  String get presetCommonNote =>
-      'Fajr 60 min before sunrise, Dhuhr 1:30, Asr 15 min after, Maghrib 5 min after, Isha weekly. Change any later';
-
-  @override
   String get presetSelf => 'Set each prayer myself';
 
   @override
   String get presetSelfNote =>
-      'Fixed times, minutes after the adhan, or weekly. Opens Jamaat times after setup';
+      'Starts with typical times: Fajr 60 min before sunrise, Dhuhr 1:30, Asr 15 min after it starts, Maghrib 5 min after sunset, Isha the same time all week. Jamaat times opens after setup to change any';
 
   @override
   String get presetHome => 'I pray at home';

@@ -2797,18 +2797,6 @@ abstract class L {
   /// **'Alerts, reminders and the silent phone all follow jamaat. Fine-tune each prayer later.'**
   String get whenIsJamaatNote;
 
-  /// No description provided for @presetCommon.
-  ///
-  /// In en, this message translates to:
-  /// **'Use a common pattern for now'**
-  String get presetCommon;
-
-  /// No description provided for @presetCommonNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Fajr 60 min before sunrise, Dhuhr 1:30, Asr 15 min after, Maghrib 5 min after, Isha weekly. Change any later'**
-  String get presetCommonNote;
-
   /// No description provided for @presetSelf.
   ///
   /// In en, this message translates to:
@@ -2818,7 +2806,7 @@ abstract class L {
   /// No description provided for @presetSelfNote.
   ///
   /// In en, this message translates to:
-  /// **'Fixed times, minutes after the adhan, or weekly. Opens Jamaat times after setup'**
+  /// **'Starts with typical times: Fajr 60 min before sunrise, Dhuhr 1:30, Asr 15 min after it starts, Maghrib 5 min after sunset, Isha the same time all week. Jamaat times opens after setup to change any'**
   String get presetSelfNote;
 
   /// No description provided for @presetHome.

@@ -23,7 +23,7 @@ import '../settings/rules_screens.dart';
 import '../shell/simple_screens.dart';
 import '../../ui/widgets/top_scrim.dart';
 
-enum _JamaatPreset { timetable, common, self, home }
+enum _JamaatPreset { timetable, self, home }
 
 /// First-run setup (OnbWelcome, OnbLocation, OnbMethod, OnbJamaat,
 /// OnbPermissions boards). Every step saves at once, so leaving half way
@@ -37,7 +37,7 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 
 class _OnboardingState extends ConsumerState<OnboardingScreen> {
   int step = 0;
-  _JamaatPreset preset = _JamaatPreset.common;
+  _JamaatPreset preset = _JamaatPreset.self;
   bool placeChosen = false;
   bool _locating = false;
   static const steps = 5;
@@ -46,12 +46,13 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
     final repo = ref.read(settingsRepositoryProvider);
     final s = ref.read(currentSettingsProvider);
     switch (preset) {
-      case _JamaatPreset.common:
+      case _JamaatPreset.self:
+        // Starts from the typical pattern; Jamaat times opens after setup to change any prayer.
         await repo.set('jamaat', JamaatSchedule(rules: JamaatSchedule.demo.rules, jumuah: JamaatSchedule.demo.jumuah, masjid: s.jamaat.masjid));
       case _JamaatPreset.home:
         await repo.set('jamaat', JamaatSchedule(rules: const {}, masjid: s.jamaat.masjid));
         await repo.set('autoSilentOn', false);
-      case _JamaatPreset.self || _JamaatPreset.timetable:
+      case _JamaatPreset.timetable:
         break;
     }
     await repo.set('onboarded', true);
@@ -228,7 +229,6 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
       SettingsGroup(title: l.jamaatTimes, children: [
         for (final (p, label, note) in [
           (_JamaatPreset.timetable, l.presetTimetable, l.presetTimetableNote),
-          (_JamaatPreset.common, l.presetCommon, l.presetCommonNote),
           (_JamaatPreset.self, l.presetSelf, l.presetSelfNote),
           (_JamaatPreset.home, l.presetHome, l.presetHomeNote),
         ])
@@ -238,9 +238,9 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
             selected: preset == p,
             onTap: () async {
               setState(() => preset = p);
-              // Choosing the timetable asks for the file at once; backing out keeps the usual pattern.
+              // Choosing the timetable asks for the file at once; backing out goes back to setting each prayer.
               if (p == _JamaatPreset.timetable && !await importTimetable(context, ref) && mounted) {
-                setState(() => preset = _JamaatPreset.common);
+                setState(() => preset = _JamaatPreset.self);
               }
             },
           ),
