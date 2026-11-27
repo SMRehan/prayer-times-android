@@ -638,7 +638,11 @@ object WidgetRenderer {
         if (showRing) {
             // Fills as the moment comes closer, over the stretch since the one before it.
             val fraction = ((now - m.from).toFloat() / (m.at - m.from).coerceAtLeast(1)).coerceIn(0f, 1f)
-            v.setImageViewBitmap(R.id.ring, momentRing(c, pill, feed.color("onBrand2"), fraction, dp(c, ringDp)))
+            // The prayer's stretches around the ring, as on the watch; an old feed without the strip keeps the
+            // countdown ring.
+            val ringBmp = strip?.let { PhaseStripPainter.ring(c, it, now, feed, pill, dp(c, ringDp)) }
+                ?: momentRing(c, pill, feed.color("onBrand2"), fraction, dp(c, ringDp))
+            v.setImageViewBitmap(R.id.ring, ringBmp)
             box(v, R.id.ring, ringDp, ringDp)
         }
         v.setContentDescription(R.id.root, "$name, $word, $leftText, $atText")
@@ -656,12 +660,31 @@ object WidgetRenderer {
         WidgetUpdater.hidden(v, R.id.times, !showTimes)
         if (showTimes) {
             val ids = intArrayOf(R.id.t1, R.id.t2, R.id.t3, R.id.t4, R.id.t5)
-            // Up to five cells (start, jamaat, pref., soon, end); with fewer, the first sits at the start edge
-            // and the last at the end edge.
-            val slots = if (cells.size == 5) ids.toList() else listOf(ids[0]) + ids.slice(1..cells.size - 2) + ids[4]
-            ids.forEach { WidgetUpdater.hidden(v, it, it !in slots) }
-            cells.forEachIndexed { i, (kind, label, time) ->
-                val id = slots[i]
+            // Each time under its own point on the strip, as on Today: before the start, Start and End first and
+            // Jamaat and Pref. once there is room; after it, the coming moment first. A label that would touch
+            // one already placed is left out, never moved.
+            val from = if (now < p.start) now else p.start
+            val span = (p.end - from).coerceAtLeast(1).toFloat()
+            fun along(t: Long) = ((t - from) / span).coerceIn(0f, 1f)
+            val inset = 16f * k * 0.23f
+            val pointOf = mapOf("start" to p.start, "jamaat" to (p.jamaat ?: p.start), "pref" to p.prefEnd, "end" to p.end)
+            val order = (if (now < p.start) listOf("start", "end", "jamaat", "pref") else listOf(m.kind, "start", "end", "jamaat", "pref")).distinct()
+            val placed = mutableListOf<Pair<Triple<String, String, String>, Float>>()
+            val lefts = mutableListOf<Pair<Float, Float>>()
+            for (kind in order) {
+                val cell = cells.firstOrNull { it.first == kind } ?: continue
+                val w = 4f + maxOf(widthOf(c, cell.second, R.font.plex, timesSize), widthOf(c, feed.digits(cell.third), R.font.plex_semibold, timesSize))
+                val x = inset + along(pointOf.getValue(kind)) * (outer - 2 * inset)
+                val left = (x - w / 2).coerceIn(0f, (outer - w).coerceAtLeast(0f))
+                if (lefts.any { (l, lw) -> left < l + lw + 2f && l < left + w + 2f }) continue
+                lefts += left to w
+                placed += cell to left
+            }
+            ids.forEachIndexed { i, id -> WidgetUpdater.hidden(v, id, i >= placed.size) }
+            placed.forEachIndexed { i, (cell, left) ->
+                val (kind, label, time) = cell
+                val id = ids[i]
+                v.setViewPadding(id, dp(c, left), 0, 0, 0)
                 val coming = kind == m.kind
                 val text = android.text.SpannableStringBuilder()
                 text.append(label)

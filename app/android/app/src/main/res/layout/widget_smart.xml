@@ -105,27 +105,29 @@
             android:layout_marginTop="8dp"
             android:scaleType="fitXY"
             android:importantForAccessibility="no"/>
-        <LinearLayout
+        <!-- Each time sits under its own point on the strip: placed from the left in code (the strip doesn't
+             mirror in RTL, so neither do these). -->
+        <FrameLayout
             android:id="@+id/times"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:orientation="horizontal">
+            android:layoutDirection="ltr">
             <TextView
                 android:id="@+id/t1"
-                android:layout_width="0dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="start"
+                android:layout_gravity="left|top"
+                android:gravity="center_horizontal"
                 android:fontFamily="@font/plex"
                 android:fontFeatureSettings="tnum"
                 android:includeFontPadding="false"
                 android:maxLines="2"/>
             <TextView
                 android:id="@+id/t2"
-                android:layout_width="0dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
+                android:layout_gravity="left|top"
                 android:gravity="center_horizontal"
                 android:fontFamily="@font/plex"
                 android:fontFeatureSettings="tnum"
@@ -133,9 +135,9 @@
                 android:maxLines="2"/>
             <TextView
                 android:id="@+id/t3"
-                android:layout_width="0dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
+                android:layout_gravity="left|top"
                 android:gravity="center_horizontal"
                 android:fontFamily="@font/plex"
                 android:fontFeatureSettings="tnum"
@@ -143,9 +145,9 @@
                 android:maxLines="2"/>
             <TextView
                 android:id="@+id/t4"
-                android:layout_width="0dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
+                android:layout_gravity="left|top"
                 android:gravity="center_horizontal"
                 android:fontFamily="@font/plex"
                 android:fontFeatureSettings="tnum"
@@ -153,14 +155,14 @@
                 android:maxLines="2"/>
             <TextView
                 android:id="@+id/t5"
-                android:layout_width="0dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="end"
+                android:layout_gravity="left|top"
+                android:gravity="center_horizontal"
                 android:fontFamily="@font/plex"
                 android:fontFeatureSettings="tnum"
                 android:includeFontPadding="false"
                 android:maxLines="2"/>
-        </LinearLayout>
+        </FrameLayout>
     </LinearLayout>
 </FrameLayout>
