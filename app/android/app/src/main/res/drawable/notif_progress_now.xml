@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Now on the live notification's progress bar: a tall white tick, edged in a dark ink so it reads on every
+     period colour and on light and dark shades. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="20dp"
+    android:height="20dp"
+    android:viewportWidth="20"
+    android:viewportHeight="20">
+    <path
+        android:fillColor="#1C2422"
+        android:pathData="M10,0a3.2,3.2 0,0 1,3.2 3.2v13.6a3.2,3.2 0,0 1,-6.4 0v-13.6a3.2,3.2 0,0 1,3.2 -3.2z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M10,1.4a1.8,1.8 0,0 1,1.8 1.8v13.6a1.8,1.8 0,0 1,-3.6 0v-13.6a1.8,1.8 0,0 1,1.8 -1.8z" />
+</vector>
