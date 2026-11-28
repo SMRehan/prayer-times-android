@@ -63,6 +63,16 @@ adb -s <watch> shell appops set app.prayertimes REQUEST_INSTALL_PACKAGES allow
 
 Without it, tapping the line says "Allow installs once with adb".
 
+**Bootstrap: the first receiving build goes on by adb.** A watch can only accept an update from the phone
+once it runs a build that has the receiver (v1.1.0, build 5, or later). A watch on an older build drops the
+channel ("Failed to deliver message" in the watch log, "Channel closed unexpectedly" on the phone), so install
+v1.1.0 or later on it once by adb along with the grant above. Every release after that can come from the
+phone.
+
+Known gap: the phone doesn't know the watch's version, so Send to watch is offered (in More › About) even when
+the watch already has the latest build. The watch then receives the file and drops it, and the phone still
+says "Sent".
+
 Verified on a Pixel Watch 2 (Wear OS on Android 17, SDK 37), 28 Nov 2026: v3 → v4 installed through
 `com.google.android.packageinstaller`, `INSTALL_SUCCEEDED`, data and the permission kept.
 
