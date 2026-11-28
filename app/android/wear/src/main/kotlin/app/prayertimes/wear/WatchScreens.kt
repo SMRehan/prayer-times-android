@@ -613,13 +613,35 @@ fun TodayScreen(f: Feed, now: Long, open: (Sheet) -> Unit) {
     val ctx = LocalContext.current
     val day = f.today(now) ?: return
     val widths = listOf(232, 252, 260, 252, 232)
+    // A newer version: one small line under the date, paid for by slightly shorter rows. Sent from the phone
+    // and staged here, it installs with a tap (the app is open, so Android may show its confirmation);
+    // known but not sent yet, it says so.
+    val staged by WatchInstaller.staged.collectAsState()
+    val installed = remember { WatchInstaller.installedCode(ctx) }
+    val ready = staged?.takeIf { it.code > installed }
+    val behind = ready == null && f.releaseCode > 0 && f.releaseCode > installed
+    var note by remember { mutableStateOf<String?>(null) }
+    val rowHeight = if (ready != null || behind) 46.dp else 50.dp
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Text(day.label, style = t(13, W.ink2))
+        if (ready != null) {
+            Text(
+                note ?: f.s("updateReady").replace("{version}", ready.name),
+                style = t(12, W.amberText, FontWeight.SemiBold),
+                maxLines = 1,
+                modifier = Modifier.clickable {
+                    Haptics.confirm(ctx)
+                    note = if (WatchInstaller.installStaged(ctx)) f.s("updateInstalling") else f.s("updateNotAllowed")
+                },
+            )
+        } else if (behind) {
+            Text("${f.releaseLine} · ${f.releaseNote}", style = t(12, W.amberText), maxLines = 1)
+        }
         Spacer(Modifier.height(2.dp))
         for ((i, p) in day.prayers.take(5).withIndex()) {
             val isNow = now >= p.start && now < p.end
             Row(
-                Modifier.padding(vertical = 1.dp).width(widths[i].dp).height(50.dp)
+                Modifier.padding(vertical = 1.dp).width(widths[i].dp).height(rowHeight)
                     .background(if (isNow) W.well else Color.Transparent, RoundedCornerShape(25.dp))
                     .clickable { tapMark(ctx, f, p, open) }
                     .padding(horizontal = 16.dp)
@@ -667,3 +689,4 @@ fun masjidPath(u: Float, dx: Float = 0f, dy: Float = 0f): Path = Path().apply {
     poly(11.6f, 11.4f, 11.6f, 9.6f, 12.4f, 9.6f, 12.4f, 11.4f)
     poly(1.8f, 19.4f, 22.2f, 19.4f, 22.2f, 21.2f, 1.8f, 21.2f)
 }
+

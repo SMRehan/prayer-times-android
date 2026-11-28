@@ -8,6 +8,8 @@ import '../../core/engine/rules.dart';
 import '../../data/settings_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../sync/sync_controller.dart';
+import 'app_update_controller.dart';
+import 'update_card.dart';
 import '../../ui/icons.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/pressable.dart';
@@ -255,7 +257,9 @@ class MoreScreen extends ConsumerWidget {
     final s = ref.watch(currentSettingsProvider);
     final urduUi = Localizations.localeOf(context).languageCode == 'ur';
     final h = s.hijriSource.name == 'pakistan' ? l.srcPakistan.split(',').first : l.srcCalculated;
+    final update = ref.watch(appUpdateProvider);
     return PageScaffold(title: l.moreSettings, children: [
+      if (update != null) UpdateCard(release: update),
       SettingsGroup(title: l.groupPrayerTimes, children: [
         LinkRow(label: l.prayerTimeRules, value: schoolLabel(l, s.school), onTap: () => context.push('/more/rules')),
         LinkRow(

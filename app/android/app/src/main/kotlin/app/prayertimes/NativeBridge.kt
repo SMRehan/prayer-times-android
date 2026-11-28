@@ -81,6 +81,27 @@ class NativeBridge(
                 onDone?.invoke()
             }
             "status" -> result.success(status(c))
+            // The installed version, for the update check: its name ("1.1.0") and version code.
+            "appVersion" -> {
+                val info = c.packageManager.getPackageInfo(c.packageName, 0)
+                result.success(mapOf("name" to (info.versionName ?: ""), "code" to info.longVersionCode))
+            }
+            // A newer watch app: download it and send it to the watch (WatchUpdateSender); answers with the outcome.
+            "sendWatchUpdate" -> {
+                val a = JSONObject(call.arguments as String)
+                Thread {
+                    val outcome = WatchUpdateSender.send(c, a.optString("url"), a.optString("name"), a.optLong("code"))
+                    android.os.Handler(android.os.Looper.getMainLooper()).post { result.success(outcome) }
+                }.start()
+            }
+            // A web page or download in the browser (a new version's APK or its release notes).
+            "openUrl" -> {
+                val url = call.arguments as String
+                val ok = url.startsWith("https://") && runCatching {
+                    c.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                }.isSuccess
+                result.success(ok)
+            }
             "openSettings" -> {
                 openSettings(c, call.arguments as String)
                 result.success(true)

@@ -1,0 +1,88 @@
+package app.prayertimes
+
+import android.content.Context
+import android.util.Log
+import com.google.android.gms.tasks.Tasks
+import com.google.android.gms.wearable.Wearable
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.concurrent.TimeUnit
+
+/**
+ * Sends a newer watch app to the watch (More › Version … is out › Send to watch): downloads the release's
+ * watch APK, checks it is this app at the expected version, and streams it to each connected watch over a
+ * Data Layer channel named `/update-apk/<version code>/<version name>`. The watch keeps the file and offers
+ * "Tap to install", which goes through Android's own installer; Android only accepts an update signed with
+ * this app's key, so a wrong file can never replace the app.
+ */
+object WatchUpdateSender {
+    private const val TAG = "PrayerWatchUpdate"
+    private const val MAX_BYTES = 50L * 1024 * 1024
+
+    /** `sent`, `noWatch`, `downloadFailed`, `wrongFile` or `sendFailed`. Blocks: call off the main thread. */
+    fun send(c: Context, url: String, name: String, code: Long): String {
+        if (!url.startsWith("https://github.com/") && !url.startsWith("https://objects.githubusercontent.com/")) return "downloadFailed"
+        val apk = File(c.cacheDir, "watch-update.apk")
+        try {
+            download(url, apk)
+        } catch (e: Exception) {
+            Log.i(TAG, "download failed: ${e.message}")
+            apk.delete()
+            return "downloadFailed"
+        }
+        try {
+            @Suppress("DEPRECATION")
+            val info = c.packageManager.getPackageArchiveInfo(apk.path, 0)
+            if (info?.packageName != c.packageName || info.longVersionCode != code) return "wrongFile"
+            val nodes = Tasks.await(Wearable.getNodeClient(c).connectedNodes, 20, TimeUnit.SECONDS)
+            if (nodes.isEmpty()) return "noWatch"
+            val channels = Wearable.getChannelClient(c)
+            var sent = 0
+            for (node in nodes) {
+                runCatching {
+                    val channel = Tasks.await(channels.openChannel(node.id, "/update-apk/$code/$name"), 20, TimeUnit.SECONDS)
+                    try {
+                        Tasks.await(channels.getOutputStream(channel), 20, TimeUnit.SECONDS).use { out -> apk.inputStream().use { it.copyTo(out) } }
+                        sent++
+                    } finally {
+                        channels.close(channel)
+                    }
+                }.onFailure { Log.i(TAG, "send to ${node.displayName} failed: ${it.message}") }
+            }
+            return if (sent > 0) "sent" else "sendFailed"
+        } catch (e: Exception) {
+            Log.i(TAG, "send failed: ${e.message}")
+            return "sendFailed"
+        } finally {
+            apk.delete()
+        }
+    }
+
+    /** GitHub answers a release download with a redirect to its file host; HttpURLConnection follows it. */
+    private fun download(url: String, to: File) {
+        val conn = URL(url).openConnection() as HttpURLConnection
+        conn.connectTimeout = 20_000
+        conn.readTimeout = 60_000
+        conn.instanceFollowRedirects = true
+        conn.setRequestProperty("User-Agent", "PrayerTimes")
+        try {
+            if (conn.responseCode != 200) error("HTTP ${conn.responseCode}")
+            var total = 0L
+            conn.inputStream.use { input ->
+                to.outputStream().use { out ->
+                    val buf = ByteArray(64 * 1024)
+                    while (true) {
+                        val n = input.read(buf)
+                        if (n < 0) break
+                        total += n
+                        if (total > MAX_BYTES) error("too large")
+                        out.write(buf, 0, n)
+                    }
+                }
+            }
+        } finally {
+            conn.disconnect()
+        }
+    }
+}

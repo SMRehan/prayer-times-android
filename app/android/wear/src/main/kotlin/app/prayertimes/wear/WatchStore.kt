@@ -178,6 +178,11 @@ object WatchStore {
 
 /** Receives the feed from the phone. */
 class WatchListener : WearableListenerService() {
+    /** A newer watch app from the phone (More › Send to watch): staged for "Tap to install". */
+    override fun onChannelOpened(channel: com.google.android.gms.wearable.ChannelClient.Channel) {
+        if (channel.path.startsWith("/update-apk/")) WatchInstaller.receive(applicationContext, channel)
+    }
+
     override fun onDataChanged(events: DataEventBuffer) {
         for (e in events) {
             if (e.type != DataEvent.TYPE_CHANGED || e.dataItem.uri.path != "/feed") continue

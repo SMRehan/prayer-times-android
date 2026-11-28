@@ -5586,6 +5586,156 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Time has ended'**
   String get watchTimeHasEnded;
+
+  /// No description provided for @groupUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates'**
+  String get groupUpdates;
+
+  /// No description provided for @updateIsOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} is out'**
+  String updateIsOut(String version);
+
+  /// No description provided for @updateIsOutNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Download the new phone app. Android asks before it installs, and your record stays.'**
+  String get updateIsOutNote;
+
+  /// No description provided for @updateDownloadPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Download the phone app'**
+  String get updateDownloadPhone;
+
+  /// No description provided for @updateWhatsNew.
+  ///
+  /// In en, this message translates to:
+  /// **'What’s new'**
+  String get updateWhatsNew;
+
+  /// No description provided for @updateCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for new versions'**
+  String get updateCheck;
+
+  /// No description provided for @updateCheckNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Asks GitHub once a day while the app is open. GitHub sees your phone’s internet address, nothing else.'**
+  String get updateCheckNote;
+
+  /// No description provided for @updateCheckNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Check now'**
+  String get updateCheckNow;
+
+  /// No description provided for @updateChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get updateChecking;
+
+  /// No description provided for @updateUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to date, checked {time}'**
+  String updateUpToDate(String time);
+
+  /// No description provided for @updateCheckFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t reach GitHub at {time}'**
+  String updateCheckFailed(String time);
+
+  /// No description provided for @updateNotChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not checked yet'**
+  String get updateNotChecked;
+
+  /// No description provided for @navMoreUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'More, a new version is out'**
+  String get navMoreUpdate;
+
+  /// No description provided for @watchUpdateIsOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} is out'**
+  String watchUpdateIsOut(String version);
+
+  /// No description provided for @watchUpdateNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Send it from your phone'**
+  String get watchUpdateNote;
+
+  /// No description provided for @watchUpdateReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} ready · Tap to install'**
+  String watchUpdateReady(String version);
+
+  /// No description provided for @watchUpdateNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow installs once with adb (see the app’s README)'**
+  String get watchUpdateNotAllowed;
+
+  /// No description provided for @watchUpdateInstalling.
+  ///
+  /// In en, this message translates to:
+  /// **'Installing… confirm on the next screen'**
+  String get watchUpdateInstalling;
+
+  /// No description provided for @updateSendToWatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to watch'**
+  String get updateSendToWatch;
+
+  /// No description provided for @updateSendToWatchNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads the new watch app and sends it to your watch'**
+  String get updateSendToWatchNote;
+
+  /// No description provided for @updateSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending to the watch…'**
+  String get updateSending;
+
+  /// No description provided for @updateSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent. On the watch, open Prayer times and tap the line under the date on Today'**
+  String get updateSent;
+
+  /// No description provided for @updateNoWatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No watch connected. Check Bluetooth and try again'**
+  String get updateNoWatch;
+
+  /// No description provided for @updateDownloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t download the watch app. Try again'**
+  String get updateDownloadFailed;
+
+  /// No description provided for @updateSendFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t send it to the watch. Try again'**
+  String get updateSendFailed;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

@@ -10,6 +10,7 @@ import 'package:prayertimes/core/engine/jamaat.dart';
 import 'package:prayertimes/core/engine/prayer.dart';
 import 'package:prayertimes/core/engine/rules.dart';
 import 'package:prayertimes/data/settings_repository.dart';
+import 'package:prayertimes/features/shell/app_update_controller.dart';
 import 'package:prayertimes/ui/theme/app_theme.dart';
 
 import 'harness.dart';
@@ -91,6 +92,30 @@ void main() {
         height: 2800,
       );
       await expectLater(find.byType(PrayerApp), matchesGoldenFile('goldens/hijri_${confirmed ? 'confirmed' : 'confirm'}.png'));
+    });
+  }
+
+  // A new version is out: a card at the top of More and in About, a dot on the More tab.
+  for (final (name, route) in [('more_update', '/more'), ('about_update', '/more/about')]) {
+    testWidgets(name, (tester) async {
+      await pumpApp(
+        tester,
+        settings: AppSettings(
+          school: School.shafii,
+          updateLatest: const {
+            'name': '1.1.0',
+            'code': 12,
+            'page': 'https://github.com/SMRehan/prayer-times-android/releases/tag/v1.1.0',
+            'phone': 'https://github.com/SMRehan/prayer-times-android/releases/download/v1.1.0/prayer-times-phone-12.apk',
+            'watch': 'https://github.com/SMRehan/prayer-times-android/releases/download/v1.1.0/prayer-times-watch-12.apk',
+          },
+          updateCheckedAt: DateTime.parse('2026-10-09T15:40:00+05:00'),
+        ),
+        route: route,
+        height: 3400,
+        overrides: [installedVersionProvider.overrideWith((ref) async => (name: '1.0.0', code: 5))],
+      );
+      await expectLater(find.byType(PrayerApp), matchesGoldenFile('goldens/$name.png'));
     });
   }
 }

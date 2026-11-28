@@ -72,6 +72,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // The first frame comes first: the feed is read and parsed, and waiting marks sent, off the main thread.
         WatchStore.loadInBackground(this)
+        // A watch update the phone sent: offered on Today until it is installed.
+        WatchInstaller.load(this)
         val start = intent?.getStringExtra("screen") ?: "home"
         setContent { WatchApp(start) }
         window.decorView.post { askForExactAlarms() }

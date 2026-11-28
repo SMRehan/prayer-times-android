@@ -7,13 +7,16 @@ import '../ui/haptic.dart';
 
 /// The five tabs (Nav.dc.html): Today, Qibla, Calendar, Reminders, More.
 class AppNavBar extends StatelessWidget {
-  const AppNavBar({super.key, required this.index, required this.onSelect, this.owed = 0});
+  const AppNavBar({super.key, required this.index, required this.onSelect, this.owed = 0, this.update = false});
 
   final int index;
   final ValueChanged<int> onSelect;
 
   /// Prayers to make up: a badge on Calendar.
   final int owed;
+
+  /// A new version is out: a dot on More.
+  final bool update;
 
   @override
   Widget build(BuildContext context) {
@@ -52,10 +55,11 @@ class AppNavBar extends StatelessWidget {
     final on = i == index;
     final ink = on ? c.navActiveInk : c.navInk;
     final badge = i == 2 && owed > 0;
+    final dot = i == 4 && update;
     return Semantics(
       button: true,
       selected: on,
-      label: badge ? l.calendarOwed(owed) : label,
+      label: badge ? l.calendarOwed(owed) : dot ? l.navMoreUpdate : label,
       excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -100,6 +104,20 @@ class AppNavBar extends StatelessWidget {
                         child: Text(
                           '$owed',
                           style: context.type.caption.copyWith(color: c.onBadge, fontWeight: FontWeight.w600, height: 1.1),
+                        ),
+                      ),
+                    ),
+                  if (dot)
+                    PositionedDirectional(
+                      top: -2,
+                      start: 34,
+                      child: Container(
+                        width: 12,
+                        height: 12,
+                        decoration: BoxDecoration(
+                          color: c.badge,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: c.navBg, width: 2),
                         ),
                       ),
                     ),

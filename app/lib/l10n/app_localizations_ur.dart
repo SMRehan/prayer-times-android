@@ -3294,4 +3294,96 @@ class LUr extends L {
 
   @override
   String get watchTimeHasEnded => 'وقت ختم ہو گیا';
+
+  @override
+  String get groupUpdates => 'اپ ڈیٹ';
+
+  @override
+  String updateIsOut(String version) {
+    return 'ورژن $version آ گیا ہے';
+  }
+
+  @override
+  String get updateIsOutNote =>
+      'فون کی نئی ایپ ڈاؤن لوڈ کریں۔ اینڈرائیڈ انسٹال سے پہلے پوچھے گا، آپ کا ریکارڈ محفوظ رہے گا۔';
+
+  @override
+  String get updateDownloadPhone => 'فون کی ایپ ڈاؤن لوڈ کریں';
+
+  @override
+  String get updateWhatsNew => 'کیا نیا ہے';
+
+  @override
+  String get updateCheck => 'نئے ورژن دیکھیں';
+
+  @override
+  String get updateCheckNote =>
+      'ایپ کھلی ہو تو دن میں ایک بار GitHub سے پوچھتی ہے۔ GitHub کو صرف آپ کے فون کا انٹرنیٹ پتہ نظر آتا ہے۔';
+
+  @override
+  String get updateCheckNow => 'ابھی دیکھیں';
+
+  @override
+  String get updateChecking => 'دیکھا جا رہا ہے…';
+
+  @override
+  String updateUpToDate(String time) {
+    return 'تازہ ترین ہے، $time پر دیکھا';
+  }
+
+  @override
+  String updateCheckFailed(String time) {
+    return '$time پر GitHub سے رابطہ نہ ہو سکا';
+  }
+
+  @override
+  String get updateNotChecked => 'ابھی نہیں دیکھا';
+
+  @override
+  String get navMoreUpdate => 'مزید، نیا ورژن آ گیا ہے';
+
+  @override
+  String watchUpdateIsOut(String version) {
+    return 'ورژن $version آ گیا ہے';
+  }
+
+  @override
+  String get watchUpdateNote => 'فون سے بھیجیں';
+
+  @override
+  String watchUpdateReady(String version) {
+    return 'ورژن $version تیار · انسٹال کے لیے دبائیں';
+  }
+
+  @override
+  String get watchUpdateNotAllowed => 'ایک بار adb سے انسٹال کی اجازت دیں';
+
+  @override
+  String get watchUpdateInstalling =>
+      'انسٹال ہو رہا ہے… اگلی اسکرین پر تصدیق کریں';
+
+  @override
+  String get updateSendToWatch => 'گھڑی کو بھیجیں';
+
+  @override
+  String get updateSendToWatchNote =>
+      'گھڑی کی نئی ایپ ڈاؤن لوڈ کر کے گھڑی کو بھیجتی ہے';
+
+  @override
+  String get updateSending => 'گھڑی کو بھیجا جا رہا ہے…';
+
+  @override
+  String get updateSent =>
+      'بھیج دیا۔ گھڑی پر Prayer times کھولیں اور Today پر تاریخ کے نیچے والی سطر دبائیں';
+
+  @override
+  String get updateNoWatch =>
+      'کوئی گھڑی منسلک نہیں۔ بلوٹوتھ دیکھیں اور دوبارہ کوشش کریں';
+
+  @override
+  String get updateDownloadFailed =>
+      'گھڑی کی ایپ ڈاؤن لوڈ نہ ہو سکی۔ دوبارہ کوشش کریں';
+
+  @override
+  String get updateSendFailed => 'گھڑی کو نہ بھیجا جا سکا۔ دوبارہ کوشش کریں';
 }

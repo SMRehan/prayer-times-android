@@ -5,6 +5,7 @@ import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:prayertimes/app/app.dart';
@@ -67,6 +68,7 @@ Future<void> pumpApp(
   Map<String, String> seedMarks = const {},
   double height = 2400,
   double width = 1080,
+  List<Override> overrides = const [],
 }) async {
   final at = now ?? boardNow;
   tester.view
@@ -91,6 +93,7 @@ Future<void> pumpApp(
       nowProvider.overrideWith((ref) => Stream.value(at)),
       settingsProvider.overrideWith((ref) => Stream.value(settings)),
       marksForDayProvider.overrideWith((ref, date) => Stream.value(marks[date.iso] ?? const {})),
+      ...overrides,
     ],
     child: const PrayerApp(),
   ));

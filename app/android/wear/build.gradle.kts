@@ -28,7 +28,8 @@ android {
         targetSdk = 36
         // CI passes its run number so every build installs over the last one.
         versionCode = System.getenv("VERSION_CODE")?.toIntOrNull() ?: 1
-        versionName = "1.0.0"
+        // CI passes the tag's version (v1.1.0 → 1.1.0) for releases.
+        versionName = System.getenv("VERSION_NAME")?.ifEmpty { null } ?: "1.0.0"
     }
 
     signingConfigs {

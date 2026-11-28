@@ -146,6 +146,22 @@ class NativeApi {
     return m == null ? const NativeStatus() : NativeStatus.fromMap(m);
   }
 
+  /// The installed app's version name and code; null when the call fails (tests, no Android).
+  Future<({String name, int code})?> appVersion() async {
+    final m = await _call<Map<Object?, Object?>>('appVersion');
+    final name = m?['name'], code = m?['code'];
+    if (name is! String || code is! num) return null;
+    return (name: name, code: code.toInt());
+  }
+
+  /// Downloads the watch app at [url] and sends it to the watch: `sent`, `noWatch`, `downloadFailed`,
+  /// `wrongFile` or `sendFailed` (`sendFailed` too when the call itself fails).
+  Future<String> sendWatchUpdate({required String url, required String name, required int code}) async =>
+      await _call<String>('sendWatchUpdate', jsonEncode({'url': url, 'name': name, 'code': code})) ?? 'sendFailed';
+
+  /// Opens an https link in the browser; false when nothing could open it.
+  Future<bool> openUrl(String url) async => await _call<bool>('openUrl', url) ?? false;
+
   /// `notifications`, `exactAlarms`, `battery`, `fullScreen`, `dnd`.
   Future<void> openSettings(String kind) => _call('openSettings', kind);
 

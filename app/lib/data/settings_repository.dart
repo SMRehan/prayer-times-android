@@ -57,6 +57,10 @@ class AppSettings {
     this.hijriOnlineStarts = const {},
     this.hijriOnlineAt,
     this.hijriOnlineFrom,
+    this.updateCheck = true,
+    this.updateLatest,
+    this.updateCheckedAt,
+    this.updateCheckFailed = false,
     this.onboarded = true,
     this.extras = defaultExtras,
     this.jamaatColumn = true,
@@ -136,6 +140,16 @@ class AppSettings {
   /// The last online check: when, and which source answered (null when neither did).
   final DateTime? hijriOnlineAt;
   final HijriOnlineSource? hijriOnlineFrom;
+
+  /// Look for a new version on GitHub (More › About). Each device checks for itself; nothing is synced.
+  final bool updateCheck;
+
+  /// The latest release the last check found, as [AppRelease.toJson], or null when there is none.
+  final Map<String, Object?>? updateLatest;
+
+  /// When the last check ran, and whether it failed to reach GitHub.
+  final DateTime? updateCheckedAt;
+  final bool updateCheckFailed;
 
   /// [hijriOnlineStarts] as the engine takes them. Bad entries are skipped.
   OnlineStarts get onlineStarts {
@@ -265,6 +279,10 @@ class AppSettings {
       },
       hijriOnlineAt: m['hijriOnlineAt'] is num ? DateTime.fromMillisecondsSinceEpoch((m['hijriOnlineAt'] as num).toInt()) : null,
       hijriOnlineFrom: HijriOnlineSource.values.where((v) => v.name == m['hijriOnlineFrom']).firstOrNull,
+      updateCheck: m['updateCheck'] as bool? ?? d.updateCheck,
+      updateLatest: m['updateLatest'] is Map ? Map<String, Object?>.from(m['updateLatest'] as Map) : null,
+      updateCheckedAt: m['updateCheckedAt'] is num ? DateTime.fromMillisecondsSinceEpoch((m['updateCheckedAt'] as num).toInt()) : null,
+      updateCheckFailed: m['updateCheckFailed'] as bool? ?? false,
       onboarded: m['onboarded'] as bool? ?? false,
       extras: (m['extras'] as List?)?.whereType<String>().toList() ?? defaultExtras,
       jamaatColumn: m['jamaatColumn'] as bool? ?? d.jamaatColumn,

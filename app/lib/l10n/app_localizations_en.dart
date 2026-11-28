@@ -3329,4 +3329,96 @@ class LEn extends L {
 
   @override
   String get watchTimeHasEnded => 'Time has ended';
+
+  @override
+  String get groupUpdates => 'Updates';
+
+  @override
+  String updateIsOut(String version) {
+    return 'Version $version is out';
+  }
+
+  @override
+  String get updateIsOutNote =>
+      'Download the new phone app. Android asks before it installs, and your record stays.';
+
+  @override
+  String get updateDownloadPhone => 'Download the phone app';
+
+  @override
+  String get updateWhatsNew => 'What’s new';
+
+  @override
+  String get updateCheck => 'Check for new versions';
+
+  @override
+  String get updateCheckNote =>
+      'Asks GitHub once a day while the app is open. GitHub sees your phone’s internet address, nothing else.';
+
+  @override
+  String get updateCheckNow => 'Check now';
+
+  @override
+  String get updateChecking => 'Checking…';
+
+  @override
+  String updateUpToDate(String time) {
+    return 'Up to date, checked $time';
+  }
+
+  @override
+  String updateCheckFailed(String time) {
+    return 'Couldn’t reach GitHub at $time';
+  }
+
+  @override
+  String get updateNotChecked => 'Not checked yet';
+
+  @override
+  String get navMoreUpdate => 'More, a new version is out';
+
+  @override
+  String watchUpdateIsOut(String version) {
+    return 'Version $version is out';
+  }
+
+  @override
+  String get watchUpdateNote => 'Send it from your phone';
+
+  @override
+  String watchUpdateReady(String version) {
+    return 'Version $version ready · Tap to install';
+  }
+
+  @override
+  String get watchUpdateNotAllowed =>
+      'Allow installs once with adb (see the app’s README)';
+
+  @override
+  String get watchUpdateInstalling => 'Installing… confirm on the next screen';
+
+  @override
+  String get updateSendToWatch => 'Send to watch';
+
+  @override
+  String get updateSendToWatchNote =>
+      'Downloads the new watch app and sends it to your watch';
+
+  @override
+  String get updateSending => 'Sending to the watch…';
+
+  @override
+  String get updateSent =>
+      'Sent. On the watch, open Prayer times and tap the line under the date on Today';
+
+  @override
+  String get updateNoWatch =>
+      'No watch connected. Check Bluetooth and try again';
+
+  @override
+  String get updateDownloadFailed =>
+      'Couldn’t download the watch app. Try again';
+
+  @override
+  String get updateSendFailed => 'Couldn’t send it to the watch. Try again';
 }

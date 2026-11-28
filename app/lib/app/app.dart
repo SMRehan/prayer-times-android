@@ -12,6 +12,7 @@ import '../features/shell/about_screen.dart';
 import '../core/engine/prayer.dart';
 import '../features/calendar_events/calendar_events_screen.dart';
 import '../features/onboarding/onboarding_screen.dart';
+import '../features/shell/app_update_controller.dart';
 import '../features/qibla/qibla_screen.dart';
 import '../features/reminders/reminders_screen.dart';
 import '../features/settings/appearance_screen.dart';
@@ -217,6 +218,7 @@ class _ShellState extends ConsumerState<_Shell> {
         bottomNavigationBar: AppNavBar(
           index: shell.currentIndex,
           owed: owed,
+          update: ref.watch(appUpdateProvider) != null,
           onSelect: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
         ),
       ),
@@ -244,10 +246,13 @@ class _PrayerAppState extends ConsumerState<PrayerApp> with WidgetsBindingObserv
     super.dispose();
   }
 
-  /// Back in the app: the Hijri month may have been announced meanwhile.
+  /// Back in the app: the Hijri month may have been announced meanwhile, and a new version published.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) ref.read(hijriOnlineControllerProvider).maybeCheck();
+    if (state == AppLifecycleState.resumed) {
+      ref.read(hijriOnlineControllerProvider).maybeCheck();
+      ref.read(appUpdateControllerProvider).maybeCheck();
+    }
   }
 
   /// The phone's dark mode changed: the theme may follow it, and so do the widgets (their colours are in
@@ -267,6 +272,7 @@ class _PrayerAppState extends ConsumerState<PrayerApp> with WidgetsBindingObserv
     ref.watch(alertControllerProvider);
     ref.watch(syncControllerProvider);
     ref.watch(hijriOnlineControllerProvider);
+    ref.watch(appUpdateControllerProvider);
     // A new install starts on Welcome once its settings have loaded.
     ref.listen(settingsProvider, (prev, next) {
       final s = next.value;

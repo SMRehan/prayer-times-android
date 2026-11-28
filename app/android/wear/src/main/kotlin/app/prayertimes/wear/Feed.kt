@@ -141,6 +141,12 @@ class Feed(json: JSONObject, private val localMarks: Map<String, String> = empty
 
     val weekSummary: String = watch.optString("weekSummary")
 
+    /** The latest release the phone knows of: its version code and the words to show when this watch is behind. */
+    private val release = watch.optJSONObject("release")
+    val releaseCode: Long = release?.optLong("code") ?: 0
+    val releaseLine: String = release?.optString("line").orEmpty()
+    val releaseNote: String = release?.optString("note").orEmpty()
+
     val owed: List<Owed> = watch.optJSONArray("owed")?.let { arr ->
         (0 until arr.length()).map { i ->
             val o = arr.getJSONObject(i)

@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:timezone/timezone.dart' as tz;
 
 import '../../core/alerts/alert_plan.dart';
+import '../../core/app_update.dart';
 import '../../core/engine/day_times.dart';
 import '../../core/engine/hijri.dart';
 import '../../core/engine/jamaat.dart';
@@ -288,7 +289,12 @@ Map<String, Object?> _watch(
   ];
   String name(Prayer p, bool friday) =>
       urduNames ? PrayerNames.ar(p.key, friday: friday) : PrayerNames.en(p.key, friday: friday);
+  // The latest release the phone found (More › About › Check for new versions): the watch compares it with
+  // its own version and says when it is behind.
+  final release = settings.updateCheck ? AppRelease.fromJson(settings.updateLatest) : null;
   return {
+    if (release != null && release.watchUrl != null)
+      'release': {'name': release.name, 'code': release.code, 'line': l.watchUpdateIsOut(release.name), 'note': l.watchUpdateNote},
     'week': week,
     'weekSummary': l.watchWeekSummary('$jamaatCount', '${owed.length}'),
     'owed': [
@@ -347,6 +353,9 @@ Map<String, Object?> _watch(
       'dayJamaat': l.watchDayJamaat('{time}'),
       'dayPreferred': l.watchDayPreferred('{time}'),
       'dayStarts': l.watchDayStarts('{time}'),
+      'updateReady': l.watchUpdateReady('{version}'),
+      'updateNotAllowed': l.watchUpdateNotAllowed,
+      'updateInstalling': l.watchUpdateInstalling,
       'prayed': l.watchPrayed,
       'howDidYouPray': l.watchHowDidYouPray,
       'withJamaat': l.statusJamaat,
