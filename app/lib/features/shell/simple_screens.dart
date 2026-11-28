@@ -259,7 +259,7 @@ class MoreScreen extends ConsumerWidget {
     final h = s.hijriSource.name == 'pakistan' ? l.srcPakistan.split(',').first : l.srcCalculated;
     final update = ref.watch(appUpdateProvider);
     return PageScaffold(title: l.moreSettings, children: [
-      if (update != null) UpdateCard(release: update),
+      if (update != null) UpdateCard(offer: update),
       SettingsGroup(title: l.groupPrayerTimes, children: [
         LinkRow(label: l.prayerTimeRules, value: schoolLabel(l, s.school), onTap: () => context.push('/more/rules')),
         LinkRow(

@@ -12,23 +12,25 @@ import 'simple_screens.dart';
 /// opens in the browser, which downloads it; Android then asks before installing over the app. The watch
 /// app is sent to the watch from here.
 class UpdateCard extends ConsumerWidget {
-  const UpdateCard({super.key, required this.release});
+  const UpdateCard({super.key, required this.offer});
 
-  final AppRelease release;
+  final UpdateOffer offer;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = L.of(context);
     final c = context.c;
     final native = ref.read(nativeApiProvider);
+    final release = offer.release;
+    // Each app's row only when that app is behind: an up-to-date phone with an old watch gets just the watch.
     return SettingsGroup(title: l.updateIsOut(release.name), children: [
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-        child: Text(l.updateIsOutNote, style: context.type.secondary.copyWith(color: c.ink2)),
+        child: Text(offer.phone ? l.updateIsOutNote : l.updateWatchOnlyNote, style: context.type.secondary.copyWith(color: c.ink2)),
       ),
-      if (release.phoneUrl case final url?) LinkRow(label: l.updateDownloadPhone, onTap: () => native.openUrl(url)),
+      if (offer.phone && release.phoneUrl != null) LinkRow(label: l.updateDownloadPhone, onTap: () => native.openUrl(release.phoneUrl!)),
       LinkRow(label: l.updateWhatsNew, onTap: () => native.openUrl(release.pageUrl)),
-      if (release.watchUrl != null) SendToWatchRow(release: release),
+      if (offer.watch) SendToWatchRow(release: release),
     ]);
   }
 }

@@ -59,6 +59,40 @@ object WatchUpdateSender {
         }
     }
 
+    /**
+     * The connected watches and the oldest version among those that reported one (`/watch-version`, sent by
+     * watch builds from 1.1.1): `{connected, code, name}`; code and name are absent when no connected watch
+     * reported.
+     * Blocks: call off the main thread.
+     */
+    fun watchVersion(c: Context): Map<String, Any?> {
+        val nodes = runCatching { Tasks.await(Wearable.getNodeClient(c).connectedNodes, 10, TimeUnit.SECONDS).map { it.id }.toSet() }
+            .getOrDefault(emptySet())
+        val connected = nodes.isNotEmpty()
+        var code: Long? = null
+        var name: String? = null
+        runCatching {
+            val items = Tasks.await(
+                Wearable.getDataClient(c).getDataItems(android.net.Uri.parse("wear://*/watch-version")), 10, TimeUnit.SECONDS,
+            )
+            try {
+                for (item in items) {
+                    // Only watches in reach: an item from a watch that was unpaired stays in the Data Layer.
+                    if (item.uri.host !in nodes) continue
+                    val map = com.google.android.gms.wearable.DataMapItem.fromDataItem(item).dataMap
+                    val k = map.getLong("code")
+                    if (k > 0 && (code == null || k < code!!)) {
+                        code = k
+                        name = map.getString("name")
+                    }
+                }
+            } finally {
+                items.release()
+            }
+        }
+        return mapOf("connected" to connected, "code" to code, "name" to name)
+    }
+
     /** GitHub answers a release download with a redirect to its file host; HttpURLConnection follows it. */
     private fun download(url: String, to: File) {
         val conn = URL(url).openConnection() as HttpURLConnection

@@ -3386,4 +3386,13 @@ class LUr extends L {
 
   @override
   String get updateSendFailed => 'گھڑی کو نہ بھیجا جا سکا۔ دوبارہ کوشش کریں';
+
+  @override
+  String get updateWatchOnlyNote =>
+      'فون پر نیا ورژن ہے؛ گھڑی کی ایپ پرانی ہے۔ نیچے سے گھڑی کو بھیجیں۔';
+
+  @override
+  String aboutWatchVersion(String version) {
+    return 'گھڑی کی ایپ $version';
+  }
 }

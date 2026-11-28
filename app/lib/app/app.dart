@@ -252,6 +252,8 @@ class _PrayerAppState extends ConsumerState<PrayerApp> with WidgetsBindingObserv
     if (state == AppLifecycleState.resumed) {
       ref.read(hijriOnlineControllerProvider).maybeCheck();
       ref.read(appUpdateControllerProvider).maybeCheck();
+      // The watch may have been updated meanwhile.
+      ref.invalidate(watchVersionProvider);
     }
   }
 

@@ -84,4 +84,36 @@ void main() {
       expect((await AppUpdateService(client: MockClient((_) async => throw Exception('offline'))).check()).failed, isTrue);
     });
   });
+
+  group('UpdateOffer', () {
+    final r = AppRelease.parse(release())!; // build 12, with a watch APK
+
+    test('nothing to offer when phone and watch are current', () {
+      expect(UpdateOffer.of(r, phoneCode: 12, watchCode: 12), isNull);
+    });
+
+    test('phone behind, watch current: phone only', () {
+      final o = UpdateOffer.of(r, phoneCode: 9, watchCode: 12)!;
+      expect((o.phone, o.watch), (true, false));
+    });
+
+    test('phone current, watch behind: watch only', () {
+      final o = UpdateOffer.of(r, phoneCode: 12, watchCode: 5)!;
+      expect((o.phone, o.watch), (false, true));
+    });
+
+    test('a watch that never reported its version is not counted as behind', () {
+      expect(UpdateOffer.of(r, phoneCode: 12), isNull);
+      expect(UpdateOffer.of(r, phoneCode: 9)!.watch, isFalse);
+    });
+
+    test('a release without a watch APK never offers the watch', () {
+      final phoneOnly = AppRelease.parse(release(assets: ['prayer-times-phone-12.apk']))!;
+      expect(UpdateOffer.of(phoneOnly, phoneCode: 12, watchCode: 1), isNull);
+    });
+
+    test('unknown phone version: nothing yet', () {
+      expect(UpdateOffer.of(r, phoneCode: null, watchCode: 1), isNull);
+    });
+  });
 }

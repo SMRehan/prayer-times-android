@@ -113,7 +113,10 @@ void main() {
         ),
         route: route,
         height: 3400,
-        overrides: [installedVersionProvider.overrideWith((ref) async => (name: '1.0.0', code: 5))],
+        overrides: [
+          installedVersionProvider.overrideWith((ref) async => (name: '1.0.0', code: 5)),
+          watchVersionProvider.overrideWith((ref) async => (connected: true, code: 5, name: '1.0.0')),
+        ],
       );
       await expectLater(find.byType(PrayerApp), matchesGoldenFile('goldens/$name.png'));
     });

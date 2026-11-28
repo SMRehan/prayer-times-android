@@ -8,6 +8,7 @@ import android.content.pm.PackageInstaller
 import android.util.Log
 import com.google.android.gms.tasks.Tasks
 import com.google.android.gms.wearable.ChannelClient
+import com.google.android.gms.wearable.PutDataMapRequest
 import com.google.android.gms.wearable.Wearable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -35,6 +36,22 @@ object WatchInstaller {
     /** This app's own version code. */
     fun installedCode(c: Context): Long =
         runCatching { c.packageManager.getPackageInfo(c.packageName, 0).longVersionCode }.getOrDefault(Long.MAX_VALUE)
+
+    /**
+     * Tells the phone which version this watch runs, as the `/watch-version` data item, so the phone offers
+     * Send to watch only when the watch is behind. The Data Layer keeps the item and skips unchanged puts;
+     * called when the app opens, when a feed arrives and after an update installs.
+     */
+    fun reportVersion(c: Context) {
+        runCatching {
+            val info = c.packageManager.getPackageInfo(c.packageName, 0)
+            val req = PutDataMapRequest.create("/watch-version").apply {
+                dataMap.putLong("code", info.longVersionCode)
+                dataMap.putString("name", info.versionName ?: "")
+            }.asPutDataRequest()
+            Wearable.getDataClient(c).putDataItem(req)
+        }.onFailure { Log.i(TAG, "version not reported: ${it.message}") }
+    }
 
     /** Reads what is staged; drops it once this build is as new (it was installed, or a newer one came another way). */
     fun load(c: Context) {

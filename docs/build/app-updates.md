@@ -69,9 +69,12 @@ channel ("Failed to deliver message" in the watch log, "Channel closed unexpecte
 v1.1.0 or later on it once by adb along with the grant above. Every release after that can come from the
 phone.
 
-Known gap: the phone doesn't know the watch's version, so Send to watch is offered (in More › About) even when
-the watch already has the latest build. The watch then receives the file and drops it, and the phone still
-says "Sent".
+**The watch reports its version.** From 1.1.1 the watch puts a `/watch-version` data item (version code
+and name) when the app opens, when a feed arrives and after an update installs (`MY_PACKAGE_REPLACED`). The
+phone reads it (`watchVersion` over the native bridge, connected watches only) and offers Send to watch only
+when the watch is behind, even when the phone itself is current ("Your phone has it; the watch app is older").
+More › About shows both versions. A connected watch that never reported (1.1.0) gets no card or dot, since it
+might be current; About still offers Send to watch for it.
 
 Verified on a Pixel Watch 2 (Wear OS on Android 17, SDK 37), 28 Nov 2026: v3 → v4 installed through
 `com.google.android.packageinstaller`, `INSTALL_SUCCEEDED`, data and the permission kept.
@@ -84,22 +87,67 @@ Gotchas found while testing:
 - A locked watch drops wireless adb; keep it unlocked while testing.
 - The update must be signed with the installed app's key and have a higher version code, or Android refuses it.
 
-## 4. Reusing this in another app
+## 4. Building a new phone + Wear OS app: do this from the first release
 
-What to copy, in order:
+Everything above, minus the detours. Put all of it in **v1.0.0**, so no installed watch ever lacks the receiver
+and nobody needs the adb bootstrap install. (The one-time permission grant is still needed; Wear OS has no
+screen for it.)
 
-1. **CI**: build on every push, publish a Release on `v*` tags, name APKs `<app>-phone-<code>.apk` and
-   `<app>-watch-<code>.apk`, version code = run number, version name from the tag, one signing key in
-   secrets for both. (`.github/workflows/build.yml`, the `signingConfigs` blocks in both `build.gradle.kts`.)
-2. **Phone check**: a GET of `releases/latest`, parse tag + build number from the asset name, compare with the
-   installed version code, a setting to turn it off, once a day. (`app/lib/core/app_update.dart`,
-   `app/lib/data/app_update_service.dart`, `app/lib/features/shell/app_update_controller.dart`.)
-3. **Native bridge**: `appVersion` (name + code from `PackageManager`) and `openUrl` (https only).
-4. **Phone → watch**: download on the phone, verify package name and version code with
-   `getPackageArchiveInfo`, send over `ChannelClient` with the version in the channel path
-   (`WatchUpdateSender.kt`).
-5. **Watch install**: `REQUEST_INSTALL_PACKAGES` in the manifest, a `CHANNEL_EVENT` intent filter on the
-   listener service (`pathPrefix="/update-apk"`), receive to a file, then a foreground tap runs a
-   `PackageInstaller` session whose status receiver starts `EXTRA_INTENT` on `STATUS_PENDING_USER_ACTION`
-   (`WatchInstaller.kt`).
-6. **Docs for users**: the one-time adb grant above.
+**Day one, before the first release**
+
+1. **One signing key for both apps**, generated once, stored outside the repo and in a password manager, and
+   in CI secrets (`KEYSTORE_BASE64`, `SIGNING_STORE_PASSWORD`, `SIGNING_KEY_ALIAS`, `SIGNING_KEY_PASSWORD`).
+   Both `build.gradle.kts` files read it from a gitignored `key.properties` or the `SIGNING_*` environment
+   variables and fall back to the debug key. Never ship a build signed with the debug key: changing keys later
+   means uninstalling, which loses data (we had to copy app data across with a debuggable build to switch).
+2. **Same `applicationId` on phone and watch** (the Data Layer pairs apps by package and key).
+3. **CI** (`.github/workflows/build.yml`): build both on every push; on a `v*` tag publish a Release. Version
+   code = run number (both apps, from `VERSION_CODE`); version name from the tag (`--build-name` for Flutter,
+   `VERSION_NAME` read in the watch's Gradle file). Assets named `<app>-phone-<code>.apk` and
+   `<app>-watch-<code>.apk`; the apps parse the code from the name.
+
+**In the phone app**
+
+4. **Native bridge**: `appVersion` (`PackageManager` name + `longVersionCode`), `openUrl` (https only),
+   `watchVersion` (connected nodes + the `/watch-version` items whose host is a connected node; report the
+   lowest), `sendWatchUpdate`.
+5. **Update check**: GET `api.github.com/repos/<owner>/<repo>/releases/latest` a few seconds after start and
+   on resume, at most daily (6 h after a failure), skip drafts and pre-releases, store the result on the device
+   only. A settings switch, on by default, that says GitHub sees the phone's IP address. Tests with
+   `MockClient`, and no request at all when there is no Android (render tests).
+6. **The offer** (`UpdateOffer`): phone behind → Download the phone app (browser download, Android confirms);
+   watch behind (by its reported code) → Send to watch; either → a dot on the settings tab and a card at the
+   top of it, and What's new. Nothing when both are current.
+7. **Send to watch** (`WatchUpdateSender`): download from GitHub hosts only, cap the size, check
+   `getPackageArchiveInfo` package name and version code, stream over `ChannelClient` on
+   `/update-apk/<code>/<name>`, report sent / no watch / download failed / send failed under the row.
+8. **The feed to the watch** carries the latest release (name, code), so the watch can say it's behind even
+   before anything is sent.
+
+**In the watch app**
+
+9. Manifest: `REQUEST_INSTALL_PACKAGES`; on the `WearableListenerService`, a `CHANNEL_EVENT` filter with
+   `pathPrefix="/update-apk"` next to the feed's `DATA_CHANGED` filter; a non-exported receiver for install
+   results.
+10. `onChannelOpened` → save to `files/update.part`, rename to `update.apk` once complete, keep code and name
+    in prefs, drop it if not newer than the installed code.
+11. **Report the version** (`/watch-version` data item) on app start, on each feed and on
+    `MY_PACKAGE_REPLACED`.
+12. **Install on a tap inside the open app**, never from a receiver (Android blocks background activity
+    starts): `PackageInstaller` session with `setAppPackageName`, commit with a mutable `PendingIntent`, and
+    on `STATUS_PENDING_USER_ACTION` start `EXTRA_INTENT`. Delete the staged file once the installed code
+    catches up. Say "Allow installs once with adb" when `canRequestPackageInstalls()` is false.
+
+**For users** (put in the README): sideload both APKs from the Releases page the first time, then run once per
+watch `adb shell appops set <package> REQUEST_INSTALL_PACKAGES allow`. Everything after that updates from the
+phone.
+
+**Testing it**: release builds aren't debuggable, so test the watch install with a debuggable build re-signed
+with the release key (`apksigner`), version code above the installed one, and a debug-only exported receiver
+that installs `files/update.apk`. Keep the watch unlocked (a locked watch drops wireless adb), and start the
+install with the watch app in front.
+
+Code to copy from this repo: `app/lib/core/app_update.dart`, `app/lib/data/app_update_service.dart`,
+`app/lib/features/shell/app_update_controller.dart`, `app/lib/features/shell/update_card.dart`,
+`app/android/app/src/main/kotlin/app/prayertimes/WatchUpdateSender.kt`,
+`app/android/wear/src/main/kotlin/app/prayertimes/wear/WatchInstaller.kt`, `.github/workflows/build.yml`.

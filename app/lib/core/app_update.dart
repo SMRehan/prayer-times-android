@@ -71,3 +71,26 @@ class AppRelease {
     );
   }
 }
+
+/// What a release means for this phone and its watch: which of the two are behind it.
+class UpdateOffer {
+  const UpdateOffer(this.release, {required this.phone, required this.watch});
+
+  final AppRelease release;
+
+  /// The phone app is older than the release.
+  final bool phone;
+
+  /// The watch app is older: a connected watch reported a lower version.
+  final bool watch;
+
+  /// Null when neither is behind: nothing to offer. A connected watch that hasn't said which version it runs
+  /// (builds before 1.1.1 don't) doesn't count: it might be current, so it gets no card or dot (About still
+  /// lets you send it).
+  static UpdateOffer? of(AppRelease? release, {int? phoneCode, int? watchCode}) {
+    if (release == null || phoneCode == null) return null;
+    final phone = release.newerThan(phoneCode);
+    final watch = release.watchUrl != null && watchCode != null && release.newerThan(watchCode);
+    return phone || watch ? UpdateOffer(release, phone: phone, watch: watch) : null;
+  }
+}

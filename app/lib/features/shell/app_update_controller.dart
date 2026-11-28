@@ -12,14 +12,20 @@ final appUpdateServiceProvider = Provider<AppUpdateService>((ref) => AppUpdateSe
 /// The installed version (name and code), from Android; null where there is no Android (tests).
 final installedVersionProvider = FutureProvider<({String name, int code})?>((ref) => ref.read(nativeApiProvider).appVersion());
 
-/// The release to offer: the latest one found, when it is newer than what is installed. Null when the app
-/// is up to date, the check is off, or nothing is known yet.
-final appUpdateProvider = Provider<AppRelease?>((ref) {
+/// The connected watch's version, as it last told the phone; refreshed when the app comes back.
+final watchVersionProvider = FutureProvider<({bool connected, int? code, String? name})>((ref) => ref.read(nativeApiProvider).watchVersion());
+
+/// What to offer: the latest release found, when the phone or the watch is behind it. Null when both are
+/// up to date, the check is off, or nothing is known yet.
+final appUpdateProvider = Provider<UpdateOffer?>((ref) {
   final s = ref.watch(currentSettingsProvider);
-  final installed = ref.watch(installedVersionProvider).value;
-  final latest = AppRelease.fromJson(s.updateLatest);
-  if (!s.updateCheck || installed == null || latest == null) return null;
-  return latest.newerThan(installed.code) ? latest : null;
+  if (!s.updateCheck) return null;
+  final watch = ref.watch(watchVersionProvider).value;
+  return UpdateOffer.of(
+    AppRelease.fromJson(s.updateLatest),
+    phoneCode: ref.watch(installedVersionProvider).value?.code,
+    watchCode: watch?.code,
+  );
 });
 
 /// True while a check runs, for More › About.

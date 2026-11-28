@@ -82,6 +82,11 @@ object WatchAlerts {
 
 class WatchAlertReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
+        // Just updated (from the phone or adb): the phone learns the new version without the app being opened.
+        if (i.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
+            WatchInstaller.reportVersion(c)
+            WatchInstaller.load(c)
+        }
         val f = WatchStore.load(c)
         val now = System.currentTimeMillis()
         // A buzz or a boundary passed (or the watch restarted): redraw the tile and complications from the clock.

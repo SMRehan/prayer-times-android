@@ -86,6 +86,13 @@ class NativeBridge(
                 val info = c.packageManager.getPackageInfo(c.packageName, 0)
                 result.success(mapOf("name" to (info.versionName ?: ""), "code" to info.longVersionCode))
             }
+            // Whether a watch is connected and which version it runs (WatchUpdateSender.watchVersion).
+            "watchVersion" -> {
+                Thread {
+                    val v = WatchUpdateSender.watchVersion(c)
+                    android.os.Handler(android.os.Looper.getMainLooper()).post { result.success(v) }
+                }.start()
+            }
             // A newer watch app: download it and send it to the watch (WatchUpdateSender); answers with the outcome.
             "sendWatchUpdate" -> {
                 val a = JSONObject(call.arguments as String)

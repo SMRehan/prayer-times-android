@@ -74,6 +74,7 @@ class MainActivity : ComponentActivity() {
         WatchStore.loadInBackground(this)
         // A watch update the phone sent: offered on Today until it is installed.
         WatchInstaller.load(this)
+        WatchInstaller.reportVersion(this)
         val start = intent?.getStringExtra("screen") ?: "home"
         setContent { WatchApp(start) }
         window.decorView.post { askForExactAlarms() }

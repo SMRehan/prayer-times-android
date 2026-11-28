@@ -3421,4 +3421,13 @@ class LEn extends L {
 
   @override
   String get updateSendFailed => 'Couldn’t send it to the watch. Try again';
+
+  @override
+  String get updateWatchOnlyNote =>
+      'Your phone has it; the watch app is older. Send it to the watch below.';
+
+  @override
+  String aboutWatchVersion(String version) {
+    return 'watch app $version';
+  }
 }

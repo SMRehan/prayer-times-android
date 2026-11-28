@@ -159,6 +159,13 @@ class NativeApi {
   Future<String> sendWatchUpdate({required String url, required String name, required int code}) async =>
       await _call<String>('sendWatchUpdate', jsonEncode({'url': url, 'name': name, 'code': code})) ?? 'sendFailed';
 
+  /// Whether a watch is connected and the oldest version a connected watch reported (null when none did).
+  Future<({bool connected, int? code, String? name})> watchVersion() async {
+    final m = await _call<Map<Object?, Object?>>('watchVersion');
+    final code = m?['code'];
+    return (connected: m?['connected'] == true, code: code is num ? code.toInt() : null, name: m?['name'] as String?);
+  }
+
   /// Opens an https link in the browser; false when nothing could open it.
   Future<bool> openUrl(String url) async => await _call<bool>('openUrl', url) ?? false;
 

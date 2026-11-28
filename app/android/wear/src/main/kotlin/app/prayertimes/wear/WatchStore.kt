@@ -189,6 +189,7 @@ class WatchListener : WearableListenerService() {
             val json = DataMapItem.fromDataItem(e.dataItem).dataMap.getString("json") ?: continue
             WatchStore.save(applicationContext, json)
             WatchStore.sendPending(applicationContext)
+            WatchInstaller.reportVersion(applicationContext)
         }
     }
 }

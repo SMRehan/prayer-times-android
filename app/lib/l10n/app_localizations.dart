@@ -5736,6 +5736,18 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Couldn’t send it to the watch. Try again'**
   String get updateSendFailed;
+
+  /// No description provided for @updateWatchOnlyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone has it; the watch app is older. Send it to the watch below.'**
+  String get updateWatchOnlyNote;
+
+  /// No description provided for @aboutWatchVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'watch app {version}'**
+  String aboutWatchVersion(String version);
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

@@ -25,6 +25,7 @@ class AboutScreen extends ConsumerWidget {
     final s = ref.watch(currentSettingsProvider);
     final installed = ref.watch(installedVersionProvider).value;
     final update = ref.watch(appUpdateProvider);
+    final watch = ref.watch(watchVersionProvider).value;
     final latest = s.updateCheck ? AppRelease.fromJson(s.updateLatest) : null;
     final busy = ref.watch(appUpdateBusyProvider);
     final locale = Localizations.localeOf(context).languageCode;
@@ -40,8 +41,11 @@ class AboutScreen extends ConsumerWidget {
             ? l.updateCheckFailed(when(at))
             : l.updateUpToDate(when(at));
     return PageScaffold(title: l.aboutApp, back: true, children: [
-      Note(l.aboutVersion(installed?.name ?? version)),
-      if (update != null) UpdateCard(release: update),
+      Note([
+        l.aboutVersion(installed?.name ?? version),
+        if (watch?.name case final w? when w.isNotEmpty) l.aboutWatchVersion(w),
+      ].join(' · ')),
+      if (update != null) UpdateCard(offer: update),
       SettingsGroup(title: l.groupUpdates, children: [
         SwitchRow(
           label: l.updateCheck,
@@ -49,8 +53,9 @@ class AboutScreen extends ConsumerWidget {
           value: s.updateCheck,
           onChanged: (v) => ref.read(settingsRepositoryProvider).set('updateCheck', v),
         ),
-        // The phone may be up to date while the watch is not: the latest watch app can always be sent.
-        if (update == null && latest?.watchUrl != null) SendToWatchRow(release: latest!),
+        // A connected watch that doesn't report its version (before 1.1.1) may be behind: it can still be sent.
+        if (update == null && watch != null && watch.connected && watch.code == null && latest?.watchUrl != null)
+          SendToWatchRow(release: latest!),
         if (s.updateCheck && update == null)
           StatusRow(
             label: status,
