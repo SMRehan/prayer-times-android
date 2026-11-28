@@ -3339,11 +3339,7 @@ class LEn extends L {
   }
 
   @override
-  String get updateIsOutNote =>
-      'Download the new phone app. Android asks before it installs, and your record stays.';
-
-  @override
-  String get updateDownloadPhone => 'Download the phone app';
+  String get updateIsOutNote => 'Your record stays as it is.';
 
   @override
   String get updateWhatsNew => 'What’s new';
@@ -3398,18 +3394,7 @@ class LEn extends L {
   String get watchUpdateInstalling => 'Installing… confirm on the next screen';
 
   @override
-  String get updateSendToWatch => 'Send to watch';
-
-  @override
-  String get updateSendToWatchNote =>
-      'Downloads the new watch app and sends it to your watch';
-
-  @override
   String get updateSending => 'Sending to the watch…';
-
-  @override
-  String get updateSent =>
-      'Sent. On the watch, open Prayer times and tap the line under the date on Today';
 
   @override
   String get updateNoWatch =>
@@ -3424,10 +3409,45 @@ class LEn extends L {
 
   @override
   String get updateWatchOnlyNote =>
-      'Your phone has it; the watch app is older. Send it to the watch below.';
+      'Your phone has it; the watch app is older.';
 
   @override
   String aboutWatchVersion(String version) {
     return 'watch app $version';
   }
+
+  @override
+  String get updateBoth => 'Update phone and watch';
+
+  @override
+  String get updatePhone => 'Update the phone app';
+
+  @override
+  String get updateWatch => 'Update the watch app';
+
+  @override
+  String get updateBothNote =>
+      'Sends the new watch app to your watch, then updates this app';
+
+  @override
+  String get updatePhoneNote =>
+      'Downloads and installs it here; Android may ask you to confirm';
+
+  @override
+  String get updateWatchNote => 'Sends it to your watch, which installs it';
+
+  @override
+  String get updatePhoneInstalling =>
+      'Installing… Android may ask you to confirm';
+
+  @override
+  String get updateNeedsPermission =>
+      'Allow Prayer times to install apps, then tap again';
+
+  @override
+  String get updatePhoneFailed => 'Couldn’t update the phone app. Try again';
+
+  @override
+  String get updateWatchSent =>
+      'Sent. The watch installs it, or asks you to tap its notification';
 }

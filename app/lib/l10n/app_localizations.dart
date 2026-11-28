@@ -5602,14 +5602,8 @@ abstract class L {
   /// No description provided for @updateIsOutNote.
   ///
   /// In en, this message translates to:
-  /// **'Download the new phone app. Android asks before it installs, and your record stays.'**
+  /// **'Your record stays as it is.'**
   String get updateIsOutNote;
-
-  /// No description provided for @updateDownloadPhone.
-  ///
-  /// In en, this message translates to:
-  /// **'Download the phone app'**
-  String get updateDownloadPhone;
 
   /// No description provided for @updateWhatsNew.
   ///
@@ -5695,29 +5689,11 @@ abstract class L {
   /// **'Installing… confirm on the next screen'**
   String get watchUpdateInstalling;
 
-  /// No description provided for @updateSendToWatch.
-  ///
-  /// In en, this message translates to:
-  /// **'Send to watch'**
-  String get updateSendToWatch;
-
-  /// No description provided for @updateSendToWatchNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Downloads the new watch app and sends it to your watch'**
-  String get updateSendToWatchNote;
-
   /// No description provided for @updateSending.
   ///
   /// In en, this message translates to:
   /// **'Sending to the watch…'**
   String get updateSending;
-
-  /// No description provided for @updateSent.
-  ///
-  /// In en, this message translates to:
-  /// **'Sent. On the watch, open Prayer times and tap the line under the date on Today'**
-  String get updateSent;
 
   /// No description provided for @updateNoWatch.
   ///
@@ -5740,7 +5716,7 @@ abstract class L {
   /// No description provided for @updateWatchOnlyNote.
   ///
   /// In en, this message translates to:
-  /// **'Your phone has it; the watch app is older. Send it to the watch below.'**
+  /// **'Your phone has it; the watch app is older.'**
   String get updateWatchOnlyNote;
 
   /// No description provided for @aboutWatchVersion.
@@ -5748,6 +5724,66 @@ abstract class L {
   /// In en, this message translates to:
   /// **'watch app {version}'**
   String aboutWatchVersion(String version);
+
+  /// No description provided for @updateBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Update phone and watch'**
+  String get updateBoth;
+
+  /// No description provided for @updatePhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Update the phone app'**
+  String get updatePhone;
+
+  /// No description provided for @updateWatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Update the watch app'**
+  String get updateWatch;
+
+  /// No description provided for @updateBothNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Sends the new watch app to your watch, then updates this app'**
+  String get updateBothNote;
+
+  /// No description provided for @updatePhoneNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads and installs it here; Android may ask you to confirm'**
+  String get updatePhoneNote;
+
+  /// No description provided for @updateWatchNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Sends it to your watch, which installs it'**
+  String get updateWatchNote;
+
+  /// No description provided for @updatePhoneInstalling.
+  ///
+  /// In en, this message translates to:
+  /// **'Installing… Android may ask you to confirm'**
+  String get updatePhoneInstalling;
+
+  /// No description provided for @updateNeedsPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Prayer times to install apps, then tap again'**
+  String get updateNeedsPermission;
+
+  /// No description provided for @updatePhoneFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t update the phone app. Try again'**
+  String get updatePhoneFailed;
+
+  /// No description provided for @updateWatchSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent. The watch installs it, or asks you to tap its notification'**
+  String get updateWatchSent;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

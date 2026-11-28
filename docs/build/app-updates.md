@@ -33,9 +33,13 @@ Version codes: CI's run number, so every CI build installs over the previous one
   One plain GET: no account, no id; GitHub sees the phone's IP address.
 - `AppRelease.parse` reads the tag (`v1.1.0` → `1.1.0`) and the phone APK's build number from its file name,
   and compares that with the installed version code (`appVersion` over the native bridge). Newer → offered.
-- The offer: a dot on the More tab and a card at the top of More (and in More › About): Download the phone
-  app (opens the APK in the browser; Android asks before installing over the app and the data stays), What's
-  new (the release page), Send to watch.
+- The offer: a dot on the More tab and a card at the top of More (and in More › About) with one button,
+  **Update phone and watch** (or just the phone or the watch, whichever is behind), and What's new. The button
+  sends the watch app first, then updates the phone in the app (`PhoneUpdater`: download, check package and
+  version code, `PackageInstaller` session). Updating the phone restarts the app, so it goes last. The first
+  time, Android asks to allow "Install unknown apps" for Prayer times (the button opens that screen) and to
+  confirm the install. Once the app installed itself, later updates can go through without asking
+  (`setRequireUserAction(USER_ACTION_NOT_REQUIRED)`, Android 12+, the app must be its own installer of record).
 - More › About › Check for new versions turns it off (on by default), with Check now and the last result.
 
 ## 3. How the watch gets it
@@ -49,9 +53,12 @@ The phone does the downloading; the watch has no browser and no GitHub call of i
    a Data Layer channel named `/update-apk/<code>/<name>`.
 3. The watch (`WatchListener.onChannelOpened` → `WatchInstaller.receive`) saves it as `files/update.apk` and
    the line on Today becomes "Version 1.1.0 ready · Tap to install".
-4. Tap it with the app open → `PackageInstaller` session → Android's own "Update this app?" screen → the
-   update installs over the running app; data stays. The staged file is deleted once the installed version
-   is as new.
+4. It installs straight away: silently when Android allows it (the watch app installed the build that's
+   there, `USER_ACTION_NOT_REQUIRED`), otherwise Android wants a confirmation, and because the app is in the
+   background then, it posts a "Prayer times 1.1.x ready · Tap to install" notification whose tap opens
+   Android's confirm screen. The "ready · Tap to install" line on Today does the same from inside the app. The
+   update keeps the data; the staged file and the notification go once the installed version is as new.
+   The watch asks once for notification permission (Android 13+) when the app opens.
 
 **One-time step per watch.** The watch app needs "Install unknown apps", and Wear OS has no screen to grant
 it (the settings link lands on the main Settings page). Grant it once with adb; it survives updates until the
@@ -123,9 +130,13 @@ screen for it.)
    on resume, at most daily (6 h after a failure), skip drafts and pre-releases, store the result on the device
    only. A settings switch, on by default, that says GitHub sees the phone's IP address. Tests with
    `MockClient`, and no request at all when there is no Android (render tests).
-6. **The offer** (`UpdateOffer`): phone behind → Download the phone app (browser download, Android confirms);
-   watch behind (by its reported code) → Send to watch; either → a dot on the settings tab and a card at the
-   top of it, and What's new. Nothing when both are current.
+6. **The offer** (`UpdateOffer`): one button that sends the watch app (when the watch is behind, by its
+   reported code) and then updates the phone in the app (when the phone is behind), a dot on the settings tab,
+   a card at the top of it, and What's new. Nothing when both are current.
+6b. **Phone self-update** (`PhoneUpdater`): `REQUEST_INSTALL_PACKAGES`; if `canRequestPackageInstalls()` is
+   false, open `ACTION_MANAGE_UNKNOWN_APP_SOURCES` for the package; download, check package and version code,
+   `PackageInstaller` session with `setAppPackageName` and `USER_ACTION_NOT_REQUIRED`, and start `EXTRA_INTENT`
+   on `STATUS_PENDING_USER_ACTION` (the user just tapped, so the app is in front).
 7. **Send to watch** (`WatchUpdateSender`): download from GitHub hosts only, cap the size, check
    `getPackageArchiveInfo` package name and version code, send with `ChannelClient.sendFile` on
    `/update-apk/<code>/<name>` and wait for a normal `onOutputClosed`, report sent / no watch / download failed / send failed under the row.
@@ -142,10 +153,12 @@ screen for it.)
     archive's package and version code, rename to `update.apk`, keep code and name in prefs.
 11. **Report the version** (`/watch-version` data item) on app start, on each feed and on
     `MY_PACKAGE_REPLACED`.
-12. **Install on a tap inside the open app**, never from a receiver (Android blocks background activity
-    starts): `PackageInstaller` session with `setAppPackageName`, commit with a mutable `PendingIntent`, and
-    on `STATUS_PENDING_USER_ACTION` start `EXTRA_INTENT`. Delete the staged file once the installed code
-    catches up. Say "Allow installs once with adb" when `canRequestPackageInstalls()` is false.
+12. **Install as soon as it's staged**, with `USER_ACTION_NOT_REQUIRED` (silent once the app is its own
+    installer of record). If Android answers `STATUS_PENDING_USER_ACTION`, don't start the confirm screen from
+    the background (Android blocks it): post a notification whose tap is a `PendingIntent` for `EXTRA_INTENT`.
+    From a tap inside the open app, start it directly. `POST_NOTIFICATIONS`, asked once on app start. Delete
+    the staged file and the notification once the installed code catches up. Say "Allow installs once with
+    adb" when `canRequestPackageInstalls()` is false.
 
 **For users** (put in the README): sideload both APKs from the Releases page the first time, then run once per
 watch `adb shell appops set <package> REQUEST_INSTALL_PACKAGES allow`. Everything after that updates from the

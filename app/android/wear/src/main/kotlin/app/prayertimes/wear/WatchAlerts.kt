@@ -86,6 +86,7 @@ class WatchAlertReceiver : BroadcastReceiver() {
         if (i.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
             WatchInstaller.reportVersion(c)
             WatchInstaller.load(c)
+            UpdateNotice.clear(c)
         }
         val f = WatchStore.load(c)
         val now = System.currentTimeMillis()

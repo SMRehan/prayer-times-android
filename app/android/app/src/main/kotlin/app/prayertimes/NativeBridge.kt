@@ -93,6 +93,14 @@ class NativeBridge(
                     android.os.Handler(android.os.Looper.getMainLooper()).post { result.success(v) }
                 }.start()
             }
+            // A newer phone app: download it and install it over this one (PhoneUpdater); answers with the outcome.
+            "installPhoneUpdate" -> {
+                val a = JSONObject(call.arguments as String)
+                Thread {
+                    val outcome = PhoneUpdater.install(c, a.optString("url"), a.optLong("code"))
+                    android.os.Handler(android.os.Looper.getMainLooper()).post { result.success(outcome) }
+                }.start()
+            }
             // A newer watch app: download it and send it to the watch (WatchUpdateSender); answers with the outcome.
             "sendWatchUpdate" -> {
                 val a = JSONObject(call.arguments as String)
@@ -242,6 +250,8 @@ class NativeBridge(
             "battery" -> Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
             "fullScreen" -> if (Build.VERSION.SDK_INT >= 34) Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, pkg) else null
             "dnd" -> Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)
+            // "Install unknown apps" for Prayer times, so it can update itself.
+            "unknownSources" -> Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, pkg)
             else -> null
         } ?: Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg)
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

@@ -3304,11 +3304,7 @@ class LUr extends L {
   }
 
   @override
-  String get updateIsOutNote =>
-      'فون کی نئی ایپ ڈاؤن لوڈ کریں۔ اینڈرائیڈ انسٹال سے پہلے پوچھے گا، آپ کا ریکارڈ محفوظ رہے گا۔';
-
-  @override
-  String get updateDownloadPhone => 'فون کی ایپ ڈاؤن لوڈ کریں';
+  String get updateIsOutNote => 'آپ کا ریکارڈ جوں کا توں رہے گا۔';
 
   @override
   String get updateWhatsNew => 'کیا نیا ہے';
@@ -3363,18 +3359,7 @@ class LUr extends L {
       'انسٹال ہو رہا ہے… اگلی اسکرین پر تصدیق کریں';
 
   @override
-  String get updateSendToWatch => 'گھڑی کو بھیجیں';
-
-  @override
-  String get updateSendToWatchNote =>
-      'گھڑی کی نئی ایپ ڈاؤن لوڈ کر کے گھڑی کو بھیجتی ہے';
-
-  @override
   String get updateSending => 'گھڑی کو بھیجا جا رہا ہے…';
-
-  @override
-  String get updateSent =>
-      'بھیج دیا۔ گھڑی پر Prayer times کھولیں اور Today پر تاریخ کے نیچے والی سطر دبائیں';
 
   @override
   String get updateNoWatch =>
@@ -3388,11 +3373,46 @@ class LUr extends L {
   String get updateSendFailed => 'گھڑی کو نہ بھیجا جا سکا۔ دوبارہ کوشش کریں';
 
   @override
-  String get updateWatchOnlyNote =>
-      'فون پر نیا ورژن ہے؛ گھڑی کی ایپ پرانی ہے۔ نیچے سے گھڑی کو بھیجیں۔';
+  String get updateWatchOnlyNote => 'فون پر نیا ورژن ہے؛ گھڑی کی ایپ پرانی ہے۔';
 
   @override
   String aboutWatchVersion(String version) {
     return 'گھڑی کی ایپ $version';
   }
+
+  @override
+  String get updateBoth => 'فون اور گھڑی اپ ڈیٹ کریں';
+
+  @override
+  String get updatePhone => 'فون کی ایپ اپ ڈیٹ کریں';
+
+  @override
+  String get updateWatch => 'گھڑی کی ایپ اپ ڈیٹ کریں';
+
+  @override
+  String get updateBothNote =>
+      'گھڑی کو نئی ایپ بھیجتی ہے، پھر یہ ایپ اپ ڈیٹ کرتی ہے';
+
+  @override
+  String get updatePhoneNote =>
+      'یہیں ڈاؤن لوڈ اور انسٹال؛ اینڈرائیڈ تصدیق مانگ سکتا ہے';
+
+  @override
+  String get updateWatchNote => 'گھڑی کو بھیجتی ہے، گھڑی انسٹال کر لیتی ہے';
+
+  @override
+  String get updatePhoneInstalling =>
+      'انسٹال ہو رہا ہے… اینڈرائیڈ تصدیق مانگ سکتا ہے';
+
+  @override
+  String get updateNeedsPermission =>
+      'Prayer times کو ایپس انسٹال کرنے کی اجازت دیں، پھر دوبارہ دبائیں';
+
+  @override
+  String get updatePhoneFailed =>
+      'فون کی ایپ اپ ڈیٹ نہ ہو سکی۔ دوبارہ کوشش کریں';
+
+  @override
+  String get updateWatchSent =>
+      'بھیج دیا۔ گھڑی خود انسٹال کرے گی یا اس کی اطلاع دبانے کو کہے گی';
 }

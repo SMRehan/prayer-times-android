@@ -116,6 +116,9 @@ object WatchInstaller {
             prefs.edit().putLong("code", code).putString("name", name).apply()
             stagedState.value = Staged(code, name)
             Log.i(TAG, "staged $name ($code), ${file(c).length()} bytes")
+            // Straight on to installing: silent when Android allows it (this app installed itself last time),
+            // otherwise Android asks and [InstallResultReceiver] posts "Tap to install".
+            if (allowed(c)) runCatching { install(c, file(c), fromUser = false) }.onFailure { Log.i(TAG, "auto-install failed: ${it.message}") }
         } finally {
             part.delete()
             runCatching { Wearable.getChannelClient(c).close(channel) }
@@ -128,7 +131,7 @@ object WatchInstaller {
     fun installStaged(c: Context): Boolean {
         val f = file(c)
         if (stagedState.value == null || !f.exists() || !allowed(c)) return false
-        install(c, f)
+        install(c, f, fromUser = true)
         return true
     }
 
@@ -136,11 +139,14 @@ object WatchInstaller {
     fun allowed(c: Context): Boolean = c.packageManager.canRequestPackageInstalls()
 
     /** Starts installing [apk]; the result (or the confirmation Android needs) arrives in [InstallResultReceiver]. */
-    fun install(c: Context, apk: File) {
+    fun install(c: Context, apk: File, fromUser: Boolean) {
         val installer = c.packageManager.packageInstaller
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
             setAppPackageName(c.packageName)
             setSize(apk.length())
+            // An app may update itself without asking once it is its own installer of record (it installed the
+            // build that's there). Android still asks the first time, after an adb install, or when it chooses to.
+            if (android.os.Build.VERSION.SDK_INT >= 31) setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
         }
         val id = installer.createSession(params)
         installer.openSession(id).use { session ->
@@ -151,7 +157,7 @@ object WatchInstaller {
                 }
             }
             val done = PendingIntent.getBroadcast(
-                c, id, Intent(c, InstallResultReceiver::class.java),
+                c, id, Intent(c, InstallResultReceiver::class.java).putExtra("fromUser", fromUser),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE,
             )
             session.commit(done.intentSender)
@@ -160,16 +166,57 @@ object WatchInstaller {
     }
 }
 
-/** Android's answer to an install: show its confirmation when it asks for one, else log how it ended. */
+/**
+ * Android's answer to an install. When it wants a confirmation: shown at once if the user started the install
+ * from the open app, otherwise a "Tap to install" notification (an app in the background may not open screens).
+ * On success the notification goes; the new build reports its version on [Intent.ACTION_MY_PACKAGE_REPLACED].
+ */
 class InstallResultReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, intent: Intent) {
         val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)
         val message = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)
         Log.i("WatchInstaller", "status $status: $message")
-        if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
-            @Suppress("DEPRECATION")
-            val confirm = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT) ?: return
-            c.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        when (status) {
+            PackageInstaller.STATUS_PENDING_USER_ACTION -> {
+                @Suppress("DEPRECATION")
+                val confirm = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT) ?: return
+                if (intent.getBooleanExtra("fromUser", false)) {
+                    c.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                } else {
+                    UpdateNotice.post(c, confirm)
+                }
+            }
+            PackageInstaller.STATUS_SUCCESS -> UpdateNotice.clear(c)
         }
+    }
+}
+
+/** The watch's "Prayer times update ready · Tap to install" notification. */
+object UpdateNotice {
+    private const val CHANNEL = "updates"
+    private const val ID = 4701
+
+    fun post(c: Context, confirm: Intent) {
+        val nm = c.getSystemService(android.app.NotificationManager::class.java)
+        nm.createNotificationChannel(
+            android.app.NotificationChannel(CHANNEL, "App updates", android.app.NotificationManager.IMPORTANCE_DEFAULT),
+        )
+        val name = WatchInstaller.staged.value?.name.orEmpty()
+        val tap = PendingIntent.getActivity(
+            c, ID, confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val n = android.app.Notification.Builder(c, CHANNEL)
+            .setSmallIcon(R.drawable.ic_masjid)
+            .setContentTitle(if (name.isNotEmpty()) "Prayer times $name ready" else "Prayer times update ready")
+            .setContentText("Tap to install")
+            .setContentIntent(tap)
+            .setAutoCancel(true)
+            .build()
+        runCatching { nm.notify(ID, n) }.onFailure { Log.i("WatchInstaller", "notice not posted: ${it.message}") }
+    }
+
+    fun clear(c: Context) {
+        runCatching { c.getSystemService(android.app.NotificationManager::class.java).cancel(ID) }
     }
 }

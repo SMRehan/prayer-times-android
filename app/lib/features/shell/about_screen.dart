@@ -55,7 +55,7 @@ class AboutScreen extends ConsumerWidget {
         ),
         // A connected watch that doesn't report its version (before 1.1.1) may be behind: it can still be sent.
         if (update == null && watch != null && watch.connected && watch.code == null && latest?.watchUrl != null)
-          SendToWatchRow(release: latest!),
+          UpdateNowRow(release: latest!, phone: false, watch: true),
         if (s.updateCheck && update == null)
           StatusRow(
             label: status,

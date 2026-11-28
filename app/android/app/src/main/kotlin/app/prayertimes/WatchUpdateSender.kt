@@ -25,15 +25,8 @@ object WatchUpdateSender {
 
     /** `sent`, `noWatch`, `downloadFailed`, `wrongFile` or `sendFailed`. Blocks: call off the main thread. */
     fun send(c: Context, url: String, name: String, code: Long): String {
-        if (!url.startsWith("https://github.com/") && !url.startsWith("https://objects.githubusercontent.com/")) return "downloadFailed"
         val apk = File(c.cacheDir, "watch-update.apk")
-        try {
-            download(url, apk)
-        } catch (e: Exception) {
-            Log.i(TAG, "download failed: ${e.message}")
-            apk.delete()
-            return "downloadFailed"
-        }
+        if (!download(url, apk)) return "downloadFailed"
         try {
             @Suppress("DEPRECATION")
             val info = c.packageManager.getPackageArchiveInfo(apk.path, 0)
@@ -116,8 +109,24 @@ object WatchUpdateSender {
         return mapOf("connected" to connected, "code" to code, "name" to name)
     }
 
+    /**
+     * Downloads a release asset from GitHub (only GitHub hosts, at most 50 MB) to [to]; false on any failure,
+     * with nothing left behind. Shared with [PhoneUpdater]. Blocks.
+     */
+    fun download(url: String, to: File): Boolean {
+        if (!url.startsWith("https://github.com/") && !url.startsWith("https://objects.githubusercontent.com/")) return false
+        return try {
+            fetch(url, to)
+            true
+        } catch (e: Exception) {
+            Log.i(TAG, "download failed: ${e.message}")
+            to.delete()
+            false
+        }
+    }
+
     /** GitHub answers a release download with a redirect to its file host; HttpURLConnection follows it. */
-    private fun download(url: String, to: File) {
+    private fun fetch(url: String, to: File) {
         val conn = URL(url).openConnection() as HttpURLConnection
         conn.connectTimeout = 20_000
         conn.readTimeout = 60_000

@@ -166,6 +166,11 @@ class NativeApi {
     return (connected: m?['connected'] == true, code: code is num ? code.toInt() : null, name: m?['name'] as String?);
   }
 
+  /// Downloads the phone app at [url] and installs it over this one: `started` (Android takes over, asking to
+  /// confirm when it wants to), `needsPermission`, `downloadFailed`, `wrongFile` or `failed`.
+  Future<String> installPhoneUpdate({required String url, required int code}) async =>
+      await _call<String>('installPhoneUpdate', jsonEncode({'url': url, 'code': code})) ?? 'failed';
+
   /// Opens an https link in the browser; false when nothing could open it.
   Future<bool> openUrl(String url) async => await _call<bool>('openUrl', url) ?? false;
 

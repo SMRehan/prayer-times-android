@@ -12,6 +12,6 @@ import java.io.File
 class DebugInstallReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, intent: Intent) {
         val apk = File(c.filesDir, "update.apk")
-        if (apk.exists()) WatchInstaller.install(c, apk)
+        if (apk.exists()) WatchInstaller.install(c, apk, fromUser = intent.getBooleanExtra("fromUser", false))
     }
 }

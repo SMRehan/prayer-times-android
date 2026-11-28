@@ -75,6 +75,14 @@ class MainActivity : ComponentActivity() {
         // A watch update the phone sent: offered on Today until it is installed.
         WatchInstaller.load(this)
         WatchInstaller.reportVersion(this)
+        // Once: notifications, for "Update ready · Tap to install" when an update can't install silently.
+        if (android.os.Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED &&
+            !getSharedPreferences("watch_update", MODE_PRIVATE).getBoolean("askedNotifications", false)
+        ) {
+            getSharedPreferences("watch_update", MODE_PRIVATE).edit().putBoolean("askedNotifications", true).apply()
+            requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 4702)
+        }
         val start = intent?.getStringExtra("screen") ?: "home"
         setContent { WatchApp(start) }
         window.decorView.post { askForExactAlarms() }
