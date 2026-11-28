@@ -79,6 +79,14 @@ might be current; About still offers Send to watch for it.
 Verified on a Pixel Watch 2 (Wear OS on Android 17, SDK 37), 28 Nov 2026: v3 → v4 installed through
 `com.google.android.packageinstaller`, `INSTALL_SUCCEEDED`, data and the permission kept.
 
+**Receive with `receiveFile`, never by reading the stream.** Play services starts the watch app in the
+background to hand it the channel, and Android freezes background apps within moments. Reading the
+`InputStream` in `onChannelOpened` got the app killed mid-transfer (`Killing … app.prayertimes … Sync
+transaction while frozen`, then "Channel closed unexpectedly" on the phone; it worked only with the watch app
+open). So the watch calls `ChannelClient.receiveFile(channel, uri, false)` and returns; Play services writes
+the file even while the app is frozen, and `onInputClosed` (reason `CLOSE_REASON_NORMAL`) wakes the app to
+check and stage it. The phone sends with `sendFile` and reports "Sent" on a normal `onOutputClosed`.
+
 Gotchas found while testing:
 
 - The confirmation is an activity, and Android blocks activity starts from the background
@@ -119,8 +127,8 @@ screen for it.)
    watch behind (by its reported code) → Send to watch; either → a dot on the settings tab and a card at the
    top of it, and What's new. Nothing when both are current.
 7. **Send to watch** (`WatchUpdateSender`): download from GitHub hosts only, cap the size, check
-   `getPackageArchiveInfo` package name and version code, stream over `ChannelClient` on
-   `/update-apk/<code>/<name>`, report sent / no watch / download failed / send failed under the row.
+   `getPackageArchiveInfo` package name and version code, send with `ChannelClient.sendFile` on
+   `/update-apk/<code>/<name>` and wait for a normal `onOutputClosed`, report sent / no watch / download failed / send failed under the row.
 8. **The feed to the watch** carries the latest release (name, code), so the watch can say it's behind even
    before anything is sent.
 
@@ -129,8 +137,9 @@ screen for it.)
 9. Manifest: `REQUEST_INSTALL_PACKAGES`; on the `WearableListenerService`, a `CHANNEL_EVENT` filter with
    `pathPrefix="/update-apk"` next to the feed's `DATA_CHANGED` filter; a non-exported receiver for install
    results.
-10. `onChannelOpened` → save to `files/update.part`, rename to `update.apk` once complete, keep code and name
-    in prefs, drop it if not newer than the installed code.
+10. `onChannelOpened` → `ChannelClient.receiveFile` into `files/update.part` and return at once (never read
+    the stream in the listener: the frozen app gets killed); `onInputClosed` with a normal close → check the
+    archive's package and version code, rename to `update.apk`, keep code and name in prefs.
 11. **Report the version** (`/watch-version` data item) on app start, on each feed and on
     `MY_PACKAGE_REPLACED`.
 12. **Install on a tap inside the open app**, never from a receiver (Android blocks background activity

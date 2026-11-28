@@ -2,17 +2,20 @@ package app.prayertimes
 
 import android.content.Context
 import android.util.Log
+import android.net.Uri
 import com.google.android.gms.tasks.Tasks
+import com.google.android.gms.wearable.ChannelClient
 import com.google.android.gms.wearable.Wearable
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
 /**
  * Sends a newer watch app to the watch (More › Version … is out › Send to watch): downloads the release's
- * watch APK, checks it is this app at the expected version, and streams it to each connected watch over a
- * Data Layer channel named `/update-apk/<version code>/<version name>`. The watch keeps the file and offers
+ * watch APK, checks it is this app at the expected version, and sends it to each connected watch with
+ * ChannelClient.sendFile over a Data Layer channel named `/update-apk/<version code>/<version name>`. The watch keeps the file and offers
  * "Tap to install", which goes through Android's own installer; Android only accepts an update signed with
  * this app's key, so a wrong file can never replace the app.
  */
@@ -42,10 +45,30 @@ object WatchUpdateSender {
             for (node in nodes) {
                 runCatching {
                     val channel = Tasks.await(channels.openChannel(node.id, "/update-apk/$code/$name"), 20, TimeUnit.SECONDS)
+                    // Play services streams the file and reports when our side is done: sent once the output
+                    // closes normally (the watch has it all), failed on any other close or after 5 minutes.
+                    val done = CountDownLatch(1)
+                    var reason = -1
+                    val callback = object : ChannelClient.ChannelCallback() {
+                        override fun onOutputClosed(ch: ChannelClient.Channel, closeReason: Int, appSpecificErrorCode: Int) {
+                            reason = closeReason
+                            done.countDown()
+                        }
+
+                        override fun onChannelClosed(ch: ChannelClient.Channel, closeReason: Int, appSpecificErrorCode: Int) {
+                            if (reason == -1) reason = closeReason
+                            done.countDown()
+                        }
+                    }
+                    Tasks.await(channels.registerChannelCallback(channel, callback), 20, TimeUnit.SECONDS)
                     try {
-                        Tasks.await(channels.getOutputStream(channel), 20, TimeUnit.SECONDS).use { out -> apk.inputStream().use { it.copyTo(out) } }
+                        Tasks.await(channels.sendFile(channel, Uri.fromFile(apk)), 60, TimeUnit.SECONDS)
+                        if (!done.await(5, TimeUnit.MINUTES)) error("timed out")
+                        if (reason != ChannelClient.ChannelCallback.CLOSE_REASON_NORMAL) error("closed, reason $reason")
+                        Log.i(TAG, "sent $name ($code) to ${node.displayName}, ${apk.length()} bytes")
                         sent++
                     } finally {
+                        channels.unregisterChannelCallback(channel, callback)
                         channels.close(channel)
                     }
                 }.onFailure { Log.i(TAG, "send to ${node.displayName} failed: ${it.message}") }

@@ -178,9 +178,14 @@ object WatchStore {
 
 /** Receives the feed from the phone. */
 class WatchListener : WearableListenerService() {
-    /** A newer watch app from the phone (More › Send to watch): staged for "Tap to install". */
+    /** A newer watch app from the phone (More › Send to watch): Play services writes it to a file... */
     override fun onChannelOpened(channel: com.google.android.gms.wearable.ChannelClient.Channel) {
-        if (channel.path.startsWith("/update-apk/")) WatchInstaller.receive(applicationContext, channel)
+        if (channel.path.startsWith("/update-apk/")) WatchInstaller.receiveStart(applicationContext, channel)
+    }
+
+    /** ...and this runs once it is complete: staged for "Tap to install". */
+    override fun onInputClosed(channel: com.google.android.gms.wearable.ChannelClient.Channel, closeReason: Int, appSpecificErrorCode: Int) {
+        if (channel.path.startsWith("/update-apk/")) WatchInstaller.received(applicationContext, channel, closeReason)
     }
 
     override fun onDataChanged(events: DataEventBuffer) {

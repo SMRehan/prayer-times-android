@@ -5,15 +5,14 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
+import android.net.Uri
 import android.util.Log
-import com.google.android.gms.tasks.Tasks
 import com.google.android.gms.wearable.ChannelClient
 import com.google.android.gms.wearable.PutDataMapRequest
 import com.google.android.gms.wearable.Wearable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import java.io.File
-import java.util.concurrent.TimeUnit
 
 /**
  * Installs a newer build of this watch app from an APK file on the watch (sent by the phone), through
@@ -67,30 +66,63 @@ object WatchInstaller {
         }
     }
 
-    /** Receives an APK from the phone over [channel] (path `/update-apk/<code>/<name>`) and stages it. Blocks. */
-    fun receive(c: Context, channel: ChannelClient.Channel) {
+    /**
+     * The phone opened `/update-apk/<code>/<name>`: has Play services write the file into `files/update.part`
+     * and returns at once. The app may be frozen or killed while the file arrives (a background listener is
+     * frozen within moments, and reading the stream ourselves got it killed mid-transfer); Play services
+     * writes to the file either way and wakes the app with [received] when the input is complete.
+     */
+    fun receiveStart(c: Context, channel: ChannelClient.Channel) {
         val parts = channel.path.removePrefix("/update-apk/").split("/", limit = 2)
-        val code = parts.getOrNull(0)?.toLongOrNull() ?: return
-        val name = parts.getOrNull(1).orEmpty()
+        val code = parts.getOrNull(0)?.toLongOrNull()
         val channels = Wearable.getChannelClient(c)
-        val part = File(c.filesDir, "update.part")
+        if (code == null || code <= installedCode(c)) {
+            Log.i(TAG, "not newer, ignored: ${channel.path}")
+            runCatching { channels.close(channel) }
+            return
+        }
+        val part = partFile(c)
+        part.delete()
+        c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putLong("pendingCode", code).putString("pendingName", parts.getOrNull(1).orEmpty()).apply()
+        channels.receiveFile(channel, Uri.fromFile(part), false)
+            .addOnFailureListener { Log.i(TAG, "receiveFile failed: ${it.message}") }
+        Log.i(TAG, "receiving ${channel.path}")
+    }
+
+    /**
+     * The phone's file is complete (or the channel broke): with a normal close, checks it is this app at the
+     * announced version and stages it for "Tap to install"; otherwise drops it.
+     */
+    fun received(c: Context, channel: ChannelClient.Channel, closeReason: Int) {
+        val prefs = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val code = prefs.getLong("pendingCode", 0)
+        val name = prefs.getString("pendingName", "").orEmpty()
+        prefs.edit().remove("pendingCode").remove("pendingName").apply()
+        val part = partFile(c)
         try {
-            Tasks.await(channels.getInputStream(channel), 30, TimeUnit.SECONDS).use { input -> part.outputStream().use { input.copyTo(it) } }
-            if (part.length() == 0L || code <= installedCode(c)) {
-                part.delete()
+            if (closeReason != ChannelClient.ChannelCallback.CLOSE_REASON_NORMAL || code == 0L || !part.exists() || part.length() == 0L) {
+                Log.i(TAG, "receive ended without a file: reason $closeReason, ${part.length()} bytes")
                 return
             }
-            part.renameTo(file(c))
-            c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putLong("code", code).putString("name", name).apply()
+            @Suppress("DEPRECATION")
+            val info = c.packageManager.getPackageArchiveInfo(part.path, 0)
+            if (info?.packageName != c.packageName || info.longVersionCode != code || code <= installedCode(c)) {
+                Log.i(TAG, "wrong or old file: ${info?.packageName} ${info?.longVersionCode}, expected $code")
+                return
+            }
+            file(c).delete()
+            if (!part.renameTo(file(c))) return
+            prefs.edit().putLong("code", code).putString("name", name).apply()
             stagedState.value = Staged(code, name)
             Log.i(TAG, "staged $name ($code), ${file(c).length()} bytes")
-        } catch (e: Exception) {
-            Log.i(TAG, "receive failed: ${e.message}")
-            part.delete()
         } finally {
-            runCatching { channels.close(channel) }
+            part.delete()
+            runCatching { Wearable.getChannelClient(c).close(channel) }
         }
     }
+
+    private fun partFile(c: Context) = File(c.filesDir, "update.part")
 
     /** Installs what is staged; false when nothing is, or installs aren't allowed yet. Call with the app open. */
     fun installStaged(c: Context): Boolean {
