@@ -38,6 +38,10 @@ extension AppColorsX on BuildContext {
 abstract final class Fonts {
   static const plex = 'IBMPlexSans';
   static const nastaliq = 'NotoNastaliqUrdu';
+
+  /// Arabic prayer names in the English interface (Naskh keeps Arabic letter shapes; bundled so every
+  /// phone, and the render tests, draw the same face).
+  static const naskh = 'NotoNaskhArabic';
 }
 
 /// The type scale (DESIGN.md §2). Colours are applied by the caller.
@@ -101,12 +105,12 @@ class AppType {
 
   final TextStyle display, title, body, button, city, time, secondary, caption, label;
 
-  /// Arabic prayer names inside English text fall back to the system's Arabic (Naskh) face: Nastaliq
+  /// Arabic prayer names inside English text fall back to the bundled Noto Naskh Arabic: Nastaliq
   /// would give Arabic letters their Urdu shapes (ه drawn as ھ).
   static final latin = AppType._(_fb(AppText.display), _fb(AppText.title), _fb(AppText.body), _fb(AppText.button),
       _fb(AppText.city), _fb(AppText.time), _fb(AppText.secondary), _fb(AppText.caption), _fb(AppText.label));
 
-  static TextStyle _fb(TextStyle s) => s.copyWith(fontFamilyFallback: const <String>[]);
+  static TextStyle _fb(TextStyle s) => s.copyWith(fontFamilyFallback: const [Fonts.naskh]);
 
   static final urdu = AppType._(_fb(AppText.display), _ur(AppText.title), _ur(AppText.body), _ur(AppText.button),
       _ur(AppText.city), _fb(AppText.time), _ur(AppText.secondary), _ur(AppText.caption), _ur(AppText.label));
@@ -125,11 +129,11 @@ extension AppTypeContext on BuildContext {
   bool get _urduUi => Localizations.maybeLocaleOf(this)?.languageCode == 'ur';
 
   /// A prayer name in Arabic script, from one of the Urdu name styles: Nastaliq in the Urdu interface;
-  /// with Arabic names in the English interface, the system's Arabic (Naskh) face, so the letters keep
+  /// with Arabic names in the English interface, the bundled Noto Naskh Arabic, so the letters keep
   /// their Arabic shapes (Nastaliq draws ظهر as ظھر).
   TextStyle names(TextStyle urdu) => _urduUi
       ? urdu
-      : urdu.copyWith(fontFamily: Fonts.plex, fontFamilyFallback: const <String>[], height: 1.5, fontSize: urdu.fontSize! * 0.95);
+      : urdu.copyWith(fontFamily: Fonts.plex, fontFamilyFallback: const [Fonts.naskh], height: 1.5, fontSize: urdu.fontSize! * 0.95);
 
   /// The locale for a prayer name, so the system picks the matching Arabic-script face.
   Locale get nameLocale => _urduUi ? const Locale('ur') : const Locale('ar');

@@ -38,6 +38,9 @@ Future<void> _loadFonts() async {
     }
     await loader.load();
   }
+  // Arabic prayer names in the English interface (a variable font, one file).
+  final naskh = FontLoader('NotoNaskhArabic')..addFont(rootBundle.load('assets/fonts/NotoNaskhArabic.ttf'));
+  await naskh.load();
 }
 
 Future<void> setUpRender() async {
@@ -78,7 +81,13 @@ Future<void> pumpApp(
         return db;
       }),
       clockProvider.overrideWithValue(FixedClock(at)),
-      alertControllerProvider.overrideWith((ref) => AlertController(ref)),
+      // Not started (no native calls), but disposed like the real one so its debounce timer never
+      // outlives the test.
+      alertControllerProvider.overrideWith((ref) {
+        final c = AlertController(ref);
+        ref.onDispose(c.dispose);
+        return c;
+      }),
       nowProvider.overrideWith((ref) => Stream.value(at)),
       settingsProvider.overrideWith((ref) => Stream.value(settings)),
       marksForDayProvider.overrideWith((ref, date) => Stream.value(marks[date.iso] ?? const {})),

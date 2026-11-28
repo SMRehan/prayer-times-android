@@ -77,6 +77,10 @@ flutter:
           weight: 500
         - asset: assets/fonts/IBMPlexSans-SemiBold.ttf
           weight: 600
+    - family: NotoNaskhArabic
+      fonts:
+        # Variable font: one file covers every weight.
+        - asset: assets/fonts/NotoNaskhArabic.ttf
     - family: NotoNastaliqUrdu
       fonts:
         - asset: assets/fonts/NotoNastaliqUrdu-Regular.ttf

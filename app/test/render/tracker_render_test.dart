@@ -148,9 +148,10 @@ void main() {
   });
 
   testWidgets('mark_sheet_after_jamaat', (tester) async {
+    // English names: the button and the confirmation are found by their English text.
     await pumpApp(
       tester,
-      settings: const AppSettings(school: School.shafii),
+      settings: const AppSettings(school: School.shafii, names: PrayerNameScript.english),
       now: DateTime.parse('2026-10-09T15:58:00+05:00'),
     );
     await tap(tester, 'Mark Asr prayed');
