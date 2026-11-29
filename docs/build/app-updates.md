@@ -97,6 +97,10 @@ check and stage it. The phone sends with `sendFile` and reports "Sent" on a norm
 
 Gotchas found while testing:
 
+- "Tap to install" notifications need an IMPORTANCE_HIGH channel. At the default importance, Wear files the
+  notification quietly in the list (no buzz, no pop-up) and users never see it. Importance can't be raised on
+  an existing channel, so changing it needs a new channel id.
+
 - The confirmation is an activity, and Android blocks activity starts from the background
   (`Background activity launch blocked`). The install must be started while the watch app is in front, which
   is why it is a tap in the app rather than automatic on arrival.
@@ -136,7 +140,8 @@ screen for it.)
    a card at the top of it, and What's new. Nothing when both are current.
 6a. **Downloads**: follow redirects by hand (`instanceFollowRedirects = false`) and check every hop against
    GitHub's hosts (`github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com`, the
-   current file host); cap at 50 MB; then check `getPackageArchiveInfo`'s package and version code and that
+   current file host); cap at 150 MB (the phone APK is ~77 MB: a 50 MB cap silently broke every in-app phone
+   update in 1.1.2a and 1.1.3); then check `getPackageArchiveInfo`'s package and version code and that
    its signer (SHA-256 of `signingInfo.apkContentsSigners`) matches the installed app's.
 6b. **Phone self-update** (`PhoneUpdater`): `REQUEST_INSTALL_PACKAGES`; if `canRequestPackageInstalls()` is
    false, open `ACTION_MANAGE_UNKNOWN_APP_SOURCES` for the package; download, check package and version code,

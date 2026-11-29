@@ -21,7 +21,8 @@ import java.util.concurrent.TimeUnit
  */
 object WatchUpdateSender {
     private const val TAG = "PrayerWatchUpdate"
-    private const val MAX_BYTES = 50L * 1024 * 1024
+    // The phone APK is about 77 MB and the watch's about 3.5 MB; room to grow, but not unbounded.
+    private const val MAX_BYTES = 150L * 1024 * 1024
 
     /** `sent`, `noWatch`, `downloadFailed`, `wrongFile` or `sendFailed`. Blocks: call off the main thread. */
     fun send(c: Context, url: String, name: String, code: Long): String {
@@ -132,7 +133,7 @@ object WatchUpdateSender {
             url.startsWith("https://release-assets.githubusercontent.com/")
 
     /**
-     * Downloads a release asset from GitHub to [to] (at most 50 MB); false on any failure, with nothing left
+     * Downloads a release asset from GitHub to [to] (at most 150 MB); false on any failure, with nothing left
      * behind. Redirects are followed by hand so every hop is checked with [allowedHost]. Shared with
      * [PhoneUpdater]. Blocks.
      */

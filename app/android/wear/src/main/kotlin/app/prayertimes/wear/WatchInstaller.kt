@@ -193,13 +193,16 @@ class InstallResultReceiver : BroadcastReceiver() {
 
 /** The watch's "Prayer times update ready · Tap to install" notification. */
 object UpdateNotice {
-    private const val CHANNEL = "updates"
+    // High importance so it buzzes and pops up on the watch; a channel's importance can't be raised later, hence
+    // a new id (the old quiet "updates" channel is deleted).
+    private const val CHANNEL = "updates_high"
     private const val ID = 4701
 
     fun post(c: Context, confirm: Intent) {
         val nm = c.getSystemService(android.app.NotificationManager::class.java)
+        nm.deleteNotificationChannel("updates")
         nm.createNotificationChannel(
-            android.app.NotificationChannel(CHANNEL, "App updates", android.app.NotificationManager.IMPORTANCE_DEFAULT),
+            android.app.NotificationChannel(CHANNEL, "App updates", android.app.NotificationManager.IMPORTANCE_HIGH),
         )
         val name = WatchInstaller.staged.value?.name.orEmpty()
         val tap = PendingIntent.getActivity(

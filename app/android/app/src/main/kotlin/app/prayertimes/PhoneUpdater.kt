@@ -76,9 +76,11 @@ class PhoneInstallResultReceiver : BroadcastReceiver() {
         val inFront = state.importance <= android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
         if (inFront && runCatching { c.startActivity(confirm) }.isSuccess) return
         val nm = c.getSystemService(android.app.NotificationManager::class.java)
-        nm.createNotificationChannel(android.app.NotificationChannel("updates", "App updates", android.app.NotificationManager.IMPORTANCE_DEFAULT))
+        // High importance so it pops up; a channel's importance can't be raised later, hence a new id.
+        nm.deleteNotificationChannel("updates")
+        nm.createNotificationChannel(android.app.NotificationChannel("updates_high", "App updates", android.app.NotificationManager.IMPORTANCE_HIGH))
         val tap = PendingIntent.getActivity(c, 4801, confirm, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        val n = android.app.Notification.Builder(c, "updates")
+        val n = android.app.Notification.Builder(c, "updates_high")
             .setSmallIcon(R.drawable.ic_stat_prayer)
             .setContentTitle("Prayer times update ready")
             .setContentText("Tap to install")
