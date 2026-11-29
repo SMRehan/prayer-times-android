@@ -19,7 +19,7 @@ import java.io.File
 object PhoneUpdater {
     private const val TAG = "PrayerPhoneUpdate"
 
-    /** `started`, `needsPermission`, `downloadFailed`, `wrongFile` or `failed`. Blocks: call off the main thread. */
+    /** `started`, `needsPermission`, `downloadFailed`, `wrongFile`, `wrongSigner` or `failed`. Blocks: call off the main thread. */
     fun install(c: Context, url: String, code: Long): String {
         if (!c.packageManager.canRequestPackageInstalls()) return "needsPermission"
         val apk = File(c.cacheDir, "phone-update.apk")
@@ -28,6 +28,7 @@ object PhoneUpdater {
             @Suppress("DEPRECATION")
             val info = c.packageManager.getPackageArchiveInfo(apk.path, 0)
             if (info?.packageName != c.packageName || info.longVersionCode != code) return "wrongFile"
+            if (!WatchUpdateSender.sameSigner(c, apk.path)) return "wrongSigner"
             val installer = c.packageManager.packageInstaller
             val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
                 setAppPackageName(c.packageName)
@@ -59,16 +60,31 @@ object PhoneUpdater {
     }
 }
 
-/** Android's answer to the phone's own update: shows its confirmation when it asks for one (the user just tapped Update). */
+/**
+ * Android's answer to the phone's own update. When it wants a confirmation: shown at once while the app is in
+ * front (the user just tapped Update), otherwise an "Update ready · Tap to install" notification, since an app
+ * in the background may not open screens.
+ */
 class PhoneInstallResultReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, intent: Intent) {
         val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)
         Log.i("PrayerPhoneUpdate", "status $status: ${intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)}")
-        if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
-            @Suppress("DEPRECATION")
-            val confirm = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT) ?: return
-            runCatching { c.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                .onFailure { Log.i("PrayerPhoneUpdate", "confirmation not shown: ${it.message}") }
-        }
+        if (status != PackageInstaller.STATUS_PENDING_USER_ACTION) return
+        @Suppress("DEPRECATION")
+        val confirm = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) ?: return
+        val state = android.app.ActivityManager.RunningAppProcessInfo().also { android.app.ActivityManager.getMyMemoryState(it) }
+        val inFront = state.importance <= android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
+        if (inFront && runCatching { c.startActivity(confirm) }.isSuccess) return
+        val nm = c.getSystemService(android.app.NotificationManager::class.java)
+        nm.createNotificationChannel(android.app.NotificationChannel("updates", "App updates", android.app.NotificationManager.IMPORTANCE_DEFAULT))
+        val tap = PendingIntent.getActivity(c, 4801, confirm, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val n = android.app.Notification.Builder(c, "updates")
+            .setSmallIcon(R.drawable.ic_stat_prayer)
+            .setContentTitle("Prayer times update ready")
+            .setContentText("Tap to install")
+            .setContentIntent(tap)
+            .setAutoCancel(true)
+            .build()
+        runCatching { nm.notify(4801, n) }.onFailure { Log.i("PrayerPhoneUpdate", "notice not posted: ${it.message}") }
     }
 }

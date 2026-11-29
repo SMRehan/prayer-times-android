@@ -5593,18 +5593,6 @@ abstract class L {
   /// **'Updates'**
   String get groupUpdates;
 
-  /// No description provided for @updateIsOut.
-  ///
-  /// In en, this message translates to:
-  /// **'Version {version} is out'**
-  String updateIsOut(String version);
-
-  /// No description provided for @updateIsOutNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Your record stays as it is.'**
-  String get updateIsOutNote;
-
   /// No description provided for @updateWhatsNew.
   ///
   /// In en, this message translates to:
@@ -5713,12 +5701,6 @@ abstract class L {
   /// **'Couldn’t send it to the watch. Try again'**
   String get updateSendFailed;
 
-  /// No description provided for @updateWatchOnlyNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Your phone has it; the watch app is older.'**
-  String get updateWatchOnlyNote;
-
   /// No description provided for @aboutWatchVersion.
   ///
   /// In en, this message translates to:
@@ -5743,24 +5725,6 @@ abstract class L {
   /// **'Update the watch app'**
   String get updateWatch;
 
-  /// No description provided for @updateBothNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Sends the new watch app to your watch, then updates this app'**
-  String get updateBothNote;
-
-  /// No description provided for @updatePhoneNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Downloads and installs it here; Android may ask you to confirm'**
-  String get updatePhoneNote;
-
-  /// No description provided for @updateWatchNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Sends it to your watch, which installs it'**
-  String get updateWatchNote;
-
   /// No description provided for @updatePhoneInstalling.
   ///
   /// In en, this message translates to:
@@ -5784,6 +5748,24 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Sent. The watch installs it, or asks you to tap its notification'**
   String get updateWatchSent;
+
+  /// No description provided for @updateBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'{action} to {version}'**
+  String updateBanner(String version, String action);
+
+  /// No description provided for @updateBrowserFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t update in the app. Tap to download it in the browser'**
+  String get updateBrowserFallback;
+
+  /// No description provided for @updateWrongSigner.
+  ///
+  /// In en, this message translates to:
+  /// **'This download isn’t signed like the installed app, so it wasn’t installed'**
+  String get updateWrongSigner;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

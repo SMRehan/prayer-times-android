@@ -5,38 +5,31 @@ import '../alerts/alert_controller.dart' show nativeApiProvider;
 import '../../core/app_update.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/haptic.dart';
+import '../../ui/icons.dart';
 import '../../ui/theme/app_theme.dart';
-import 'simple_screens.dart';
+import '../../ui/widgets/pressable.dart';
 
-/// "Version 1.1.0 is out": one button that updates whichever of the phone and the watch is behind, at the
-/// top of More and in About, and What's new.
-class UpdateCard extends ConsumerWidget {
+/// "Version 1.1.3 is out · Update phone and watch": one tappable line at the top of More and in About. A tap
+/// updates whichever of the phone and the watch is behind; the line then says what is happening.
+class UpdateCard extends StatelessWidget {
   const UpdateCard({super.key, required this.offer});
 
   final UpdateOffer offer;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = L.of(context);
-    final c = context.c;
-    final release = offer.release;
-    return SettingsGroup(title: l.updateIsOut(release.name), children: [
-      Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-        child: SizedBox(
-          width: double.infinity,
-          child: Text(offer.phone ? l.updateIsOutNote : l.updateWatchOnlyNote, style: context.type.secondary.copyWith(color: c.ink2)),
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 24),
+        child: UpdateNowRow(
+          release: offer.release,
+          phone: offer.phone && offer.release.phoneUrl != null,
+          watch: offer.watch && offer.release.watchUrl != null,
         ),
-      ),
-      UpdateNowRow(release: release, phone: offer.phone && release.phoneUrl != null, watch: offer.watch && release.watchUrl != null),
-      LinkRow(label: l.updateWhatsNew, onTap: () => ref.read(nativeApiProvider).openUrl(release.pageUrl)),
-    ]);
-  }
+      );
 }
 
 /// Updates the watch first (sent to it, where it installs itself or asks with a notification), then the phone
-/// (downloaded and installed here; updating the phone restarts the app, so it goes last). The line under the
-/// label says what is happening and how it ended.
+/// (downloaded and installed in the app; updating the phone restarts it, so it goes last). If the in-app phone
+/// update fails, the next tap opens the download in the browser instead.
 class UpdateNowRow extends ConsumerStatefulWidget {
   const UpdateNowRow({super.key, required this.release, required this.phone, required this.watch});
 
@@ -52,6 +45,15 @@ class _UpdateNowRowState extends ConsumerState<UpdateNowRow> {
   String? _note;
   bool _error = false;
   bool _busy = false;
+  bool _browserNext = false;
+
+  void _show(String note, {bool error = false}) {
+    if (!mounted) return;
+    setState(() {
+      _note = note;
+      _error = error;
+    });
+  }
 
   Future<void> _go() async {
     if (_busy) return;
@@ -59,19 +61,14 @@ class _UpdateNowRowState extends ConsumerState<UpdateNowRow> {
     final native = ref.read(nativeApiProvider);
     final r = widget.release;
     Haptic.tap();
-    void show(String note, {bool error = false}) {
-      if (mounted) {
-        setState(() {
-          _note = note;
-          _error = error;
-        });
-      }
+    if (_browserNext && r.phoneUrl != null) {
+      await native.openUrl(r.phoneUrl!);
+      return;
     }
-
     setState(() => _busy = true);
     try {
       if (widget.watch) {
-        show(l.updateSending);
+        _show(l.updateSending);
         final sent = await native.sendWatchUpdate(url: r.watchUrl!, name: r.name, code: r.code);
         final failure = switch (sent) {
           'sent' => null,
@@ -79,22 +76,22 @@ class _UpdateNowRowState extends ConsumerState<UpdateNowRow> {
           'downloadFailed' || 'wrongFile' => l.updateDownloadFailed,
           _ => l.updateSendFailed,
         };
-        if (failure != null) return show(failure, error: true);
-        show(l.updateWatchSent);
+        if (failure != null) return _show(failure, error: true);
+        _show(l.updateWatchSent);
       }
       if (widget.phone) {
-        show(l.updatePhoneInstalling);
-        final outcome = await native.installPhoneUpdate(url: r.phoneUrl!, code: r.code);
-        switch (outcome) {
+        _show(l.updatePhoneInstalling);
+        switch (await native.installPhoneUpdate(url: r.phoneUrl!, code: r.code)) {
           case 'started':
             break;
           case 'needsPermission':
-            show(l.updateNeedsPermission, error: true);
+            _show(l.updateNeedsPermission, error: true);
             await native.openSettings('unknownSources');
-          case 'downloadFailed' || 'wrongFile':
-            show(l.updateDownloadFailed, error: true);
+          case 'wrongSigner':
+            _show(l.updateWrongSigner, error: true);
           default:
-            show(l.updatePhoneFailed, error: true);
+            _browserNext = true;
+            _show(l.updateBrowserFallback, error: true);
         }
       }
     } finally {
@@ -106,17 +103,43 @@ class _UpdateNowRowState extends ConsumerState<UpdateNowRow> {
   Widget build(BuildContext context) {
     final l = L.of(context);
     final c = context.c;
-    final (label, hint) = switch ((widget.phone, widget.watch)) {
-      (true, true) => (l.updateBoth, l.updateBothNote),
-      (true, false) => (l.updatePhone, l.updatePhoneNote),
-      _ => (l.updateWatch, l.updateWatchNote),
+    final action = switch ((widget.phone, widget.watch)) {
+      (true, true) => l.updateBoth,
+      (true, false) => l.updatePhone,
+      _ => l.updateWatch,
     };
-    return LinkRowCustom(
-      onTap: _go,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(label, style: context.type.body.copyWith(color: c.ink, fontWeight: FontWeight.w600)),
-        Text(_note ?? hint, style: context.type.secondary.copyWith(color: _error ? c.danger : c.ink2)),
-      ]),
+    final text = _note ?? l.updateBanner(widget.release.name, action);
+    return Semantics(
+      button: true,
+      label: text,
+      excludeSemantics: true,
+      child: Pressable(
+        onTap: _go,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 52),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: BoxDecoration(
+            color: c.surface,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: c.line),
+          ),
+          child: Row(spacing: 12, children: [
+            Container(width: 8, height: 8, decoration: BoxDecoration(color: c.badge, shape: BoxShape.circle)),
+            Expanded(
+              child: Text(
+                text,
+                maxLines: _note == null ? 1 : 2,
+                overflow: TextOverflow.ellipsis,
+                style: context.type.body.copyWith(color: _error ? c.danger : c.ink, fontWeight: FontWeight.w600),
+              ),
+            ),
+            if (_busy)
+              SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: c.ink2))
+            else
+              StrokeIcon(AppIcons.chevronEnd, color: c.ink2, size: 18, mirror: true),
+          ]),
+        ),
+      ),
     );
   }
 }

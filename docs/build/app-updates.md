@@ -33,8 +33,9 @@ Version codes: CI's run number, so every CI build installs over the previous one
   One plain GET: no account, no id; GitHub sees the phone's IP address.
 - `AppRelease.parse` reads the tag (`v1.1.0` → `1.1.0`) and the phone APK's build number from its file name,
   and compares that with the installed version code (`appVersion` over the native bridge). Newer → offered.
-- The offer: a dot on the More tab and a card at the top of More (and in More › About) with one button,
-  **Update phone and watch** (or just the phone or the watch, whichever is behind), and What's new. The button
+- The offer: a dot on the More tab and **one line** at the top of More and in More › About, e.g. "Update phone
+  and watch to 1.1.3" (or just the phone or the watch, whichever is behind); What's new is in About. While it
+  runs, the line itself shows the progress and the outcome. The button
   sends the watch app first, then updates the phone in the app (`PhoneUpdater`: download, check package and
   version code, `PackageInstaller` session). Updating the phone restarts the app, so it goes last. The first
   time, Android asks to allow "Install unknown apps" for Prayer times (the button opens that screen) and to
@@ -133,10 +134,16 @@ screen for it.)
 6. **The offer** (`UpdateOffer`): one button that sends the watch app (when the watch is behind, by its
    reported code) and then updates the phone in the app (when the phone is behind), a dot on the settings tab,
    a card at the top of it, and What's new. Nothing when both are current.
+6a. **Downloads**: follow redirects by hand (`instanceFollowRedirects = false`) and check every hop against
+   GitHub's hosts (`github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com`, the
+   current file host); cap at 50 MB; then check `getPackageArchiveInfo`'s package and version code and that
+   its signer (SHA-256 of `signingInfo.apkContentsSigners`) matches the installed app's.
 6b. **Phone self-update** (`PhoneUpdater`): `REQUEST_INSTALL_PACKAGES`; if `canRequestPackageInstalls()` is
    false, open `ACTION_MANAGE_UNKNOWN_APP_SOURCES` for the package; download, check package and version code,
-   `PackageInstaller` session with `setAppPackageName` and `USER_ACTION_NOT_REQUIRED`, and start `EXTRA_INTENT`
-   on `STATUS_PENDING_USER_ACTION` (the user just tapped, so the app is in front).
+   `PackageInstaller` session with `setAppPackageName` and `USER_ACTION_NOT_REQUIRED`; on
+   `STATUS_PENDING_USER_ACTION` start `EXTRA_INTENT` only while the app is in front
+   (`ActivityManager.getMyMemoryState`), otherwise post a "Tap to install" notification. If the in-app update
+   fails, the next tap opens the APK in the browser as a fallback. No file picker anywhere.
 7. **Send to watch** (`WatchUpdateSender`): download from GitHub hosts only, cap the size, check
    `getPackageArchiveInfo` package name and version code, send with `ChannelClient.sendFile` on
    `/update-apk/<code>/<name>` and wait for a normal `onOutputClosed`, report sent / no watch / download failed / send failed under the row.

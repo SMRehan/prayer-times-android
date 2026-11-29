@@ -3299,14 +3299,6 @@ class LUr extends L {
   String get groupUpdates => 'اپ ڈیٹ';
 
   @override
-  String updateIsOut(String version) {
-    return 'ورژن $version آ گیا ہے';
-  }
-
-  @override
-  String get updateIsOutNote => 'آپ کا ریکارڈ جوں کا توں رہے گا۔';
-
-  @override
   String get updateWhatsNew => 'کیا نیا ہے';
 
   @override
@@ -3373,9 +3365,6 @@ class LUr extends L {
   String get updateSendFailed => 'گھڑی کو نہ بھیجا جا سکا۔ دوبارہ کوشش کریں';
 
   @override
-  String get updateWatchOnlyNote => 'فون پر نیا ورژن ہے؛ گھڑی کی ایپ پرانی ہے۔';
-
-  @override
   String aboutWatchVersion(String version) {
     return 'گھڑی کی ایپ $version';
   }
@@ -3388,17 +3377,6 @@ class LUr extends L {
 
   @override
   String get updateWatch => 'گھڑی کی ایپ اپ ڈیٹ کریں';
-
-  @override
-  String get updateBothNote =>
-      'گھڑی کو نئی ایپ بھیجتی ہے، پھر یہ ایپ اپ ڈیٹ کرتی ہے';
-
-  @override
-  String get updatePhoneNote =>
-      'یہیں ڈاؤن لوڈ اور انسٹال؛ اینڈرائیڈ تصدیق مانگ سکتا ہے';
-
-  @override
-  String get updateWatchNote => 'گھڑی کو بھیجتی ہے، گھڑی انسٹال کر لیتی ہے';
 
   @override
   String get updatePhoneInstalling =>
@@ -3415,4 +3393,17 @@ class LUr extends L {
   @override
   String get updateWatchSent =>
       'بھیج دیا۔ گھڑی خود انسٹال کرے گی یا اس کی اطلاع دبانے کو کہے گی';
+
+  @override
+  String updateBanner(String version, String action) {
+    return '$action: ورژن $version';
+  }
+
+  @override
+  String get updateBrowserFallback =>
+      'ایپ میں اپ ڈیٹ نہ ہو سکی۔ براؤزر میں ڈاؤن لوڈ کے لیے دبائیں';
+
+  @override
+  String get updateWrongSigner =>
+      'یہ ڈاؤن لوڈ انسٹال شدہ ایپ جیسے دستخط والا نہیں، اس لیے انسٹال نہیں ہوا';
 }

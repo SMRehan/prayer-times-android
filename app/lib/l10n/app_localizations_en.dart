@@ -3334,14 +3334,6 @@ class LEn extends L {
   String get groupUpdates => 'Updates';
 
   @override
-  String updateIsOut(String version) {
-    return 'Version $version is out';
-  }
-
-  @override
-  String get updateIsOutNote => 'Your record stays as it is.';
-
-  @override
   String get updateWhatsNew => 'What’s new';
 
   @override
@@ -3408,10 +3400,6 @@ class LEn extends L {
   String get updateSendFailed => 'Couldn’t send it to the watch. Try again';
 
   @override
-  String get updateWatchOnlyNote =>
-      'Your phone has it; the watch app is older.';
-
-  @override
   String aboutWatchVersion(String version) {
     return 'watch app $version';
   }
@@ -3424,17 +3412,6 @@ class LEn extends L {
 
   @override
   String get updateWatch => 'Update the watch app';
-
-  @override
-  String get updateBothNote =>
-      'Sends the new watch app to your watch, then updates this app';
-
-  @override
-  String get updatePhoneNote =>
-      'Downloads and installs it here; Android may ask you to confirm';
-
-  @override
-  String get updateWatchNote => 'Sends it to your watch, which installs it';
 
   @override
   String get updatePhoneInstalling =>
@@ -3450,4 +3427,17 @@ class LEn extends L {
   @override
   String get updateWatchSent =>
       'Sent. The watch installs it, or asks you to tap its notification';
+
+  @override
+  String updateBanner(String version, String action) {
+    return '$action to $version';
+  }
+
+  @override
+  String get updateBrowserFallback =>
+      'Couldn’t update in the app. Tap to download it in the browser';
+
+  @override
+  String get updateWrongSigner =>
+      'This download isn’t signed like the installed app, so it wasn’t installed';
 }

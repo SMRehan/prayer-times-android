@@ -30,7 +30,7 @@ object WatchUpdateSender {
         try {
             @Suppress("DEPRECATION")
             val info = c.packageManager.getPackageArchiveInfo(apk.path, 0)
-            if (info?.packageName != c.packageName || info.longVersionCode != code) return "wrongFile"
+            if (info?.packageName != c.packageName || info.longVersionCode != code || !sameSigner(c, apk.path)) return "wrongFile"
             val nodes = Tasks.await(Wearable.getNodeClient(c).connectedNodes, 20, TimeUnit.SECONDS)
             if (nodes.isEmpty()) return "noWatch"
             val channels = Wearable.getChannelClient(c)
@@ -110,45 +110,77 @@ object WatchUpdateSender {
     }
 
     /**
-     * Downloads a release asset from GitHub (only GitHub hosts, at most 50 MB) to [to]; false on any failure,
-     * with nothing left behind. Shared with [PhoneUpdater]. Blocks.
+     * True when the APK at [path] is signed by the same key as this installed app. Phone and watch share one
+     * release key, so this guards both before anything is installed or sent; Android would refuse a
+     * different signer anyway, this just fails early with a clear reason.
      */
-    fun download(url: String, to: File): Boolean {
-        if (!url.startsWith("https://github.com/") && !url.startsWith("https://objects.githubusercontent.com/")) return false
-        return try {
-            fetch(url, to)
-            true
-        } catch (e: Exception) {
-            Log.i(TAG, "download failed: ${e.message}")
-            to.delete()
-            false
-        }
+    fun sameSigner(c: Context, path: String): Boolean = runCatching {
+        val flags = android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES
+        fun digests(info: android.content.pm.PackageInfo?): Set<String> =
+            info?.signingInfo?.apkContentsSigners.orEmpty().map { sig ->
+                java.security.MessageDigest.getInstance("SHA-256").digest(sig.toByteArray()).joinToString("") { "%02x".format(it) }
+            }.toSet()
+        val mine = digests(c.packageManager.getPackageInfo(c.packageName, flags))
+        val theirs = digests(c.packageManager.getPackageArchiveInfo(path, flags))
+        mine.isNotEmpty() && mine == theirs
+    }.getOrDefault(false)
+
+    /** GitHub's release downloads redirect to its file hosts; only these are ever fetched. */
+    fun allowedHost(url: String): Boolean =
+        url.startsWith("https://github.com/") ||
+            url.startsWith("https://objects.githubusercontent.com/") ||
+            url.startsWith("https://release-assets.githubusercontent.com/")
+
+    /**
+     * Downloads a release asset from GitHub to [to] (at most 50 MB); false on any failure, with nothing left
+     * behind. Redirects are followed by hand so every hop is checked with [allowedHost]. Shared with
+     * [PhoneUpdater]. Blocks.
+     */
+    fun download(url: String, to: File): Boolean = try {
+        fetch(url, to)
+        true
+    } catch (e: Exception) {
+        Log.i(TAG, "download failed: ${e.message}")
+        to.delete()
+        false
     }
 
-    /** GitHub answers a release download with a redirect to its file host; HttpURLConnection follows it. */
     private fun fetch(url: String, to: File) {
-        val conn = URL(url).openConnection() as HttpURLConnection
-        conn.connectTimeout = 20_000
-        conn.readTimeout = 60_000
-        conn.instanceFollowRedirects = true
-        conn.setRequestProperty("User-Agent", "PrayerTimes")
-        try {
-            if (conn.responseCode != 200) error("HTTP ${conn.responseCode}")
-            var total = 0L
-            conn.inputStream.use { input ->
-                to.outputStream().use { out ->
-                    val buf = ByteArray(64 * 1024)
-                    while (true) {
-                        val n = input.read(buf)
-                        if (n < 0) break
-                        total += n
-                        if (total > MAX_BYTES) error("too large")
-                        out.write(buf, 0, n)
+        var next = url
+        repeat(5) {
+            check(allowedHost(next)) { "download host not allowed: ${next.substringBefore('?').take(80)}" }
+            val conn = URL(next).openConnection() as HttpURLConnection
+            conn.connectTimeout = 20_000
+            conn.readTimeout = 60_000
+            conn.instanceFollowRedirects = false
+            conn.setRequestProperty("User-Agent", "PrayerTimes")
+            try {
+                val code = conn.responseCode
+                if (code in 301..308 && code != 304) {
+                    next = conn.getHeaderField("Location") ?: error("redirect without a location")
+                    return@repeat
+                }
+                if (code != 200) error("HTTP $code")
+                if (conn.contentLengthLong > MAX_BYTES) error("too large")
+                var total = 0L
+                conn.inputStream.use { input ->
+                    to.outputStream().use { out ->
+                        val buf = ByteArray(64 * 1024)
+                        while (true) {
+                            val n = input.read(buf)
+                            if (n < 0) break
+                            total += n
+                            if (total > MAX_BYTES) error("too large")
+                            out.write(buf, 0, n)
+                        }
                     }
                 }
+                check(total > 0) { "empty download" }
+                return
+            } finally {
+                conn.disconnect()
             }
-        } finally {
-            conn.disconnect()
         }
+        error("too many redirects")
     }
 }

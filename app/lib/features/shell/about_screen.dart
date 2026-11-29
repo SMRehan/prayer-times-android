@@ -8,6 +8,7 @@ import '../../l10n/app_localizations.dart';
 import '../../ui/format.dart';
 import '../../ui/haptic.dart';
 import '../../ui/widgets/settings_rows.dart';
+import '../alerts/alert_controller.dart' show nativeApiProvider;
 import 'app_update_controller.dart';
 import 'simple_screens.dart';
 import 'update_card.dart';
@@ -55,7 +56,8 @@ class AboutScreen extends ConsumerWidget {
         ),
         // A connected watch that doesn't report its version (before 1.1.1) may be behind: it can still be sent.
         if (update == null && watch != null && watch.connected && watch.code == null && latest?.watchUrl != null)
-          UpdateNowRow(release: latest!, phone: false, watch: true),
+          Padding(padding: const EdgeInsets.all(8), child: UpdateNowRow(release: latest!, phone: false, watch: true)),
+        if (update != null) LinkRow(label: l.updateWhatsNew, onTap: () => ref.read(nativeApiProvider).openUrl(update.release.pageUrl)),
         if (s.updateCheck && update == null)
           StatusRow(
             label: status,
