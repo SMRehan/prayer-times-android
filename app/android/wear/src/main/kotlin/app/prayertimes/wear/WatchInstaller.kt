@@ -78,6 +78,7 @@ object WatchInstaller {
         val channels = Wearable.getChannelClient(c)
         if (code == null || code <= installedCode(c)) {
             Log.i(TAG, "not newer, ignored: ${channel.path}")
+            if (code != null) answer(c, channel, "/update-rejected", code)
             runCatching { channels.close(channel) }
             return
         }
@@ -103,12 +104,14 @@ object WatchInstaller {
         try {
             if (closeReason != ChannelClient.ChannelCallback.CLOSE_REASON_NORMAL || code == 0L || !part.exists() || part.length() == 0L) {
                 Log.i(TAG, "receive ended without a file: reason $closeReason, ${part.length()} bytes")
+                if (code != 0L) answer(c, channel, "/update-rejected", code)
                 return
             }
             @Suppress("DEPRECATION")
             val info = c.packageManager.getPackageArchiveInfo(part.path, 0)
             if (info?.packageName != c.packageName || info.longVersionCode != code || code <= installedCode(c)) {
                 Log.i(TAG, "wrong or old file: ${info?.packageName} ${info?.longVersionCode}, expected $code")
+                answer(c, channel, "/update-rejected", code)
                 return
             }
             file(c).delete()
@@ -116,6 +119,8 @@ object WatchInstaller {
             prefs.edit().putLong("code", code).putString("name", name).apply()
             stagedState.value = Staged(code, name)
             Log.i(TAG, "staged $name ($code), ${file(c).length()} bytes")
+            // The phone's progress bar finishes on this: the update is checked and ready here.
+            answer(c, channel, "/update-staged", code)
             // Straight on to installing: silent when Android allows it (this app installed itself last time),
             // otherwise Android asks and [InstallResultReceiver] posts "Tap to install".
             if (allowed(c)) runCatching { install(c, file(c), fromUser = false) }.onFailure { Log.i(TAG, "auto-install failed: ${it.message}") }
@@ -126,6 +131,12 @@ object WatchInstaller {
     }
 
     private fun partFile(c: Context) = File(c.filesDir, "update.part")
+
+    /** Tells the phone that sent [channel] how its update went: `/update-staged` or `/update-rejected`, with the code. */
+    private fun answer(c: Context, channel: ChannelClient.Channel, path: String, code: Long) {
+        runCatching { Wearable.getMessageClient(c).sendMessage(channel.nodeId, path, code.toString().toByteArray()) }
+            .onFailure { Log.i(TAG, "answer not sent: ${it.message}") }
+    }
 
     /** Installs what is staged; false when nothing is, or installs aren't allowed yet. Call with the app open. */
     fun installStaged(c: Context): Boolean {

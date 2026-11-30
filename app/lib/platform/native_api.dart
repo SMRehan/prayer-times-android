@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
@@ -106,10 +107,28 @@ class NativeApi {
     }
   }
 
-  /// Native calls into Dart: `background` (work queued), `openRoute`.
+  /// Native calls into Dart: `background` (work queued), `openRoute`. Update progress goes to [updateProgress].
   void listen(Future<void> Function(String method, Object? args) handler) {
-    _ch.setMethodCallHandler((call) => handler(call.method, call.arguments));
+    _ch.setMethodCallHandler((call) async {
+      if (call.method == 'updateProgress') {
+        final m = call.arguments;
+        if (m is Map) {
+          _progress.add((
+            phase: '${m['phase']}',
+            done: (m['done'] as num?)?.toInt() ?? 0,
+            total: (m['total'] as num?)?.toInt() ?? -1,
+          ));
+        }
+        return;
+      }
+      await handler(call.method, call.arguments);
+    });
   }
+
+  static final _progress = StreamController<({String phase, int done, int total})>.broadcast();
+
+  /// How far an update has got: phase `download`, `send` or `wait`, bytes done and total (-1 when unknown).
+  Stream<({String phase, int done, int total})> get updateProgress => _progress.stream;
 
   Future<void> setPlan(Map<String, Object?> plan) => _call('setPlan', jsonEncode(plan));
 
@@ -154,8 +173,9 @@ class NativeApi {
     return (name: name, code: code.toInt());
   }
 
-  /// Downloads the watch app at [url] and sends it to the watch: `sent`, `noWatch`, `downloadFailed`,
-  /// `wrongFile` or `sendFailed` (`sendFailed` too when the call itself fails).
+  /// Downloads the watch app at [url] and sends it to the watch: `ready` (the watch confirmed it), `sent`
+  /// (delivered, unconfirmed), `current`, `noWatch`, `downloadFailed`, `wrongFile` or `sendFailed`
+  /// (`sendFailed` too when the call itself fails). Progress arrives on [updateProgress].
   Future<String> sendWatchUpdate({required String url, required String name, required int code}) async =>
       await _call<String>('sendWatchUpdate', jsonEncode({'url': url, 'name': name, 'code': code})) ?? 'sendFailed';
 

@@ -2425,5 +2425,12 @@
   "updateBanner": "{action} to {version}",
   "@updateBanner": {"placeholders": {"version": {"type": "String"}, "action": {"type": "String"}}},
   "updateBrowserFallback": "Couldn’t update in the app. Tap to download it in the browser",
-  "updateWrongSigner": "This download isn’t signed like the installed app, so it wasn’t installed"
+  "updateWrongSigner": "This download isn’t signed like the installed app, so it wasn’t installed",
+  "updateDownloadingPct": "Downloading {percent}%",
+  "@updateDownloadingPct": {"placeholders": {"percent": {"type": "String"}}},
+  "updateSendingPct": "Sending to the watch {percent}%",
+  "@updateSendingPct": {"placeholders": {"percent": {"type": "String"}}},
+  "updateWaitingWatch": "Waiting for the watch to check it…",
+  "updateReadyOnWatch": "Ready on the watch. It installs it, or asks with a notification",
+  "updateWatchCurrent": "The watch already has this version"
 }

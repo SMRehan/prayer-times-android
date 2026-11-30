@@ -95,6 +95,17 @@ open). So the watch calls `ChannelClient.receiveFile(channel, uri, false)` and r
 the file even while the app is frozen, and `onInputClosed` (reason `CLOSE_REASON_NORMAL`) wakes the app to
 check and stage it. The phone sends with `sendFile` and reports "Sent" on a normal `onOutputClosed`.
 
+**Progress and confirmation (1.1.5).** The update line shows real progress: "Downloading 45%" (bytes from the
+HTTP stream against its length), then "Sending to the watch 70%" (the phone writes the file into the channel in
+32 KB chunks and counts what the link takes; the app is open, so the phone side isn't frozen, and the watch still
+receives with `receiveFile`), then "Waiting for the watch to check it…". The watch answers over MessageClient
+with `/update-staged` or `/update-rejected` (payload: the version code) once it has checked the file, and the
+line ends on "Ready on the watch". A watch before 1.1.5 never answers; after 2 minutes the phone says "Sent".
+
+**Downloads resume.** A dropped connection (a network switch: "Software caused connection abort") is retried up
+to 3 times (2, 4, 6 s apart), each time with `Range: bytes=<have>-`; a 206 with a matching `Content-Range`
+appends, a 200 starts over. Host checks run on every hop of every attempt; size and signer checks are unchanged.
+
 Gotchas found while testing:
 
 - "Tap to install" notifications need an IMPORTANCE_HIGH channel. At the default importance, Wear files the

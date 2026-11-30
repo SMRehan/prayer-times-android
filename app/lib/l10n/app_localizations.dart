@@ -5766,6 +5766,36 @@ abstract class L {
   /// In en, this message translates to:
   /// **'This download isn’t signed like the installed app, so it wasn’t installed'**
   String get updateWrongSigner;
+
+  /// No description provided for @updateDownloadingPct.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading {percent}%'**
+  String updateDownloadingPct(String percent);
+
+  /// No description provided for @updateSendingPct.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending to the watch {percent}%'**
+  String updateSendingPct(String percent);
+
+  /// No description provided for @updateWaitingWatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the watch to check it…'**
+  String get updateWaitingWatch;
+
+  /// No description provided for @updateReadyOnWatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready on the watch. It installs it, or asks with a notification'**
+  String get updateReadyOnWatch;
+
+  /// No description provided for @updateWatchCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'The watch already has this version'**
+  String get updateWatchCurrent;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

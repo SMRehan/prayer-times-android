@@ -105,7 +105,7 @@ class NativeBridge(
             "sendWatchUpdate" -> {
                 val a = JSONObject(call.arguments as String)
                 Thread {
-                    val outcome = WatchUpdateSender.send(c, a.optString("url"), a.optString("name"), a.optLong("code"))
+                    val outcome = WatchUpdateSender.send(c, a.optString("url"), a.optString("name"), a.optLong("code"), WatchUpdateSender.toApp())
                     android.os.Handler(android.os.Looper.getMainLooper()).post { result.success(outcome) }
                 }.start()
             }

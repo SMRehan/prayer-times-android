@@ -24,7 +24,7 @@ object PhoneUpdater {
         if (!c.packageManager.canRequestPackageInstalls()) return "needsPermission"
         val apk = File(c.cacheDir, "phone-update.apk")
         try {
-            if (!WatchUpdateSender.download(url, apk)) return "downloadFailed"
+            if (!WatchUpdateSender.download(url, apk, WatchUpdateSender.toApp())) return "downloadFailed"
             @Suppress("DEPRECATION")
             val info = c.packageManager.getPackageArchiveInfo(apk.path, 0)
             if (info?.packageName != c.packageName || info.longVersionCode != code) return "wrongFile"

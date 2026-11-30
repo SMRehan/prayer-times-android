@@ -3406,4 +3406,24 @@ class LUr extends L {
   @override
   String get updateWrongSigner =>
       'یہ ڈاؤن لوڈ انسٹال شدہ ایپ جیسے دستخط والا نہیں، اس لیے انسٹال نہیں ہوا';
+
+  @override
+  String updateDownloadingPct(String percent) {
+    return 'ڈاؤن لوڈ ہو رہا ہے $percent%';
+  }
+
+  @override
+  String updateSendingPct(String percent) {
+    return 'گھڑی کو بھیجا جا رہا ہے $percent%';
+  }
+
+  @override
+  String get updateWaitingWatch => 'گھڑی کی تصدیق کا انتظار…';
+
+  @override
+  String get updateReadyOnWatch =>
+      'گھڑی پر تیار۔ گھڑی خود انسٹال کرے گی یا اطلاع سے پوچھے گی';
+
+  @override
+  String get updateWatchCurrent => 'گھڑی پر یہی ورژن پہلے سے ہے';
 }

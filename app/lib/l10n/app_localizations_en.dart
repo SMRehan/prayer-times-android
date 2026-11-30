@@ -3440,4 +3440,24 @@ class LEn extends L {
   @override
   String get updateWrongSigner =>
       'This download isn’t signed like the installed app, so it wasn’t installed';
+
+  @override
+  String updateDownloadingPct(String percent) {
+    return 'Downloading $percent%';
+  }
+
+  @override
+  String updateSendingPct(String percent) {
+    return 'Sending to the watch $percent%';
+  }
+
+  @override
+  String get updateWaitingWatch => 'Waiting for the watch to check it…';
+
+  @override
+  String get updateReadyOnWatch =>
+      'Ready on the watch. It installs it, or asks with a notification';
+
+  @override
+  String get updateWatchCurrent => 'The watch already has this version';
 }

@@ -944,5 +944,10 @@
   "updateWatchSent": "بھیج دیا۔ گھڑی خود انسٹال کرے گی یا اس کی اطلاع دبانے کو کہے گی",
   "updateBanner": "{action}: ورژن {version}",
   "updateBrowserFallback": "ایپ میں اپ ڈیٹ نہ ہو سکی۔ براؤزر میں ڈاؤن لوڈ کے لیے دبائیں",
-  "updateWrongSigner": "یہ ڈاؤن لوڈ انسٹال شدہ ایپ جیسے دستخط والا نہیں، اس لیے انسٹال نہیں ہوا"
+  "updateWrongSigner": "یہ ڈاؤن لوڈ انسٹال شدہ ایپ جیسے دستخط والا نہیں، اس لیے انسٹال نہیں ہوا",
+  "updateDownloadingPct": "ڈاؤن لوڈ ہو رہا ہے {percent}%",
+  "updateSendingPct": "گھڑی کو بھیجا جا رہا ہے {percent}%",
+  "updateWaitingWatch": "گھڑی کی تصدیق کا انتظار…",
+  "updateReadyOnWatch": "گھڑی پر تیار۔ گھڑی خود انسٹال کرے گی یا اطلاع سے پوچھے گی",
+  "updateWatchCurrent": "گھڑی پر یہی ورژن پہلے سے ہے"
 }
