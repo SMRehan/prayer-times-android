@@ -102,6 +102,11 @@ receives with `receiveFile`), then "Waiting for the watch to check it…". The w
 with `/update-staged` or `/update-rejected` (payload: the version code) once it has checked the file, and the
 line ends on "Ready on the watch". A watch before 1.1.5 never answers; after 2 minutes the phone says "Sent".
 
+**Leaving the app mid-update.** The download and the transfer run inside a short-lived foreground service
+(`UpdateWorkService`, type `dataSync`, `FOREGROUND_SERVICE_DATA_SYNC`) with an "Updating" notification that
+shows the same progress. Without it, leaving the app froze it within seconds and the chunked transfer (written
+by the app) stalled. Start the service while the app is in front (the user's tap), and stop it when done.
+
 **Downloads resume.** A dropped connection (a network switch: "Software caused connection abort") is retried up
 to 3 times (2, 4, 6 s apart), each time with `Range: bytes=<have>-`; a 206 with a matching `Content-Range`
 appends, a 200 starts over. Host checks run on every hop of every attempt; size and signer checks are unchanged.

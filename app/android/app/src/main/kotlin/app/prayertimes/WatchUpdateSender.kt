@@ -30,8 +30,11 @@ object WatchUpdateSender {
         fun report(phase: String, done: Long, total: Long)
     }
 
-    /** Reports progress to the app's update row; at most every 200 ms, plus the end of each phase. */
-    fun toApp(): Progress {
+    /**
+     * Reports progress to the app's update row and to [UpdateWorkService]'s notification; at most every
+     * 200 ms, plus the end of each phase. [what] names the app being downloaded ("watch" or "phone").
+     */
+    fun toApp(c: Context, what: String): Progress {
         var last = 0L
         return Progress { phase, done, total ->
             val now = System.currentTimeMillis()
@@ -40,6 +43,13 @@ object WatchUpdateSender {
             android.os.Handler(android.os.Looper.getMainLooper()).post {
                 NativeBridge.main?.invokeMethod("updateProgress", mapOf("phase" to phase, "done" to done, "total" to total))
             }
+            val pct = if (total > 0) (done * 100 / total).toInt() else -1
+            val text = when (phase) {
+                "download" -> "Downloading the $what app" + if (pct >= 0) " $pct%" else ""
+                "send" -> "Sending to the watch" + if (pct >= 0) " $pct%" else ""
+                else -> "Waiting for the watch to check it"
+            }
+            UpdateWorkService.progress(c, text, if (phase == "wait") -1 else pct)
         }
     }
 

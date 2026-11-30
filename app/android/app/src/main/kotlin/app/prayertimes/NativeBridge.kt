@@ -96,16 +96,28 @@ class NativeBridge(
             // A newer phone app: download it and install it over this one (PhoneUpdater); answers with the outcome.
             "installPhoneUpdate" -> {
                 val a = JSONObject(call.arguments as String)
+                // Held up by a foreground service, so leaving the app doesn't stall the download.
+                UpdateWorkService.begin(c, "Downloading the phone app")
                 Thread {
-                    val outcome = PhoneUpdater.install(c, a.optString("url"), a.optLong("code"))
+                    val outcome = try {
+                        PhoneUpdater.install(c, a.optString("url"), a.optLong("code"))
+                    } finally {
+                        UpdateWorkService.end(c)
+                    }
                     android.os.Handler(android.os.Looper.getMainLooper()).post { result.success(outcome) }
                 }.start()
             }
             // A newer watch app: download it and send it to the watch (WatchUpdateSender); answers with the outcome.
             "sendWatchUpdate" -> {
                 val a = JSONObject(call.arguments as String)
+                // Held up by a foreground service, so leaving the app doesn't stall the download or the transfer.
+                UpdateWorkService.begin(c, "Downloading the watch app")
                 Thread {
-                    val outcome = WatchUpdateSender.send(c, a.optString("url"), a.optString("name"), a.optLong("code"), WatchUpdateSender.toApp())
+                    val outcome = try {
+                        WatchUpdateSender.send(c, a.optString("url"), a.optString("name"), a.optLong("code"), WatchUpdateSender.toApp(c, "watch"))
+                    } finally {
+                        UpdateWorkService.end(c)
+                    }
                     android.os.Handler(android.os.Looper.getMainLooper()).post { result.success(outcome) }
                 }.start()
             }
