@@ -301,6 +301,10 @@ object Notifier {
             .setShowWhen(false)
             .setContentIntent(openApp(c, "/today"))
             .setCategory(Notification.CATEGORY_STATUS)
+            // Prayer times are not sensitive: public, so the lock screen and the always-on display show the
+            // Live Update's text, progress and chip even when "hide sensitive content" is on (private shows
+            // only the app name there).
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
         addActions(c, b, e, id)
         // While the phone is silenced for this prayer, the notification says so (no second notification).
         val silentLine = silentLineFor(c, e.optString("key"))
@@ -439,6 +443,8 @@ object Notifier {
             .setShowWhen(false)
             .setContentIntent(openApp(c, "/today"))
             .setCategory(Notification.CATEGORY_STATUS)
+            // Public like the live notification, so the lock screen shows the bar instead of just the app name.
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setStyle(Notification.DecoratedCustomViewStyle())
             .setCustomContentView(head(collapsed = true))
             .setCustomBigContentView(big)
