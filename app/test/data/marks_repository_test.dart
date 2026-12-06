@@ -36,6 +36,13 @@ void main() {
     expect(change.deleted, isFalse);
   });
 
+  test('firstDate is the earliest marked day, null with no marks', () async {
+    expect(await repo.firstDate(), isNull);
+    await repo.markHere('2026-10-09/asr', MarkStatus.jamaat);
+    await repo.markHere('2026-10-03/fajr', MarkStatus.missed);
+    expect(await repo.firstDate(), '2026-10-03');
+  });
+
   test('the device id is made once and kept', () async {
     final first = await repo.deviceId;
     final again = await MarksRepository(db).deviceId;

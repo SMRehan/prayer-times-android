@@ -1,5 +1,5 @@
-/// Renders the Calendar (Week, Month, Year) and To make up with the Week
-/// board's marks, for comparing with CalendarWeek, Calendar and MakeUp.dc.html.
+/// Renders the Calendar (Week, Month, Year) and the status list with the Week
+/// board's marks, for comparing with CalendarWeek, Calendar and StatusList.dc.html.
 @Tags(['render'])
 library;
 
@@ -136,16 +136,23 @@ void main() {
     });
   }
 
-  testWidgets('make_up_classic', (tester) async {
-    await pumpApp(
-      tester,
-      settings: const AppSettings(school: School.shafii),
-      route: '/calendar/make-up',
-      seedMarks: boardMarks(),
-      height: 2400,
-    );
-    await expectLater(find.byType(PrayerApp), matchesGoldenFile('goldens/make_up_classic.png'));
-  });
+  // The shared status list (StatusList board): "N prayers to make up" and the old make-up route open it on Missed.
+  for (final (name, route, theme) in [
+    ('make_up_classic', '/calendar/make-up', AppThemeName.classic),
+    ('status_list_jamaat_classic', '/calendar/list?status=jamaat', AppThemeName.classic),
+    ('status_list_missed_night', '/calendar/list?status=missed', AppThemeName.night),
+  ]) {
+    testWidgets(name, (tester) async {
+      await pumpApp(
+        tester,
+        settings: AppSettings(theme: theme, school: School.shafii),
+        route: route,
+        seedMarks: boardMarks(),
+        height: 2400,
+      );
+      await expectLater(find.byType(PrayerApp), matchesGoldenFile('goldens/$name.png'));
+    });
+  }
 
   testWidgets('mark_sheet_after_jamaat', (tester) async {
     // English names: the button and the confirmation are found by their English text.

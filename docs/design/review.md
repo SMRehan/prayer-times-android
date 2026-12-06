@@ -411,3 +411,14 @@ page rows show "Jamaat" and "Preferred" or "Starts". The feed carries `prefLabel
 template. Built in the Wear app: Home, Today and the tokens (seen on Wear_61). Not built: the mosque mark in
 Today rows, the Day, Qibla and Hijri redesigns.
 
+
+## Calendar status lists, 6 Dec 2026
+
+Boards: StatusList (tweaks: theme, status, view, names, text, data), WeekFix (before and after), StatusFlow, StatusStates, DarkStatus, StressStatus. CalendarWeek now shows 7 days newest first and its five tiles open the list; CalendarWeekBefore keeps the old 8-row board for comparison. The page generalises the Missed prayers page (the other session's MissedPrayers board, still uncommitted in the main checkout) to all five statuses.
+
+- Week view: the range started 7 days back and included today, so it had 8 rows. It is now `weekRange(today, offset)`: 7 days ending today, newest first; earlier pages are the 7 days before, with no gap or overlap.
+- One list page for every status (`/calendar/list?status=`), not separate screens. `/calendar/make-up` redirects to it on Missed. Default range last 7 days with an All dates button; a paged-back Week tile opens the list on that week (`from`, `to`).
+- Status tiles double as the filter and the count (apple-design: one control per job). Chips for range, prayers, and sort/group.
+- Made up is one tap with an Undo snackbar (emil-design-eng: reversible actions don't ask first). The row and its button are siblings: a labelled Pressable hides what is inside it from screen readers.
+- Differs from the boards: sort and group open as a bottom sheet, not an anchored menu (simpler and reachable at 200% text).
+- Decided (Rehan, 6 Dec): unmarked counts as missed everywhere. `owedKeys` in `status_list.dart` is the one definition behind the Calendar badge (`owedProvider`), the watch feed (`AlertSync.owedFor`) and the list. Counting starts on the first marked day (nothing marked: nothing owed), a prayer whose time has not ended is not missed, and today's ended-but-unmarked prayers count. The watch's "to make up" list can now be long; it is not capped.

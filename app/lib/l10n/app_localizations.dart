@@ -5796,6 +5796,204 @@ abstract class L {
   /// In en, this message translates to:
   /// **'The watch already has this version'**
   String get updateWatchCurrent;
+
+  /// No description provided for @statusListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayers'**
+  String get statusListTitle;
+
+  /// No description provided for @statusNoteJamaat.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayed with jamaat.'**
+  String get statusNoteJamaat;
+
+  /// No description provided for @statusNoteOnTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayed on your own, in time.'**
+  String get statusNoteOnTime;
+
+  /// No description provided for @statusNoteLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayed after its preferred time, still within its time.'**
+  String get statusNoteLate;
+
+  /// No description provided for @statusNoteMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not prayed and not made up yet. Tap Made up when you have prayed it.'**
+  String get statusNoteMissed;
+
+  /// No description provided for @statusNoteMadeUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed, then prayed later (qaza).'**
+  String get statusNoteMadeUp;
+
+  /// No description provided for @rangeLast7.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get rangeLast7;
+
+  /// No description provided for @rangeHijriMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This Hijri month'**
+  String get rangeHijriMonth;
+
+  /// No description provided for @rangeLast30.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 30 days'**
+  String get rangeLast30;
+
+  /// No description provided for @rangeLast3Months.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 3 months'**
+  String get rangeLast3Months;
+
+  /// No description provided for @rangeAllDates.
+  ///
+  /// In en, this message translates to:
+  /// **'All dates'**
+  String get rangeAllDates;
+
+  /// No description provided for @rangeCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get rangeCustom;
+
+  /// No description provided for @rangeCustomSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the first and last day'**
+  String get rangeCustomSub;
+
+  /// No description provided for @rangeFromDate.
+  ///
+  /// In en, this message translates to:
+  /// **'From {date}'**
+  String rangeFromDate(String date);
+
+  /// No description provided for @rangeSinceStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Since you started marking, {date}'**
+  String rangeSinceStarted(String date);
+
+  /// No description provided for @dateRangeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Date range'**
+  String get dateRangeTitle;
+
+  /// No description provided for @allPrayers.
+  ///
+  /// In en, this message translates to:
+  /// **'All prayers'**
+  String get allPrayers;
+
+  /// No description provided for @prayersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayers'**
+  String get prayersTitle;
+
+  /// No description provided for @prayersAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get prayersAll;
+
+  /// No description provided for @prayersShow.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Show 1 prayer} other{Show {count} prayers}}'**
+  String prayersShow(int count);
+
+  /// No description provided for @sortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get sortTitle;
+
+  /// No description provided for @sortNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest first'**
+  String get sortNewest;
+
+  /// No description provided for @sortOldest.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest first'**
+  String get sortOldest;
+
+  /// No description provided for @groupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Group by'**
+  String get groupTitle;
+
+  /// No description provided for @groupDate.
+  ///
+  /// In en, this message translates to:
+  /// **'By date'**
+  String get groupDate;
+
+  /// No description provided for @groupPrayer.
+  ///
+  /// In en, this message translates to:
+  /// **'By prayer'**
+  String get groupPrayer;
+
+  /// No description provided for @listEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here'**
+  String get listEmptyTitle;
+
+  /// No description provided for @listEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No prayers with this status in this range. Open All dates to look further back.'**
+  String get listEmptyBody;
+
+  /// No description provided for @listMoreBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} more before {date}'**
+  String listMoreBefore(int count, String date);
+
+  /// No description provided for @madeUpDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{prayer}, {day} marked made up'**
+  String madeUpDone(String prayer, String day);
+
+  /// No description provided for @undoAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undoAction;
+
+  /// No description provided for @statusCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} {status}'**
+  String statusCount(int count, String status);
+
+  /// No description provided for @endedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'ended {time}'**
+  String endedAt(String time);
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

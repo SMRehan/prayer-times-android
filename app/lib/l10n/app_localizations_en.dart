@@ -3460,4 +3460,126 @@ class LEn extends L {
 
   @override
   String get updateWatchCurrent => 'The watch already has this version';
+
+  @override
+  String get statusListTitle => 'Prayers';
+
+  @override
+  String get statusNoteJamaat => 'Prayed with jamaat.';
+
+  @override
+  String get statusNoteOnTime => 'Prayed on your own, in time.';
+
+  @override
+  String get statusNoteLate =>
+      'Prayed after its preferred time, still within its time.';
+
+  @override
+  String get statusNoteMissed =>
+      'Not prayed and not made up yet. Tap Made up when you have prayed it.';
+
+  @override
+  String get statusNoteMadeUp => 'Missed, then prayed later (qaza).';
+
+  @override
+  String get rangeLast7 => 'Last 7 days';
+
+  @override
+  String get rangeHijriMonth => 'This Hijri month';
+
+  @override
+  String get rangeLast30 => 'Last 30 days';
+
+  @override
+  String get rangeLast3Months => 'Last 3 months';
+
+  @override
+  String get rangeAllDates => 'All dates';
+
+  @override
+  String get rangeCustom => 'Custom';
+
+  @override
+  String get rangeCustomSub => 'Pick the first and last day';
+
+  @override
+  String rangeFromDate(String date) {
+    return 'From $date';
+  }
+
+  @override
+  String rangeSinceStarted(String date) {
+    return 'Since you started marking, $date';
+  }
+
+  @override
+  String get dateRangeTitle => 'Date range';
+
+  @override
+  String get allPrayers => 'All prayers';
+
+  @override
+  String get prayersTitle => 'Prayers';
+
+  @override
+  String get prayersAll => 'All';
+
+  @override
+  String prayersShow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show $count prayers',
+      one: 'Show 1 prayer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sortTitle => 'Sort';
+
+  @override
+  String get sortNewest => 'Newest first';
+
+  @override
+  String get sortOldest => 'Oldest first';
+
+  @override
+  String get groupTitle => 'Group by';
+
+  @override
+  String get groupDate => 'By date';
+
+  @override
+  String get groupPrayer => 'By prayer';
+
+  @override
+  String get listEmptyTitle => 'Nothing here';
+
+  @override
+  String get listEmptyBody =>
+      'No prayers with this status in this range. Open All dates to look further back.';
+
+  @override
+  String listMoreBefore(int count, String date) {
+    return '$count more before $date';
+  }
+
+  @override
+  String madeUpDone(String prayer, String day) {
+    return '$prayer, $day marked made up';
+  }
+
+  @override
+  String get undoAction => 'Undo';
+
+  @override
+  String statusCount(int count, String status) {
+    return '$count $status';
+  }
+
+  @override
+  String endedAt(String time) {
+    return 'ended $time';
+  }
 }

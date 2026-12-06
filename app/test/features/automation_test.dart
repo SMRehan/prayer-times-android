@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:prayertimes/core/engine/day_times.dart';
 import 'package:prayertimes/core/sync/mark_event.dart';
 import 'package:prayertimes/data/db/app_db.dart';
 import 'package:prayertimes/data/marks_repository.dart';
@@ -67,5 +68,26 @@ void main() {
     expect(await sync.applyAutomation(s, {'key': '2026-13-40/asr', 'status': 'ontime'}), isFalse);
     expect(await sync.applyAutomation(s, {'key': '2026-10-09/asr', 'status': 'prayed'}), isFalse);
     expect(await sync.applyAutomation(s, {'key': '2026-10-09/asr', 'status': 'ontime', 'at': 'nonsense', 'device': 'mac', 'id': 'x'}), isFalse);
+  });
+
+  group('the watch feed owed list is the Calendar badge count', () {
+    // Windows: every prayer ends one hour after it starts, from 05:00; Fri 9 Oct, 15:00 local: Fajr..Asr started.
+    final engine = PrayerEngine();
+    final place = placeFor(s);
+    DayTimes times(CivilDate d) => engine.compute(place, d, rulesFor(s));
+    const today = CivilDate(2026, 10, 9);
+    final noon = DateTime.utc(2026, 10, 9, 7); // 12:00 in Lahore: Fajr over, Dhuhr just starting
+
+    test('nothing marked yet: nothing owed, not hundreds on day one', () async {
+      expect(await sync.owedFor(today, noon, times), isEmpty);
+    });
+
+    test('unmarked past prayers count from the first marked day; made up ones do not', () async {
+      await sync.marks.markHere('2026-10-08/isha', MarkStatus.jamaat);
+      await sync.marks.markHere('2026-10-08/fajr', MarkStatus.missed);
+      await sync.marks.markHere('2026-10-08/dhuhr', MarkStatus.madeup);
+      final owed = await sync.owedFor(today, noon, times);
+      expect(owed, ['2026-10-08/fajr', '2026-10-08/asr', '2026-10-08/maghrib', '2026-10-09/fajr']);
+    });
   });
 }

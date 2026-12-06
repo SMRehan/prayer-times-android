@@ -23,7 +23,7 @@ body{margin:0}
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 5h16v14H4zM4 10h16M4 14.5h16M9 5v14M14.5 5v14"/></svg>
       </a>
     </div>
-    <a href="MakeUp.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: 12px; background: {{ t.surface }}; border: 1px solid {{ t.line }}; color: {{ t.ink }}; text-decoration: none">
+    <a href="StatusList.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: 12px; background: {{ t.surface }}; border: 1px solid {{ t.line }}; color: {{ t.ink }}; text-decoration: none">
       <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink: 0"><circle cx="12" cy="12" r="10" fill="none" stroke="{{ t.missed }}" stroke-width="2" stroke-dasharray="3 3"/><path d="M9 9l6 6M15 9l-6 6" stroke="{{ t.missed }}" stroke-width="2" stroke-linecap="round"/></svg>
       <span style="flex: 1; font-size: 14px; font-weight: 600">2 prayers to make up</span>
       <span style="font-size: 13px; color: {{ t.ink2 }}">Fajr, Isha</span>
@@ -40,23 +40,24 @@ body{margin:0}
     <div style="display: flex; align-items: center; gap: 4px; padding: 0 8px">
       <button aria-label="Previous week" style="width: 48px; height: 48px; border: none; background: none; color: inherit; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
       <div style="flex: 1; display: flex; flex-direction: column; align-items: center">
-        <span style="font-size: 16px; font-weight: 600">Fri 2 to Fri 9 Oct</span>
-        <span style="font-size: 12px; color: {{ t.ink2 }}">19 to 26 Rabi al-Thani 1448</span>
+        <span style="font-size: 16px; font-weight: 600">Sat 3 to Fri 9 Oct</span>
+        <span style="font-size: 12px; color: {{ t.ink2 }}">20 to 26 Rabi al-Thani 1448</span>
       </div>
       <button aria-label="Next week" disabled style="width: 48px; height: 48px; border: none; background: none; color: {{ t.later }}; cursor: default"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
     </div>
 
-    <section aria-label="This week in numbers" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; padding: 0 20px">
+    <section aria-label="This week in numbers" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; padding: 0 16px">
       <sc-for list="{{ stats }}" as="st" hint-placeholder-count="5">
-        <div style="display: flex; flex-direction: column; gap: 2px">
-          <span style="font-size: 22px; line-height: 1.1; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums">{{ st.n }}</span>
-          <span style="font-size: 12px; line-height: 1.3; color: {{ t.ink2 }}">{{ st.label }}</span>
-        </div>
+        <a href="StatusList.dc.html" aria-label="{{ st.aria }}" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 76px; padding: 8px 2px; border-radius: 12px; background: {{ t.surface }}; border: 1px solid {{ t.line }}; color: inherit; text-decoration: none">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink: 0">{{ st.glyph }}</svg>
+          <span style="font-size: 18px; line-height: 1.2; font-weight: 600; font-variant-numeric: tabular-nums">{{ st.n }}</span>
+          <span style="font-size: 11px; line-height: 1.2; color: {{ t.ink2 }}; text-align: center">{{ st.label }}</span>
+        </a>
       </sc-for>
     </section>
-    <p style="margin: 0; padding: 0 20px; font-size: 13px; color: {{ t.ink2 }}">The 7 days before today, plus today once all five are prayed. Full-day streak: 0 days.</p>
+    <p style="margin: 0; padding: 0 20px; font-size: 13px; color: {{ t.ink2 }}">The last 7 days, newest first. Today counts once all five are prayed. Tap a count to see those prayers.</p>
 
-    <section aria-label="Fri 2 to Fri 9 October" style="margin: 0 16px; padding: 4px 8px 8px; border-radius: 16px; background: {{ t.surface }}; border: 1px solid {{ t.line }}">
+    <section aria-label="Sat 3 to Fri 9 October" style="margin: 0 16px; padding: 4px 8px 8px; border-radius: 16px; background: {{ t.surface }}; border: 1px solid {{ t.line }}">
       <div style="display: grid; grid-template-columns: 64px repeat(5, minmax(0, 1fr)); align-items: center; min-height: 44px">
         <span></span>
         <sc-for list="{{ heads }}" as="h" hint-placeholder-count="5">
@@ -109,7 +110,8 @@ class Component extends DCLogic {
     const themeName = this.props.theme ?? 'classic';
     const t = T[themeName] || T.classic;
     // J jamaat, O on time, L late, M missed, R made up, N now, U later today
-    const grid = [['Fri 2', 'MMMMM'], ['Sat 3', 'JJOJO'], ['Sun 4', 'OJJJJ'], ['Mon 5', 'LOJJO'], ['Tue 6', 'OJJOR'], ['Wed 7', 'JOJJJ'], ['Thu 8', 'MJOJJ'], ['Fri 9', 'OJNUU']];
+    // 7 days, newest first: today, then back to Sat 3 Oct.
+    const grid = [['Fri 9', 'OJNUU'], ['Thu 8', 'MJOJJ'], ['Wed 7', 'JOJJJ'], ['Tue 6', 'OJJOR'], ['Mon 5', 'LOJJO'], ['Sun 4', 'OJJJJ'], ['Sat 3', 'JJOJO']];
     const word = { J: 'with jamaat', O: 'on time', L: 'late', M: 'missed', R: 'made up (qaza)', N: 'now', U: 'not yet' };
     const names = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
     const count = (ch) => grid.reduce((n, [, m]) => n + m.split('').filter((x) => x === ch).length, 0);
@@ -119,7 +121,8 @@ class Component extends DCLogic {
       aria: `${label}: ` + marks.split('').map((k, i) => `${i === 1 && label.startsWith('Fri') ? "Jumu'ah" : names[i]} ${word[k]}`).join(', '),
       cells: marks.split('').map((k) => ({ jamaat: k === 'J', ontime: k === 'O', late: k === 'L', missed: k === 'M', madeup: k === 'R', now: k === 'N', later: k === 'U' }))
     }));
-    const stats = [['J', 'With jamaat'], ['O', 'On time'], ['L', 'Late'], ['M', 'Missed'], ['R', 'Made up (qaza)']].map(([k, label]) => ({ n: String(count(k)), label }));
+    const GL = {J:`<circle cx="12" cy="12" r="11" fill="${t.jamaat}"/><path transform="translate(4.8 5.56) scale(0.6)" d="M3 20V7.2L3.8 1.6L4.6 7.2V20ZM19.4 20V7.2L20.2 1.6L21 7.2V20ZM5.4 19.2L12 11L18.6 19.2ZM11.6 11.4V9.6H12.4V11.4ZM1.8 19.4H22.2V21.2H1.8Z" fill="${t.onJamaat}"/>`,O:`<circle cx="12" cy="12" r="10" fill="none" stroke="${t.jamaat}" stroke-width="2"/><path d="M7.5 12.5l3 3L16.5 9" fill="none" stroke="${t.jamaat}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`,L:`<circle cx="12" cy="12" r="10" fill="${t.lateFill}" stroke="${t.late}" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="${t.late}" stroke-width="2" stroke-linecap="round"/>`,M:`<circle cx="12" cy="12" r="10" fill="none" stroke="${t.missed}" stroke-width="2" stroke-dasharray="3 3"/><path d="M9 9l6 6M15 9l-6 6" stroke="${t.missed}" stroke-width="2" stroke-linecap="round"/>`,R:`<circle cx="12" cy="12" r="10" fill="${t.madeupFill}" stroke="${t.madeup}" stroke-width="2"/><path d="M10 8l-3 3 3 3M7 11h6a3 3 0 0 1 0 6h-2" fill="none" stroke="${t.madeup}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`};
+    const stats = [['J', 'Jamaat'], ['O', 'On time'], ['L', 'Late'], ['M', 'Missed'], ['R', 'Made up']].map(([k, label]) => ({ n: String(count(k)), label, glyph: GL[k], aria: `${count(k)} ${label}, open the list` }));
     return { t, themeName, days, stats, heads: ['فجر', 'ظهر', 'عصر', 'مغرب', 'عشاء'] };
   }
 }
