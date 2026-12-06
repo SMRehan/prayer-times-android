@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tiles open the list</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 2620px; height: 1004px; box-sizing: border-box; display: flex; align-items: flex-start; gap: 40px; padding: 40px; background: oklch(95% 0.008 170); color: oklch(24% 0.02 175); font-family: 'IBM Plex Sans', sans-serif">
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <span style="min-height: 28px; font-size: 18px; font-weight: 600">1. Week: tap a tile, or the "2 prayers to make up" line</span>
+    <dc-import name="CalendarWeek" theme="classic" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <span style="min-height: 28px; font-size: 18px; font-weight: 600">2a. Missed tile or the make-up line: Missed selected, last 7 days</span>
+    <dc-import name="StatusList" theme="classic" status="missed" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <span style="min-height: 28px; font-size: 18px; font-weight: 600">2b. Jamaat tile</span>
+    <dc-import name="StatusList" theme="classic" status="jamaat" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <span style="min-height: 28px; font-size: 18px; font-weight: 600">2c. On time tile</span>
+    <dc-import name="StatusList" theme="classic" status="ontime" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <span style="min-height: 28px; font-size: 18px; font-weight: 600">2d. Late tile</span>
+    <dc-import name="StatusList" theme="classic" status="late" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <span style="min-height: 28px; font-size: 18px; font-weight: 600">2e. Made up tile</span>
+    <dc-import name="StatusList" theme="classic" status="madeup" hint-size="390px,844px"></dc-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2620,"height":1004}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

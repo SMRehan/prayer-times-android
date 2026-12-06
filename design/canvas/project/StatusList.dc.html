@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Prayers by status</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=Noto+Naskh+Arabic:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.sl-scroll::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: {{ t.bg }}; color: {{ t.ink }}; font-family: 'IBM Plex Sans', sans-serif; overflow: hidden; --ts: {{ ts }}">
+  <header style="flex-shrink: 0; display: flex; align-items: center; gap: 4px; min-height: 64px; padding: 0 8px">
+    <a href="CalendarWeek.dc.html" aria-label="Back to Calendar" style="display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; color: inherit">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <h1 style="margin: 0; font-size: calc(22px * var(--ts)); font-weight: 600; letter-spacing: -0.01em">Prayers</h1>
+  </header>
+
+  <!-- One tile per status, the same five as the Week tiles. Each carries its count for the range shown. -->
+  <div class="sl-scroll" role="radiogroup" aria-label="Status" style="flex-shrink: 0; display: flex; gap: 6px; padding: 0 16px; overflow-x: auto; scrollbar-width: none">
+    <sc-for list="{{ segs }}" as="s" hint-placeholder-count="5">
+      <button role="radio" aria-checked="{{ s.on }}" aria-label="{{ s.aria }}" style="flex: 1 0 {{ segMin }}; min-height: 72px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 8px 2px; border: {{ s.border }}; border-radius: 12px; background: {{ s.bg }}; color: {{ t.ink }}; font: inherit; cursor: pointer">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="display: none"></svg>
+        <sc-if value="{{ s.g.jamaat }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" role="img" aria-label="jamaat" style="flex-shrink: 0"><circle cx="12" cy="12" r="11" fill="{{ t.jamaat }}"/><path transform="translate(4.8 5.56) scale(0.6)" d="M3 20V7.2L3.8 1.6L4.6 7.2V20ZM19.4 20V7.2L20.2 1.6L21 7.2V20ZM5.4 19.2L12 11L18.6 19.2ZM11.6 11.4V9.6H12.4V11.4ZM1.8 19.4H22.2V21.2H1.8Z" fill="{{ t.onJamaat }}"/></svg></sc-if>
+            <sc-if value="{{ s.g.ontime }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" role="img" aria-label="ontime" style="flex-shrink: 0"><circle cx="12" cy="12" r="10" fill="none" stroke="{{ t.jamaat }}" stroke-width="2"/><path d="M7.5 12.5l3 3L16.5 9" fill="none" stroke="{{ t.jamaat }}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></sc-if>
+            <sc-if value="{{ s.g.late }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" role="img" aria-label="late" style="flex-shrink: 0"><circle cx="12" cy="12" r="10" fill="{{ t.lateFill }}" stroke="{{ t.late }}" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="{{ t.late }}" stroke-width="2" stroke-linecap="round"/></svg></sc-if>
+            <sc-if value="{{ s.g.missed }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" role="img" aria-label="missed" style="flex-shrink: 0"><circle cx="12" cy="12" r="10" fill="none" stroke="{{ t.missed }}" stroke-width="2" stroke-dasharray="3 3"/><path d="M9 9l6 6M15 9l-6 6" stroke="{{ t.missed }}" stroke-width="2" stroke-linecap="round"/></svg></sc-if>
+            <sc-if value="{{ s.g.madeup }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" role="img" aria-label="madeup" style="flex-shrink: 0"><circle cx="12" cy="12" r="10" fill="{{ t.madeupFill }}" stroke="{{ t.madeup }}" stroke-width="2"/><path d="M10 8l-3 3 3 3M7 11h6a3 3 0 0 1 0 6h-2" fill="none" stroke="{{ t.madeup }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></sc-if>
+        <span style="font-size: calc(18px * var(--ts)); font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums">{{ s.count }}</span>
+        <span style="font-size: calc(11px * var(--ts)); line-height: 1.2; color: {{ t.ink2 }}; text-align: center; white-space: nowrap">{{ s.label }}</span>
+      </button>
+    </sc-for>
+  </div>
+  <p style="flex-shrink: 0; margin: 8px 20px 0; font-size: calc(13px * var(--ts)); line-height: 1.4; color: {{ t.ink2 }}">{{ statusNote }}</p>
+
+  <!-- Range, prayers, sort, grouping. Scrolls sideways when text is large. -->
+  <div class="sl-scroll" style="flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: 8px 16px 2px; overflow-x: auto; scrollbar-width: none">
+    <button aria-haspopup="dialog" style="flex-shrink: 0; display: flex; align-items: center; gap: 6px; min-height: 40px; margin: 4px 0; padding: 0 12px 0 14px; border: 1px solid {{ rangeBorder }}; border-radius: 20px; background: {{ rangeBg }}; color: {{ t.ink }}; font: inherit; font-size: calc(14px * var(--ts)); font-weight: 500; white-space: nowrap; cursor: pointer">{{ rangeLabel }}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+    <button aria-haspopup="dialog" style="flex-shrink: 0; display: flex; align-items: center; gap: 6px; min-height: 40px; margin: 4px 0; padding: 0 12px 0 14px; border: 1px solid {{ prayerBorder }}; border-radius: 20px; background: {{ prayerBg }}; color: {{ t.ink }}; font: inherit; font-size: calc(14px * var(--ts)); font-weight: 500; white-space: nowrap; cursor: pointer">{{ prayerLabel }}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+    <button aria-haspopup="menu" aria-label="Sort and group: {{ sortLabel }}, {{ groupLabel }}" style="flex-shrink: 0; display: flex; align-items: center; gap: 6px; min-height: 40px; margin: 4px 0; padding: 0 12px 0 14px; border: 1px solid {{ sortBorder }}; border-radius: 20px; background: {{ sortBg }}; color: {{ t.ink }}; font: inherit; font-size: calc(14px * var(--ts)); font-weight: 500; white-space: nowrap; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg>{{ sortLabel }}, by {{ groupLabel }}</button>
+  </div>
+
+  <div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; padding: 8px 16px 24px">
+    <sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 40px 24px 0; text-align: center">
+        <svg width="44" height="44" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="{{ t.jamaat }}" stroke-width="1.6"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="{{ t.jamaat }}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <p style="margin: 0; font-size: calc(17px * var(--ts)); font-weight: 600">{{ emptyTitle }}</p>
+        <p style="margin: 0; font-size: calc(14px * var(--ts)); line-height: 1.45; color: {{ t.ink2 }}">{{ emptyBody }}</p>
+      </div>
+    </sc-if>
+
+    <sc-for list="{{ groups }}" as="grp" hint-placeholder-count="3">
+      <section aria-label="{{ grp.aria }}" style="display: flex; flex-direction: column">
+        <h2 style="display: flex; align-items: baseline; gap: 8px; margin: 0 4px 4px; font-size: calc(13px * var(--ts)); font-weight: 600; color: {{ t.ink2 }}">
+          <span lang="{{ grp.lang }}" dir="auto" style="font-family: {{ grp.font }}; font-size: {{ grp.size }}; color: {{ t.ink }}">{{ grp.title }}</span>
+          <span style="flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ grp.sub }}</span>
+          <span style="flex-shrink: 0">{{ grp.side }}</span>
+        </h2>
+        <sc-for list="{{ grp.rows }}" as="o" hint-placeholder-count="2">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 64px; padding: 6px 4px; border-top: 1px solid {{ t.line }}">
+            <sc-if value="{{ o.jamaat }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" role="img" aria-label="jamaat" style="flex-shrink: 0"><circle cx="12" cy="12" r="11" fill="{{ t.jamaat }}"/><path transform="translate(4.8 5.56) scale(0.6)" d="M3 20V7.2L3.8 1.6L4.6 7.2V20ZM19.4 20V7.2L20.2 1.6L21 7.2V20ZM5.4 19.2L12 11L18.6 19.2ZM11.6 11.4V9.6H12.4V11.4ZM1.8 19.4H22.2V21.2H1.8Z" fill="{{ t.onJamaat }}"/></svg></sc-if>
+            <sc-if value="{{ o.ontime }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" role="img" aria-label="ontime" style="flex-shrink: 0"><circle cx="12" cy="12" r="10" fill="none" stroke="{{ t.jamaat }}" stroke-width="2"/><path d="M7.5 12.5l3 3L16.5 9" fill="none" stroke="{{ t.jamaat }}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></sc-if>
+            <sc-if value="{{ o.late }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" role="img" aria-label="late" style="flex-shrink: 0"><circle cx="12" cy="12" r="10" fill="{{ t.lateFill }}" stroke="{{ t.late }}" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="{{ t.late }}" stroke-width="2" stroke-linecap="round"/></svg></sc-if>
+            <sc-if value="{{ o.missed }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" role="img" aria-label="missed" style="flex-shrink: 0"><circle cx="12" cy="12" r="10" fill="none" stroke="{{ t.missed }}" stroke-width="2" stroke-dasharray="3 3"/><path d="M9 9l6 6M15 9l-6 6" stroke="{{ t.missed }}" stroke-width="2" stroke-linecap="round"/></svg></sc-if>
+            <sc-if value="{{ o.madeup }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" role="img" aria-label="madeup" style="flex-shrink: 0"><circle cx="12" cy="12" r="10" fill="{{ t.madeupFill }}" stroke="{{ t.madeup }}" stroke-width="2"/><path d="M10 8l-3 3 3 3M7 11h6a3 3 0 0 1 0 6h-2" fill="none" stroke="{{ t.madeup }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></sc-if>
+            <sc-if value="{{ o.showAr }}" hint-placeholder-val="{{ true }}">
+              <span lang="ar" dir="rtl" style="flex-shrink: 0; width: calc(52px * var(--ts)); text-align: start; font-family: 'Noto Naskh Arabic', serif; font-size: calc(19px * var(--ts)); line-height: 1.5">{{ o.ar }}</span>
+            </sc-if>
+            <span style="flex: 1 1 0; min-width: {{ textMin }}; display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: calc(15px * var(--ts)); font-weight: 500"><sc-if value="{{ o.inlineAr }}" hint-placeholder-val="{{ false }}"><span lang="ar" dir="rtl" style="font-family: 'Noto Naskh Arabic', serif; font-size: calc(18px * var(--ts)); margin-right: 8px">{{ o.ar }}</span></sc-if>{{ o.label }}</span>
+              <span style="font-size: calc(12px * var(--ts)); color: {{ t.ink2 }}; overflow-wrap: anywhere">{{ o.sub }}</span>
+            </span>
+            <sc-if value="{{ o.missed }}" hint-placeholder-val="{{ false }}">
+              <button aria-label="{{ o.action }}" style="flex-shrink: 0; margin-inline-start: auto; min-height: 48px; padding: 0 14px; border: 1.5px solid {{ t.ink }}; border-radius: 12px; background: none; color: {{ t.ink }}; font: inherit; font-size: calc(14px * var(--ts)); font-weight: 600; white-space: nowrap; cursor: pointer">Made up</button>
+            </sc-if>
+          </div>
+        </sc-for>
+      </section>
+    </sc-for>
+
+    <!-- Default is the last 7 days; this opens every date. -->
+    <sc-if value="{{ allDatesBtn }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 8px; padding-top: 4px">
+        <span style="font-size: calc(13px * var(--ts)); line-height: 1.4; color: {{ t.ink2 }}; padding: 0 4px">{{ moreLine }}</span>
+        <button style="min-height: 48px; padding: 0 20px; border: 1.5px solid {{ t.ink }}; border-radius: 12px; background: none; color: {{ t.ink }}; font: inherit; font-size: calc(15px * var(--ts)); font-weight: 600; cursor: pointer">All dates</button>
+      </div>
+    </sc-if>
+  </div>
+
+  <sc-if value="{{ undo }}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="position: absolute; z-index: 2; left: 12px; right: 12px; bottom: 84px; display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 4px 4px 4px 16px; border-radius: 12px; background: {{ t.toastBg }}; color: {{ t.toastInk }}; box-shadow: 0 6px 20px oklch(0% 0 0 / 0.18)">
+      <span style="flex: 1; font-size: calc(14px * var(--ts)); line-height: 1.35">{{ undo }}</span>
+      <button style="min-height: 48px; padding: 0 14px; border: none; border-radius: 8px; background: none; color: {{ t.toastAction }}; font: inherit; font-size: calc(14px * var(--ts)); font-weight: 600; cursor: pointer">Undo</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ sortMenu }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; z-index: 2; background: oklch(0% 0 0 / 0.2)"></div>
+    <div role="menu" aria-label="Sort and group" style="position: absolute; z-index: 3; top: {{ menuTop }}; right: 16px; width: 248px; display: flex; flex-direction: column; padding: 8px 0; border-radius: 16px; background: {{ t.surface }}; border: 1px solid {{ t.line }}; box-shadow: 0 10px 30px oklch(0% 0 0 / 0.22)">
+      <span style="padding: 6px 16px 2px; font-size: calc(12px * var(--ts)); font-weight: 600; color: {{ t.ink2 }}">Sort</span>
+      <sc-for list="{{ sortRows }}" as="m" hint-placeholder-count="2">
+        <button role="menuitemradio" aria-checked="{{ m.on }}" style="display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 16px; border: none; background: none; color: {{ t.ink }}; font: inherit; font-size: calc(15px * var(--ts)); text-align: start; cursor: pointer"><span aria-hidden="true" style="flex-shrink: 0; width: 20px; height: 20px; box-sizing: border-box; border-radius: 10px; border: {{ m.ring }}"></span>{{ m.label }}</button>
+      </sc-for>
+      <span style="margin-top: 4px; padding: 6px 16px 2px; border-top: 1px solid {{ t.line }}; font-size: calc(12px * var(--ts)); font-weight: 600; color: {{ t.ink2 }}">Group by</span>
+      <sc-for list="{{ groupRows }}" as="m" hint-placeholder-count="2">
+        <button role="menuitemradio" aria-checked="{{ m.on }}" style="display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 16px; border: none; background: none; color: {{ t.ink }}; font: inherit; font-size: calc(15px * var(--ts)); text-align: start; cursor: pointer"><span aria-hidden="true" style="flex-shrink: 0; width: 20px; height: 20px; box-sizing: border-box; border-radius: 10px; border: {{ m.ring }}"></span>{{ m.label }}</button>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ rangeSheet }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; z-index: 2; background: oklch(0% 0 0 / 0.38)"></div>
+    <div role="dialog" aria-label="Date range" style="position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; padding: 8px 0 20px; border-radius: 24px 24px 0 0; background: {{ t.surface }}">
+      <span aria-hidden="true" style="align-self: center; width: 32px; height: 4px; margin-bottom: 12px; border-radius: 2px; background: {{ t.line }}"></span>
+      <h2 style="margin: 0 24px 8px; font-size: calc(17px * var(--ts)); font-weight: 600">Date range</h2>
+      <sc-for list="{{ ranges }}" as="r" hint-placeholder-count="6">
+        <button role="radio" aria-checked="{{ r.on }}" style="display: flex; align-items: center; gap: 16px; min-height: 52px; padding: 4px 24px; border: none; background: none; color: {{ t.ink }}; font: inherit; text-align: start; cursor: pointer">
+          <span aria-hidden="true" style="flex-shrink: 0; width: 20px; height: 20px; box-sizing: border-box; border-radius: 10px; border: {{ r.ring }}"></span>
+          <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: calc(15px * var(--ts)); font-weight: 500">{{ r.label }}</span><span style="font-size: calc(12px * var(--ts)); color: {{ t.ink2 }}">{{ r.sub }}</span></span>
+          <span style="font-size: calc(13px * var(--ts)); font-variant-numeric: tabular-nums; color: {{ t.ink2 }}">{{ r.count }}</span>
+        </button>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ prayerSheet }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; z-index: 2; background: oklch(0% 0 0 / 0.38)"></div>
+    <div role="dialog" aria-label="Prayers" style="position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; padding: 8px 0 16px; border-radius: 24px 24px 0 0; background: {{ t.surface }}">
+      <span aria-hidden="true" style="align-self: center; width: 32px; height: 4px; margin-bottom: 12px; border-radius: 2px; background: {{ t.line }}"></span>
+      <div style="display: flex; align-items: center; margin: 0 12px 4px 24px">
+        <h2 style="flex: 1; margin: 0; font-size: calc(17px * var(--ts)); font-weight: 600">Prayers</h2>
+        <button style="min-height: 48px; padding: 0 12px; border: none; background: none; color: {{ t.jamaatText }}; font: inherit; font-size: calc(14px * var(--ts)); font-weight: 600; cursor: pointer">All</button>
+      </div>
+      <sc-for list="{{ prayerRows }}" as="p" hint-placeholder-count="5">
+        <button role="checkbox" aria-checked="{{ p.on }}" style="display: flex; align-items: center; gap: 16px; min-height: 52px; padding: 2px 24px; border: none; background: none; color: {{ t.ink }}; font: inherit; text-align: start; cursor: pointer">
+          <span aria-hidden="true" style="flex-shrink: 0; display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; box-sizing: border-box; border-radius: 5px; border: {{ p.box }}; background: {{ p.fill }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{{ t.onJamaat }}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="opacity: {{ p.tick }}"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+          <sc-if value="{{ p.showAr }}" hint-placeholder-val="{{ true }}"><span lang="ar" dir="rtl" style="width: calc(52px * var(--ts)); font-family: 'Noto Naskh Arabic', serif; font-size: calc(19px * var(--ts)); line-height: 1.5">{{ p.ar }}</span></sc-if>
+          <span style="flex: 1; font-size: calc(15px * var(--ts)); font-weight: 500">{{ p.en }}</span>
+          <span style="font-size: calc(13px * var(--ts)); font-variant-numeric: tabular-nums; color: {{ t.ink2 }}">{{ p.count }}</span>
+        </button>
+      </sc-for>
+      <button style="min-height: 48px; margin: 8px 24px 0; border: none; border-radius: 12px; background: {{ t.btnBg }}; color: {{ t.btnInk }}; font: inherit; font-size: calc(15px * var(--ts)); font-weight: 600; cursor: pointer">{{ prayerShowLabel }}</button>
+    </div>
+  </sc-if>
+
+  <dc-import name="Nav" active="calendar" theme="{{ themeName }}" owed="{{ navOwed }}" hint-size="390px,72px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["classic","white","dynamic","night","black"],"default":"classic"},"status":{"editor":"enum","options":["missed","jamaat","ontime","late","madeup"],"default":"missed"},"view":{"editor":"enum","options":["last7","allDates","byPrayer","oldestFirst","undo","empty","sortMenu","rangeSheet","prayerSheet"],"default":"last7"},"names":{"editor":"enum","options":["arabic","english"],"default":"arabic"},"text":{"editor":"enum","options":["100","130","200"],"default":"100"},"data":{"editor":"enum","options":["demo","worst","one"],"default":"demo"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const T = {
+      classic: {bg:'oklch(97.5% 0.006 170)',surface:'oklch(99.3% 0.003 170)',sunken:'oklch(93% 0.012 170)',ink:'oklch(24% 0.02 175)',ink2:'oklch(43% 0.02 175)',line:'oklch(90% 0.01 170)',rowNow:'oklch(92.5% 0.022 175)',jamaat:'oklch(38% 0.06 165)',jamaatText:'oklch(38% 0.06 165)',onJamaat:'oklch(98% 0.005 170)',late:'oklch(56% 0.13 150)',lateFill:'oklch(89% 0.09 150)',missed:'oklch(52% 0.15 30)',madeup:'oklch(62% 0.13 85)',madeupFill:'oklch(91% 0.12 95)',btnBg:'oklch(33% 0.035 175)',btnInk:'oklch(97% 0.008 170)',toastBg:'oklch(28% 0.02 175)',toastInk:'oklch(95% 0.008 170)',toastAction:'oklch(84% 0.09 165)'},
+      white: {bg:'oklch(99.2% 0.002 170)',surface:'oklch(99.2% 0.002 170)',sunken:'oklch(94.5% 0.008 170)',ink:'oklch(24% 0.02 175)',ink2:'oklch(43% 0.02 175)',line:'oklch(91% 0.008 170)',rowNow:'oklch(94.5% 0.015 175)',jamaat:'oklch(38% 0.06 165)',jamaatText:'oklch(38% 0.06 165)',onJamaat:'oklch(98% 0.005 170)',late:'oklch(56% 0.13 150)',lateFill:'oklch(89% 0.09 150)',missed:'oklch(52% 0.15 30)',madeup:'oklch(62% 0.13 85)',madeupFill:'oklch(91% 0.12 95)',btnBg:'oklch(33% 0.035 175)',btnInk:'oklch(97% 0.008 170)',toastBg:'oklch(28% 0.02 175)',toastInk:'oklch(95% 0.008 170)',toastAction:'oklch(84% 0.09 165)'},
+      dynamic: {bg:'oklch(97.5% 0.008 125)',surface:'oklch(99.3% 0.004 125)',sunken:'oklch(93% 0.014 125)',ink:'oklch(24% 0.02 125)',ink2:'oklch(43% 0.025 125)',line:'oklch(90% 0.012 125)',rowNow:'oklch(92.5% 0.03 125)',jamaat:'oklch(38% 0.06 140)',jamaatText:'oklch(38% 0.06 140)',onJamaat:'oklch(98% 0.005 125)',late:'oklch(56% 0.13 150)',lateFill:'oklch(89% 0.09 150)',missed:'oklch(52% 0.15 30)',madeup:'oklch(62% 0.13 85)',madeupFill:'oklch(91% 0.12 95)',btnBg:'oklch(35% 0.05 125)',btnInk:'oklch(97% 0.01 125)',toastBg:'oklch(28% 0.02 125)',toastInk:'oklch(95% 0.008 125)',toastAction:'oklch(86% 0.1 140)'},
+      night: {bg:'oklch(19% 0.012 175)',surface:'oklch(23% 0.014 175)',sunken:'oklch(26% 0.014 175)',ink:'oklch(93% 0.008 170)',ink2:'oklch(76% 0.015 170)',line:'oklch(31% 0.012 175)',rowNow:'oklch(27% 0.025 175)',jamaat:'oklch(74% 0.09 165)',jamaatText:'oklch(74% 0.09 165)',onJamaat:'oklch(20% 0.02 175)',late:'oklch(82% 0.13 150)',lateFill:'oklch(36% 0.07 150)',missed:'oklch(72% 0.14 30)',madeup:'oklch(87% 0.15 95)',madeupFill:'oklch(38% 0.07 90)',btnBg:'oklch(90% 0.01 170)',btnInk:'oklch(22% 0.02 175)',toastBg:'oklch(90% 0.01 170)',toastInk:'oklch(22% 0.02 175)',toastAction:'oklch(38% 0.06 165)'},
+      black: {bg:'oklch(14% 0.006 175)',surface:'oklch(18% 0.008 175)',sunken:'oklch(21% 0.01 175)',ink:'oklch(93% 0.008 170)',ink2:'oklch(76% 0.015 170)',line:'oklch(26% 0.008 175)',rowNow:'oklch(22% 0.015 175)',jamaat:'oklch(74% 0.09 165)',jamaatText:'oklch(74% 0.09 165)',onJamaat:'oklch(20% 0.02 175)',late:'oklch(82% 0.13 150)',lateFill:'oklch(36% 0.07 150)',missed:'oklch(72% 0.14 30)',madeup:'oklch(87% 0.15 95)',madeupFill:'oklch(38% 0.07 90)',btnBg:'oklch(90% 0.01 170)',btnInk:'oklch(22% 0.02 175)',toastBg:'oklch(90% 0.01 170)',toastInk:'oklch(22% 0.02 175)',toastAction:'oklch(38% 0.06 165)'}
+    };
+    const themeName = this.props.theme ?? 'classic';
+    const t = T[themeName] || T.classic;
+    const status = this.props.status ?? 'missed';
+    const view = this.props.view ?? 'last7';
+    const arabic = (this.props.names ?? 'arabic') === 'arabic';
+    const ts = ({'100': 1, '130': 1.3, '200': 2})[this.props.text ?? '100'] || 1;
+    const data = this.props.data ?? 'demo';
+    const big = ts >= 1.6;
+
+    const AR = {fajr: 'الفجر', dhuhr: 'الظهر', jumuah: 'الجمعة', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء'};
+    const EN = {fajr: 'Fajr', dhuhr: 'Dhuhr', jumuah: "Jumu'ah", asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha'};
+    const ENDS = {fajr: 'ended 6:16 am', dhuhr: 'ended 3:41 pm', jumuah: 'ended 3:41 pm', asr: 'ended 5:52 pm', maghrib: 'ended 7:11 pm', isha: 'ended 4:47 am'};
+    const ORDER = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+    const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const STATUS_LABEL = {jamaat: 'Jamaat', ontime: 'On time', late: 'Late', missed: 'Missed', madeup: 'Made up'};
+    const KEY = {J: 'jamaat', O: 'ontime', L: 'late', M: 'missed', R: 'madeup'};
+
+    // Sample: Lahore, today Fri 9 Oct 2026 (26 Rabi al-Thani 1448). One string per day, newest first, Fajr to Isha.
+    // J jamaat, O on time, L late, M missed, R made up, - not yet. Days 0-6 are the last 7 days, the same as the Week tiles.
+    const GRID = ['JJ---', 'MOJJL', 'JJJJR', 'MJOMJ', 'JOJJJ', 'JJLJJ', 'OJJJM',
+      'RJJJJ', 'JOJLJ', 'JJJJJ', 'OJMJJ', 'JJOJO', 'MJJJJ', 'JJJRJ', 'JOJJJ', 'LJJJJ', 'JJJJM', 'JJOJJ', 'MOJJJ', 'JJJJJ', 'JJRJJ', 'OJJJJ', 'JMJJJ', 'JJJJJ', 'MMJJJ'];
+    const today = new Date(2026, 9, 9);
+    const dayLabel = (ago) => { const d = new Date(today); d.setDate(d.getDate() - ago); return `${DAYS[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}`; };
+    const isFri = (ago) => { const d = new Date(today); d.setDate(d.getDate() - ago); return d.getDay() === 5; };
+    const hijri = (ago) => `${26 - ago} Rabi al-Thani`;
+    const agoText = (ago) => ago === 0 ? 'today' : ago === 1 ? 'yesterday' : `${ago} days ago`;
+
+    let items = [];
+    GRID.forEach((str, ago) => {
+      str.split('').forEach((ch, i) => {
+        if (ch === '-') return;
+        const p = i === 1 && isFri(ago) ? 'jumuah' : ORDER[i];
+        items.push({ago, d: dayLabel(ago), h: hijri(ago), hAgo: agoText(ago), p, s: KEY[ch]});
+      });
+    });
+    let rangeLabel = view === 'allDates' || view === 'oldestFirst' && false ? 'All dates' : 'Last 7 days';
+    let rangeDays = 7;
+    if (view === 'allDates') { rangeLabel = 'All dates'; rangeDays = 99; }
+    let extra = [];
+    if (data === 'worst') {
+      // Three-digit counts and a long way back: dates carry the year, Hijri names are long.
+      rangeLabel = 'All dates'; rangeDays = 9999;
+      extra = [
+        {ago: 16, d: 'Wed 23 Sep 2026', h: '10 Rabi al-Thani 1448', hAgo: '16 days ago', p: 'isha'},
+        {ago: 118, d: 'Sun 14 Jun 2026', h: '28 Dhu al-Hijjah 1447', hAgo: '3 months ago', p: 'maghrib'},
+        {ago: 302, d: 'Thu 11 Dec 2025', h: '20 Jumada al-Akhirah 1447', hAgo: '10 months ago', p: 'fajr'},
+        {ago: 584, d: 'Mon 3 Mar 2025', h: '3 Ramadan 1446', hAgo: '1 year, 7 months ago', p: 'asr'}
+      ].map(x => ({...x, s: status}));
+    }
+    let shownItems = items.filter(x => x.s === status && x.ago < rangeDays).concat(extra);
+    const countFor = (st) => items.filter(x => x.s === st && x.ago < rangeDays).length + (data === 'worst' ? extra.length : 0);
+    let counts = {};
+    for (const k of Object.keys(STATUS_LABEL)) counts[k] = countFor(k);
+    if (data === 'worst') counts = {jamaat: 412, ontime: 188, late: 61, missed: 143, madeup: 38};
+    if (data === 'one') { shownItems = shownItems.slice(0, 1); counts = {jamaat: 1, ontime: 0, late: 0, missed: 1, madeup: 0}; counts[status] = 1; }
+    const total = counts[status];
+
+    let undo = '';
+    if (view === 'undo') {
+      const first = shownItems.shift();
+      counts.missed -= 1; counts.madeup += 1;
+      undo = `${EN[first.p]}, ${first.d} marked made up`;
+    }
+    const empty = view === 'empty';
+    if (empty) { shownItems = []; counts[status] = 0; }
+
+    const newestFirst = view !== 'oldestFirst';
+    shownItems.sort((a, b) => newestFirst ? a.ago - b.ago : b.ago - a.ago);
+    const byPrayer = view === 'byPrayer';
+
+    const segs = ['jamaat', 'ontime', 'late', 'missed', 'madeup'].map(k => {
+      const on = k === status;
+      return {
+        on: on ? 'true' : 'false', label: STATUS_LABEL[k], count: String(counts[k]), aria: `${STATUS_LABEL[k]}, ${counts[k]}`,
+        bg: on ? t.surface : 'transparent', border: on ? `2px solid ${t.ink}` : `1px solid ${t.line}`,
+        g: {jamaat: k === 'jamaat', ontime: k === 'ontime', late: k === 'late', missed: k === 'missed', madeup: k === 'madeup'}
+      };
+    });
+
+    const row = (x, inPrayerGroup) => {
+      const name = EN[x.p];
+      const missed = x.s === 'missed';
+      return {
+        jamaat: x.s === 'jamaat', ontime: x.s === 'ontime', late: x.s === 'late', missed, madeup: x.s === 'madeup',
+        showAr: arabic && !inPrayerGroup && !big, inlineAr: arabic && !inPrayerGroup && big, ar: AR[x.p],
+        label: inPrayerGroup ? x.d : name,
+        sub: inPrayerGroup ? `${x.h}, ${x.hAgo}` : (missed ? `${x.h}, ${ENDS[x.p]}` : x.h),
+        action: `Made up: ${name}, ${x.d}`
+      };
+    };
+
+    const groups = [];
+    if (byPrayer) {
+      for (const p of ['fajr', 'dhuhr', 'jumuah', 'asr', 'maghrib', 'isha']) {
+        const rs = shownItems.filter(x => x.p === p);
+        if (!rs.length) continue;
+        groups.push({
+          title: arabic ? AR[p] : EN[p], lang: arabic ? 'ar' : 'en',
+          font: arabic ? "'Noto Naskh Arabic', serif" : 'inherit', size: arabic ? `calc(18px * ${ts})` : 'inherit',
+          sub: arabic ? EN[p] : '', side: String(rs.length), aria: `${EN[p]}, ${rs.length}`, rows: rs.map(x => row(x, true))
+        });
+      }
+    } else {
+      const seen = new Map();
+      for (const x of shownItems) { if (!seen.has(x.d)) seen.set(x.d, []); seen.get(x.d).push(x); }
+      for (const [d, rs] of seen) {
+        rs.sort((a, b) => ORDER.indexOf(a.p === 'jumuah' ? 'dhuhr' : a.p) - ORDER.indexOf(b.p === 'jumuah' ? 'dhuhr' : b.p));
+        groups.push({ title: d, lang: 'en', font: 'inherit', size: 'inherit', sub: rs[0].h, side: rs[0].hAgo, aria: d, rows: rs.map(x => row(x, false)) });
+      }
+    }
+
+    const NOTE = {
+      jamaat: 'Prayed with jamaat.', ontime: 'Prayed on your own, in time.', late: 'Prayed after the time ended.',
+      missed: 'Not prayed and not made up yet. Tap Made up when you have prayed it.', madeup: 'Missed, then prayed later (qaza).'
+    };
+    const last7 = rangeDays === 7;
+    const statusNote = `${NOTE[status]} ${last7 ? 'Sat 3 to Fri 9 Oct.' : ''}`.trim();
+
+    const olderOfStatus = items.filter(x => x.s === status && x.ago >= 7).length;
+    const moreLine = olderOfStatus > 0 ? `${olderOfStatus} more ${STATUS_LABEL[status].toLowerCase()} before Sat 3 Oct.` : `Nothing ${STATUS_LABEL[status].toLowerCase()} before Sat 3 Oct.`;
+    const allDatesBtn = last7 && !empty;
+
+    const emptyTitle = {missed: 'Nothing to make up', madeup: 'Nothing made up yet', jamaat: 'No jamaat prayers yet', ontime: 'Nothing on time yet', late: 'Nothing late'}[status];
+    const emptyBody = last7 || empty ? `No ${STATUS_LABEL[status].toLowerCase()} prayers in the last 7 days. Open All dates to look further back.` : 'Nothing matches these filters.';
+
+    const ranges = [
+      {label: 'Last 7 days', sub: 'Sat 3 Oct to today'},
+      {label: 'This Hijri month', sub: 'Rabi al-Thani, from Mon 14 Sep'},
+      {label: 'Last 30 days', sub: 'From Thu 10 Sep'},
+      {label: 'Last 3 months', sub: 'From Sat 11 Jul'},
+      {label: 'All dates', sub: 'Since you started marking, 2 Jun'},
+      {label: 'Custom', sub: 'Pick the first and last day'}
+    ].map((r) => {
+      const on = view === 'rangeSheet' ? r.label === 'Last 7 days' : r.label === rangeLabel;
+      return {...r, count: r.label === 'Custom' ? '' : String(items.filter(x => x.s === status && x.ago < ({'Last 7 days': 7, 'This Hijri month': 26, 'Last 30 days': 30, 'Last 3 months': 99, 'All dates': 99})[r.label]).length), on: on ? 'true' : 'false', ring: on ? `6px solid ${t.jamaat}` : `2px solid ${t.ink2}`};
+    });
+    const picked = view === 'prayerSheet' ? ['fajr', 'isha'] : ORDER;
+    const pc = {fajr: 4, dhuhr: 1, asr: 1, maghrib: 0, isha: 2};
+    const prayerRows = ORDER.map(p => {
+      const on = picked.includes(p);
+      return {on: on ? 'true' : 'false', ar: AR[p], en: EN[p], count: String(pc[p]), showAr: arabic, box: on ? `2px solid ${t.jamaat}` : `2px solid ${t.ink2}`, fill: on ? t.jamaat : 'transparent', tick: on ? 1 : 0};
+    });
+    const radio = (label, on) => ({label, on: on ? 'true' : 'false', ring: on ? `6px solid ${t.jamaat}` : `2px solid ${t.ink2}`});
+    const sortLabel = newestFirst ? 'Newest first' : 'Oldest first';
+    const menuOpen = view === 'sortMenu';
+    return {
+      t, themeName, ts, segs, groups, empty, undo, statusNote, moreLine, allDatesBtn, emptyTitle, emptyBody, ranges, prayerRows,
+      segMin: big ? '96px' : '0px', textMin: big ? '240px' : '0px',
+      groupLabel: byPrayer ? 'prayer' : 'date', sortLabel,
+      rangeLabel: view === 'rangeSheet' ? 'Last 7 days' : rangeLabel,
+      rangeBorder: view === 'rangeSheet' ? t.jamaat : t.line, rangeBg: view === 'rangeSheet' ? t.rowNow : 'transparent',
+      prayerLabel: view === 'prayerSheet' ? 'Fajr, Isha' : 'All prayers', prayerBorder: view === 'prayerSheet' ? t.jamaat : t.line, prayerBg: view === 'prayerSheet' ? t.rowNow : 'transparent',
+      prayerShowLabel: view === 'prayerSheet' ? 'Show 6 prayers' : 'Show all prayers',
+      sortBorder: menuOpen ? t.jamaat : t.line, sortBg: menuOpen ? t.rowNow : 'transparent',
+      sortMenu: menuOpen, menuTop: big ? '250px' : '212px',
+      sortRows: [radio('Newest first', newestFirst), radio('Oldest first', !newestFirst)],
+      groupRows: [radio('Date', !byPrayer), radio('Prayer', byPrayer)],
+      rangeSheet: view === 'rangeSheet', prayerSheet: view === 'prayerSheet',
+      navOwed: String(counts.missed)
+    };
+  }
+}
+</script>
+</body>
+</html>

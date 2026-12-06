@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Week view: 7 days</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1330px; height: 1004px; box-sizing: border-box; display: flex; align-items: flex-start; gap: 40px; padding: 40px; background: oklch(95% 0.008 170); color: oklch(24% 0.02 175); font-family: 'IBM Plex Sans', sans-serif">
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <span style="min-height: 28px; font-size: 18px; font-weight: 600">Before: 8 rows, oldest first</span>
+    <dc-import name="CalendarWeekBefore" theme="classic" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <span style="min-height: 28px; font-size: 18px; font-weight: 600">After: 7 rows ending today, newest first</span>
+    <dc-import name="CalendarWeek" theme="classic" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <span style="min-height: 28px; font-size: 18px; font-weight: 600">After, Night</span>
+    <dc-import name="CalendarWeek" theme="night" hint-size="390px,844px"></dc-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1330,"height":1004}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

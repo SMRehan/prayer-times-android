@@ -9,7 +9,9 @@ import '../features/alerts/alert_log_screen.dart';
 import '../features/alerts/alert_settings_screens.dart';
 import '../features/sync/sync_controller.dart';
 import '../features/shell/about_screen.dart';
+import '../core/engine/day_times.dart';
 import '../core/engine/prayer.dart';
+import '../core/status.dart';
 import '../features/calendar_events/calendar_events_screen.dart';
 import '../features/onboarding/onboarding_screen.dart';
 import '../features/shell/app_update_controller.dart';
@@ -28,7 +30,7 @@ import '../features/shell/simple_screens.dart';
 import '../features/timetable/timetable_screen.dart';
 import '../features/tracker/calendar_screen.dart';
 import '../features/tracker/islamic_dates_screen.dart';
-import '../features/tracker/make_up_screen.dart';
+import '../features/tracker/status_list_screen.dart';
 import '../features/tracker/mark_link_screen.dart';
 import '../features/today/today_screen.dart';
 import '../features/widgets/widget_settings_screen.dart';
@@ -38,6 +40,17 @@ import '../ui/theme/app_theme.dart';
 import 'nav_bar.dart';
 import 'providers.dart';
 import '../ui/haptic.dart';
+
+/// A `YYYY-MM-DD` from a link, or null when it isn't one.
+CivilDate? _parseDate(String iso) {
+  try {
+    return CivilDate.parse(iso);
+  } on FormatException {
+    return null;
+  } on RangeError {
+    return null;
+  }
+}
 
 final _router = GoRouter(
   initialLocation: '/today',
@@ -60,7 +73,21 @@ final _router = GoRouter(
             path: '/calendar',
             builder: (_, _) => const CalendarScreen(),
             routes: [
-              GoRoute(path: 'make-up', builder: (_, _) => const MakeUpScreen()),
+              GoRoute(path: 'make-up', redirect: (_, _) => statusListRoute(Status.missed)),
+              GoRoute(
+                path: 'list',
+                builder: (_, state) {
+                  final q = state.uri.queryParameters;
+                  final from = q['from'] == null ? null : _parseDate(q['from']!);
+                  final to = q['to'] == null ? null : _parseDate(q['to']!);
+                  return StatusListScreen(
+                    key: ValueKey(state.uri.toString()),
+                    status: listStatusFromQuery(q['status']),
+                    from: from != null && to != null ? from : null,
+                    to: from != null && to != null ? to : null,
+                  );
+                },
+              ),
               GoRoute(
                 path: 'islamic',
                 builder: (_, state) => IslamicDatesScreen(month: int.tryParse(state.uri.queryParameters['month'] ?? '')),
@@ -205,7 +232,7 @@ class _ShellState extends ConsumerState<_Shell> {
 
   @override
   Widget build(BuildContext context) {
-    final owed = ref.watch(owedProvider).value?.length ?? 0;
+    final owed = ref.watch(owedProvider).length;
     final shell = widget.shell;
     return PopScope(
       canPop: _history.isEmpty,

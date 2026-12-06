@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dark: status list</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 3050px; height: 1004px; box-sizing: border-box; display: flex; align-items: flex-start; gap: 40px; padding: 40px; background: oklch(26% 0.012 175); color: oklch(93% 0.008 170); font-family: 'IBM Plex Sans', sans-serif">
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <span style="min-height: 28px; font-size: 18px; font-weight: 600">Missed (Night)</span>
+    <dc-import name="StatusList" theme="night" status="missed" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <span style="min-height: 28px; font-size: 18px; font-weight: 600">Jamaat (Night)</span>
+    <dc-import name="StatusList" theme="night" status="jamaat" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <span style="min-height: 28px; font-size: 18px; font-weight: 600">Made up, all dates (Night)</span>
+    <dc-import name="StatusList" theme="night" status="madeup" view="allDates" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <span style="min-height: 28px; font-size: 18px; font-weight: 600">Quick Made up (Night)</span>
+    <dc-import name="StatusList" theme="night" status="missed" view="undo" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <span style="min-height: 28px; font-size: 18px; font-weight: 600">Sort menu (Black)</span>
+    <dc-import name="StatusList" theme="black" status="missed" view="sortMenu" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <span style="min-height: 28px; font-size: 18px; font-weight: 600">Date range (Black)</span>
+    <dc-import name="StatusList" theme="black" status="ontime" view="rangeSheet" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <span style="min-height: 28px; font-size: 18px; font-weight: 600">Empty (Black)</span>
+    <dc-import name="StatusList" theme="black" status="missed" view="empty" hint-size="390px,844px"></dc-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":3050,"height":1004}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

@@ -3426,4 +3426,125 @@ class LUr extends L {
 
   @override
   String get updateWatchCurrent => 'گھڑی پر یہی ورژن پہلے سے ہے';
+
+  @override
+  String get statusListTitle => 'نمازیں';
+
+  @override
+  String get statusNoteJamaat => 'جماعت سے پڑھی۔';
+
+  @override
+  String get statusNoteOnTime => 'اکیلے، وقت پر پڑھی۔';
+
+  @override
+  String get statusNoteLate => 'پسندیدہ وقت کے بعد، وقت کے اندر پڑھی۔';
+
+  @override
+  String get statusNoteMissed =>
+      'نہ پڑھی نہ قضا کی۔ پڑھ لیں تو ادا کر لی پر ٹیپ کریں۔';
+
+  @override
+  String get statusNoteMadeUp => 'چھوٹ گئی، پھر بعد میں پڑھی (قضا)۔';
+
+  @override
+  String get rangeLast7 => 'آخری 7 دن';
+
+  @override
+  String get rangeHijriMonth => 'یہ ہجری مہینہ';
+
+  @override
+  String get rangeLast30 => 'آخری 30 دن';
+
+  @override
+  String get rangeLast3Months => 'آخری 3 مہینے';
+
+  @override
+  String get rangeAllDates => 'تمام تاریخیں';
+
+  @override
+  String get rangeCustom => 'اپنی مرضی';
+
+  @override
+  String get rangeCustomSub => 'پہلا اور آخری دن چنیں';
+
+  @override
+  String rangeFromDate(String date) {
+    return '$date سے';
+  }
+
+  @override
+  String rangeSinceStarted(String date) {
+    return 'نشان لگانا شروع کرنے سے، $date';
+  }
+
+  @override
+  String get dateRangeTitle => 'تاریخوں کی حد';
+
+  @override
+  String get allPrayers => 'تمام نمازیں';
+
+  @override
+  String get prayersTitle => 'نمازیں';
+
+  @override
+  String get prayersAll => 'سب';
+
+  @override
+  String prayersShow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count نمازیں دکھائیں',
+      one: '1 نماز دکھائیں',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sortTitle => 'ترتیب';
+
+  @override
+  String get sortNewest => 'پہلے نئی';
+
+  @override
+  String get sortOldest => 'پہلے پرانی';
+
+  @override
+  String get groupTitle => 'گروپ';
+
+  @override
+  String get groupDate => 'تاریخ کے لحاظ سے';
+
+  @override
+  String get groupPrayer => 'نماز کے لحاظ سے';
+
+  @override
+  String get listEmptyTitle => 'یہاں کچھ نہیں';
+
+  @override
+  String get listEmptyBody =>
+      'اس حد میں اس حالت کی کوئی نماز نہیں۔ پیچھے دیکھنے کے لیے تمام تاریخیں کھولیں۔';
+
+  @override
+  String listMoreBefore(int count, String date) {
+    return '$date سے پہلے $count اور';
+  }
+
+  @override
+  String madeUpDone(String prayer, String day) {
+    return '$prayer، $day ادا کر لی';
+  }
+
+  @override
+  String get undoAction => 'واپس';
+
+  @override
+  String statusCount(int count, String status) {
+    return '$count $status';
+  }
+
+  @override
+  String endedAt(String time) {
+    return '$time پر ختم';
+  }
 }

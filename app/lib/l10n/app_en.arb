@@ -2432,5 +2432,96 @@
   "@updateSendingPct": {"placeholders": {"percent": {"type": "String"}}},
   "updateWaitingWatch": "Waiting for the watch to check it…",
   "updateReadyOnWatch": "Ready on the watch. It installs it, or asks with a notification",
-  "updateWatchCurrent": "The watch already has this version"
+  "updateWatchCurrent": "The watch already has this version",
+  "statusListTitle": "Prayers",
+  "statusNoteJamaat": "Prayed with jamaat.",
+  "statusNoteOnTime": "Prayed on your own, in time.",
+  "statusNoteLate": "Prayed after its preferred time, still within its time.",
+  "statusNoteMissed": "Not prayed and not made up yet. Tap Made up when you have prayed it.",
+  "statusNoteMadeUp": "Missed, then prayed later (qaza).",
+  "rangeLast7": "Last 7 days",
+  "rangeHijriMonth": "This Hijri month",
+  "rangeLast30": "Last 30 days",
+  "rangeLast3Months": "Last 3 months",
+  "rangeAllDates": "All dates",
+  "rangeCustom": "Custom",
+  "rangeCustomSub": "Pick the first and last day",
+  "rangeFromDate": "From {date}",
+  "@rangeFromDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "rangeSinceStarted": "Since you started marking, {date}",
+  "@rangeSinceStarted": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dateRangeTitle": "Date range",
+  "allPrayers": "All prayers",
+  "prayersTitle": "Prayers",
+  "prayersAll": "All",
+  "prayersShow": "{count, plural, =1{Show 1 prayer} other{Show {count} prayers}}",
+  "@prayersShow": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sortTitle": "Sort",
+  "sortNewest": "Newest first",
+  "sortOldest": "Oldest first",
+  "groupTitle": "Group by",
+  "groupDate": "By date",
+  "groupPrayer": "By prayer",
+  "listEmptyTitle": "Nothing here",
+  "listEmptyBody": "No prayers with this status in this range. Open All dates to look further back.",
+  "listMoreBefore": "{count} more before {date}",
+  "@listMoreBefore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "madeUpDone": "{prayer}, {day} marked made up",
+  "@madeUpDone": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "undoAction": "Undo",
+  "statusCount": "{count} {status}",
+  "@statusCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "endedAt": "ended {time}",
+  "@endedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  }
 }

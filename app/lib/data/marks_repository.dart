@@ -125,6 +125,15 @@ class MarksRepository {
     return q.watch().map((rows) => rows.isEmpty ? null : rows.first.key.split('/').first);
   }
 
+  /// The date of the earliest mark (YYYY-MM-DD) now, or null with none.
+  Future<String?> firstDate() async {
+    final q = _db.select(_db.marks)
+      ..orderBy([(m) => OrderingTerm.asc(m.key)])
+      ..limit(1);
+    final rows = await q.get();
+    return rows.isEmpty ? null : rows.first.key.split('/').first;
+  }
+
   /// Keys of every prayer marked [status], oldest first.
   Future<List<String>> withStatus(String status) async {
     final q = _db.select(_db.marks)

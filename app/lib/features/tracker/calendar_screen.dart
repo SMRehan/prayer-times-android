@@ -21,6 +21,8 @@ import '../../ui/widgets/status_glyph.dart';
 import '../../ui/widgets/streak_chip.dart';
 import 'day_info.dart';
 import 'mark_sheet.dart';
+import 'status_list_screen.dart';
+import '../../core/tracker/status_list.dart';
 import '../../ui/widgets/top_scrim.dart';
 import '../../ui/haptic.dart';
 
@@ -29,17 +31,20 @@ final marksRangeProvider = StreamProvider.family<Map<String, String>, (String, S
   (ref, r) => ref.watch(marksRepositoryProvider).watchBetween(r.$1, r.$2),
 );
 
-/// Keys of prayers marked missed, oldest first: the make-up list.
-final owedProvider = StreamProvider<List<String>>(
-  (ref) => ref.watch(marksRepositoryProvider).watchWithStatus('missed').map((keys) => keys..sort(compareMarkKeys)),
-);
-
-/// Orders mark keys by date, then Fajr to Isha.
-int compareMarkKeys(String a, String b) {
-  final d = a.split('/').first.compareTo(b.split('/').first);
-  if (d != 0) return d;
-  return Prayer.values.byName(a.split('/').last).index.compareTo(Prayer.values.byName(b.split('/').last).index);
-}
+/// Keys of the prayers to make up, oldest first: marked missed, or ended with no mark. The Calendar badge, the
+/// watch and the status list all count with [owedKeys].
+final owedProvider = Provider<List<String>>((ref) {
+  final today = ref.watch(todayDateProvider);
+  final since = ref.watch(trackingSinceProvider).value;
+  if (since == null) return const [];
+  final now = ref.watch(nowProvider).value ?? ref.watch(clockProvider).now();
+  return owedKeys(
+    marks: ref.watch(marksRangeProvider((since.iso, today.iso))).value ?? const {},
+    today: today,
+    since: since,
+    over: prayerOver(today: today, now: now, times: (d) => ref.read(dayTimesProvider(d))),
+  );
+});
 
 /// The first day anything was marked; red "nothing prayed" days start here.
 final trackingSinceProvider = StreamProvider<CivilDate?>((ref) => ref
@@ -208,10 +213,12 @@ class _PagerHeader extends StatelessWidget {
   }
 }
 
+/// The Week tiles; each opens the list of that status.
 class _Stats extends StatelessWidget {
-  const _Stats({required this.counts});
+  const _Stats({required this.counts, required this.onTap});
 
   final Map<Status, int> counts;
+  final ValueChanged<Status> onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -229,18 +236,22 @@ class _Stats extends StatelessWidget {
         Expanded(
           child: Semantics(
             label: '$n ${labels[s]}',
+            button: true,
             excludeSemantics: true,
-            child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-              decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: c.line)),
-              child: Column(spacing: 4, children: [
-                StatusGlyph(s, size: 18),
-                Text('$n', style: context.type.title.copyWith(color: c.ink, fontSize: 18, height: 1.2)),
-                Text(labels[s]!,
-                    style: context.type.caption.copyWith(color: c.ink2, height: 1.2),
-                    textAlign: TextAlign.center,
-                    maxLines: 2),
-              ]),
+            child: Pressable(
+              onTap: () => onTap(s),
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+                decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: c.line)),
+                child: Column(spacing: 4, children: [
+                  StatusGlyph(s, size: 18),
+                  Text('$n', style: context.type.title.copyWith(color: c.ink, fontSize: 18, height: 1.2)),
+                  Text(labels[s]!,
+                      style: context.type.caption.copyWith(color: c.ink2, height: 1.2),
+                      textAlign: TextAlign.center,
+                      maxLines: 2),
+                ]),
+              ),
             ),
           ),
         ),
@@ -261,9 +272,7 @@ class _WeekView extends ConsumerWidget {
     final settings = ref.watch(currentSettingsProvider);
     final today = ref.watch(todayDateProvider);
     final now = ref.watch(nowProvider).value ?? ref.watch(clockProvider).now();
-    // This week: the 7 days before today, plus today. Earlier pages: the 7 days before that.
-    final last = offset == 0 ? today : today.addDays(-8 - 7 * (offset - 1));
-    final first = offset == 0 ? today.addDays(-7) : last.addDays(-6);
+    final (first, last) = weekRange(today, offset);
     final marks = ref.watch(marksRangeProvider((first.iso, last.iso))).value ?? const {};
     final days = trackerDays(
       from: first,
@@ -295,7 +304,11 @@ class _WeekView extends ConsumerWidget {
         onNext: offset == 0 ? null : () => ref.read(_calendarProvider.notifier).week(offset - 1),
       ),
       const SizedBox(height: 12),
-      _Stats(counts: statusCounts(countedDays(days, today))),
+      _Stats(
+        counts: statusCounts(countedDays(days, today)),
+        // A paged-back week opens the list on that week; this week opens the default last 7 days.
+        onTap: (s) => context.push(statusListRoute(s, from: offset == 0 ? null : first, to: offset == 0 ? null : last)),
+      ),
       const SizedBox(height: 16),
       Container(
         padding: const EdgeInsets.symmetric(vertical: 8),
@@ -311,7 +324,7 @@ class _WeekView extends ConsumerWidget {
               ]),
             ),
           ),
-          for (final d in days)
+          for (final d in days.reversed)
             _WeekRow(
               day: d,
               label: fmtDayShort(d.date, locale).split(' ').take(2).join(' '),

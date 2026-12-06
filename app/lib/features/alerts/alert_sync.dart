@@ -13,6 +13,7 @@ import '../../core/engine/prayer.dart';
 import '../../core/engine/rules.dart';
 import '../../core/sync/mark_event.dart';
 import '../../core/tracker/mark_rules.dart';
+import '../../core/tracker/status_list.dart';
 import '../../data/db/app_db.dart';
 import '../../data/marks_repository.dart';
 import '../../data/settings_repository.dart';
@@ -171,6 +172,20 @@ class AlertSync {
     );
   }
 
+  /// Prayers to make up, as mark keys, oldest first (see [owedKeys]).
+  @visibleForTesting
+  Future<List<String>> owedFor(CivilDate today, DateTime now, DayTimes Function(CivilDate) times) async {
+    final first = await marks.firstDate();
+    if (first == null) return const [];
+    final since = CivilDate.parse(first);
+    return owedKeys(
+      marks: await marks.between(first, today.iso),
+      today: today,
+      since: since,
+      over: prayerOver(today: today, now: now, times: times),
+    );
+  }
+
   /// Rebuilds the plan and hands it to Android.
   Future<List<AlertEvent>> push() async {
     final s = await settings.read();
@@ -268,7 +283,8 @@ class AlertSync {
         null => PlatformDispatcher.instance.platformBrightness,
       },
       weekMarks: await marks.between(today.addDays(-7).iso, today.iso),
-      owed: await marks.withStatus('missed'),
+      // The same count as the Calendar badge and the status list (status_list.dart): marked missed, or ended unmarked.
+      owed: await owedFor(today, now, times),
     ));
     return plan;
   }
