@@ -11,6 +11,7 @@ import '../core/engine/jamaat.dart';
 import '../core/engine/rules.dart';
 import '../core/reminders/reminder.dart';
 import '../core/sync/hlc.dart';
+import '../core/tracker/status_list.dart' show MissedBadge;
 import '../ui/format.dart';
 import '../ui/theme/app_theme.dart';
 import 'db/app_db.dart';
@@ -83,6 +84,7 @@ class AppSettings {
     this.calendarSpan = CalendarSpan.silent,
     this.calendarBusy = true,
     this.yearView = YearView.days,
+    this.missedBadge = MissedBadge.last7,
     this.followSystem = false,
     this.watchOneTap = true,
     this.watchVibrate = false,
@@ -208,6 +210,9 @@ class AppSettings {
   /// The Calendar's Year page: months, every day or prayers. Remembered here.
   final YearView yearView;
 
+  /// How far back the Calendar badge, the watch and the list's default range count prayers to make up.
+  final MissedBadge missedBadge;
+
   /// Follow the phone's dark mode: [themeLight] by day, [themeDark] in dark
   /// mode. Off, [theme] is used always.
   final bool followSystem;
@@ -304,6 +309,7 @@ class AppSettings {
       calendarSpan: _enum(CalendarSpan.values, m['calendarSpan'], d.calendarSpan),
       calendarBusy: m['calendarBusy'] as bool? ?? d.calendarBusy,
       yearView: _enum(YearView.values, m['yearView'], d.yearView),
+      missedBadge: _enum(MissedBadge.values, m['missedBadge'], d.missedBadge),
       followSystem: m['followSystem'] as bool? ?? d.followSystem,
       watchOneTap: m['watchOneTap'] as bool? ?? d.watchOneTap,
       watchVibrate: m['watchVibrate'] as bool? ?? d.watchVibrate,

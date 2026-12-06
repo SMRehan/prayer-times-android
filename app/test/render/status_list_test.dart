@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:prayertimes/app/app.dart';
 import 'package:prayertimes/app/providers.dart';
 import 'package:prayertimes/core/engine/rules.dart';
+import 'package:prayertimes/core/tracker/status_list.dart' show MissedBadge;
 import 'package:prayertimes/data/settings_repository.dart';
 import 'package:prayertimes/features/tracker/calendar_screen.dart' show owedProvider;
 import 'package:prayertimes/features/tracker/status_list_screen.dart';
@@ -88,7 +89,13 @@ void main() {
   });
 
   testWidgets('the Calendar badge and the list count the same prayers to make up (badge and list)', (tester) async {
-    await pumpApp(tester, settings: _settings, route: '/calendar/list?status=missed', seedMarks: boardMarks(), height: 3400);
+    await pumpApp(
+      tester,
+      settings: const AppSettings(school: School.shafii, names: PrayerNameScript.english, missedBadge: MissedBadge.allTime),
+      route: '/calendar/list?status=missed',
+      seedMarks: boardMarks(),
+      height: 3400,
+    );
     final container = ProviderScope.containerOf(tester.element(find.byType(PrayerApp)));
     final owed = container.read(owedProvider);
     // boardNow is Fri 9 Oct, 15:48: Fajr and Dhuhr have ended, Asr is on now (not missed), Maghrib and Isha are to come.
@@ -114,5 +121,70 @@ void main() {
       '2026-10-08/fajr', '2026-10-08/dhuhr', '2026-10-08/asr', '2026-10-08/maghrib',
       '2026-10-09/fajr', '2026-10-09/dhuhr',
     ]);
+  });
+
+  testWidgets("the Missed tile counts today's ended but unmarked prayers, as the grid shows them", (tester) async {
+    // Tracking starts Oct 8. boardNow is Fri 9 Oct 15:48: Fajr and Dhuhr have ended unmarked (Asr is on now).
+    await pumpApp(tester, settings: _settings, route: '/calendar', seedMarks: const {'2026-10-08/isha': 'jamaat'});
+    // Oct 8: Fajr, Dhuhr, Asr, Maghrib unmarked (4) + today's Fajr and Dhuhr (2).
+    expect(find.bySemanticsLabel(RegExp(r'^6 Missed$')), findsOneWidget);
+    // The list agrees.
+    await tester.tap(find.bySemanticsLabel(RegExp(r'^6 Missed$')));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel(RegExp(r'^6 Missed$')), findsOneWidget);
+  });
+
+  // First mark Fri 1 Aug 2026; boardNow is Fri 9 Oct 15:48 (today's Fajr and Dhuhr have ended, Asr is on now).
+  const earlyMark = {'2026-08-01/fajr': 'jamaat'};
+  for (final (badge, owed) in [
+    (MissedBadge.off, 0),
+    (MissedBadge.last7, 6 * 5 + 2), // Oct 3 to Oct 8, plus today's two
+    (MissedBadge.last30, 29 * 5 + 2), // Sep 10 to Oct 8, plus today's two
+    (MissedBadge.allTime, 4 + 68 * 5 + 2), // Aug 1 (4 left), Aug 2 to Oct 8, plus today's two
+  ]) {
+    testWidgets('Missed badge ${badge.name}: the Calendar badge counts $owed', (tester) async {
+      await pumpApp(
+        tester,
+        settings: AppSettings(school: School.shafii, names: PrayerNameScript.english, missedBadge: badge),
+        route: '/calendar',
+        seedMarks: earlyMark,
+      );
+      expect(ProviderScope.containerOf(tester.element(find.byType(PrayerApp))).read(owedProvider).length, owed);
+      expect(find.bySemanticsLabel(RegExp('^Calendar, $owed prayers to make up')), owed == 0 ? findsNothing : findsOneWidget);
+    });
+  }
+
+  testWidgets("the badge's route opens the list on the setting's range", (tester) async {
+    await pumpApp(
+      tester,
+      settings: const AppSettings(school: School.shafii, names: PrayerNameScript.english, missedBadge: MissedBadge.last30),
+      route: '/calendar/make-up',
+      seedMarks: earlyMark,
+    );
+    expect(find.text('Last 30 days'), findsOneWidget);
+  });
+
+  testWidgets('a Week tile opens the last 7 days whatever the setting says', (tester) async {
+    await pumpApp(
+      tester,
+      settings: const AppSettings(school: School.shafii, names: PrayerNameScript.english, missedBadge: MissedBadge.allTime),
+      route: '/calendar',
+      seedMarks: earlyMark,
+    );
+    await tester.tap(find.bySemanticsLabel(RegExp(r'^\d+ Missed$')));
+    await tester.pumpAndSettle();
+    expect(find.text('Last 7 days'), findsOneWidget);
+  });
+
+  testWidgets('Settings › Notifications offers the Missed badge range and saves it', (tester) async {
+    await pumpApp(tester, settings: _settings, route: '/more/notifications', height: 6000);
+    expect(find.text('Missed badge'), findsOneWidget);
+    final container = ProviderScope.containerOf(tester.element(find.byType(PrayerApp)));
+    await tester.tap(find.text('All dates').last);
+    await tester.pumpAndSettle();
+    expect((await container.read(settingsRepositoryProvider).read()).missedBadge, MissedBadge.allTime);
+    await tester.tap(find.text('Off').last);
+    await tester.pumpAndSettle();
+    expect((await container.read(settingsRepositoryProvider).read()).missedBadge, MissedBadge.off);
   });
 }

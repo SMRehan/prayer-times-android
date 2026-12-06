@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:prayertimes/core/engine/day_times.dart';
+import 'package:prayertimes/core/engine/hijri.dart';
 import 'package:prayertimes/core/engine/prayer.dart';
 import 'package:prayertimes/core/status.dart';
 import 'package:prayertimes/core/tracker/status_list.dart';
@@ -208,4 +209,41 @@ void main() {
       expect(f(const CivilDate(2026, 10, 7), Prayer.isha), isTrue);
     });
   });
+
+  group('the Missed badge range', () {
+    // A calendar where every Hijri month starts on the 1st of the Gregorian month, so the Hijri month is known.
+    const hijri = _FirstOfMonth();
+    const first = CivilDate(2026, 8, 1);
+    bool over(CivilDate d, Prayer p) => d.compareTo(today) < 0;
+
+    int count(MissedBadge b) => owedKeysFor(b, marks: const {}, today: today, since: first, hijri: hijri, over: over).length;
+
+    test('last 7 days and last 30 days count 7 and 30 days of five prayers (today not ended)', () {
+      expect(count(MissedBadge.last7), 6 * 5); // Oct 3..Oct 8 are over; today's prayers have not ended
+      expect(count(MissedBadge.last30), 29 * 5);
+    });
+
+    test('this Hijri month counts from its first day', () {
+      expect(missedBadgeStart(MissedBadge.hijriMonth, today, hijri), const CivilDate(2026, 10, 1));
+      expect(count(MissedBadge.hijriMonth), 8 * 5); // Oct 1..Oct 8
+    });
+
+    test('all time counts from the first marked day; off counts nothing', () {
+      expect(count(MissedBadge.allTime), 69 * 5); // Aug 1..Oct 8
+      expect(count(MissedBadge.off), 0);
+      expect(missedBadgeStart(MissedBadge.allTime, today, hijri), isNull);
+    });
+
+    test('a range never reaches before the first marked day', () {
+      final n = owedKeysFor(MissedBadge.last30, marks: const {}, today: today, since: const CivilDate(2026, 10, 7), hijri: hijri, over: over).length;
+      expect(n, 2 * 5); // Oct 7 and Oct 8 only
+    });
+  });
+}
+
+class _FirstOfMonth extends HijriCalendar {
+  const _FirstOfMonth();
+
+  @override
+  HijriDate of(CivilDate date) => HijriDate(1448, date.month, date.day);
 }

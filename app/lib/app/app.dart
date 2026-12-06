@@ -85,6 +85,7 @@ final _router = GoRouter(
                     status: listStatusFromQuery(q['status']),
                     from: from != null && to != null ? from : null,
                     to: from != null && to != null ? to : null,
+                    range: ListRange.values.where((r) => r.name == q['range'] && r != ListRange.custom).firstOrNull,
                   );
                 },
               ),

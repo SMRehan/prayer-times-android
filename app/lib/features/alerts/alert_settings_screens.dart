@@ -9,6 +9,7 @@ import '../../core/alerts/alert_plan.dart';
 import '../../core/alerts/alert_settings.dart';
 import '../../core/engine/day_times.dart';
 import '../../core/engine/prayer.dart';
+import '../../core/tracker/status_list.dart' show MissedBadge;
 import '../../data/settings_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../platform/native_api.dart';
@@ -118,6 +119,22 @@ class NotificationsScreen extends ConsumerWidget {
               alert: typeLine(slot),
               extra: extra(slot),
               onTap: () => context.push('/more/notifications/${slot.name}'),
+            ),
+        ]),
+        // How far back the Calendar badge, the watch and the list count prayers to make up.
+        SettingsGroup(title: l.missedBadgeTitle, children: [
+          for (final (badge, label) in [
+            (MissedBadge.off, l.missedBadgeOff),
+            (MissedBadge.last7, l.rangeLast7),
+            (MissedBadge.last30, l.rangeLast30),
+            (MissedBadge.hijriMonth, l.rangeHijriMonth),
+            (MissedBadge.allTime, l.rangeAllDates),
+          ])
+            ChoiceRow(
+              label: label,
+              sub: badge == MissedBadge.off ? l.missedBadgeNote : null,
+              selected: s.missedBadge == badge,
+              onTap: () => repo.set('missedBadge', badge),
             ),
         ]),
         SettingsGroup(title: l.playAs, children: [
