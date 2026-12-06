@@ -3547,4 +3547,14 @@ class LUr extends L {
   String endedAt(String time) {
     return '$time پر ختم';
   }
+
+  @override
+  String get missedBadgeTitle => 'قضا کا نشان';
+
+  @override
+  String get missedBadgeNote =>
+      'کیلنڈر ٹیب، گھڑی اور فہرست قضا نمازیں کتنے پیچھے تک گنتے ہیں۔';
+
+  @override
+  String get missedBadgeOff => 'بند';
 }

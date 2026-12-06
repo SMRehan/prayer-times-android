@@ -2523,5 +2523,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "missedBadgeTitle": "Missed badge",
+  "missedBadgeNote": "How far back the Calendar tab, the watch and the list count prayers to make up.",
+  "missedBadgeOff": "Off"
 }

@@ -38,7 +38,9 @@ final owedProvider = Provider<List<String>>((ref) {
   final since = ref.watch(trackingSinceProvider).value;
   if (since == null) return const [];
   final now = ref.watch(nowProvider).value ?? ref.watch(clockProvider).now();
-  return owedKeys(
+  return owedKeysFor(
+    ref.watch(currentSettingsProvider.select((s) => s.missedBadge)),
+    hijri: ref.watch(hijriProvider),
     marks: ref.watch(marksRangeProvider((since.iso, today.iso))).value ?? const {},
     today: today,
     since: since,
@@ -274,6 +276,7 @@ class _WeekView extends ConsumerWidget {
     final now = ref.watch(nowProvider).value ?? ref.watch(clockProvider).now();
     final (first, last) = weekRange(today, offset);
     final marks = ref.watch(marksRangeProvider((first.iso, last.iso))).value ?? const {};
+    final since = ref.watch(trackingSinceProvider).value;
     final days = trackerDays(
       from: first,
       to: last,
@@ -281,8 +284,18 @@ class _WeekView extends ConsumerWidget {
       marks: marks,
       todayTimes: ref.watch(dayTimesProvider(today)),
       now: now,
-      since: ref.watch(trackingSinceProvider).value,
+      since: since,
     );
+    // The tiles count what the grid shows and what the list lists: marks as they happen, and prayers whose
+    // time ended with no mark (today's too) as missed.
+    final tileCounts = listCounts(statusEntries(
+      marks: marks,
+      from: first,
+      to: last,
+      today: today,
+      since: since,
+      over: prayerOver(today: today, now: now, times: (d) => ref.read(dayTimesProvider(d))),
+    ));
     final hijri = ref.watch(hijriProvider);
     final h1 = hijri.of(first);
     final h2 = hijri.of(last);
@@ -305,9 +318,9 @@ class _WeekView extends ConsumerWidget {
       ),
       const SizedBox(height: 12),
       _Stats(
-        counts: statusCounts(countedDays(days, today)),
+        counts: tileCounts,
         // A paged-back week opens the list on that week; this week opens the default last 7 days.
-        onTap: (s) => context.push(statusListRoute(s, from: offset == 0 ? null : first, to: offset == 0 ? null : last)),
+        onTap: (s) => context.push(statusListRoute(s, from: offset == 0 ? null : first, to: offset == 0 ? null : last, range: offset == 0 ? ListRange.last7 : null)),
       ),
       const SizedBox(height: 16),
       Container(

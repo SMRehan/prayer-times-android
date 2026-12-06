@@ -5994,6 +5994,24 @@ abstract class L {
   /// In en, this message translates to:
   /// **'ended {time}'**
   String endedAt(String time);
+
+  /// No description provided for @missedBadgeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed badge'**
+  String get missedBadgeTitle;
+
+  /// No description provided for @missedBadgeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'How far back the Calendar tab, the watch and the list count prayers to make up.'**
+  String get missedBadgeNote;
+
+  /// No description provided for @missedBadgeOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get missedBadgeOff;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

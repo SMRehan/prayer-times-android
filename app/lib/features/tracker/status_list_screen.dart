@@ -40,11 +40,23 @@ String listStatusQuery(Status s) => switch (s) {
       _ => 'missed',
     };
 
-/// The route of the shared list page for [status], on the last 7 days or on [from]..[to] when given.
-String statusListRoute(Status status, {CivilDate? from, CivilDate? to}) {
-  final q = ['status=${listStatusQuery(status)}', if (from != null && to != null) ...['from=${from.iso}', 'to=${to.iso}']];
+/// The route of the shared list page for [status]: on [from]..[to] when given, else on [range] when given, else
+/// on the range of the Missed badge setting (the badge and the old make-up route open it that way).
+String statusListRoute(Status status, {CivilDate? from, CivilDate? to, ListRange? range}) {
+  final q = [
+    'status=${listStatusQuery(status)}',
+    if (from != null && to != null) ...['from=${from.iso}', 'to=${to.iso}'] else if (range != null) 'range=${range.name}',
+  ];
   return '/calendar/list?${q.join('&')}';
 }
+
+/// The list range that matches a Missed badge setting.
+ListRange listRangeFor(MissedBadge b) => switch (b) {
+      MissedBadge.off || MissedBadge.last7 => ListRange.last7,
+      MissedBadge.last30 => ListRange.last30,
+      MissedBadge.hijriMonth => ListRange.hijriMonth,
+      MissedBadge.allTime => ListRange.all,
+    };
 
 String _statusLabel(L l, Status s) => switch (s) {
       Status.jamaat => l.statusJamaat,
@@ -70,13 +82,17 @@ bool _urduNames(AppSettings s) => s.urduInterface || s.names == PrayerNameScript
 /// One list page for every status (Calendar tiles and "N prayers to make up"): the last 7 days by default,
 /// newest first, with a range, prayer, sort and group filter.
 class StatusListScreen extends ConsumerStatefulWidget {
-  const StatusListScreen({super.key, this.status = Status.missed, this.from, this.to});
+  const StatusListScreen({super.key, this.status = Status.missed, this.from, this.to, this.range});
 
   final Status status;
 
-  /// A custom range to open on (a paged-back Week tile); the last 7 days when null.
+  /// A custom range to open on (a paged-back Week tile).
   final CivilDate? from;
   final CivilDate? to;
+
+  /// A named range to open on (this week's tiles: the last 7 days). With neither this nor [from]/[to], the list
+  /// opens on the range of the Missed badge setting.
+  final ListRange? range;
 
   @override
   ConsumerState<StatusListScreen> createState() => _StatusListScreenState();
@@ -84,7 +100,9 @@ class StatusListScreen extends ConsumerStatefulWidget {
 
 class _StatusListScreenState extends ConsumerState<StatusListScreen> {
   late Status _status = widget.status;
-  late ListRange _range = widget.from != null && widget.to != null ? ListRange.custom : ListRange.last7;
+  late ListRange _range = widget.from != null && widget.to != null
+      ? ListRange.custom
+      : widget.range ?? listRangeFor(ref.read(currentSettingsProvider).missedBadge);
   late (CivilDate, CivilDate)? _custom = widget.from != null && widget.to != null ? (widget.from!, widget.to!) : null;
   Set<Prayer> _prayers = {};
   ListSort _sort = ListSort.newestFirst;

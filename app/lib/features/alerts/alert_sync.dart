@@ -172,13 +172,15 @@ class AlertSync {
     );
   }
 
-  /// Prayers to make up, as mark keys, oldest first (see [owedKeys]).
+  /// Prayers to make up in the Missed badge's range, as mark keys, oldest first (see [owedKeysFor]).
   @visibleForTesting
-  Future<List<String>> owedFor(CivilDate today, DateTime now, DayTimes Function(CivilDate) times) async {
+  Future<List<String>> owedFor(AppSettings s, CivilDate today, DateTime now, DayTimes Function(CivilDate) times) async {
     final first = await marks.firstDate();
     if (first == null) return const [];
     final since = CivilDate.parse(first);
-    return owedKeys(
+    return owedKeysFor(
+      s.missedBadge,
+      hijri: s.hijri,
       marks: await marks.between(first, today.iso),
       today: today,
       since: since,
@@ -284,7 +286,7 @@ class AlertSync {
       },
       weekMarks: await marks.between(today.addDays(-7).iso, today.iso),
       // The same count as the Calendar badge and the status list (status_list.dart): marked missed, or ended unmarked.
-      owed: await owedFor(today, now, times),
+      owed: await owedFor(s, today, now, times),
     ));
     return plan;
   }

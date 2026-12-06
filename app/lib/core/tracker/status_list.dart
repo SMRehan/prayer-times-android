@@ -1,6 +1,8 @@
 import '../engine/day_times.dart';
+import '../engine/hijri.dart';
 import '../engine/prayer.dart';
 import '../status.dart';
+import 'tracker.dart';
 
 /// The Week view's range: 7 days ending [offset] weeks before today (0 is the last 7 days, today included).
 (CivilDate, CivilDate) weekRange(CivilDate today, int offset) {
@@ -75,19 +77,47 @@ bool Function(CivilDate day, Prayer prayer) prayerOver({
 }) =>
     (d, p) => d.compareTo(today.addDays(-1)) < 0 || !now.isBefore(times(d).window(p).end);
 
+/// How far back the Calendar badge, the watch and the list's default range count prayers to make up
+/// (Settings › Notifications › Missed badge).
+enum MissedBadge { off, last7, last30, hijriMonth, allTime }
+
+/// The first day [badge] counts from; null counts from the first marked day (all time, and off).
+CivilDate? missedBadgeStart(MissedBadge badge, CivilDate today, HijriCalendar hijri) => switch (badge) {
+      MissedBadge.last7 => today.addDays(-6),
+      MissedBadge.last30 => today.addDays(-29),
+      MissedBadge.hijriMonth => hijriMonthOf(today, hijri).first,
+      MissedBadge.allTime || MissedBadge.off => null,
+    };
+
+/// [owedKeys] over the range [badge] chooses: the one count for the badge and the watch. Off counts nothing.
+List<String> owedKeysFor(
+  MissedBadge badge, {
+  required Map<String, String> marks,
+  required CivilDate today,
+  required CivilDate? since,
+  required HijriCalendar hijri,
+  bool Function(CivilDate day, Prayer prayer)? over,
+}) =>
+    badge == MissedBadge.off
+        ? const []
+        : owedKeys(marks: marks, today: today, since: since, from: missedBadgeStart(badge, today, hijri), over: over);
+
 /// The prayers still to make up, as mark keys (`YYYY-MM-DD/<prayer>`), oldest first: the one definition behind
 /// the Calendar badge, the watch's list and the status list. A prayer is missed when it was marked missed, or its
-/// time ended with no mark, from the first day anything was marked ([since]) on; a made up prayer is not.
+/// time ended with no mark, from the first day anything was marked ([since]) on, or from [from] if later; a made up prayer is not.
 /// Without [since] (nothing marked yet) nothing is owed, so a new install does not start with a count.
 List<String> owedKeys({
   required Map<String, String> marks,
   required CivilDate today,
   required CivilDate? since,
+  CivilDate? from,
   bool Function(CivilDate day, Prayer prayer)? over,
 }) {
   if (since == null) return const [];
+  // [from] only narrows: nothing is counted before the first marked day.
+  final start = from != null && from.compareTo(since) > 0 ? from : since;
   return [
-    for (final e in statusEntries(marks: marks, from: since, to: today, today: today, since: since, over: over))
+    for (final e in statusEntries(marks: marks, from: start, to: today, today: today, since: since, over: over))
       if (e.status == Status.missed) e.key,
   ];
 }

@@ -982,5 +982,8 @@
   "madeUpDone": "{prayer}، {day} ادا کر لی",
   "undoAction": "واپس",
   "statusCount": "{count} {status}",
-  "endedAt": "{time} پر ختم"
+  "endedAt": "{time} پر ختم",
+  "missedBadgeTitle": "قضا کا نشان",
+  "missedBadgeNote": "کیلنڈر ٹیب، گھڑی اور فہرست قضا نمازیں کتنے پیچھے تک گنتے ہیں۔",
+  "missedBadgeOff": "بند"
 }

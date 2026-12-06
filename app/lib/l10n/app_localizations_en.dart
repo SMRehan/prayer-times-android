@@ -3582,4 +3582,14 @@ class LEn extends L {
   String endedAt(String time) {
     return 'ended $time';
   }
+
+  @override
+  String get missedBadgeTitle => 'Missed badge';
+
+  @override
+  String get missedBadgeNote =>
+      'How far back the Calendar tab, the watch and the list count prayers to make up.';
+
+  @override
+  String get missedBadgeOff => 'Off';
 }

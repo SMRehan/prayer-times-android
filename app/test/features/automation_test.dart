@@ -3,6 +3,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:prayertimes/core/engine/day_times.dart';
 import 'package:prayertimes/core/sync/mark_event.dart';
+import 'package:prayertimes/core/tracker/status_list.dart' show MissedBadge;
 import 'package:prayertimes/data/db/app_db.dart';
 import 'package:prayertimes/data/marks_repository.dart';
 import 'package:prayertimes/data/settings_repository.dart';
@@ -79,15 +80,25 @@ void main() {
     final noon = DateTime.utc(2026, 10, 9, 7); // 12:00 in Lahore: Fajr over, Dhuhr just starting
 
     test('nothing marked yet: nothing owed, not hundreds on day one', () async {
-      expect(await sync.owedFor(today, noon, times), isEmpty);
+      expect(await sync.owedFor(s, today, noon, times), isEmpty);
     });
 
     test('unmarked past prayers count from the first marked day; made up ones do not', () async {
       await sync.marks.markHere('2026-10-08/isha', MarkStatus.jamaat);
       await sync.marks.markHere('2026-10-08/fajr', MarkStatus.missed);
       await sync.marks.markHere('2026-10-08/dhuhr', MarkStatus.madeup);
-      final owed = await sync.owedFor(today, noon, times);
+      final owed = await sync.owedFor(const AppSettings(missedBadge: MissedBadge.allTime), today, noon, times);
       expect(owed, ['2026-10-08/fajr', '2026-10-08/asr', '2026-10-08/maghrib', '2026-10-09/fajr']);
+    });
+
+    test('the watch counts the same range as the badge setting', () async {
+      // Marked since 1 Oct: 8 days later most of the past is unmarked.
+      await sync.marks.markHere('2026-10-01/isha', MarkStatus.jamaat);
+      final all = await sync.owedFor(const AppSettings(missedBadge: MissedBadge.allTime), today, noon, times);
+      final week = await sync.owedFor(const AppSettings(missedBadge: MissedBadge.last7), today, noon, times);
+      expect(all.length, greaterThan(week.length));
+      expect(week.first, startsWith('2026-10-03/')); // 7 days ending today: Oct 3 to Oct 9
+      expect(await sync.owedFor(const AppSettings(missedBadge: MissedBadge.off), today, noon, times), isEmpty);
     });
   });
 }
