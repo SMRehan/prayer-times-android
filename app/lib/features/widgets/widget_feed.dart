@@ -35,8 +35,6 @@ Map<String, Object?> buildWidgetFeed({
   required HijriCalendar hijri,
   required DateTime now,
   Brightness brightness = Brightness.light,
-  Map<String, String> weekMarks = const {},
-  List<String> owed = const [],
 }) {
   final urduNames = settings.urduInterface || settings.names == PrayerNameScript.arabic;
   final locale = settings.urduInterface ? 'ur' : 'en';
@@ -122,7 +120,7 @@ Map<String, Object?> buildWidgetFeed({
     },
     // Templates: native code fills {minutes} and {hours}.
     'strings': _widgetStrings(l, settings),
-    'watch': _watch(days, marks: {...weekMarks, ...marks}, owed: owed, settings: settings, phoneL: l, hijri: hijri, now: now),
+    'watch': _watch(days, settings: settings, hijri: hijri, now: now),
     'days': [
       for (final d in days)
         {
@@ -257,54 +255,29 @@ Map<String, String> _widgetStrings(L l, AppSettings settings) => {
   'statusLater': l.laterToday,
 };
 
-/// What only the watch needs: this week's glyphs, prayers to make up, the
-/// Qibla, the Hijri month and the watch's own words.
+/// What only the watch needs beyond today's times: the Qibla, the Hijri month, the latest release and the
+/// watch's own words. Nothing about past days: the watch shows today only, and the whole feed must stay well
+/// under the Data Layer's 100 KB item limit (a list of past prayers grew past it and stopped the sync).
 Map<String, Object?> _watch(
   List<DayTimes> days, {
-  required Map<String, String> marks,
-  required List<String> owed,
   required AppSettings settings,
-  required L phoneL,
   required HijriCalendar hijri,
   required DateTime now,
 }) {
-  // The watch's own words are always English; only prayer names follow the phone (English or Urdu script).
+  // The watch's own words are always English.
   final l = lookupL(const Locale('en'));
   final place = settings.place;
   final today = CivilDate.of(tz.TZDateTime.from(now, place.location));
   const locale = 'en';
-  final urduNames = settings.urduInterface || settings.names == PrayerNameScript.arabic;
   final letters = l.watchDayLetters.split(',');
   final bearing = qiblaBearing(place.latitude, place.longitude);
   final month = hijriMonthOf(today, hijri);
-  var jamaatCount = 0;
-  final week = [
-    for (var i = 6; i >= 0; i--)
-      () {
-        final d = today.addDays(-i);
-        final statuses = [for (final p in Prayer.values) marks['${d.iso}/${p.name}'] ?? (i == 0 ? '' : 'unmarked')];
-        jamaatCount += statuses.where((x) => x == 'jamaat').length;
-        return {'letter': letters[d.weekday % 7], 'date': d.iso, 'statuses': statuses, 'today': i == 0};
-      }(),
-  ];
-  String name(Prayer p, bool friday) =>
-      urduNames ? PrayerNames.ar(p.key, friday: friday) : PrayerNames.en(p.key, friday: friday);
   // The latest release the phone found (More › About › Check for new versions): the watch compares it with
   // its own version and says when it is behind.
   final release = settings.updateCheck ? AppRelease.fromJson(settings.updateLatest) : null;
   return {
     if (release != null && release.watchUrl != null)
       'release': {'name': release.name, 'code': release.code, 'line': l.watchUpdateIsOut(release.name), 'note': l.watchUpdateNote},
-    'week': week,
-    'weekSummary': l.watchWeekSummary('$jamaatCount', '${owed.length}'),
-    'owed': [
-      for (final k in owed)
-        () {
-          final d = CivilDate.parse(k.split('/')[0]);
-          final p = Prayer.values.byName(k.split('/')[1]);
-          return {'key': k, 'name': name(p, d.isFriday), 'label': fmtDayShort(d, locale)};
-        }(),
-    ],
     'prefs': {
       'oneTap': settings.watchOneTap,
       'vibrateAdhan': settings.watchVibrate,

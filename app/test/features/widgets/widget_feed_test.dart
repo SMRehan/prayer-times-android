@@ -118,7 +118,7 @@ void main() {
     expect((f['colors'] as Map)['surfaceAlpha'], 0.55);
   });
 
-  test('the watch section: week, owed, Qibla and the Hijri month (WatchDay and WatchMore boards)', () {
+  test('the watch section: Qibla and the Hijri month, nothing about past days (WatchDay and WatchMore boards)', () {
     DayTimes times(CivilDate d) => const PrayerEngine().compute(Place.karachi, d, const AppSettings().rules);
     final f = buildWidgetFeed(
       days: [times(const CivilDate(2026, 10, 9))],
@@ -128,16 +128,12 @@ void main() {
       l: lookupL(const Locale('en')),
       hijri: const PakistanHijri(),
       now: DateTime.parse('2026-10-09T15:48:00+05:00'),
-      weekMarks: const {'2026-10-08/fajr': 'missed', '2026-10-08/dhuhr': 'jamaat'},
-      owed: const ['2026-10-08/fajr'],
     );
     final w = f['watch'] as Map;
-    final week = (w['week'] as List).cast<Map>();
-    expect(week.length, 7);
-    expect(week.last['letter'], 'F');
-    expect(week[5]['statuses'], ['missed', 'jamaat', 'unmarked', 'unmarked', 'unmarked']);
-    expect(w['weekSummary'], '1 with jamaat, 1 to make up');
-    expect(((w['owed'] as List).single as Map)['label'], 'Thu 8 Oct');
+    // The watch shows today only: no week, no list of prayers to make up (they once outgrew the Data Layer item).
+    expect(w.containsKey('week'), isFalse);
+    expect(w.containsKey('weekSummary'), isFalse);
+    expect(w.containsKey('owed'), isFalse);
     expect(((w['qibla'] as Map)['bearing'] as double).round(), 268);
     final m = w['hijriMonth'] as Map;
     expect(m['title'], 'Rabi al-Thani 1448');

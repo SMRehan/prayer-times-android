@@ -14,7 +14,7 @@ import java.security.MessageDigest
 
 /**
  * The phone's half of the watch link (Wear Data Layer). The phone sends the
- * same feed the widgets draw from as `/feed`; the watch sends marks back as
+ * feed the widgets draw from, cut to a few days ([forWatch]), as `/feed`; the watch sends marks back as
  * `/mark/<key>` data items (kept by the Data Layer until the phone is in
  * reach), applied like a notification's mark.
  */
@@ -24,21 +24,43 @@ object WearSync {
     const val MARK = "/mark"
     private const val PREFS = "wear_sync"
 
-    /** Sends the feed unless nothing but its build time changed since the last one. */
-    fun pushFeed(c: Context, json: String) {
+    /**
+     * Days of times the watch gets: yesterday (last night's Isha until Fajr), today and two more, so it keeps
+     * working for a couple of days out of reach. The widgets' full fortnight is about 5 KB a day and brought the
+     * feed near the Data Layer's 100 KB item limit.
+     */
+    private const val WATCH_DAYS = 4
+
+    /** The widget feed cut to what the watch shows: [WATCH_DAYS] days from yesterday, everything else as is. */
+    internal fun forWatch(json: String): String = runCatching {
+        val o = JSONObject(json)
+        val days = o.optJSONArray("days") ?: return json
+        val kept = org.json.JSONArray()
+        for (i in 0 until minOf(WATCH_DAYS, days.length())) kept.put(days.get(i))
+        o.put("days", kept).toString()
+    }.getOrDefault(json)
+
+    /** Sends the watch its feed unless nothing but its build time changed since the last one. */
+    fun pushFeed(c: Context, widgetJson: String) {
         runCatching {
+            val json = forWatch(widgetJson)
             val digest = fingerprint(json)
             val prefs = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             // Unchanged feeds are still resent every few hours, in case the watch lost its copy.
             if (prefs.getString("feed", null) == digest && System.currentTimeMillis() - prefs.getLong("feedAt", 0L) < 6 * 3_600_000L) return
+            // A Data Layer item holds at most 100 KB; a bigger feed is refused and the watch stops updating.
+            val bytes = json.toByteArray().size
             val req = PutDataMapRequest.create(FEED).apply {
                 dataMap.putString("json", json)
                 dataMap.putLong("at", System.currentTimeMillis())
             }.asPutDataRequest().setUrgent()
             Wearable.getDataClient(c).putDataItem(req)
-                .addOnSuccessListener { prefs.edit().putString("feed", digest).putLong("feedAt", System.currentTimeMillis()).apply() }
-                .addOnFailureListener { Log.i(TAG, "no watch: ${it.message}") }
-        }.onFailure { Log.i(TAG, "Data Layer unavailable: ${it.message}") }
+                .addOnSuccessListener {
+                    prefs.edit().putString("feed", digest).putLong("feedAt", System.currentTimeMillis()).apply()
+                    Log.i(TAG, "feed sent, $bytes bytes")
+                }
+                .addOnFailureListener { Log.w(TAG, "feed not sent ($bytes bytes): $it") }
+        }.onFailure { Log.w(TAG, "feed not sent (${widgetJson.length} chars): $it") }
     }
 
     /** The feed without its build time, hashed: the same times, marks and strings give the same value. */
