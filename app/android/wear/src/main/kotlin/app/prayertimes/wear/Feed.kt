@@ -46,10 +46,6 @@ data class Day(
     fun hijriAt(now: Long): String = if (sunset > 0 && now >= sunset && hijriAfterSunset.isNotEmpty()) hijriAfterSunset else hijri
 }
 
-data class WeekDay(val letter: String, val statuses: List<String>, val today: Boolean)
-
-data class Owed(val key: String, val name: String, val label: String)
-
 /** One month of the Hijri page: [first] is the Gregorian date of the 1st (ISO); [today] is 0 when today is not in it. */
 data class HijriPage(val title: String, val abbr: String, val sub: String, val first: String, val lead: Int, val length: Int, val today: Int)
 
@@ -131,28 +127,11 @@ class Feed(json: JSONObject, private val localMarks: Map<String, String> = empty
         }
     } ?: emptyList()
 
-    val week: List<WeekDay> = watch.optJSONArray("week")?.let { arr ->
-        (0 until arr.length()).map { i ->
-            val o = arr.getJSONObject(i)
-            val st = o.getJSONArray("statuses")
-            WeekDay(o.optString("letter"), (0 until st.length()).map { st.optString(it) }, o.optBoolean("today"))
-        }
-    } ?: emptyList()
-
-    val weekSummary: String = watch.optString("weekSummary")
-
     /** The latest release the phone knows of: its version code and the words to show when this watch is behind. */
     private val release = watch.optJSONObject("release")
     val releaseCode: Long = release?.optLong("code") ?: 0
     val releaseLine: String = release?.optString("line").orEmpty()
     val releaseNote: String = release?.optString("note").orEmpty()
-
-    val owed: List<Owed> = watch.optJSONArray("owed")?.let { arr ->
-        (0 until arr.length()).map { i ->
-            val o = arr.getJSONObject(i)
-            Owed(o.optString("key"), o.optString("name"), o.optString("label"))
-        }
-    }?.filter { localMarks[it.key] == null } ?: emptyList()
 
     val qiblaBearing: Double = watch.optJSONObject("qibla")?.optDouble("bearing", 0.0) ?: 0.0
     val qiblaKm: Int = watch.optJSONObject("qibla")?.optInt("km") ?: 0

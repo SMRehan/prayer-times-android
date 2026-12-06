@@ -1,9 +1,11 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:drift/native.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:prayertimes/core/engine/day_times.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:prayertimes/core/sync/mark_event.dart';
-import 'package:prayertimes/core/tracker/status_list.dart' show MissedBadge;
 import 'package:prayertimes/data/db/app_db.dart';
 import 'package:prayertimes/data/marks_repository.dart';
 import 'package:prayertimes/data/settings_repository.dart';
@@ -71,34 +73,32 @@ void main() {
     expect(await sync.applyAutomation(s, {'key': '2026-10-09/asr', 'status': 'ontime', 'at': 'nonsense', 'device': 'mac', 'id': 'x'}), isFalse);
   });
 
-  group('the watch feed owed list is the Calendar badge count', () {
-    // Windows: every prayer ends one hour after it starts, from 05:00; Fri 9 Oct, 15:00 local: Fajr..Asr started.
-    final engine = PrayerEngine();
-    final place = placeFor(s);
-    DayTimes times(CivilDate d) => engine.compute(place, d, rulesFor(s));
-    const today = CivilDate(2026, 10, 9);
-    final noon = DateTime.utc(2026, 10, 9, 7); // 12:00 in Lahore: Fajr over, Dhuhr just starting
-
-    test('nothing marked yet: nothing owed, not hundreds on day one', () async {
-      expect(await sync.owedFor(s, today, noon, times), isEmpty);
-    });
-
-    test('unmarked past prayers count from the first marked day; made up ones do not', () async {
-      await sync.marks.markHere('2026-10-08/isha', MarkStatus.jamaat);
-      await sync.marks.markHere('2026-10-08/fajr', MarkStatus.missed);
-      await sync.marks.markHere('2026-10-08/dhuhr', MarkStatus.madeup);
-      final owed = await sync.owedFor(const AppSettings(missedBadge: MissedBadge.allTime), today, noon, times);
-      expect(owed, ['2026-10-08/fajr', '2026-10-08/asr', '2026-10-08/maghrib', '2026-10-09/fajr']);
-    });
-
-    test('the watch counts the same range as the badge setting', () async {
-      // Marked since 1 Oct: 8 days later most of the past is unmarked.
-      await sync.marks.markHere('2026-10-01/isha', MarkStatus.jamaat);
-      final all = await sync.owedFor(const AppSettings(missedBadge: MissedBadge.allTime), today, noon, times);
-      final week = await sync.owedFor(const AppSettings(missedBadge: MissedBadge.last7), today, noon, times);
-      expect(all.length, greaterThan(week.length));
-      expect(week.first, startsWith('2026-10-03/')); // 7 days ending today: Oct 3 to Oct 9
-      expect(await sync.owedFor(const AppSettings(missedBadge: MissedBadge.off), today, noon, times), isEmpty);
-    });
+  test('the feed sent to the watch stays small with years of unmarked history', () async {
+    // One mark three years back: every prayer since is unmarked, which v1.1.8 listed for the watch and pushed the
+    // `/feed` Data Layer item past its 100 KB limit, so the watch stopped getting ticks.
+    await initializeDateFormatting();
+    String? feed;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('app.prayertimes/native'),
+      (call) async {
+        if (call.method == 'setWidgetFeed') feed = call.arguments as String;
+        return null;
+      },
+    );
+    addTearDown(() => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(const MethodChannel('app.prayertimes/native'), null));
+    final now = DateTime.utc(2026, 12, 6, 10);
+    final timed = AlertSync(db, NativeApi(), clock: () => now, marks: sync.marks);
+    await sync.marks.markHere('2023-12-01/fajr', MarkStatus.jamaat);
+    await sync.marks.markHere('2026-12-06/fajr', MarkStatus.ontime);
+    await timed.push();
+    expect(feed, isNotNull);
+    final watch = (jsonDecode(feed!) as Map)['watch'] as Map;
+    expect(watch.containsKey('owed'), isFalse);
+    expect(watch.containsKey('week'), isFalse);
+    // The watch gets the feed cut to 4 days from yesterday (WearSync.forWatch): well under the Data Layer's
+    // 100 KB item limit, which the widgets' full fortnight (about 5 KB a day) came close to on its own.
+    final forWatch = (jsonDecode(feed!) as Map)..['days'] = ((jsonDecode(feed!) as Map)['days'] as List).take(4).toList();
+    expect(utf8.encode(jsonEncode(forWatch)).length, lessThan(40 * 1024));
   });
 }
